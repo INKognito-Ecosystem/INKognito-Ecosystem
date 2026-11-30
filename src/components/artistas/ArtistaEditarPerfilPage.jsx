@@ -2050,21 +2050,35 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       {/* Pestaña Tarjeta de sellos (fidelización QR) */}
       <div className={activeTab === 'sellos' ? 'block' : 'hidden'}>
         <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
+          <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
+            <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
+            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Tarjeta de sellos</p>
+          </div>
           <FidelidadSellosSection token={token} />
         </div>
       </div>
 
       {/* Pestaña Consentimientos digitales (marca blanca) y Cuidados post-tatuaje */}
       <div className={activeTab === 'consentimientos' ? 'block' : 'hidden'}>
-        <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0 space-y-5">
-          <ConsentimientosSection token={token} tipo="artista" autorId={artista.id} />
-          <CuidadosPostTatuajeCard token={token} tipo="artista" autorId={artista.id} />
+        <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
+          <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
+            <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
+            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Consentimientos y cuidados</p>
+          </div>
+          <div className="space-y-5">
+            <ConsentimientosSection token={token} tipo="artista" autorId={artista.id} />
+            <CuidadosPostTatuajeCard token={token} tipo="artista" autorId={artista.id} />
+          </div>
         </div>
       </div>
 
       {/* Pestaña Recursos PDF gratuitos para Supply */}
       <div className={activeTab === 'recursos' ? 'block' : 'hidden'}>
         <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
+          <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
+            <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
+            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Recursos PDF</p>
+          </div>
           <MisRecursosPdfSection token={token} cloud_name={cloud_name} upload_preset={upload_preset} />
         </div>
       </div>
