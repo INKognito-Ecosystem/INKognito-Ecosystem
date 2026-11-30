@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
-import { Menu } from 'lucide-react'
+import { Link } from 'react-router'
+import { Menu, ExternalLink } from 'lucide-react'
 import PerfilCuentaHeader from './PerfilCuentaHeader'
 
 // Navegación por pestañas para "Editar mi perfil" (artista, 2026-08-19,
@@ -79,18 +80,31 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
             onAfterNavigate={() => setMenuAbierto(false)}
           />
           <nav className="flex-1 overflow-y-auto py-2 pb-[76px]">
-            {tabs.map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => elegir(key)}
-                className={`w-full flex items-center gap-3 px-4 py-3.5 text-sm font-bold text-left transition-colors ${
-                  key === activeTab ? 'text-gray-900 bg-gray-50' : 'text-gray-500'
-                }`}
-              >
-                <Icon size={18} />
-                {label}
-              </button>
+            {tabs.map(({ key, label, icon: Icon, to }) => (
+              to ? (
+                <Link
+                  key={key}
+                  to={to}
+                  onClick={() => setMenuAbierto(false)}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-bold text-left text-gray-600 hover:bg-gray-50 transition-colors"
+                >
+                  <Icon size={18} />
+                  <span className="flex-1">{label}</span>
+                  <ExternalLink size={14} className="text-gray-300 flex-shrink-0" />
+                </Link>
+              ) : (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => elegir(key)}
+                  className={`w-full flex items-center gap-3 px-4 py-3.5 text-sm font-bold text-left transition-colors ${
+                    key === activeTab ? 'text-gray-900 bg-gray-50' : 'text-gray-500'
+                  }`}
+                >
+                  <Icon size={18} />
+                  {label}
+                </button>
+              )
             ))}
           </nav>
         </div>
@@ -98,18 +112,30 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
 
       {/* Sidebar fijo en PC */}
       <nav className="hidden lg:block lg:w-56 lg:flex-shrink-0 lg:sticky lg:top-24 space-y-1">
-        {tabs.map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => onChange(key)}
-            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide text-left transition-colors ${
-              key === activeTab ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-50'
-            }`}
-          >
-            <Icon size={15} />
-            {label}
-          </button>
+        {tabs.map(({ key, label, icon: Icon, to }) => (
+          to ? (
+            <Link
+              key={key}
+              to={to}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide text-left text-gray-500 hover:bg-gray-50 transition-colors"
+            >
+              <Icon size={15} className="flex-shrink-0" />
+              <span className="flex-1">{label}</span>
+              <ExternalLink size={12} className="text-gray-300 flex-shrink-0" />
+            </Link>
+          ) : (
+            <button
+              key={key}
+              type="button"
+              onClick={() => onChange(key)}
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide text-left transition-colors ${
+                key === activeTab ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-50'
+              }`}
+            >
+              <Icon size={15} />
+              {label}
+            </button>
+          )
         ))}
       </nav>
 

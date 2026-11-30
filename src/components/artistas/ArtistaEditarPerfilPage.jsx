@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useSearchParams, useNavigate } from 'react-router'
-import { Camera, LoaderCircle, Navigation, Check, Mail, Plus, Trash2, Wallet, ExternalLink, Pencil, X, CheckCircle2, MapPin, Palette, Clock, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Banknote, ChevronDown, Upload, UserCircle, SlidersHorizontal, Flame, MessageSquareText, FileText, QrCode, FileSignature, Sparkles } from 'lucide-react'
+import { Camera, LoaderCircle, Navigation, Check, Mail, Plus, Trash2, Wallet, ExternalLink, Pencil, X, CheckCircle2, MapPin, Palette, Clock, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Banknote, ChevronDown, Upload, UserCircle, UserPlus, SlidersHorizontal, Flame, MessageSquareText, FileText, QrCode, FileSignature, Sparkles } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import AvatarLightbox from './AvatarLightbox'
@@ -40,6 +40,7 @@ const TABS_ARTISTA = [
   { key: 'sellos', label: 'Tarjeta de sellos', icon: QrCode },
   { key: 'consentimientos', label: 'Consentimientos y cuidados', icon: FileSignature },
   { key: 'recursos', label: 'Recursos PDF', icon: FileText },
+  { key: 'invitar', label: 'Invitar artistas a sumarse', icon: UserPlus, to: '/tattoo-artist-colombia/unete' },
 ]
 
 const SLOTS = [
@@ -89,7 +90,7 @@ const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb
 // Jerarquía en tarjetas (2026-09-19, Jose: el editar perfil no tiene el
 // orden jerárquico del registro) — mismo estilo de burbuja que
 // ArtistaRegistroPage.jsx, reemplaza los bloques grises con emoji.
-const cardClass = 'bg-white border border-gray-200 rounded-2xl shadow-sm p-5 md:p-8'
+const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
 const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
 // Pantalla 1 — sin token: solo pide el correo y dispara el envío del link.
@@ -1773,7 +1774,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
 
         <div className="grid sm:grid-cols-2 gap-2.5">
           <Link
-            to="/tattoo-artist-colombia/novedades"
+            to="/tattoo-artist-colombia/novedades?como=artista"
             className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100/80 px-4 py-3.5 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">

@@ -991,7 +991,7 @@ export default function ArtistaLandingPage() {
                     empieza en el mismo borde izquierdo, se muestre o no el
                     bloque de arriba. */}
                 {tooltipAgendarVisible && (
-                  <div className="absolute z-20 top-full mt-3 left-4 w-72 max-w-[calc(100vw-2rem)] bg-gray-900 rounded-xl p-4 shadow-xl text-left">
+                  <div className="absolute z-40 top-full mt-3 left-4 w-72 max-w-[calc(100vw-2rem)] bg-gray-900 rounded-xl p-4 shadow-xl text-left">
                     <span className="absolute -top-1.5 left-6 w-3 h-3 bg-gray-900 rotate-45" />
                     <p className="text-xs leading-relaxed text-gray-200">
                       "Anticipo de reserva" es un abono descontable del total — no el precio completo del tatuaje. El resto se paga directo con {artista.nombre}, el día de tu sesión.

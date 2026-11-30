@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Menu, X, Search, Palette, Building2, UserPlus, UserCircle, FileText, Shield, Navigation, LoaderCircle, Store, Globe, GraduationCap, Flame, CalendarRange, Heart, Share2 } from 'lucide-react'
 // Recorte del logo genérico (assets/ecosystem/logo.png) sin el margen
 // transparente que trae de fábrica — ese margen hacía que se viera más
@@ -112,6 +112,29 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
   // blanco... ocupa toda la pantalla" — mismo patrón que EcosystemNavbar.jsx).
   const [legalOpen, setLegalOpen] = useState(null)
   const [shareToast, setShareToast] = useState(null)
+  const ubicacionBtnRef = useRef(null)
+  const [tooltipPos, setTooltipPos] = useState(null)
+
+  useEffect(() => {
+    if (!tooltipUbicacion) {
+      setTooltipPos(null)
+      return
+    }
+    const calcular = () => {
+      const el = ubicacionBtnRef.current
+      if (!el || typeof window === 'undefined') return
+      const rect = el.getBoundingClientRect()
+      const vw = window.innerWidth
+      const boxW = Math.min(256, vw - 32)
+      const btnCenter = rect.left + rect.width / 2
+      const boxLeft = Math.max(16, Math.min(vw - boxW - 16, btnCenter - boxW / 2))
+      const arrowLeft = Math.max(16, Math.min(boxW - 24, btnCenter - boxLeft - 6))
+      setTooltipPos({ boxLeft, arrowLeft })
+    }
+    calcular()
+    window.addEventListener('resize', calcular)
+    return () => window.removeEventListener('resize', calcular)
+  }, [tooltipUbicacion])
 
   const handleCompartir = async () => {
     const url = typeof window !== 'undefined' ? window.location.href : 'https://inkognito-ecosystem.com/tattoo-artist-colombia'
@@ -273,6 +296,7 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
             {onUbicacion && (
               <div className="relative flex-shrink-0">
                 <button
+                  ref={ubicacionBtnRef}
                   onClick={onUbicacion}
                   disabled={ubicando}
                   className={`flex items-center gap-1.5 pb-1.5 border-b-2 text-[12.5px] font-semibold transition-colors disabled:opacity-60 ${
@@ -284,25 +308,6 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
                       explícito de Jose) */}
                   {ubicando ? 'Ubicando...' : 'Cerca de mí'}
                 </button>
-                {/* Tooltip de onboarding — solo la primera vez (ver
-                    useEffect/localStorage en ArtistasColombiaPage.jsx).
-                    Anclado al borde derecho (no centrado) — este es el
-                    botón más a la derecha del listón, un tooltip centrado
-                    se saldría de la pantalla en celulares angostos. */}
-                {tooltipUbicacion && (
-                  <div className="absolute z-30 top-full mt-3 right-0 w-64 max-w-[calc(100vw-2rem)] bg-gray-900 text-white rounded-xl p-4 shadow-xl text-left">
-                    <span className="absolute -top-1.5 right-4 w-3 h-3 bg-gray-900 rotate-45" />
-                    <p className="text-xs leading-relaxed text-gray-200">
-                      Con tu permiso de ubicación te mostramos artistas y estudios reales cerca de ti, ordenados por distancia — no una lista genérica.
-                    </p>
-                    <button
-                      onClick={onCerrarTooltipUbicacion}
-                      className="mt-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:opacity-80 transition-opacity"
-                    >
-                      Entendido
-                    </button>
-                  </div>
-                )}
               </div>
             )}
             {/* Botón nuevo (2026-09-15, Jose: "vas a agregar allí otro
@@ -318,6 +323,29 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
               Supply
             </Link>
           </div>
+          {/* Tooltip de onboarding "Cerca de mí" montado FUERA del contenedor
+              overflow-x-auto para que CSS no lo recorte verticalmente; calcula
+              su posición exacta desde el centro real del botón "Cerca de mí". */}
+          {tooltipUbicacion && (
+            <div
+              className="absolute z-50 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] bg-gray-900 text-white rounded-xl p-4 shadow-xl text-left"
+              style={tooltipPos ? { left: `${tooltipPos.boxLeft}px` } : { right: '1rem' }}
+            >
+              <span
+                className="absolute -top-1.5 w-3 h-3 bg-gray-900 rotate-45"
+                style={tooltipPos ? { left: `${tooltipPos.arrowLeft}px` } : { right: '2.5rem' }}
+              />
+              <p className="text-xs leading-relaxed text-gray-200">
+                Con tu permiso de ubicación te mostramos artistas y estudios reales cerca de ti, ordenados por distancia — no una lista genérica.
+              </p>
+              <button
+                onClick={onCerrarTooltipUbicacion}
+                className="mt-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:opacity-80 transition-opacity cursor-pointer"
+              >
+                Entendido
+              </button>
+            </div>
+          )}
         </div>
       )}
 

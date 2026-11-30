@@ -9,9 +9,8 @@ const METAS_OPCIONES = [3, 4, 5, 6, 8, 10]
 
 export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
   const esEstudio = tipo === 'estudio'
-  const premioDefault = esEstudio ? '1 día de stand gratis' : '1 mini tatuaje gratis'
   const [cargando, setCargando] = useState(true)
-  const [config, setConfig] = useState({ activo: true, meta_sellos: 5, premio: premioDefault })
+  const [config, setConfig] = useState({ activo: true, meta_sellos: 5, premio: '' })
   const [tarjetas, setTarjetas] = useState([])
 
   const [guardandoCfg, setGuardandoCfg] = useState(false)
@@ -128,7 +127,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
   return (
     <div className="space-y-5">
       {/* 1. GENERAR QR DE SELLO EN CABINA */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-2">
@@ -145,7 +144,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
 
         <div className="mt-4">
           {qrActual ? (
-            <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5 flex flex-col items-center text-center">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center">
               <div className="bg-white p-3 rounded-2xl border border-gray-200 shadow-xs">
                 <img src={qrImgSrc} alt="QR de sello" className="w-48 h-48 sm:w-52 sm:h-52 block" />
               </div>
@@ -191,7 +190,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
       </div>
 
       {/* 2. CONFIGURACIÓN DE TU REGLA DE FIDELIZACIÓN */}
-      <form onSubmit={guardarConfig} className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 space-y-4">
+      <form onSubmit={guardarConfig} className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-xs font-black uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
             <Gift size={14} className="text-gray-600" />
@@ -229,13 +228,17 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
             Premio al completar la tarjeta
           </label>
           <input
+            required
             type="text"
             value={config.premio}
             onChange={(e) => setConfig((c) => ({ ...c, premio: e.target.value }))}
             maxLength={140}
-            placeholder={esEstudio ? 'Ej. 1 día de stand gratis o 50% en tu próximo arriendo' : 'Ej. 1 mini tatuaje gratis o 30% de descuento'}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
+            placeholder={esEstudio ? 'Escribe el beneficio que ofreces (ej. 1 día de stand gratis o 50% en tu próximo arriendo)' : 'Escribe el beneficio que ofreces (ej. 1 mini tatuaje gratis, 30% de descuento o retoque gratis)'}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-700"
           />
+          <p className="text-[11px] text-gray-400 mt-1">
+            Define con tus propias palabras qué recibe quien complete los {config.meta_sellos} sellos.
+          </p>
         </div>
 
         {error && <p className="text-xs font-semibold text-[#B3202F]">{error}</p>}
@@ -257,7 +260,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
       </form>
 
       {/* 3. CLIENTES CON TARJETA ACTIVA */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h3 className="text-xs font-black uppercase tracking-wider text-gray-500">
             {esEstudio ? `Artistas invitados con tarjeta (${tarjetas.length})` : `Clientes con tarjeta (${tarjetas.length})`}

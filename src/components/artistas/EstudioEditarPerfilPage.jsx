@@ -66,7 +66,7 @@ export function meta() {
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
 const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
 // Jerarquía en tarjetas (2026-09-19) — mismos títulos que EstudioRegistroPage.jsx.
-const cardClass = 'bg-white border border-gray-200 rounded-2xl shadow-sm p-5 md:p-8'
+const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
 const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
 const VISTA_TITULOS = { perfil: 'Editar mi perfil', supply: 'Tienda en Supply' }
 
@@ -194,9 +194,9 @@ function MiEquipoSection({ token, artistas, invitacionesIniciales, esEmpresa }) 
       {equipo.length === 0 ? (
         <p className="text-gray-400 text-xs mb-4">{esEmpresa ? 'Todavía no patrocinas a ningún artista — patrocina al primero abajo.' : 'Todavía no tienes artistas en tu equipo — invita al primero abajo.'}</p>
       ) : (
-        <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-hide mb-4 pb-1">
+        <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scrollbar-hide mb-4 pb-1">
           {equipo.map((a) => (
-            <div key={a.id} className="relative flex-shrink-0 snap-start w-32 bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <div key={a.id} className="flex-shrink-0 snap-start w-36 bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col">
               <Link to={`/artista/${a.id}`} className="block">
                 <div className="w-full aspect-square bg-gray-100">
                   {a.foto_url ? (
@@ -205,21 +205,23 @@ function MiEquipoSection({ token, artistas, invitacionesIniciales, esEmpresa }) 
                     <div className="w-full h-full flex items-center justify-center text-gray-300 text-2xl font-black">{a.nombre?.[0]?.toUpperCase() || '?'}</div>
                   )}
                 </div>
-                <p className="px-2 py-1.5 text-[11px] font-bold truncate">{a.nombre}</p>
+                <p className="px-2.5 pt-2 pb-1 text-xs font-bold text-gray-900 truncate">{a.nombre}</p>
               </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  const msg = esEmpresa
-                    ? `¿Quitar el patrocinio a ${a.nombre}?`
-                    : `¿Desvincular a ${a.nombre} del estudio? Dejará de aparecer ligado a tu estudio en su perfil, pero los consentimientos históricos firmados aquí permanecerán en tu archivo sanitario.`
-                  if (window.confirm(msg)) quitar(a.id)
-                }}
-                aria-label={esEmpresa ? `Quitar patrocinio a ${a.nombre}` : `Quitar a ${a.nombre} del estudio`}
-                className="absolute top-1 right-1 flex items-center justify-center w-5 h-5 rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors cursor-pointer"
-              >
-                <X size={11} />
-              </button>
+              <div className="px-2 pb-2 pt-1 mt-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const msg = esEmpresa
+                      ? `¿Quitar el patrocinio a ${a.nombre}?`
+                      : `¿Desvincular a ${a.nombre} del estudio? Dejará de aparecer ligado a tu estudio en su perfil, pero los consentimientos históricos firmados aquí permanecerán en tu archivo sanitario.`
+                    if (window.confirm(msg)) quitar(a.id)
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-gray-200 bg-gray-50 hover:border-red-300 hover:bg-red-50 hover:text-red-700 text-[10.5px] font-semibold text-gray-600 transition-colors cursor-pointer"
+                >
+                  <X size={11} />
+                  {esEmpresa ? 'Quitar patrocinio' : 'Desvincular'}
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -511,60 +513,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
             <button type="button" onClick={() => setVista('perfil')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
               <Pencil size={16} className="text-gray-400 flex-shrink-0" />
               <span className="flex-1 text-sm font-bold text-gray-900">Mi perfil</span>
-              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
             </button>
-            <button type="button" onClick={() => setVista('datos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
-              <MapPin size={16} className="text-gray-400 flex-shrink-0" />
-              <span className="flex-1 text-sm font-bold text-gray-900">Datos y ubicación</span>
-              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
-            </button>
-            <button type="button" onClick={() => setVista('contacto')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
-              <Globe size={16} className="text-gray-400 flex-shrink-0" />
-              <span className="flex-1 text-sm font-bold text-gray-900">Contacto y redes</span>
-              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
-            </button>
-            {!esProveedor && (
-              <button type="button" onClick={() => setVista('equipo')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
-                <Users size={16} className="text-gray-400 flex-shrink-0" />
-                <span className="flex-1 text-sm font-bold text-gray-900">{esEmpresa ? 'Patrocinados' : 'Mis artistas'}</span>
-                <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
-              </button>
-            )}
-            <button type="button" onClick={() => setVista('sellos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
-              <QrCode size={16} className="text-gray-400 flex-shrink-0" />
-              <span className="flex-1 text-sm font-bold text-gray-900">Tarjeta de sellos</span>
-              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
-            </button>
-            <button type="button" onClick={() => setVista('consentimientos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
-              <FileSignature size={16} className="text-gray-400 flex-shrink-0" />
-              <span className="flex-1 text-sm font-bold text-gray-900">Consentimientos y cuidados</span>
-              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
-            </button>
-            {!esProveedor && (
-              <button type="button" onClick={() => setVista('stands')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
-                <CalendarRange size={16} className="text-gray-400 flex-shrink-0" />
-                <span className="flex-1 text-sm font-bold text-gray-900">Arriendo de stands</span>
-                <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
-              </button>
-            )}
-            <button type="button" onClick={() => setVista('recursos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
-              <FileText size={16} className="text-gray-400 flex-shrink-0" />
-              <span className="flex-1 text-sm font-bold text-gray-900">Recursos PDF</span>
-              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
-            </button>
-            {/* "Tienda en Supply" (2026-09-13, Jose: "debería abrir
-                primeramente el como se ve el perfil en realidad, y con su
-                botón hamburguesa para los cambios... literalmente este
-                botón abre la tienda de la misma forma que se le muestra a
-                un proveedor nativo") — si ya está activa, esto NO abre una
-                vista propia acá: navega derecho al catálogo real
-                (EstudioSupplyPage.jsx), con su token puesto, donde ya
-                existe el mismo panel de gestión (hamburguesa → editar
-                perfil/productos/ventas/Mercado Pago) que ya construimos
-                para proveedores nativos — un solo lugar, no dos paneles
-                de Supply distintos. Si aún no está activa, sí abre una
-                vista acá mismo con el botón de autoactivar (no hay
-                catálogo real todavía al que navegar). */}
             {muestraSupply && (
               estudio.vende_supply ? (
                 <Link to={rutaSupplyPropia} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
@@ -576,10 +525,46 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
                 <button type="button" onClick={() => setVista('supply')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
                   <ShoppingBag size={16} className="text-gray-400 flex-shrink-0" />
                   <span className="flex-1 text-sm font-bold text-gray-900">Tienda en Supply</span>
-                  <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
                 </button>
               )
             )}
+            <button type="button" onClick={() => setVista('datos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <MapPin size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Datos y ubicación</span>
+            </button>
+            <button type="button" onClick={() => setVista('contacto')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <Globe size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Contacto y redes</span>
+            </button>
+            {!esProveedor && (
+              <button type="button" onClick={() => setVista('equipo')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+                <Users size={16} className="text-gray-400 flex-shrink-0" />
+                <span className="flex-1 text-sm font-bold text-gray-900">{esEmpresa ? 'Patrocinados' : 'Mis artistas'}</span>
+              </button>
+            )}
+            <button type="button" onClick={() => setVista('sellos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <QrCode size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Tarjeta de sellos</span>
+            </button>
+            <button type="button" onClick={() => setVista('consentimientos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <FileSignature size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Consentimientos y cuidados</span>
+            </button>
+            {!esProveedor && (
+              <button type="button" onClick={() => setVista('stands')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+                <CalendarRange size={16} className="text-gray-400 flex-shrink-0" />
+                <span className="flex-1 text-sm font-bold text-gray-900">Arriendo de stands</span>
+              </button>
+            )}
+            <button type="button" onClick={() => setVista('recursos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <FileText size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Recursos PDF</span>
+            </button>
+            <Link to="/tattoo-artist-colombia/estudio/unete" className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <UserPlus size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Invitar estudios a sumarse</span>
+              <ExternalLink size={14} className="text-gray-300 flex-shrink-0" />
+            </Link>
           </nav>
         </div>
       )}
@@ -771,7 +756,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
 
       <div className="mt-5 grid sm:grid-cols-2 gap-2.5">
         <Link
-          to="/tattoo-artist-colombia/novedades"
+          to="/tattoo-artist-colombia/novedades?como=estudio"
           className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100/80 px-4 py-3.5 transition-colors"
         >
           <div className="flex items-center gap-3 min-w-0">

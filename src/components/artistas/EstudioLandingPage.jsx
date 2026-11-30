@@ -311,22 +311,6 @@ export default function EstudioLandingPage() {
           )}
 
           <div className="mt-8">
-            <Link
-              to={`/tattoo-artist-colombia/actividad/estudio/${estudio.id}?nombre=${encodeURIComponent(estudio.nombre || '')}`}
-              className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100/80 px-4 py-3.5 transition-colors mb-7"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-full bg-white border border-gray-200 text-stone-700 flex items-center justify-center flex-shrink-0">
-                  <MessageSquareText size={16} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-black uppercase text-gray-900 leading-tight">Publicaciones en Comunidad INK</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5 truncate">Ver novedades y actividad de {estudio.nombre}</p>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />
-            </Link>
-
             {/* fase 6.1 (2026-08-07, Jose) — para una empresa (no un
                 estudio real), este mismo vínculo/grid se reencuadra como
                 patrocinio: una marca puede patrocinar a un tatuador real
@@ -366,6 +350,22 @@ export default function EstudioLandingPage() {
                 ))}
               </div>
             )}
+
+            <Link
+              to={`/tattoo-artist-colombia/actividad/estudio/${estudio.id}?nombre=${encodeURIComponent(estudio.nombre || '')}`}
+              className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100/80 px-4 py-3.5 transition-colors mt-7"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-white border border-gray-200 text-stone-700 flex items-center justify-center flex-shrink-0">
+                  <MessageSquareText size={16} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-black text-gray-900 leading-tight">Publicaciones en Comunidad INK</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5 truncate">Ver novedades y actividad de {estudio.nombre}</p>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />
+            </Link>
           </div>
         </div>
       </div>

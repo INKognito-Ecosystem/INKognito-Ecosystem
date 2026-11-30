@@ -120,7 +120,7 @@ function TarjetaVisual({ autor, config, tarjeta, recienMarcado }) {
               {completada ? '¡Tarjeta completada!' : 'Tu premio al completar'}
             </p>
             <p className="text-sm font-bold text-white leading-snug mt-0.5">
-              {config?.premio || '1 mini tatuaje gratis'}
+              {config?.premio || 'Beneficio especial definido por el perfil'}
             </p>
           </div>
           <div className="text-right flex-shrink-0">
@@ -286,7 +286,7 @@ export default function TarjetaSelloClientePage() {
               <h1 className="text-lg font-black text-gray-900 mt-0.5">{qrInfo.autor?.nombre}</h1>
               <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
                 Completa <strong>{qrInfo.config?.meta_sellos || 5} sellos</strong> y recibe:{' '}
-                <span className="font-semibold text-gray-800">{qrInfo.config?.premio || '1 mini tatuaje gratis'}</span>
+                <span className="font-semibold text-gray-800">{qrInfo.config?.premio || 'tu beneficio de fidelidad'}</span>
               </p>
             </div>
 

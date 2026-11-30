@@ -52,8 +52,10 @@ export default function InkNovedadesPage() {
   const filtrandoPorAutor = !!(autorFiltroTipo && autorFiltroId)
 
   const [filtro, setFiltro] = useState('comunidad')
-  const [tokenActivo, setTokenActivo] = useState(null)
-  const [identidad, setIdentidad] = useState(null) // { tipo, id, nombre, foto, municipio, url }
+  const [identidades, setIdentidades] = useState({}) // { artista?: { token, data }, estudio?: { token, data } }
+  const [perfilActivoKey, setPerfilActivoKey] = useState(null) // 'artista' | 'estudio'
+  const tokenActivo = perfilActivoKey ? identidades[perfilActivoKey]?.token || null : null
+  const identidad = perfilActivoKey ? identidades[perfilActivoKey]?.data || null : null
   const [ciudadAuto, setCiudadAuto] = useState(null)
 
   const [items, setItems] = useState([])
@@ -81,27 +83,66 @@ export default function InkNovedadesPage() {
   // Aviso cuando un visitante anónimo intenta dar like o comentar
   const [avisoSoloVerificados, setAvisoSoloVerificados] = useState(false)
 
-  // 1. Detectar token de artista/estudio + ubicación automática (GPS previo o perfil)
+  const comoParam = searchParams.get('como') // 'artista' | 'estudio' | null
+
+  // 1. Detectar AMBOS tokens (artista y estudio) y respetar desde qué perfil entró (?como=...)
   useEffect(() => {
     let cancelado = false
-    let token = null
+    let artToken = null
+    let estToken = null
+    let ultimoComo = null
     try {
       const gps = JSON.parse(localStorage.getItem('kg_cerca_de_mi_coords') || 'null')
       if (gps?.ciudad?.municipio) setCiudadAuto(gps.ciudad.municipio)
-      token = localStorage.getItem('artista_edit_token') || localStorage.getItem('estudio_edit_token') || null
+      artToken = localStorage.getItem('artista_edit_token') || null
+      estToken = localStorage.getItem('estudio_edit_token') || null
+      ultimoComo = localStorage.getItem('ink_comunidad_como') || null
     } catch {}
-    if (!token) return
-    setTokenActivo(token)
-    fetch(`${PANEL_URL}/api/novedades-identidad?token=${encodeURIComponent(token)}`)
-      .then(r => (r.ok ? r.json() : null))
-      .then(data => {
-        if (cancelado || !data?.autenticado) return
-        setIdentidad(data)
-        if (data.municipio) setCiudadAuto(prev => prev || data.municipio)
-      })
-      .catch(() => {})
+
+    const cargarIdentidad = async (tok) => {
+      if (!tok) return null
+      try {
+        const r = await fetch(`${PANEL_URL}/api/novedades-identidad?token=${encodeURIComponent(tok)}`)
+        const d = r.ok ? await r.json() : null
+        return d?.autenticado ? { token: tok, data: d } : null
+      } catch {
+        return null
+      }
+    }
+
+    Promise.all([cargarIdentidad(artToken), cargarIdentidad(estToken)]).then(([art, est]) => {
+      if (cancelado) return
+      const disponibles = {}
+      if (art) disponibles.artista = art
+      if (est) disponibles.estudio = est
+      setIdentidades(disponibles)
+
+      const preferencia = comoParam === 'estudio' || comoParam === 'artista' ? comoParam : ultimoComo
+      let elegido = null
+      if (preferencia && disponibles[preferencia]) elegido = preferencia
+      else if (disponibles.estudio && !disponibles.artista) elegido = 'estudio'
+      else if (disponibles.artista) elegido = 'artista'
+      else if (disponibles.estudio) elegido = 'estudio'
+
+      setPerfilActivoKey(elegido)
+      if (elegido) {
+        try { localStorage.setItem('ink_comunidad_como', elegido) } catch {}
+        const mun = disponibles[elegido]?.data?.municipio
+        if (mun) setCiudadAuto(prev => prev || mun)
+      }
+    })
+
     return () => { cancelado = true }
-  }, [])
+  }, [comoParam])
+
+  const cambiarIdentidadActiva = (nuevoTipo) => {
+    if (!identidades[nuevoTipo]) return
+    setPerfilActivoKey(nuevoTipo)
+    try { localStorage.setItem('ink_comunidad_como', nuevoTipo) } catch {}
+    if (identidades[nuevoTipo]?.data?.municipio) {
+      setCiudadAuto(prev => prev || identidades[nuevoTipo].data.municipio)
+    }
+  }
 
   // 2. Cargar feed de novedades
   const cargarFeed = useCallback(async ({ cursor = null, append = false } = {}) => {
@@ -407,7 +448,36 @@ export default function InkNovedadesPage() {
             {/* Composer estilo Facebook: abierto, sin recuadros ni bordes encerrando el texto */}
             {identidad && (
               <>
-                <form onSubmit={publicarNovedad} className="-mx-4 sm:mx-0 bg-white border-t border-gray-200 px-4 sm:px-2 pt-3.5 pb-3">
+                <form onSubmit={publicarNovedad} className="-mx-4 sm:mx-0 bg-white border-t border-gray-200 px-4 sm:px-2 pt-3 pb-3">
+                  {/* Indicador claro del perfil activo + selector rápido si tiene Artista y Estudio */}
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <span className="text-[11px] text-gray-500 truncate">
+                      Publicando como <strong className="text-gray-900">{identidad.nombre}</strong>{' '}
+                      <span className="text-gray-400">({identidad.tipo === 'estudio' ? 'Estudio' : 'Artista'})</span>
+                    </span>
+                    {identidades.artista && identidades.estudio && (
+                      <div className="inline-flex items-center rounded-full bg-gray-100 p-0.5 flex-shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => cambiarIdentidadActiva('artista')}
+                          className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold transition-colors cursor-pointer ${
+                            perfilActivoKey === 'artista' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-800'
+                          }`}
+                        >
+                          Artista
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cambiarIdentidadActiva('estudio')}
+                          className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold transition-colors cursor-pointer ${
+                            perfilActivoKey === 'estudio' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-800'
+                          }`}
+                        >
+                          Estudio
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 flex items-center justify-center">
                       {identidad.foto ? (

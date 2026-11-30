@@ -179,7 +179,7 @@ export default function MisRecursosPdfSection({ token, cloud_name: cloudProp, up
   return (
     <div className="space-y-5">
       {/* Intro + resumen de descargas */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-black uppercase tracking-wider text-gray-900">
@@ -234,7 +234,7 @@ export default function MisRecursosPdfSection({ token, cloud_name: cloudProp, up
                 type="button"
                 disabled={subiendoPdf}
                 onClick={() => fileRef.current?.click()}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border-2 border-dashed border-gray-300 hover:border-gray-500 bg-gray-50/70 text-xs font-bold text-gray-700 transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border-2 border-dashed border-gray-300 hover:border-gray-500 bg-white text-xs font-bold text-gray-700 transition-colors cursor-pointer disabled:opacity-50"
               >
                 {subiendoPdf ? (
                   <><LoaderCircle size={15} className="animate-spin" /> Subiendo PDF...</>
@@ -256,7 +256,7 @@ export default function MisRecursosPdfSection({ token, cloud_name: cloudProp, up
                 onChange={(e) => setTitulo(e.target.value)}
                 maxLength={120}
                 placeholder="Ej. Guía práctica de sombreado en black & grey"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
               />
             </div>
             <div>
@@ -285,7 +285,7 @@ export default function MisRecursosPdfSection({ token, cloud_name: cloudProp, up
               rows={2}
               maxLength={260}
               placeholder="Cuenta en 1 o 2 líneas qué aprenderán o encontrarán dentro de este PDF..."
-              className="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700 resize-none"
+              className="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700 resize-none"
             />
           </div>
 
@@ -317,7 +317,7 @@ export default function MisRecursosPdfSection({ token, cloud_name: cloudProp, up
       </div>
 
       {/* Lista de PDFs publicados por este perfil con su contador de descargas */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <h3 className="text-xs font-black uppercase tracking-wider text-gray-500 mb-3">
           Tus PDFs publicados ({items.length})
         </h3>

@@ -96,7 +96,7 @@ export default function EstudioTiendaOwnerPanel({ estudio, token, cloud_name, up
 
         {vista === 'menu' && (
           <div className="space-y-4">
-            <div className="border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
+            <div className="-mx-4 sm:mx-0 border-y sm:border border-gray-200 sm:rounded-xl overflow-hidden divide-y divide-gray-100">
               {OPCIONES.map(({ key, label, icon: Icon }) => {
                 const conteoNotif = key === 'ventas' ? notif?.ventas_nuevas : key === 'envios' ? notif?.envios_actualizados : 0
                 return (

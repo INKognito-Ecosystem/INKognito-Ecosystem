@@ -58,7 +58,10 @@ export default function InkActividadPerfilPage() {
     let cancelado = false
     let token = null
     try {
-      token = localStorage.getItem('artista_edit_token') || localStorage.getItem('estudio_edit_token') || null
+      const art = localStorage.getItem('artista_edit_token') || null
+      const est = localStorage.getItem('estudio_edit_token') || null
+      const pref = localStorage.getItem('ink_comunidad_como') || autorTipo
+      token = pref === 'estudio' ? (est || art) : (art || est)
     } catch {}
     if (!token) return
     setTokenActivo(token)

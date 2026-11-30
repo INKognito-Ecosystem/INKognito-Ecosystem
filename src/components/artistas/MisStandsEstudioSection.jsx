@@ -138,7 +138,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
   return (
     <div className="space-y-5">
       {/* Estado Mercado Pago (requisito para recibir el 100% de la tarifa por adelantado) */}
-      <div className={`rounded-2xl border p-4 sm:p-5 ${mpConectado ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/70 border-amber-200'}`}>
+      <div className={`-mx-4 md:mx-0 border-y md:border md:rounded-2xl px-4 py-4 md:p-5 ${mpConectado ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/70 border-amber-200'}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-black uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
@@ -164,7 +164,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
       </div>
 
       {/* Formulario para publicar un stand/cabina */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-2">
             <CalendarRange size={16} className="text-[#B3202F]" />
@@ -202,7 +202,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
                 type="button"
                 disabled={subiendoFoto}
                 onClick={() => fileRef.current?.click()}
-                className="w-full py-3.5 px-4 rounded-xl border-2 border-dashed border-gray-300 hover:border-gray-500 bg-gray-50 text-xs font-bold text-gray-600 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 px-4 rounded-xl border-2 border-dashed border-gray-300 hover:border-gray-500 bg-white text-xs font-bold text-gray-600 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
               >
                 {subiendoFoto ? <LoaderCircle size={15} className="animate-spin" /> : <ImagePlus size={15} />}
                 {subiendoFoto ? 'Subiendo foto...' : 'Subir foto de la cabina o puesto (recomendado)'}
@@ -221,7 +221,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
               onChange={(e) => setTitulo(e.target.value)}
               maxLength={120}
               placeholder="Ej. Cabina privada #1 con luz natural"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
             />
           </div>
 
@@ -237,7 +237,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
                 value={precioHora}
                 onChange={(e) => setPrecioHora(e.target.value)}
                 placeholder="Ej. 25000"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
               />
             </div>
             <div>
@@ -251,7 +251,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
                 value={precioDia}
                 onChange={(e) => setPrecioDia(e.target.value)}
                 placeholder="Ej. 120000"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
               />
             </div>
           </div>
@@ -266,7 +266,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
               onChange={(e) => setIncluye(e.target.value)}
               maxLength={300}
               placeholder="Ej. Camilla, Lámpara, Mesa auxiliar, Aire acondicionado, Wi-Fi"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
             />
           </div>
 
@@ -280,7 +280,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
               onChange={(e) => setReglas(e.target.value)}
               maxLength={500}
               placeholder="Ej. Traer máquina, tintas y cartuchos. Cumplir protocolo de bioseguridad."
-              className="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700 resize-none"
+              className="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700 resize-none"
             />
           </div>
 
@@ -305,7 +305,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
       </div>
 
       {/* Stands publicados */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <h3 className="text-xs font-black uppercase tracking-wider text-gray-500 mb-3">
           Tus stands publicados ({stands.length})
         </h3>
@@ -349,7 +349,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
 
       {/* Reservas recibidas */}
       {reservas.length > 0 && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+        <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
           <h3 className="text-xs font-black uppercase tracking-wider text-gray-500 mb-3">
             Reservas de stands ({reservas.length})
           </h3>

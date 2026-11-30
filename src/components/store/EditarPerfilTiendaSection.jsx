@@ -12,7 +12,7 @@ const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb
 // Jerarquía en tarjetas (2026-09-19, Jose: "el formulario de editar perfil
 // no tiene el orden jerárquico que usamos en los formularios de registro")
 // — mismos títulos y mismo orden de campos que EstudioTiendaRegistroPage.jsx.
-const cardClass = 'bg-white border border-gray-200 rounded-2xl shadow-sm p-5 md:p-8'
+const cardClass = '-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-2xl px-4 py-5 sm:p-6'
 const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
 // Formulario de perfil de tienda, autocontenido — portado 2026-08-30 de

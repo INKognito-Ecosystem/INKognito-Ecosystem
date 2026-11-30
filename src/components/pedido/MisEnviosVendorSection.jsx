@@ -173,7 +173,7 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
       ) : (
         <div className="space-y-3">
           {pendientes.map((c) => (
-            <div key={c.id} className="border border-gray-200 rounded-xl p-4">
+            <div key={c.id} className="-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-xl px-4 py-4">
               <p className="font-black text-sm">{c.cliente_nombre || 'Cliente'}</p>
               <p className="text-gray-500 text-xs mt-0.5">{c.cliente_direccion || 'Sin dirección registrada'}, {ZONAS_FLETE[c.cliente_municipio] || c.cliente_municipio}</p>
               {/* Info completa del comprador (2026-09-23, Jose: "así no
@@ -216,7 +216,7 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
           <p className="text-[9px] font-bold uppercase tracking-wide text-gray-400 mb-2.5">En camino</p>
           <div className="space-y-3">
             {enCamino.map((e) => (
-              <div key={e.envio_id} className="border border-gray-200 rounded-xl p-4">
+              <div key={e.envio_id} className="-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-xl px-4 py-4">
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <p className="font-black text-sm">{e.cliente_nombre || 'Cliente'}</p>
                   <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full flex-shrink-0 ${ESTADO_CLASE[e.estado]}`}>{ESTADO_LABEL[e.estado]}</span>

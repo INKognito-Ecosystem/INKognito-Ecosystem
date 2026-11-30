@@ -219,71 +219,88 @@ export default function InkStandsPage() {
         ) : filtrados.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
             {filtrados.map((s) => {
-              const chips = (s.incluye || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 5)
+              const chips = (s.incluye || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 6)
+              const etiquetaModalidad = s.precio_dia > 0 && s.precio_hora > 0
+                ? 'Por horas y días'
+                : s.precio_dia > 0
+                  ? 'Por días'
+                  : 'Por horas'
               return (
-                <article key={s.id} className="rounded-2xl border border-gray-200 bg-white overflow-hidden flex flex-col hover:border-gray-300 transition-colors">
-                  {s.foto_url ? (
-                    <div className="h-44 bg-gray-100 overflow-hidden">
-                      <img src={cloudinaryFill(s.foto_url, 720, 400)} alt={s.titulo} className="w-full h-full object-cover" loading="lazy" />
-                    </div>
-                  ) : (
-                    <div className="h-28 bg-gray-50 border-b border-gray-100 flex items-center justify-center text-gray-300">
-                      <Building2 size={28} />
-                    </div>
-                  )}
+                <article key={s.id} className="rounded-2xl border border-gray-200 bg-white overflow-hidden flex flex-col hover:border-gray-300 shadow-xs transition-all">
+                  <div className="relative">
+                    {s.foto_url ? (
+                      <div className="h-36 bg-gray-100 overflow-hidden">
+                        <img src={cloudinaryFill(s.foto_url, 720, 340)} alt={s.titulo} className="w-full h-full object-cover" loading="lazy" />
+                      </div>
+                    ) : (
+                      <div className="h-24 bg-gray-50 border-b border-gray-100 flex items-center justify-center text-gray-300">
+                        <Building2 size={24} />
+                      </div>
+                    )}
+                    <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-semibold backdrop-blur-xs">
+                      {etiquetaModalidad}
+                    </span>
+                  </div>
 
-                  <div className="p-4 flex flex-col flex-1">
-                    <Link to={`/tattoo-artist-colombia/estudio/${s.estudio_id}`} className="flex items-center gap-2 mb-2 group">
-                      <div className="w-7 h-7 rounded-full overflow-hidden bg-gray-100 border border-gray-200 flex-shrink-0 flex items-center justify-center">
+                  <div className="p-3.5 flex flex-col flex-1 gap-2.5">
+                    {/* Título + Estudio anfitrión compactos en un solo bloque */}
+                    <div className="flex items-start gap-2.5">
+                      <Link to={`/tattoo-artist-colombia/estudio/${s.estudio_id}`} className="w-9 h-9 rounded-full overflow-hidden bg-gray-100 border border-gray-200 flex-shrink-0 flex items-center justify-center mt-0.5">
                         {s.estudio_logo ? (
-                          <img src={cloudinaryFill(s.estudio_logo, 64, 64)} alt={s.estudio_nombre} className="w-full h-full object-cover" />
+                          <img src={cloudinaryFill(s.estudio_logo, 72, 72)} alt={s.estudio_nombre} className="w-full h-full object-cover" />
                         ) : (
-                          <span className="text-[10px] font-black text-gray-400">{s.estudio_nombre?.[0]?.toUpperCase()}</span>
+                          <span className="text-[11px] font-black text-gray-400">{s.estudio_nombre?.[0]?.toUpperCase()}</span>
                         )}
+                      </Link>
+                      <div className="min-w-0 flex-1">
+                        <h2 className="text-sm font-black text-gray-900 leading-snug truncate">{s.titulo}</h2>
+                        <Link to={`/tattoo-artist-colombia/estudio/${s.estudio_id}`} className="text-[11px] text-gray-500 hover:underline flex items-center gap-1 truncate mt-0.5">
+                          <span className="font-semibold text-gray-700 truncate">{s.estudio_nombre}</span>
+                          <BadgeCheck size={11} className="text-stone-700 flex-shrink-0" />
+                          {s.municipio && <span className="text-gray-400 truncate">· {s.municipio}</span>}
+                        </Link>
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-gray-900 truncate flex items-center gap-1 group-hover:underline">
-                          <span>{s.estudio_nombre}</span>
-                          <BadgeCheck size={12} className="text-stone-700 flex-shrink-0" />
-                        </p>
-                        {s.municipio && (
-                          <p className="text-[11px] text-gray-400 truncate">
-                            {s.municipio}{s.departamento ? `, ${s.departamento}` : ''}
-                          </p>
-                        )}
-                      </div>
-                    </Link>
+                    </div>
 
-                    <h2 className="text-sm sm:text-[15px] font-bold text-gray-900 leading-snug">{s.titulo}</h2>
-                    {s.reglas && <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">{s.reglas}</p>}
-
+                    {/* Qué incluye el stand — etiqueta clara + chips compactos */}
                     {chips.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-2.5">
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="text-[10.5px] font-bold text-gray-500 mr-0.5">Incluye:</span>
                         {chips.map((c) => (
-                          <span key={c} className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[10.5px] font-medium">
+                          <span key={c} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-900 text-[10.5px] font-medium">
+                            <Check size={10} className="text-emerald-600 flex-shrink-0" />
                             {c}
                           </span>
                         ))}
                       </div>
                     )}
 
-                    <div className="mt-auto pt-3.5 mt-4 border-t border-gray-100 flex items-center justify-between gap-2">
-                      <div className="text-xs">
+                    {/* Reglas en una línea/dos limpia sin bloque pesado */}
+                    {s.reglas && (
+                      <p className="text-[11.5px] text-gray-500 leading-snug line-clamp-2">
+                        <span className="font-semibold text-gray-700">Reglas: </span>
+                        {s.reglas}
+                      </p>
+                    )}
+
+                    {/* Pie balanceado: tarifas a la izquierda + botón a la derecha */}
+                    <div className="mt-auto pt-2.5 border-t border-gray-100 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
                         {s.precio_dia > 0 && (
-                          <p className="font-black text-gray-900">
-                            ${Number(s.precio_dia).toLocaleString('es-CO')} <span className="font-normal text-gray-400">/ día</span>
+                          <p className="text-sm font-black text-gray-900 leading-tight">
+                            ${Number(s.precio_dia).toLocaleString('es-CO')} <span className="text-[11px] font-normal text-gray-500">/ día</span>
                           </p>
                         )}
                         {s.precio_hora > 0 && (
-                          <p className={s.precio_dia > 0 ? 'text-[11px] text-gray-500' : 'font-black text-gray-900'}>
-                            ${Number(s.precio_hora).toLocaleString('es-CO')} <span className="font-normal text-gray-400">/ hora</span>
+                          <p className={s.precio_dia > 0 ? 'text-[11px] font-semibold text-gray-500' : 'text-sm font-black text-gray-900 leading-tight'}>
+                            ${Number(s.precio_hora).toLocaleString('es-CO')} <span className="text-[11px] font-normal text-gray-500">/ hora</span>
                           </p>
                         )}
                       </div>
                       <button
                         type="button"
                         onClick={() => abrirReserva(s)}
-                        className="px-4 py-2 rounded-full text-white text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                        className="px-4 py-2 rounded-full text-white text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer flex-shrink-0"
                         style={{ backgroundColor: ACCENT }}
                       >
                         Reservar stand

@@ -79,7 +79,7 @@ export default function EstudioSupplyOwnerPanel({ estudio, token, cloud_name, up
         <div className="p-4 sm:p-6">
         {vista === 'menu' && (
           <div className="space-y-4">
-            <div className="border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
+            <div className="-mx-4 sm:mx-0 border-y sm:border border-gray-200 sm:rounded-xl overflow-hidden divide-y divide-gray-100">
               {OPCIONES.map(({ key, label, icon: Icon }) => (
                 <button
                   key={key}

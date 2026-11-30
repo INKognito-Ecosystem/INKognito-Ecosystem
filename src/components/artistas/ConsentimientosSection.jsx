@@ -69,7 +69,7 @@ export default function ConsentimientosSection({ token, tipo, autorId }) {
   return (
     <div className="space-y-5">
       {/* 1. ENLACE Y QR DE CABINA (MARCA BLANCA) */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-2">
@@ -113,7 +113,7 @@ export default function ConsentimientosSection({ token, tipo, autorId }) {
         </div>
 
         {mostrarQr && (
-          <div className="mt-4 rounded-2xl border border-gray-200 bg-gray-50 p-5 flex flex-col items-center text-center">
+          <div className="mt-4 rounded-2xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center">
             <div className="bg-white p-3 rounded-2xl border border-gray-200">
               <img src={qrSrc} alt="QR de consentimiento informado" className="w-48 h-48 block" />
             </div>
@@ -128,7 +128,7 @@ export default function ConsentimientosSection({ token, tipo, autorId }) {
       </div>
 
       {/* 2. BÓVEDA PRIVADA DE CONSENTIMIENTOS FIRMADOS */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-black uppercase tracking-wider text-gray-500">
@@ -155,7 +155,7 @@ export default function ConsentimientosSection({ token, tipo, autorId }) {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar por nombre o documento..."
-              className="w-full pl-8 pr-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-xs text-gray-900 focus:bg-white focus:outline-none focus:border-gray-500"
+              className="w-full pl-8 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-xs text-gray-900 focus:outline-none focus:border-gray-500"
             />
           </div>
         )}

@@ -56,7 +56,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 space-y-4">
+    <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6 space-y-4">
       <div>
         <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-2">
           <Sparkles size={15} className="text-emerald-600" />
@@ -77,7 +77,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Nombre del cliente (opcional)"
-            className="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
+            className="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
           />
           <input
             required
@@ -85,7 +85,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Correo del cliente *"
-            className="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
+            className="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
           />
         </div>
         {error && <p className="text-xs font-semibold text-red-700">{error}</p>}
@@ -131,7 +131,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
       </form>
 
       {mostrarQr && (
-        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 flex flex-col items-center text-center">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 flex flex-col items-center text-center">
           <div className="bg-white p-2.5 rounded-xl border border-gray-200">
             <img src={qrSrc} alt="QR guía de cuidados" className="w-40 h-40 block" />
           </div>
