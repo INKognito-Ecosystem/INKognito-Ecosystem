@@ -1934,8 +1934,9 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       {/* Esta pestaña no tiene portada donde incrustar el botón (ver "Mi
           perfil" más arriba) — mismo botón suelto, para no perder la
           forma de volver a cambiar de sección en móvil. */}
-      <div className="lg:hidden pt-3 mb-1">
+      <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
         <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
+        <p className="text-xs font-black uppercase tracking-widest text-gray-700">Mis diseños</p>
       </div>
 
       <MisDisenosSection token={token} cloud_name={cloud_name} upload_preset={upload_preset} />
@@ -1955,8 +1956,9 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       <div className="px-4 lg:px-0">
       {/* Mismo botón suelto que "Mis diseños" — esta pestaña tampoco
           tiene portada. */}
-      <div className="lg:hidden pt-3 mb-1">
+      <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
         <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
+        <p className="text-xs font-black uppercase tracking-widest text-gray-700">Reservas y agenda</p>
       </div>
       <form onSubmit={guardar} className="space-y-4">
         {/* Reservas con anticipo (fase 2, 2026-08-06) — un solo campo
