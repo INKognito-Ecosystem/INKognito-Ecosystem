@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, redirect, useLoaderData, useNavigate, useSearchParams } from 'react-router'
-import { Camera, LoaderCircle, Mail, Menu, Pencil, MapPin, Users, UserPlus, X, Navigation, Check, ShoppingBag, ExternalLink, ChevronLeft, ChevronRight, Copy, Flame, MessageSquareText, Globe, FileText, QrCode, FileSignature } from 'lucide-react'
+import { Camera, LoaderCircle, Mail, Menu, Pencil, MapPin, Users, UserPlus, X, Navigation, Check, ShoppingBag, ExternalLink, ChevronLeft, ChevronRight, Copy, Flame, MessageSquareText, Globe, FileText, QrCode, FileSignature, CalendarRange } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import AvatarLightbox from './AvatarLightbox'
@@ -10,6 +10,7 @@ import MisRecursosPdfSection from './MisRecursosPdfSection'
 import FidelidadSellosSection from './FidelidadSellosSection'
 import ConsentimientosSection from './ConsentimientosSection'
 import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
+import MisStandsEstudioSection from './MisStandsEstudioSection'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -487,11 +488,13 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
                     ? 'Tarjeta de sellos'
                     : vista === 'consentimientos'
                       ? 'Consentimientos y cuidados'
-                      : vista === 'recursos'
-                        ? 'Recursos PDF'
-                        : vista === 'equipo'
-                          ? (esEmpresa ? 'Patrocinados' : 'Mis artistas')
-                          : VISTA_TITULOS[vista]}
+                      : vista === 'stands'
+                        ? 'Arriendo de stands'
+                        : vista === 'recursos'
+                          ? 'Recursos PDF'
+                          : vista === 'equipo'
+                            ? (esEmpresa ? 'Patrocinados' : 'Mis artistas')
+                            : VISTA_TITULOS[vista]}
             </p>
           </div>
         </div>
@@ -532,6 +535,13 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
               <span className="flex-1 text-sm font-bold text-gray-900">Consentimientos y cuidados</span>
               <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
             </button>
+            {!esProveedor && (
+              <button type="button" onClick={() => setVista('stands')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+                <CalendarRange size={16} className="text-gray-400 flex-shrink-0" />
+                <span className="flex-1 text-sm font-bold text-gray-900">Arriendo de stands</span>
+                <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
+              </button>
+            )}
             <button type="button" onClick={() => setVista('recursos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
               <FileText size={16} className="text-gray-400 flex-shrink-0" />
               <span className="flex-1 text-sm font-bold text-gray-900">Recursos PDF</span>
@@ -907,6 +917,15 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
           <CuidadosPostTatuajeCard token={token} tipo="estudio" autorId={estudio.id} />
         </div>
       </div>
+
+      {/* Sección "Arriendo de stands" — puestos y cabinas disponibles */}
+      {!esProveedor && (
+        <div className={vista === 'stands' ? 'block' : 'hidden'}>
+          <div className="px-4 max-w-3xl mx-auto lg:mx-0">
+            <MisStandsEstudioSection token={token} cloud_name={cloud_name} upload_preset={upload_preset} />
+          </div>
+        </div>
+      )}
 
       {/* Sección "Recursos PDF" — sube PDFs gratuitos que aparecen en Supply */}
       <div className={vista === 'recursos' ? 'block' : 'hidden'}>

@@ -612,16 +612,8 @@ export default function ArtistaLandingPage() {
                 url: artistaUrl(artista),
               }}
               size={16}
-              className="absolute top-3 right-14 z-10 w-9 h-9"
+              className="absolute top-3 right-3 z-10 w-9 h-9"
             />
-            <button
-              type="button"
-              onClick={handleShare}
-              aria-label="Compartir"
-              className="absolute top-3 right-3 z-10 flex items-center justify-center w-9 h-9 rounded-full bg-black/50 text-white backdrop-blur-sm hover:bg-black/70 transition-colors"
-            >
-              <Share2 size={16} />
-            </button>
           </div>
         </div>
 
