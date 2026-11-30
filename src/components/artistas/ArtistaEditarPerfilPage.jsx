@@ -40,7 +40,16 @@ const TABS_ARTISTA = [
   { key: 'sellos', label: 'Tarjeta de sellos', icon: QrCode },
   { key: 'consentimientos', label: 'Consentimientos y cuidados', icon: FileSignature },
   { key: 'recursos', label: 'Recursos PDF', icon: FileText },
-  { key: 'invitar', label: 'Invitar artistas a sumarse', icon: UserPlus, to: '/tattoo-artist-colombia/unete' },
+  {
+    key: 'invitar',
+    label: 'Invitar artistas a sumarse',
+    icon: UserPlus,
+    share: {
+      path: '/tattoo-artist-colombia/unete',
+      title: 'Súmate a Tattoo Artist Colombia',
+      text: 'Crea tu perfil profesional de artista en Tattoo Artist Colombia:',
+    },
+  },
 ]
 
 const SLOTS = [
@@ -2068,10 +2077,9 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
             <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
             <p className="text-xs font-black uppercase tracking-widest text-gray-700">Consentimientos y cuidados</p>
           </div>
-          <div className="space-y-5">
-            <ConsentimientosSection token={token} tipo="artista" autorId={artista.id} />
+          <ConsentimientosSection token={token} tipo="artista" autorId={artista.id}>
             <CuidadosPostTatuajeCard token={token} tipo="artista" autorId={artista.id} />
-          </div>
+          </ConsentimientosSection>
         </div>
       </div>
 

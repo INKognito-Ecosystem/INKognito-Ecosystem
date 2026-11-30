@@ -16,7 +16,7 @@ function formatearFecha(iso) {
   }
 }
 
-export default function ConsentimientosSection({ token, tipo, autorId }) {
+export default function ConsentimientosSection({ token, tipo, autorId, children }) {
   const esEstudio = tipo === 'estudio'
   const [items, setItems] = useState([])
   const [cargando, setCargando] = useState(true)
@@ -126,6 +126,8 @@ export default function ConsentimientosSection({ token, tipo, autorId }) {
           </div>
         )}
       </div>
+
+      {children}
 
       {/* 2. BÓVEDA PRIVADA DE CONSENTIMIENTOS FIRMADOS */}
       <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">

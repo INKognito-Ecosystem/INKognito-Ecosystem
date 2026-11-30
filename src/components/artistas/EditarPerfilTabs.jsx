@@ -55,10 +55,29 @@ export function BotonMenuSecciones({ className = 'bg-black/50 text-white backdro
 
 export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHeader = null, children }) {
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [copiadoKey, setCopiadoKey] = useState(null)
 
   const elegir = (key) => {
     onChange(key)
     setMenuAbierto(false)
+  }
+
+  const compartirEnlace = async (key, share) => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://inkognito-ecosystem.com'
+    const url = `${origin}${share.path}`
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({ title: share.title, text: share.text, url })
+        return
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopiadoKey(key)
+      setTimeout(() => setCopiadoKey(null), 2000)
+    } catch {}
   }
 
   return (
@@ -80,8 +99,18 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
             onAfterNavigate={() => setMenuAbierto(false)}
           />
           <nav className="flex-1 overflow-y-auto py-2 pb-[76px]">
-            {tabs.map(({ key, label, icon: Icon, to }) => (
-              to ? (
+            {tabs.map(({ key, label, icon: Icon, to, share }) => (
+              share ? (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => compartirEnlace(key, share)}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-bold text-left text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+                >
+                  <Icon size={18} />
+                  <span>{copiadoKey === key ? 'Enlace copiado' : label}</span>
+                </button>
+              ) : to ? (
                 <Link
                   key={key}
                   to={to}
@@ -112,8 +141,18 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
 
       {/* Sidebar fijo en PC */}
       <nav className="hidden lg:block lg:w-56 lg:flex-shrink-0 lg:sticky lg:top-24 space-y-1">
-        {tabs.map(({ key, label, icon: Icon, to }) => (
-          to ? (
+        {tabs.map(({ key, label, icon: Icon, to, share }) => (
+          share ? (
+            <button
+              key={key}
+              type="button"
+              onClick={() => compartirEnlace(key, share)}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide text-left text-gray-500 hover:bg-gray-50 transition-colors cursor-pointer"
+            >
+              <Icon size={15} className="flex-shrink-0" />
+              <span>{copiadoKey === key ? 'Enlace copiado' : label}</span>
+            </button>
+          ) : to ? (
             <Link
               key={key}
               to={to}

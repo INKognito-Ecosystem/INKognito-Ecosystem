@@ -3,8 +3,10 @@ import { Link, useParams } from 'react-router'
 import { BadgeCheck, Sparkles, ShieldAlert, Droplets, Sun, CheckCircle2, ArrowRight, LoaderCircle } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import { cloudinaryFill } from '../../lib/cloudinary'
+import { CUIDADOS_DEFAULT_ETAPAS, CUIDADOS_DEFAULT_INTRO } from './cuidadosDefault'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
+const ETAPA_ICONS = [Droplets, Sparkles, ShieldAlert, Sun]
 
 export function meta() {
   return [
@@ -13,58 +15,29 @@ export function meta() {
   ]
 }
 
-const ETAPAS = [
-  {
-    dia: 'Día 1 · Primeras 24 horas',
-    icon: Droplets,
-    titulo: 'Limpieza inicial y protección',
-    puntos: [
-      'Mantén el vendaje o parche dérmico el tiempo exacto que te indicó tu tatuador.',
-      'Lávate siempre las manos antes de tocar el tatuaje.',
-      'Lava suavemente con agua tibia y jabón neutro líquido sin perfume; seca dando toques con toalla de papel limpia (no toalla de tela).',
-    ],
-  },
-  {
-    dia: 'Días 2 a 5',
-    icon: Sparkles,
-    titulo: 'Hidratación ligera controlada',
-    puntos: [
-      'Lava la zona 2 a 3 veces al día y aplica una capa muy delgada de crema cicatrizante especializada.',
-      'Evita saturar la piel con exceso de crema: el tatuaje necesita respirar para cicatrizar bien.',
-      'Usa ropa limpia, suave y holgada sobre la zona tatuada.',
-    ],
-  },
-  {
-    dia: 'Días 6 a 15',
-    icon: ShieldAlert,
-    titulo: 'Descamación y cuidados críticos',
-    puntos: [
-      'Es normal que aparezca picazón leve y piel fina desprendiéndose. Nunca rasques, frotes ni arranques las costras.',
-      'Evita piscinas, mar, jacuzzis, saunas, sol directo y ejercicio intenso con sudoración o roce directo.',
-    ],
-  },
-  {
-    dia: 'Día 30 · Cicatrizado',
-    icon: Sun,
-    titulo: 'Conservación a largo plazo',
-    puntos: [
-      'Tu piel ya recuperó su textura natural. Aplica protector solar FPS 50+ siempre que expongas el tatuaje al sol.',
-      'Envíale a tu artista una foto cicatrizada para revisión y seguimiento de tu pieza.',
-    ],
-  },
-]
-
 export default function CuidadosGuiaPage() {
   const { tipo, id } = useParams()
   const [autor, setAutor] = useState(null)
+  const [introduccion, setIntroduccion] = useState(CUIDADOS_DEFAULT_INTRO)
+  const [etapas, setEtapas] = useState(CUIDADOS_DEFAULT_ETAPAS)
   const [cargando, setCargando] = useState(true)
 
   useEffect(() => {
     let cancelado = false
-    fetch(`${PANEL_URL}/api/consentimientos-autor/${encodeURIComponent(tipo || 'artista')}/${encodeURIComponent(id || '')}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (!cancelado) setAutor(d) })
-      .catch(() => {})
+    const t = encodeURIComponent(tipo || 'artista')
+    const i = encodeURIComponent(id || '')
+    Promise.all([
+      fetch(`${PANEL_URL}/api/consentimientos-autor/${t}/${i}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(`${PANEL_URL}/api/cuidados-guia/${t}/${i}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ])
+      .then(([autorData, guiaData]) => {
+        if (cancelado) return
+        if (autorData) setAutor(autorData)
+        if (guiaData?.personalizada && Array.isArray(guiaData.etapas) && guiaData.etapas.length > 0) {
+          setEtapas(guiaData.etapas)
+          setIntroduccion(guiaData.introduccion || CUIDADOS_DEFAULT_INTRO)
+        }
+      })
       .finally(() => { if (!cancelado) setCargando(false) })
     return () => { cancelado = true }
   }, [tipo, id])
@@ -104,24 +77,26 @@ export default function CuidadosGuiaPage() {
               Guía de cuidados post-tatuaje
             </h1>
             <p className="text-xs sm:text-sm text-gray-500 mt-1.5 leading-relaxed">
-              El 50% del resultado final de tu tatuaje depende de cómo lo cuides durante los primeros 15 días. Sigue esta rutina paso a paso:
+              {introduccion}
             </p>
 
             {/* Línea de tiempo */}
             <div className="mt-6 space-y-3.5">
-              {ETAPAS.map(({ dia, icon: Icon, titulo, puntos }) => (
-                <section key={dia} className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+              {etapas.map(({ dia, titulo, puntos }, etapaIdx) => {
+                const Icon = ETAPA_ICONS[etapaIdx % ETAPA_ICONS.length]
+                return (
+                <section key={`${dia}-${etapaIdx}`} className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
                   <div className="flex items-center gap-2.5 mb-2.5">
                     <div className="w-8 h-8 rounded-xl bg-gray-100 text-gray-800 flex items-center justify-center flex-shrink-0">
                       <Icon size={16} />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{dia}</p>
-                      <h2 className="text-sm font-bold text-gray-900 leading-snug">{titulo}</h2>
+                      {dia && <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{dia}</p>}
+                      {titulo && <h2 className="text-sm font-bold text-gray-900 leading-snug">{titulo}</h2>}
                     </div>
                   </div>
                   <ul className="space-y-1.5">
-                    {puntos.map((p, idx) => (
+                    {(puntos || []).map((p, idx) => (
                       <li key={idx} className="flex items-start gap-2 text-xs sm:text-[13px] text-gray-600 leading-relaxed">
                         <CheckCircle2 size={13} className="text-emerald-600 flex-shrink-0 mt-0.5" />
                         <span>{p}</span>
@@ -129,7 +104,8 @@ export default function CuidadosGuiaPage() {
                     ))}
                   </ul>
                 </section>
-              ))}
+                )
+              })}
             </div>
 
             {/* Conexión sutil con cremas de aftercare en Supply */}

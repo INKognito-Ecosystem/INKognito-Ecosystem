@@ -310,6 +310,28 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
   const rutaSupplyPropia = `/supply/${estudio.slug || `estudio/${estudio.id}`}?token=${encodeURIComponent(token)}`
   const [copiadoPerfil, setCopiadoPerfil] = useState(false)
   const [copiadoSupply, setCopiadoSupply] = useState(false)
+  const [copiadoInvitacion, setCopiadoInvitacion] = useState(false)
+  const compartirInvitacionEstudio = async () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : SITE_URL
+    const url = `${origin}/tattoo-artist-colombia/estudio/unete`
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({
+          title: 'Registra tu estudio en Tattoo Artist Colombia',
+          text: 'Suma tu estudio a Tattoo Artist Colombia:',
+          url,
+        })
+        return
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopiadoInvitacion(true)
+      setTimeout(() => setCopiadoInvitacion(false), 2000)
+    } catch {}
+  }
   const copiarLinkPerfil = () => {
     navigator.clipboard.writeText(linkPerfil).then(() => {
       setCopiadoPerfil(true)
@@ -560,11 +582,12 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
               <FileText size={16} className="text-gray-400 flex-shrink-0" />
               <span className="flex-1 text-sm font-bold text-gray-900">Recursos PDF</span>
             </button>
-            <Link to="/tattoo-artist-colombia/estudio/unete" className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+            <button type="button" onClick={compartirInvitacionEstudio} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors cursor-pointer">
               <UserPlus size={16} className="text-gray-400 flex-shrink-0" />
-              <span className="flex-1 text-sm font-bold text-gray-900">Invitar estudios a sumarse</span>
-              <ExternalLink size={14} className="text-gray-300 flex-shrink-0" />
-            </Link>
+              <span className="flex-1 text-sm font-bold text-gray-900">
+                {copiadoInvitacion ? 'Enlace copiado' : 'Invitar estudios a sumarse'}
+              </span>
+            </button>
           </nav>
         </div>
       )}
@@ -902,9 +925,10 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
 
       {/* Sección "Consentimientos y cuidados" */}
       <div className={vista === 'consentimientos' ? 'block' : 'hidden'}>
-        <div className="px-4 max-w-3xl mx-auto lg:mx-0 space-y-5">
-          <ConsentimientosSection token={token} tipo="estudio" autorId={estudio.id} />
-          <CuidadosPostTatuajeCard token={token} tipo="estudio" autorId={estudio.id} />
+        <div className="px-4 max-w-3xl mx-auto lg:mx-0">
+          <ConsentimientosSection token={token} tipo="estudio" autorId={estudio.id}>
+            <CuidadosPostTatuajeCard token={token} tipo="estudio" autorId={estudio.id} />
+          </ConsentimientosSection>
         </div>
       </div>
 
