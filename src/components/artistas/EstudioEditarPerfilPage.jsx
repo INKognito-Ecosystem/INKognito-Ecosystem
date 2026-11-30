@@ -498,8 +498,8 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
       )}
 
       {vista === 'menu' && (
-        <div className="px-4 max-w-md mx-auto space-y-4">
-          <div className="border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
+        <div className="max-w-md mx-auto lg:max-w-3xl">
+          <nav className="py-1">
             <button type="button" onClick={() => setVista('perfil')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
               <Pencil size={16} className="text-gray-400 flex-shrink-0" />
               <span className="flex-1 text-sm font-bold text-gray-900">Mi perfil</span>
@@ -565,7 +565,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
                 </button>
               )
             )}
-          </div>
+          </nav>
         </div>
       )}
 
