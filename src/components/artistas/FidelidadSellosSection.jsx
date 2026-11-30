@@ -7,9 +7,11 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pro
 const ACCENT = '#B3202F'
 const METAS_OPCIONES = [3, 4, 5, 6, 8, 10]
 
-export default function FidelidadSellosSection({ token }) {
+export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
+  const esEstudio = tipo === 'estudio'
+  const premioDefault = esEstudio ? '1 día de stand gratis' : '1 mini tatuaje gratis'
   const [cargando, setCargando] = useState(true)
-  const [config, setConfig] = useState({ activo: true, meta_sellos: 5, premio: '1 mini tatuaje gratis' })
+  const [config, setConfig] = useState({ activo: true, meta_sellos: 5, premio: premioDefault })
   const [tarjetas, setTarjetas] = useState([])
 
   const [guardandoCfg, setGuardandoCfg] = useState(false)
@@ -131,10 +133,12 @@ export default function FidelidadSellosSection({ token }) {
           <div>
             <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-2">
               <QrCode size={16} className="text-[#B3202F]" />
-              Dar sello en cabina (QR)
+              {esEstudio ? 'Dar sello de stand (QR)' : 'Dar sello en cabina (QR)'}
             </h2>
             <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-              Al terminar un tatuaje, genera un QR de <strong>un solo uso</strong> (válido por 10 min). Tu cliente lo escanea con su cámara y suma +1 sello a su tarjeta digital sin descargar apps.
+              {esEstudio
+                ? <>Fideliza a los tatuadores invitados que arriendan stand en tu estudio. Genera un QR de <strong>un solo uso</strong> (válido por 10 min) para que sumen +1 sello a su tarjeta de arriendos.</>
+                : <>Al terminar un tatuaje, genera un QR de <strong>un solo uso</strong> (válido por 10 min). Tu cliente lo escanea con su cámara y suma +1 sello a su tarjeta digital sin descargar apps.</>}
             </p>
           </div>
         </div>
@@ -146,7 +150,7 @@ export default function FidelidadSellosSection({ token }) {
                 <img src={qrImgSrc} alt="QR de sello" className="w-48 h-48 sm:w-52 sm:h-52 block" />
               </div>
               <p className="text-xs font-bold text-gray-900 mt-3">
-                Pídele a tu cliente que escanee este código
+                {esEstudio ? 'Pídele al tatuador invitado que escanee este código' : 'Pídele a tu cliente que escanee este código'}
               </p>
               <p className="text-[11px] text-gray-500 mt-0.5">
                 Válido por 10 minutos · Se desactiva automáticamente tras usarse 1 vez
@@ -180,7 +184,7 @@ export default function FidelidadSellosSection({ token }) {
               style={{ backgroundColor: ACCENT }}
             >
               {generandoQr ? <LoaderCircle size={15} className="animate-spin" /> : <QrCode size={15} />}
-              {generandoQr ? 'Generando QR...' : 'Generar QR de sello (+1 tatuaje)'}
+              {generandoQr ? 'Generando QR...' : esEstudio ? 'Generar QR de sello (+1 arriendo de stand)' : 'Generar QR de sello (+1 tatuaje)'}
             </button>
           )}
         </div>
@@ -200,7 +204,7 @@ export default function FidelidadSellosSection({ token }) {
 
         <div>
           <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5 block">
-            ¿Cuántos tatuajes para completar la tarjeta?
+            {esEstudio ? '¿Cuántos arriendos de stand para completar la tarjeta?' : '¿Cuántos tatuajes para completar la tarjeta?'}
           </label>
           <div className="flex flex-wrap gap-1.5">
             {METAS_OPCIONES.map((n) => (
@@ -214,7 +218,7 @@ export default function FidelidadSellosSection({ token }) {
                     : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
                 }`}
               >
-                {n} tatuajes
+                {n} {esEstudio ? 'stands' : 'tatuajes'}
               </button>
             ))}
           </div>
@@ -229,7 +233,7 @@ export default function FidelidadSellosSection({ token }) {
             value={config.premio}
             onChange={(e) => setConfig((c) => ({ ...c, premio: e.target.value }))}
             maxLength={140}
-            placeholder="Ej. 1 mini tatuaje gratis o 30% de descuento"
+            placeholder={esEstudio ? 'Ej. 1 día de stand gratis o 50% en tu próximo arriendo' : 'Ej. 1 mini tatuaje gratis o 30% de descuento'}
             className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
           />
         </div>
@@ -256,7 +260,7 @@ export default function FidelidadSellosSection({ token }) {
       <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-3">
           <h3 className="text-xs font-black uppercase tracking-wider text-gray-500">
-            Clientes con tarjeta ({tarjetas.length})
+            {esEstudio ? `Artistas invitados con tarjeta (${tarjetas.length})` : `Clientes con tarjeta (${tarjetas.length})`}
           </h3>
           <button
             type="button"

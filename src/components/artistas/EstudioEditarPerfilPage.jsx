@@ -209,9 +209,14 @@ function MiEquipoSection({ token, artistas, invitacionesIniciales, esEmpresa }) 
               </Link>
               <button
                 type="button"
-                onClick={() => quitar(a.id)}
+                onClick={() => {
+                  const msg = esEmpresa
+                    ? `¿Quitar el patrocinio a ${a.nombre}?`
+                    : `¿Desvincular a ${a.nombre} del estudio? Dejará de aparecer ligado a tu estudio en su perfil, pero los consentimientos históricos firmados aquí permanecerán en tu archivo sanitario.`
+                  if (window.confirm(msg)) quitar(a.id)
+                }}
                 aria-label={esEmpresa ? `Quitar patrocinio a ${a.nombre}` : `Quitar a ${a.nombre} del estudio`}
-                className="absolute top-1 right-1 flex items-center justify-center w-5 h-5 rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
+                className="absolute top-1 right-1 flex items-center justify-center w-5 h-5 rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors cursor-pointer"
               >
                 <X size={11} />
               </button>
@@ -906,7 +911,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
       {/* Sección "Tarjeta de sellos" — fidelización con QR de un solo uso */}
       <div className={vista === 'sellos' ? 'block' : 'hidden'}>
         <div className="px-4 max-w-3xl mx-auto lg:mx-0">
-          <FidelidadSellosSection token={token} />
+          <FidelidadSellosSection token={token} tipo="estudio" />
         </div>
       </div>
 

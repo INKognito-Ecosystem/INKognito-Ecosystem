@@ -216,6 +216,16 @@ function DocumentoEjecutivo({ autor, documento }) {
             {documento.zona_tatuaje && (
               <div><span className="text-gray-500">Zona anatómica:</span> <span className="text-gray-900">{documento.zona_tatuaje}</span></div>
             )}
+            {documento.artista_nombre_sesion && (
+              <div><span className="text-gray-500">Artista que realiza el procedimiento:</span> <strong className="text-gray-900">{documento.artista_nombre_sesion}</strong></div>
+            )}
+            {documento.estudio_nombre && (
+              <div>
+                <span className="text-gray-500">Establecimiento / Estudio:</span>{' '}
+                <strong className="text-gray-900">{documento.estudio_nombre}</strong>
+                {documento.origen_estudio === 'invitado' ? ' (Artista invitado)' : ''}
+              </div>
+            )}
             {documento.descripcion_procedimiento && (
               <div className="sm:col-span-2"><span className="text-gray-500">Descripción del diseño:</span> <span className="text-gray-900">{documento.descripcion_procedimiento}</span></div>
             )}
@@ -306,6 +316,8 @@ export default function ConsentimientoFirmaPage() {
   const [zona, setZona] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [lotes, setLotes] = useState('')
+  const [artistaSesion, setArtistaSesion] = useState('')
+  const [estudioInvitadoId, setEstudioInvitadoId] = useState('')
   const [tamizaje, setTamizaje] = useState(() => Object.fromEntries(PREGUNTAS_TAMIZAJE.map((p) => [p.key, 'no'])))
   const [aceptaClausulas, setAceptaClausulas] = useState(false)
   const [firmaDataUrl, setFirmaDataUrl] = useState('')
@@ -369,6 +381,8 @@ export default function ConsentimientoFirmaPage() {
           zona_tatuaje: zona.trim() || null,
           descripcion_procedimiento: descripcion.trim() || null,
           lotes_insumos: lotes.trim() || null,
+          artista_nombre_sesion: autor.tipo === 'estudio' ? (artistaSesion.trim() || null) : null,
+          estudio_invitado_id: autor.tipo === 'artista' && estudioInvitadoId ? Number(estudioInvitadoId) : null,
           tamizaje,
           firma_data_url: firmaDataUrl,
         }),
@@ -519,6 +533,71 @@ export default function ConsentimientoFirmaPage() {
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-gray-900"
                 />
               </div>
+
+              {autor.tipo === 'estudio' && (
+                <div className="sm:col-span-2">
+                  <label className="text-[11px] font-semibold text-gray-600 mb-1 block">
+                    Artista que realiza el procedimiento (opcional)
+                  </label>
+                  {autor.artistas_equipo?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      {autor.artistas_equipo.map((a) => (
+                        <button
+                          key={a.id}
+                          type="button"
+                          onClick={() => setArtistaSesion(artistaSesion === a.nombre ? '' : a.nombre)}
+                          className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                            artistaSesion === a.nombre
+                              ? 'bg-gray-900 text-white border-gray-900'
+                              : 'bg-gray-50 text-gray-700 border-gray-300 hover:border-gray-500'
+                          }`}
+                        >
+                          {a.nombre}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <input
+                    type="text"
+                    value={artistaSesion}
+                    onChange={(e) => setArtistaSesion(e.target.value)}
+                    placeholder="Nombre del artista residente o invitado"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:border-gray-900"
+                  />
+                </div>
+              )}
+
+              {autor.tipo === 'artista' && (
+                <div className="sm:col-span-2">
+                  {autor.estudio_nombre && (
+                    <p className="text-[11px] text-gray-500 mb-2">
+                      Respaldo sanitario vinculado a tu estudio residente: <strong className="text-gray-800">{autor.estudio_nombre}</strong>.
+                    </p>
+                  )}
+                  {autor.estudios_disponibles?.length > 0 && (
+                    <>
+                      <label className="text-[11px] font-semibold text-gray-600 mb-1 block">
+                        ¿Sesión como invitado en un estudio con stand? (opcional)
+                      </label>
+                      <select
+                        value={estudioInvitadoId}
+                        onChange={(e) => setEstudioInvitadoId(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:border-gray-900"
+                      >
+                        <option value="">{autor.estudio_nombre ? `Usar mi estudio residente (${autor.estudio_nombre})` : 'Sin estudio anfitrión'}</option>
+                        {autor.estudios_disponibles.map((est) => (
+                          <option key={est.id} value={est.id}>
+                            {est.nombre}{est.municipio ? ` — ${est.municipio}` : ''}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-[10.5px] text-gray-400 mt-1">
+                        Si arriendas stand en un estudio de INK, selecciónalo aquí para que el consentimiento quede en su archivo de control sanitario.
+                      </p>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </section>
 

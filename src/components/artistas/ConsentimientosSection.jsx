@@ -17,6 +17,7 @@ function formatearFecha(iso) {
 }
 
 export default function ConsentimientosSection({ token, tipo, autorId }) {
+  const esEstudio = tipo === 'estudio'
   const [items, setItems] = useState([])
   const [cargando, setCargando] = useState(true)
   const [busqueda, setBusqueda] = useState('')
@@ -76,7 +77,9 @@ export default function ConsentimientosSection({ token, tipo, autorId }) {
               Consentimiento Informado Digital
             </h2>
             <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-              Formato ejecutivo <strong>100% marca blanca con tu nombre y logo</strong> (sin logos externos). Tu cliente escanea el QR en cabina, firma en su celular y ambos reciben copia automática por correo lista para guardar en PDF.
+              {esEstudio
+                ? <>Control sanitario <strong>100% marca blanca de tu estudio</strong>. Aquí se archivan automáticamente los consentimientos firmados en recepción, los de tus artistas residentes (con respaldo histórico) y los de artistas invitados que elijan tu estudio.</>
+                : <>Formato ejecutivo <strong>100% marca blanca con tu nombre y logo</strong> (sin logos externos). Tu cliente escanea el QR en cabina, firma en su celular y ambos reciben copia automática por correo lista para guardar en PDF.</>}
             </p>
           </div>
         </div>
@@ -172,11 +175,25 @@ export default function ConsentimientosSection({ token, tipo, autorId }) {
             {filtrados.map((it) => (
               <div key={it.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">
-                    {it.cliente_nombre}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">
+                      {it.cliente_nombre}
+                    </p>
+                    {esEstudio && it.origen_estudio && (
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                        it.origen_estudio === 'invitado'
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                          : it.origen_estudio === 'residente'
+                            ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                            : 'bg-gray-100 text-gray-700'
+                      }`}>
+                        {it.origen_estudio === 'invitado' ? 'Invitado' : it.origen_estudio === 'residente' ? 'Residente' : 'Recepción'}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[11px] text-gray-500 truncate mt-0.5">
                     Doc. {it.cliente_documento}
+                    {it.artista_nombre_sesion && esEstudio ? ` · Artista: ${it.artista_nombre_sesion}` : ''}
                     {it.zona_tatuaje ? ` · ${it.zona_tatuaje}` : ''}
                     {' · '}{formatearFecha(it.firmado_en)}
                   </p>

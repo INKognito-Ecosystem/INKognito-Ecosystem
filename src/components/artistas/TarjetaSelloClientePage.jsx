@@ -162,7 +162,7 @@ function TarjetaVisual({ autor, config, tarjeta, recienMarcado }) {
           style={{ backgroundColor: ACCENT }}
         >
           <CalendarCheck size={15} />
-          Ver perfil y agendar próxima cita
+          {autor.tipo === 'estudio' ? 'Ver perfil del estudio' : 'Ver perfil y agendar próxima cita'}
         </Link>
       )}
     </div>
@@ -281,7 +281,7 @@ export default function TarjetaSelloClientePage() {
                 )}
               </div>
               <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-                +1 Sello de tatuaje
+                {qrInfo.autor?.tipo === 'estudio' ? '+1 Sello de arriendo de stand' : '+1 Sello de tatuaje'}
               </p>
               <h1 className="text-lg font-black text-gray-900 mt-0.5">{qrInfo.autor?.nombre}</h1>
               <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">

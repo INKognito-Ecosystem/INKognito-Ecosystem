@@ -4,6 +4,7 @@ import { Sparkles, Send, QrCode, Copy, Check, ExternalLink, LoaderCircle, CheckC
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
 export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
+  const esEstudio = tipo === 'estudio'
   const [email, setEmail] = useState('')
   const [nombre, setNombre] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -62,7 +63,9 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
           Cuidados post-tatuaje
         </h2>
         <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-          Envía a tu cliente la guía paso a paso (Día 1 a Día 30) firmada con tu perfil, o muéstrale tu QR en cabina al terminar la sesión.
+          {esEstudio
+            ? 'Envía desde recepción la guía paso a paso (Día 1 a Día 30) firmada con el nombre de tu estudio, o muestra el QR en caja al finalizar cada sesión.'
+            : 'Envía a tu cliente la guía paso a paso (Día 1 a Día 30) firmada con tu perfil, o muéstrale tu QR en cabina al terminar la sesión.'}
         </p>
       </div>
 
