@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, redirect, useLoaderData, useNavigate, useSearchParams } from 'react-router'
-import { Camera, LoaderCircle, Mail, Menu, Pencil, MapPin, Users, UserPlus, X, Navigation, Check, ShoppingBag, ExternalLink, ChevronLeft, ChevronRight, Copy, Flame, MessageSquareText, Globe } from 'lucide-react'
+import { Camera, LoaderCircle, Mail, Menu, Pencil, MapPin, Users, UserPlus, X, Navigation, Check, ShoppingBag, ExternalLink, ChevronLeft, ChevronRight, Copy, Flame, MessageSquareText, Globe, FileText } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import AvatarLightbox from './AvatarLightbox'
 import PerfilCuentaHeader from './PerfilCuentaHeader'
 import ComboboxBuscable from './ComboboxBuscable'
+import MisRecursosPdfSection from './MisRecursosPdfSection'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -479,9 +480,11 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
                 ? 'Datos y ubicación'
                 : vista === 'contacto'
                   ? 'Contacto y redes'
-                  : vista === 'equipo'
-                    ? (esEmpresa ? 'Patrocinados' : 'Mis artistas')
-                    : VISTA_TITULOS[vista]}
+                  : vista === 'recursos'
+                    ? 'Recursos PDF'
+                    : vista === 'equipo'
+                      ? (esEmpresa ? 'Patrocinados' : 'Mis artistas')
+                      : VISTA_TITULOS[vista]}
             </p>
           </div>
         </div>
@@ -512,6 +515,11 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
                 <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
               </button>
             )}
+            <button type="button" onClick={() => setVista('recursos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <FileText size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Recursos PDF</span>
+              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
+            </button>
             {/* "Tienda en Supply" (2026-09-13, Jose: "debería abrir
                 primeramente el como se ve el perfil en realidad, y con su
                 botón hamburguesa para los cambios... literalmente este
@@ -629,7 +637,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
                 className="text-base sm:text-xl font-black uppercase leading-tight bg-transparent border-b-2 border-gray-300 focus:outline-none focus:border-gray-600 min-w-0 flex-1"
               />
             ) : (
-              <h1 className="text-base sm:text-xl font-black uppercase leading-tight truncate">{form.nombre || 'Nombre del estudio'}</h1>
+              <h1 className="text-base sm:text-xl font-black leading-tight truncate">{form.nombre || 'Nombre del estudio'}</h1>
             )}
           </div>
           <div className="relative flex-shrink-0">
@@ -867,6 +875,13 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
       </div>
       </div>
       )}
+
+      {/* Sección "Recursos PDF" — sube PDFs gratuitos que aparecen en Supply */}
+      <div className={vista === 'recursos' ? 'block' : 'hidden'}>
+        <div className="px-4 max-w-3xl mx-auto lg:mx-0">
+          <MisRecursosPdfSection token={token} cloud_name={cloud_name} upload_preset={upload_preset} />
+        </div>
+      </div>
 
       {/* "Tienda en Supply" — esta vista SOLO existe para el caso "aún no
           activa" (ver el Link vs. botón en el menú, arriba): en cuanto

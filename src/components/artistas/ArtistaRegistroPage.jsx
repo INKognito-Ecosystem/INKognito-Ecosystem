@@ -319,7 +319,7 @@ export default function ArtistaRegistroPage() {
                       </button>
                     </div>
 
-                    <p className="font-black uppercase text-sm mt-3 leading-tight">{form.nombre || 'Tu nombre'}</p>
+                    <p className="font-black text-sm mt-3 leading-tight">{form.nombre || 'Tu nombre'}</p>
                     <div className="flex items-center gap-3 mt-1 flex-wrap">
                       <span className="flex items-center gap-1 text-gray-500 text-[10px] uppercase tracking-wide">
                         <MapPin size={10} />

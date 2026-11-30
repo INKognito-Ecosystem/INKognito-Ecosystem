@@ -143,7 +143,7 @@ export default function PerfilCuentaHeader({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-black uppercase text-gray-900 truncate">{nombre || 'Mi cuenta'}</p>
+                  <p className="text-xs font-black text-gray-900 truncate">{nombre || 'Mi cuenta'}</p>
                   <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">{subtituloTipo}</p>
                 </div>
               </div>

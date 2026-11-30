@@ -9,6 +9,7 @@ import StoreProductCard from './StoreProductCard'
 import EstudioTiendaOwnerPanel from './EstudioTiendaOwnerPanel'
 import { fetchCatalogEstudio, toProdCard } from '../../hooks/useCatalog'
 import { urlGoogleMaps } from '../artistas/mapaUrl'
+import AvatarLightbox from '../artistas/AvatarLightbox'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
@@ -217,6 +218,7 @@ export default function EstudioTiendaPage() {
     return [...ordenadas, ...resto]
   }, [products])
   const [categoriaActiva, setCategoriaActiva] = useState('todos')
+  const [avatarOpen, setAvatarOpen] = useState(false)
   const productosFiltrados = categoriaActiva === 'todos' ? products : products.filter((p) => p.categoria === categoriaActiva)
 
   return (
@@ -233,19 +235,24 @@ export default function EstudioTiendaPage() {
           solo texto como el de INK. */}
       <div className="bg-gray-50 pt-20 md:pt-24 pb-9 px-4 md:px-6">
         <div className="max-w-3xl mx-auto flex items-start gap-3 sm:gap-6">
-          <div className="w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-white bg-white shadow-md overflow-hidden flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => estudio.logo_url && setAvatarOpen(true)}
+            aria-label={estudio.logo_url ? `Ver foto de perfil de ${nombreTienda}` : undefined}
+            className={`w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-white bg-white shadow-md overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+          >
             {estudio.logo_url ? (
               <img src={estudio.logo_url} alt={nombreTienda} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-300 text-2xl sm:text-4xl font-black">{nombreTienda?.[0]?.toUpperCase() || '?'}</div>
             )}
-          </div>
+          </button>
 
           <div className="relative max-w-md pb-4 min-w-0 flex-1">
             <div className="bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="uppercase tracking-[0.25em] text-gray-400 text-[10px] font-black mb-1">Catálogo de</p>
-                <h1 className="text-lg sm:text-2xl font-black uppercase leading-tight">{nombreTienda}</h1>
+                <h1 className="text-lg sm:text-2xl font-black leading-tight">{nombreTienda}</h1>
                 {/* Indicador de confianza (2026-08-29) — a propósito NO
                     reutiliza la insignia "Distribuidor Oficial" (esa es un
                     sello de patrocinio pago para el directorio de
@@ -400,6 +407,7 @@ export default function EstudioTiendaPage() {
           onEstudioUpdate={(nuevo) => setEstudio((e) => ({ ...e, ...nuevo }))}
         />
       )}
+      <AvatarLightbox src={avatarOpen ? estudio.logo_url : null} alt={nombreTienda} onClose={() => setAvatarOpen(false)} />
     </div>
   )
 }

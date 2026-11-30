@@ -213,7 +213,7 @@ function ArtistaCercanoCard({ a, distanciaTexto, onVerInfo, full = false, sesion
               ? <img src={cloudinaryFill(a.foto_url, 80, 80)} alt={a.nombre} className="w-full h-full object-cover" loading="lazy" />
               : <span className="text-gray-300 text-[10px] font-black">{a.nombre?.[0]?.toUpperCase() || '?'}</span>}
           </div>
-          <p className="font-black uppercase text-xs leading-tight truncate text-gray-900 min-w-0 flex-1">{a.nombre}</p>
+          <p className="font-black text-xs leading-tight truncate text-gray-900 min-w-0 flex-1">{a.nombre}</p>
           <BadgeCheck size={13} className="flex-shrink-0 text-gray-600" />
         </div>
         <p className="text-gray-500 text-[10px] uppercase tracking-wide mt-1.5 truncate">
@@ -293,7 +293,7 @@ function EstudioCercanoCard({ e, distanciaTexto, onVerInfo, full = false }) {
               ? <img src={cloudinaryFill(e.logo_url, 80, 80)} alt={e.nombre} className="w-full h-full object-cover" loading="lazy" />
               : <span className="text-gray-300 text-[10px] font-black">{e.nombre?.[0]?.toUpperCase() || '?'}</span>}
           </div>
-          <p className="font-black uppercase text-xs leading-tight truncate text-gray-900 min-w-0 flex-1">{e.nombre}</p>
+          <p className="font-black text-xs leading-tight truncate text-gray-900 min-w-0 flex-1">{e.nombre}</p>
         </div>
         <p className="text-gray-500 text-[10px] uppercase tracking-wide mt-1.5 truncate">
           {e.municipio}{e.departamento ? `, ${e.departamento}` : ''}
@@ -359,7 +359,7 @@ function ListingRow({ to, nombre, municipio, estilo, bio, foto, onVerInfo, kicke
             la marca, ahora también visible acá en el resultado de
             búsqueda, no solo al entrar. */}
         {kicker && <p className="text-gray-400 text-[9px] font-black uppercase tracking-widest leading-tight">{kicker}</p>}
-        <p className="font-black uppercase text-sm leading-tight truncate text-gray-900">{nombre}</p>
+        <p className="font-black text-sm leading-tight truncate text-gray-900">{nombre}</p>
         <div className="flex items-center gap-3 mt-0.5 flex-nowrap min-w-0">
           <span className="flex items-center gap-1 text-gray-500 text-[11px] uppercase tracking-wide leading-snug flex-shrink-0">
             <MapPin size={11} />
@@ -613,7 +613,7 @@ function ModalInfoArtista({ artista, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-xs font-black uppercase tracking-widest text-gray-900">{artista.nombre}</h4>
+          <h4 className="text-xs font-black tracking-wide text-gray-900">{artista.nombre}</h4>
           <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 text-lg leading-none px-1">✕</button>
         </div>
         {artista.bio && (

@@ -547,7 +547,7 @@ export default function InkNovedadesPage() {
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <p className="text-[13px] font-black uppercase text-gray-900 truncate flex items-center gap-1 group-hover:underline">
+                                <p className="text-[13px] font-black text-gray-900 truncate flex items-center gap-1 group-hover:underline">
                                   {post.autor_nombre}
                                   <BadgeCheck size={13} className="text-stone-700 flex-shrink-0" />
                                 </p>
@@ -627,7 +627,7 @@ export default function InkNovedadesPage() {
                                     </Link>
                                     <div className="flex-1 min-w-0 bg-gray-100 rounded-2xl px-3 py-2">
                                       <div className="flex items-center gap-1.5">
-                                        <Link to={c.autor_url || '/tattoo-artist-colombia'} className="text-[11px] font-black uppercase text-gray-900 hover:underline truncate">
+                                        <Link to={c.autor_url || '/tattoo-artist-colombia'} className="text-[11px] font-black text-gray-900 hover:underline truncate">
                                           {c.autor_nombre}
                                         </Link>
                                         <BadgeCheck size={11} className="text-stone-600 flex-shrink-0" />

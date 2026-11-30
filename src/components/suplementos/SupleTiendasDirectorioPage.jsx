@@ -112,7 +112,7 @@ export default function SupleTiendasDirectorioPage() {
                           : <span className="text-gray-400 text-sm font-black">{t.nombre_suple?.[0]?.toUpperCase() || '?'}</span>}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-black uppercase text-sm text-gray-900 truncate flex items-center gap-1.5">
+                        <p className="font-black text-sm text-gray-900 truncate flex items-center gap-1.5">
                           {t.nombre_suple}
                           <ShieldCheck size={12} className="text-green-600 flex-shrink-0" />
                         </p>

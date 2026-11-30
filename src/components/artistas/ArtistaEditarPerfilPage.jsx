@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useSearchParams, useNavigate } from 'react-router'
-import { Camera, LoaderCircle, Navigation, Check, Mail, Plus, Trash2, Wallet, ExternalLink, Pencil, X, CheckCircle2, MapPin, Palette, Clock, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Banknote, ChevronDown, Upload, UserCircle, SlidersHorizontal, Flame, MessageSquareText } from 'lucide-react'
+import { Camera, LoaderCircle, Navigation, Check, Mail, Plus, Trash2, Wallet, ExternalLink, Pencil, X, CheckCircle2, MapPin, Palette, Clock, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Banknote, ChevronDown, Upload, UserCircle, SlidersHorizontal, Flame, MessageSquareText, FileText } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import AvatarLightbox from './AvatarLightbox'
 import ComboboxBuscable from './ComboboxBuscable'
 import EditarPerfilTabs, { BotonMenuSecciones } from './EditarPerfilTabs'
+import MisRecursosPdfSection from './MisRecursosPdfSection'
 import { MESES_CALENDARIO, celdasDelMes, fechaISO } from './calendarioUtil'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 import { OPCIONES_DISPONIBILIDAD, DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
@@ -33,6 +34,7 @@ const TABS_ARTISTA = [
   { key: 'parametros', label: 'Parámetros de servicio', icon: SlidersHorizontal },
   { key: 'disenos', label: 'Mis diseños', icon: Palette },
   { key: 'agenda', label: 'Reservas y agenda', icon: CalendarCheck },
+  { key: 'recursos', label: 'Recursos PDF', icon: FileText },
 ]
 
 const SLOTS = [
@@ -1397,7 +1399,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                     className="text-base sm:text-xl md:text-2xl font-black uppercase leading-tight bg-transparent border-b-2 border-gray-300 focus:outline-none focus:border-gray-600 min-w-0 flex-1"
                   />
                 ) : (
-                  <h1 className="text-base sm:text-xl md:text-2xl font-black uppercase leading-tight truncate">{form.nombre || 'Tu nombre'}</h1>
+                  <h1 className="text-base sm:text-xl md:text-2xl font-black leading-tight truncate">{form.nombre || 'Tu nombre'}</h1>
                 )}
                 <div className="relative flex-shrink-0">
                   <button
@@ -2004,6 +2006,13 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         </div>
       </div>
       </div>
+      </div>
+
+      {/* Pestaña Recursos PDF gratuitos para Supply */}
+      <div className={activeTab === 'recursos' ? 'block' : 'hidden'}>
+        <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
+          <MisRecursosPdfSection token={token} cloud_name={cloud_name} upload_preset={upload_preset} />
+        </div>
       </div>
 
       </EditarPerfilTabs>

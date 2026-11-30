@@ -8,6 +8,7 @@ import GymMobileNav from './GymMobileNav'
 import GymMaquinaCard from './GymMaquinaCard'
 import { fetchCatalogPage } from '../../hooks/useCatalog'
 import { urlGoogleMaps } from '../artistas/mapaUrl'
+import AvatarLightbox from '../artistas/AvatarLightbox'
 import logoGym from '../../assets/milogo/gym.webp'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -77,6 +78,7 @@ export function meta({ data }) {
 export default function EstudioGymPage() {
   const { estudio, maquinas } = useLoaderData()
   const [shareMsg, setShareMsg] = useState(null)
+  const [avatarOpen, setAvatarOpen] = useState(false)
 
   if (!estudio) {
     return (
@@ -112,13 +114,18 @@ export default function EstudioGymPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               {/* Identidad y bio */}
               <div className="lg:col-span-8 flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-zinc-100 bg-white shadow-sm overflow-hidden flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setAvatarOpen(true)}
+                  aria-label={`Ver foto de perfil de ${estudio.nombre}`}
+                  className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-zinc-100 bg-white shadow-sm overflow-hidden flex-shrink-0 cursor-pointer active:scale-95 transition-transform"
+                >
                   <img
                     src={estudio.logo_url || logoGym}
                     alt={estudio.nombre}
                     className={`w-full h-full ${estudio.logo_url ? 'object-cover' : 'object-contain scale-[1.6]'}`}
                   />
-                </div>
+                </button>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -130,7 +137,7 @@ export default function EstudioGymPage() {
                     </span>
                   </div>
 
-                  <h1 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight leading-tight text-zinc-900">
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight text-zinc-900">
                     {estudio.nombre}
                   </h1>
 
@@ -266,6 +273,7 @@ export default function EstudioGymPage() {
       <FooterGym />
       <div className="h-16 md:hidden bg-white" />
       <GymMobileNav active={null} />
+      <AvatarLightbox src={avatarOpen ? (estudio.logo_url || logoGym) : null} alt={estudio.nombre} onClose={() => setAvatarOpen(false)} />
     </div>
   )
 }

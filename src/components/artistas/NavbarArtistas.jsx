@@ -262,7 +262,7 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
               <button
                 key={key}
                 onClick={() => onCategoriaChange(key)}
-                className={`flex-shrink-0 flex items-center gap-1.5 pb-1.5 border-b-2 text-[12px] font-bold uppercase tracking-wide transition-colors ${
+                className={`flex-shrink-0 flex items-center gap-1.5 pb-1.5 border-b-2 text-[12.5px] font-semibold transition-colors ${
                   categoria === key ? 'border-stone-800 text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-700'
                 }`}
               >
@@ -275,7 +275,7 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
                 <button
                   onClick={onUbicacion}
                   disabled={ubicando}
-                  className={`flex items-center gap-1.5 pb-1.5 border-b-2 text-[12px] font-bold uppercase tracking-wide transition-colors disabled:opacity-60 ${
+                  className={`flex items-center gap-1.5 pb-1.5 border-b-2 text-[12.5px] font-semibold transition-colors disabled:opacity-60 ${
                     cercaDeTiActivo ? 'border-stone-800 text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-700'
                   }`}
                 >
@@ -312,7 +312,7 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
                 esta página, no cambia ningún estado local. */}
             <Link
               to="/supply"
-              className="flex-shrink-0 flex items-center gap-1.5 pb-1.5 border-b-2 border-transparent text-[12px] font-bold uppercase tracking-wide text-stone-500 hover:text-stone-700 transition-colors"
+              className="flex-shrink-0 flex items-center gap-1.5 pb-1.5 border-b-2 border-transparent text-[12.5px] font-semibold text-stone-500 hover:text-stone-700 transition-colors"
             >
               <Store size={13} />
               Supply

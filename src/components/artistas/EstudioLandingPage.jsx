@@ -172,7 +172,7 @@ export default function EstudioLandingPage() {
                     <span title="Marca Profesional" className="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-gray-600">
                       <Award size={11} className="text-white" />
                     </span>
-                    <h1 className="text-base sm:text-xl font-black uppercase leading-tight truncate min-w-0">{estudio.nombre}</h1>
+                    <h1 className="text-base sm:text-xl font-black leading-tight truncate min-w-0">{estudio.nombre}</h1>
                   </div>
                   <CatalogoCTA estudio={estudio} />
                 </div>
@@ -252,7 +252,7 @@ export default function EstudioLandingPage() {
                     <span title="Tattoo Studio" className="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-gray-600">
                       <Building2 size={11} className="text-white" />
                     </span>
-                    <h1 className="text-base sm:text-xl font-black uppercase leading-tight truncate min-w-0">{estudio.nombre}</h1>
+                    <h1 className="text-base sm:text-xl font-black leading-tight truncate min-w-0">{estudio.nombre}</h1>
                   </div>
                   {/* Enlace real a Google Maps (2026-08-07, Jose) — v2:
                       "como botón no es claro... debería ser sensible" — el

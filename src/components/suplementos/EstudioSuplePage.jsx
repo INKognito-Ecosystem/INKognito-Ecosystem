@@ -9,6 +9,7 @@ import { SuplCard } from './SuplCard'
 import EstudioSupleOwnerPanel from './EstudioSupleOwnerPanel'
 import { fetchCatalogEstudio } from '../../hooks/useCatalog'
 import { urlGoogleMaps } from '../artistas/mapaUrl'
+import AvatarLightbox from '../artistas/AvatarLightbox'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -175,6 +176,7 @@ export default function EstudioSuplePage() {
     return [...ordenadas, ...resto]
   }, [products])
   const [categoriaActiva, setCategoriaActiva] = useState('todos')
+  const [avatarOpen, setAvatarOpen] = useState(false)
   const productosFiltrados = categoriaActiva === 'todos' ? products : products.filter((p) => p.categoria === categoriaActiva)
 
   return (
@@ -183,19 +185,24 @@ export default function EstudioSuplePage() {
 
       <div className="bg-zinc-50 pt-20 md:pt-24 pb-9 px-4 md:px-6">
         <div className="max-w-3xl mx-auto flex items-start gap-3 sm:gap-6">
-          <div className="w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-white bg-white shadow-md overflow-hidden flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => estudio.logo_url && setAvatarOpen(true)}
+            aria-label={estudio.logo_url ? `Ver foto de perfil de ${nombreSuple}` : undefined}
+            className={`w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-white bg-white shadow-md overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+          >
             {estudio.logo_url ? (
               <img src={estudio.logo_url} alt={nombreSuple} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-zinc-300 text-2xl sm:text-4xl font-black">{nombreSuple?.[0]?.toUpperCase() || '?'}</div>
             )}
-          </div>
+          </button>
 
           <div className="relative max-w-md pb-4 min-w-0 flex-1">
             <div className="bg-white border border-zinc-200 rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="uppercase tracking-[0.25em] text-zinc-400 text-[10px] font-black mb-1">Catálogo de</p>
-                <h1 className="text-lg sm:text-2xl font-black uppercase leading-tight">{nombreSuple}</h1>
+                <h1 className="text-lg sm:text-2xl font-black leading-tight">{nombreSuple}</h1>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-white text-[10px] font-black uppercase tracking-widest bg-green-600 mt-2">
                   <CheckCircle2 size={12} /> Vendedor verificado
                 </span>
@@ -324,6 +331,7 @@ export default function EstudioSuplePage() {
           onEstudioUpdate={(nuevo) => setEstudio((e) => ({ ...e, ...nuevo }))}
         />
       )}
+      <AvatarLightbox src={avatarOpen ? estudio.logo_url : null} alt={nombreSuple} onClose={() => setAvatarOpen(false)} />
     </div>
   )
 }

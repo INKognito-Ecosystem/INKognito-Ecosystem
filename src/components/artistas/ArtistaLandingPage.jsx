@@ -653,7 +653,7 @@ export default function ArtistaLandingPage() {
 
             <div className="min-w-0 pt-2 pl-[108px] sm:pl-[144px] md:pl-[176px] flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h1 className="text-base sm:text-xl md:text-2xl font-black uppercase leading-tight truncate">{artista.nombre}</h1>
+                <h1 className="text-base sm:text-xl md:text-2xl font-black leading-tight truncate">{artista.nombre}</h1>
                 {/* Barra de insignias (2026-09-13, Jose: "agrupar la
                     ubicación, el estilo principal y la categoría de precio
                     en una sola barra de insignias debajo del nombre") —
@@ -1469,7 +1469,7 @@ export default function ArtistaLandingPage() {
           onClick={() => !enviandoReserva && setReservando(false)}
         >
           <div className="bg-white rounded-2xl w-full max-w-sm max-h-full overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
-            <p className="font-black uppercase text-base leading-tight mb-1.5">Reservar con {artista.nombre}</p>
+            <p className="font-black text-base leading-tight mb-1.5">Reservar con {artista.nombre}</p>
 
             {/* Paso 1 — calendario de mes (fase 1 de agenda, 2026-08-19).
                 Solo existe si el artista configuró horario; si no, el

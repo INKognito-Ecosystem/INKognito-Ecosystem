@@ -226,7 +226,7 @@ export default function InkActividadPerfilPage() {
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
               Publicaciones en Comunidad INK
             </p>
-            <h1 className="text-sm sm:text-base font-black uppercase text-gray-900 leading-snug break-words flex items-center gap-1.5 mt-0.5">
+            <h1 className="text-sm sm:text-base font-black text-gray-900 leading-snug break-words flex items-center gap-1.5 mt-0.5">
               <span>{nombreVisible}</span>
               <BadgeCheck size={14} className="text-stone-700 flex-shrink-0" />
             </h1>
@@ -269,7 +269,7 @@ export default function InkActividadPerfilPage() {
             <div className="w-11 h-11 rounded-full bg-white border border-gray-200 flex items-center justify-center mx-auto mb-3 text-gray-400">
               <MessageSquareText size={18} />
             </div>
-            <p className="font-black uppercase text-sm text-gray-900">
+            <p className="font-black text-sm text-gray-900">
               {esMiPerfil ? 'Aún no has publicado en Comunidad INK' : `${nombreVisible} aún no tiene publicaciones`}
             </p>
             <p className="text-xs text-gray-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
@@ -316,7 +316,7 @@ export default function InkActividadPerfilPage() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-[13px] font-black uppercase text-gray-900 truncate flex items-center gap-1 group-hover:underline">
+                            <p className="text-[13px] font-black text-gray-900 truncate flex items-center gap-1 group-hover:underline">
                               {post.autor_nombre}
                               <BadgeCheck size={13} className="text-stone-700 flex-shrink-0" />
                             </p>
@@ -392,7 +392,7 @@ export default function InkActividadPerfilPage() {
                                 </Link>
                                 <div className="flex-1 min-w-0 bg-gray-100 rounded-2xl px-3 py-2">
                                   <div className="flex items-center gap-1.5">
-                                    <Link to={c.autor_url || '/tattoo-artist-colombia'} className="text-[11px] font-black uppercase text-gray-900 hover:underline truncate">
+                                    <Link to={c.autor_url || '/tattoo-artist-colombia'} className="text-[11px] font-black text-gray-900 hover:underline truncate">
                                       {c.autor_nombre}
                                     </Link>
                                     <BadgeCheck size={11} className="text-stone-600 flex-shrink-0" />

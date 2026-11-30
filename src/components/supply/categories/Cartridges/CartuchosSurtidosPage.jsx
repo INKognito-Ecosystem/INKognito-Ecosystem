@@ -122,7 +122,7 @@ export default function CartuchosSurtidosPage() {
                   <div className="w-12 h-12 rounded-full bg-zinc-200 flex-shrink-0" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-black uppercase text-sm text-zinc-900 truncate">{p.nombre_supply}</p>
+                  <p className="font-black text-sm text-zinc-900 truncate">{p.nombre_supply}</p>
                   {p.municipio && (
                     <p className="text-zinc-500 text-xs flex items-center gap-1 truncate mt-0.5">
                       <MapPin size={10} className="flex-shrink-0" />

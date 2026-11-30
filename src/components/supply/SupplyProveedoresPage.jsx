@@ -116,7 +116,7 @@ export default function SupplyProveedoresPage() {
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-black uppercase text-sm text-zinc-900 truncate">
+                    <p className="font-black text-sm text-zinc-900 truncate">
                       {p.nombre_supply}
                     </p>
                     {p.municipio && (
@@ -162,7 +162,7 @@ export default function SupplyProveedoresPage() {
                           Verificado
                         </span>
                       </div>
-                      <h3 className="font-black uppercase text-sm text-zinc-900 group-hover:text-blue-600 transition-colors truncate mt-1">
+                      <h3 className="font-black text-sm text-zinc-900 group-hover:text-blue-600 transition-colors truncate mt-1">
                         {p.nombre_supply}
                       </h3>
                       {p.municipio && (

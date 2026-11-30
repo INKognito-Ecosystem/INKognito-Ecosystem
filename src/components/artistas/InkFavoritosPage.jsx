@@ -134,7 +134,7 @@ export default function InkFavoritosPage() {
                           )}
                         </div>
                         <div className="p-2.5">
-                          <p className="font-black uppercase text-xs text-gray-900 truncate">{a.nombre}</p>
+                          <p className="font-black text-xs text-gray-900 truncate">{a.nombre}</p>
                           {a.municipio && (
                             <p className="text-[10px] text-gray-500 uppercase tracking-wide truncate mt-0.5 flex items-center gap-1">
                               <MapPin size={10} className="flex-shrink-0" />
@@ -178,7 +178,7 @@ export default function InkFavoritosPage() {
                           )}
                         </div>
                         <div className="p-2.5">
-                          <p className="font-black uppercase text-xs text-gray-900 truncate">{e.nombre}</p>
+                          <p className="font-black text-xs text-gray-900 truncate">{e.nombre}</p>
                           {e.municipio && (
                             <p className="text-[10px] text-gray-500 uppercase tracking-wide truncate mt-0.5 flex items-center gap-1">
                               <MapPin size={10} className="flex-shrink-0" />
@@ -259,7 +259,7 @@ export default function InkFavoritosPage() {
                   {favoritos.stands.map((s) => (
                     <div key={`fav-std-${s.id}`} className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-white">
                       <div className="flex-1 min-w-0">
-                        <p className="font-black uppercase text-xs text-gray-900 truncate">{s.nombre}</p>
+                        <p className="font-black text-xs text-gray-900 truncate">{s.nombre}</p>
                         {s.municipio && <p className="text-[11px] text-gray-500 truncate">{s.municipio}</p>}
                       </div>
                       <button
