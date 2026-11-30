@@ -4,6 +4,7 @@ import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import { MapPin, Palette, Search, X, ChevronLeft, ChevronRight, ShoppingBag, Image as ImageIcon, LoaderCircle, Building2, Award, ClipboardList, Share2, MessageSquareText } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
+import AvatarLightbox from './AvatarLightbox'
 import { municipioDesdeNombreIP } from '../../data/colombiaGeo'
 import { idDesdeParam, artistaUrl } from './artistaSlug'
 import { DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
@@ -113,6 +114,7 @@ export function meta({ data }) {
 export default function ArtistaLandingPage() {
   const { artista, ciudadDetectada } = useLoaderData()
   const [lightbox, setLightbox] = useState(null)
+  const [avatarOpen, setAvatarOpen] = useState(false)
   const touchStartX = useRef(null)
   // Compartir (2026-09-22, Jose: "un botón de compartir en la esquina
   // superior derecha de la portada... le permitirá a cada artista
@@ -614,7 +616,12 @@ export default function ArtistaLandingPage() {
               se lo tapaba. El min-h es la porción del avatar que cuelga
               por debajo del punto de anclaje (2/3 de su alto). */}
           <div className="relative min-h-16 sm:min-h-[85px] md:min-h-[107px]">
-            <div className="absolute left-0 top-0 -translate-y-1/3 w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden">
+            <button
+              type="button"
+              onClick={() => artista.foto_url && setAvatarOpen(true)}
+              aria-label={artista.foto_url ? `Ver foto de ${artista.nombre}` : undefined}
+              className={`absolute left-0 top-0 -translate-y-1/3 w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden ${artista.foto_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+            >
               {artista.foto_url ? (
                 <img src={cloudinaryFill(artista.foto_url, 320, 320)} alt={artista.nombre} className="w-full h-full object-cover" loading="eager" />
               ) : (
@@ -622,7 +629,7 @@ export default function ArtistaLandingPage() {
                   {artista.nombre?.[0]?.toUpperCase() || '?'}
                 </div>
               )}
-            </div>
+            </button>
 
             <div className="min-w-0 pt-2 pl-[108px] sm:pl-[144px] md:pl-[176px] flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -1152,7 +1159,7 @@ export default function ArtistaLandingPage() {
 
         <div className="max-w-3xl mx-auto px-4 mt-5">
           <Link
-            to={`/tattoo-artist-colombia/novedades?autor=artista&autor_id=${artista.id}&nombre=${encodeURIComponent(artista.nombre || '')}`}
+            to={`/tattoo-artist-colombia/actividad/artista/${artista.id}?nombre=${encodeURIComponent(artista.nombre || '')}`}
             className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100/80 px-4 py-3.5 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -1190,6 +1197,9 @@ export default function ArtistaLandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* LIGHTBOX CIRCULAR DE AVATAR (estilo Instagram) */}
+      <AvatarLightbox src={avatarOpen ? artista.foto_url : null} alt={artista.nombre} onClose={() => setAvatarOpen(false)} />
 
       {/* LIGHTBOX — abre al tocar "Ver" en cualquier trabajo, navegable con
           flechas (desktop) o swipe (móvil) entre las 3 fotos. */}

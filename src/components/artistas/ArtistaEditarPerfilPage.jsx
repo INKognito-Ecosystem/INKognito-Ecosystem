@@ -3,9 +3,10 @@ import { Link, useLoaderData, useSearchParams, useNavigate } from 'react-router'
 import { Camera, LoaderCircle, Navigation, Check, Mail, Plus, Trash2, Wallet, ExternalLink, Pencil, X, CheckCircle2, MapPin, Palette, Clock, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Banknote, ChevronDown, Upload, UserCircle, SlidersHorizontal, Flame, MessageSquareText } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
+import AvatarLightbox from './AvatarLightbox'
 import ComboboxBuscable from './ComboboxBuscable'
 import EditarPerfilTabs, { BotonMenuSecciones } from './EditarPerfilTabs'
-import { MESES_CALENDARIO, celdasDelMes } from './calendarioUtil'
+import { MESES_CALENDARIO, celdasDelMes, fechaISO } from './calendarioUtil'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 import { OPCIONES_DISPONIBILIDAD, DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
 
@@ -948,31 +949,40 @@ function CalendarioBloqueosSection({ token }) {
         {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d, i) => <span key={i}>{d}</span>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
-        {celdasDelMes(mesVisible.year, mesVisible.month).map((c, i) => {
-          if (!c) return <span key={i} />
-          const info = dias[c.iso]
-          const estado = info?.estado
-          const clickeable = estado === 'disponible' || estado === 'bloqueado' || estado === 'reservado'
-          const estilos = {
-            disponible: 'bg-white border border-gray-300 text-gray-700 hover:border-gray-500',
-            bloqueado: 'bg-red-50 border border-red-200 text-red-600',
-            reservado: 'bg-green-600 text-white',
-            cerrado: 'bg-transparent text-gray-300',
-          }
-          return (
-            <button
-              key={i}
-              type="button"
-              disabled={!clickeable}
-              onClick={() => clickDia(c.iso)}
-              className={`aspect-square rounded-lg text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition-colors ${estilos[estado] || 'text-gray-300'}`}
-            >
-              {c.dia}
-              {estado === 'bloqueado' && <X size={9} />}
-              {estado === 'reservado' && <Check size={9} />}
-            </button>
-          )
-        })}
+        {(() => {
+          const hoyISO = fechaISO(new Date())
+          return celdasDelMes(mesVisible.year, mesVisible.month).map((c, i) => {
+            if (!c) return <span key={i} />
+            const info = dias[c.iso]
+            const estado = info?.estado
+            const esPasado = c.iso < hoyISO
+            const clickeable = esPasado
+              ? estado === 'reservado'
+              : (estado === 'disponible' || estado === 'bloqueado' || estado === 'reservado')
+            const estilos = {
+              disponible: 'bg-white border border-gray-300 text-gray-700 hover:border-gray-500',
+              bloqueado: 'bg-red-50 border border-red-200 text-red-600',
+              reservado: 'bg-green-600 text-white',
+              cerrado: 'bg-transparent text-gray-300',
+            }
+            const clasePasado = estado === 'reservado'
+              ? 'bg-green-600/35 text-white/90 hover:bg-green-600/45'
+              : 'bg-gray-50 text-gray-300 opacity-50 cursor-not-allowed'
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={!clickeable}
+                onClick={() => clickeable && clickDia(c.iso)}
+                className={`aspect-square rounded-lg text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition-colors ${esPasado ? clasePasado : (estilos[estado] || 'text-gray-300')}`}
+              >
+                {c.dia}
+                {!esPasado && estado === 'bloqueado' && <X size={9} />}
+                {estado === 'reservado' && <Check size={9} />}
+              </button>
+            )
+          })
+        })()}
       </div>
       {cargando && <p className="text-center text-gray-400 text-[11px] mt-3">Cargando...</p>}
       {error && <p className="text-red-600 text-xs mt-3">{error}</p>}
@@ -1172,6 +1182,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
   // en el formulario de abajo — son datos que necesitan más cuidado
   // (selects, validaciones), no reemplazo de texto suelto.
   const [editandoHero, setEditandoHero] = useState(false)
+  const [avatarOpen, setAvatarOpen] = useState(false)
   // Tooltip de onboarding sobre el botón "Editar" (2026-08-19, Jose: "esta
   // demás [el texto de arriba] ahora que hay un botón, mejor educamos a
   // las personas con las cards que ya implementamos") — mismo patrón
@@ -1289,7 +1300,19 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         />
       ))}
 
-      <EditarPerfilTabs tabs={TABS_ARTISTA} activeTab={activeTab} onChange={cambiarTab}>
+      <EditarPerfilTabs
+        tabs={TABS_ARTISTA}
+        activeTab={activeTab}
+        onChange={cambiarTab}
+        cuentaHeader={{
+          tipo: 'artista',
+          nombre: form.nombre || artista.nombre || '',
+          foto: form.foto_url || null,
+          perfilPublicoPath: `/artista/${artista.id}`,
+          mpConectado: !!artista.mp_conectado,
+          gpsActivo: !!form.lat,
+        }}
+      >
 
       {/* EDICIÓN IN SITU (2026-08-06, Jose: "esta previsualización...
           debería aparecer de primero en el hero, y no debería estar
@@ -1340,7 +1363,12 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       <div className="px-4">
         <div className="relative min-h-16 sm:min-h-[85px] md:min-h-[107px]">
           <div className="absolute left-0 top-0 -translate-y-1/3">
-            <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden">
+            <button
+              type="button"
+              onClick={() => form.foto_url && setAvatarOpen(true)}
+              aria-label={form.foto_url ? `Ver foto de ${form.nombre}` : undefined}
+              className={`w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden ${form.foto_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+            >
               {form.foto_url ? (
                 <img src={form.foto_url} alt={form.nombre} className="w-full h-full object-cover" />
               ) : (
@@ -1348,7 +1376,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                   {form.nombre?.[0]?.toUpperCase() || '?'}
                 </div>
               )}
-            </div>
+            </button>
             <button
               type="button"
               onClick={() => elegirFoto('foto_url')}
@@ -1720,7 +1748,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           </Link>
 
           <Link
-            to={`/tattoo-artist-colombia/novedades?autor=artista&autor_id=${artista.id}&nombre=${encodeURIComponent(form.nombre || artista.nombre || '')}`}
+            to={`/tattoo-artist-colombia/actividad/artista/${artista.id}?nombre=${encodeURIComponent(form.nombre || artista.nombre || '')}`}
             className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 px-4 py-3.5 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -1979,6 +2007,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       </div>
 
       </EditarPerfilTabs>
+      <AvatarLightbox src={avatarOpen ? form.foto_url : null} alt={form.nombre} onClose={() => setAvatarOpen(false)} />
     </div>
   )
 }

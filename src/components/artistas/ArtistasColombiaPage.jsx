@@ -736,44 +736,89 @@ export default function ArtistasColombiaPage() {
     } catch {}
   }
 
-  // Restaura la última ubicación guardada Y, si el navegador ya tiene permiso
-  // de geolocalización concedido, refresca silenciosamente las coordenadas GPS
-  // reales en segundo plano (clave cuando el usuario se desplaza de ciudad,
-  // ej. de Chigorodó a Quimbaya).
+  // Restaura la última ubicación guardada (solo si es reciente, <6 horas) Y
+  // refresca automáticamente el GPS en segundo plano al abrir la página o al
+  // volver a la pestaña tras >5 min (clave cuando el usuario viaja de ciudad,
+  // ej. de Quimbaya a Chigorodó). Usa lectura rápida por red/antenas primero
+  // (`enableHighAccuracy: false, maximumAge: 0`) con fallback a alta precisión
+  // para no fallar por timeout en interiores.
   useEffect(() => {
     let cancelado = false
+    const MAX_AGE_CACHE_MS = 6 * 60 * 60 * 1000 // 6 horas
+    const STALE_REFRESH_MS = 5 * 60 * 1000 // 5 minutos
+    let habiaGuardado = false
+    let ultimoTs = 0
+
     try {
       const guardado = JSON.parse(localStorage.getItem(CERCA_COORDS_KEY) || 'null')
       if (guardado && Number.isFinite(guardado.lat) && Number.isFinite(guardado.lng)) {
-        setMisCoords({ lat: guardado.lat, lng: guardado.lng })
-        setCercaDeTiActivo(true)
-        if (guardado.ciudad?.municipio) {
-          setCiudadActiva(guardado.ciudad)
-        } else {
-          resolverCiudadDesdeCoords(guardado.lat, guardado.lng).then((c) => {
-            if (!cancelado && c) setCiudadActiva(c)
-          })
+        habiaGuardado = true
+        ultimoTs = Number(guardado.ts || 0)
+        const esReciente = ultimoTs > 0 && (Date.now() - ultimoTs) < MAX_AGE_CACHE_MS
+        if (esReciente) {
+          setMisCoords({ lat: guardado.lat, lng: guardado.lng })
+          setCercaDeTiActivo(true)
+          if (guardado.ciudad?.municipio) {
+            setCiudadActiva(guardado.ciudad)
+          } else {
+            resolverCiudadDesdeCoords(guardado.lat, guardado.lng).then((c) => {
+              if (!cancelado && c) setCiudadActiva(c)
+            })
+          }
         }
       }
     } catch {}
 
-    if (typeof navigator !== 'undefined' && navigator.geolocation && navigator.permissions?.query) {
-      navigator.permissions.query({ name: 'geolocation' }).then((perm) => {
-        if (cancelado || perm.state !== 'granted') return
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            if (cancelado) return
-            aplicarCoordsGPS(
-              { lat: pos.coords.latitude, lng: pos.coords.longitude },
-              { activarCerca: true }
-            )
-          },
-          () => {},
-          { enableHighAccuracy: true, maximumAge: 60000, timeout: 10000 }
+    const pedirGpsFresco = () => {
+      if (cancelado || typeof navigator === 'undefined' || !navigator.geolocation) return
+      const onPos = (pos) => {
+        if (cancelado) return
+        ultimoTs = Date.now()
+        aplicarCoordsGPS(
+          { lat: pos.coords.latitude, lng: pos.coords.longitude },
+          { activarCerca: true }
         )
-      }).catch(() => {})
+      }
+      navigator.geolocation.getCurrentPosition(
+        onPos,
+        () => {
+          if (cancelado) return
+          navigator.geolocation.getCurrentPosition(
+            onPos,
+            () => {},
+            { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+          )
+        },
+        { enableHighAccuracy: false, maximumAge: 0, timeout: 8000 }
+      )
     }
-    return () => { cancelado = true }
+
+    const refrescarSiTienePermiso = () => {
+      if (cancelado || typeof navigator === 'undefined' || !navigator.geolocation) return
+      if (navigator.permissions?.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then((perm) => {
+          if (cancelado) return
+          if (perm.state === 'granted') pedirGpsFresco()
+        }).catch(() => {
+          if (habiaGuardado) pedirGpsFresco()
+        })
+      } else if (habiaGuardado) {
+        pedirGpsFresco()
+      }
+    }
+
+    refrescarSiTienePermiso()
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && (Date.now() - ultimoTs) > STALE_REFRESH_MS) {
+        refrescarSiTienePermiso()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      cancelado = true
+      document.removeEventListener('visibilitychange', onVisible)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

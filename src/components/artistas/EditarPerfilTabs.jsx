@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu } from 'lucide-react'
+import PerfilCuentaHeader from './PerfilCuentaHeader'
 
 // Navegación por pestañas para "Editar mi perfil" (artista, 2026-08-19,
 // Jose: "deberían tener una especie de botón hamburguesa... tal como
@@ -51,7 +52,7 @@ export function BotonMenuSecciones({ className = 'bg-black/50 text-white backdro
   )
 }
 
-export default function EditarPerfilTabs({ tabs, activeTab, onChange, children }) {
+export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHeader = null, children }) {
   const [menuAbierto, setMenuAbierto] = useState(false)
 
   const elegir = (key) => {
@@ -62,16 +63,21 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, children }
   return (
     <MenuSeccionesCtx.Provider value={() => setMenuAbierto(true)}>
     <div className="lg:flex lg:gap-6 lg:items-start lg:px-4 -mt-4">
-      {/* Overlay móvil a pantalla completa — mismo espíritu que
-          body.mobile-tabs-open del panel */}
+      {/* Overlay móvil a pantalla completa — solo aparece al presionar el
+          botón ☰ de la portada. Cabecera: ← · Configuración del perfil · Avatar ▾ */}
       {menuAbierto && (
         <div className="lg:hidden fixed inset-0 z-50 bg-white flex flex-col">
-          <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
-            <p className="text-xs font-black uppercase tracking-widest">Secciones</p>
-            <button type="button" onClick={() => setMenuAbierto(false)} aria-label="Cerrar menú" className="text-gray-500">
-              <X size={20} />
-            </button>
-          </div>
+          <PerfilCuentaHeader
+            onBack={() => setMenuAbierto(false)}
+            tipo={cuentaHeader?.tipo || 'artista'}
+            nombre={cuentaHeader?.nombre || ''}
+            foto={cuentaHeader?.foto || null}
+            perfilPublicoPath={cuentaHeader?.perfilPublicoPath || '/tattoo-artist-colombia'}
+            perfilPublicoUrl={cuentaHeader?.perfilPublicoUrl || ''}
+            mpConectado={!!cuentaHeader?.mpConectado}
+            gpsActivo={!!cuentaHeader?.gpsActivo}
+            onAfterNavigate={() => setMenuAbierto(false)}
+          />
           <nav className="flex-1 overflow-y-auto py-2 pb-[76px]">
             {tabs.map(({ key, label, icon: Icon }) => (
               <button

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useLoaderData, redirect } from 'react-router'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
-import { MapPin, Users, Building2, ShoppingBag, Award, Share2 } from 'lucide-react'
+import { MapPin, Users, Building2, ShoppingBag, Award, Share2, MessageSquareText, ChevronRight } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
+import AvatarLightbox from './AvatarLightbox'
 import { idDesdeParam } from './artistaSlug'
 import { urlGoogleMaps } from './mapaUrl'
 import { cloudinaryFill } from '../../lib/cloudinary'
@@ -93,6 +94,7 @@ export default function EstudioLandingPage() {
   // el link con un toast si no. Antes del `if (!estudio)`: los hooks no
   // pueden ser condicionales.
   const [shareMsg, setShareMsg] = useState(null)
+  const [avatarOpen, setAvatarOpen] = useState(false)
   const handleShare = async () => {
     if (!estudio) return
     const url = `${window.location.origin}/tattoo-artist-colombia/estudio/${estudio.id}`
@@ -140,13 +142,18 @@ export default function EstudioLandingPage() {
           // ArtistaLandingPage.jsx.
           <div className="max-w-3xl mx-auto px-4 pt-6 md:pt-8">
             <div className="flex items-start gap-3 sm:gap-6">
-              <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full border-4 border-gray-100 bg-gray-100 shadow-md overflow-hidden flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => estudio.logo_url && setAvatarOpen(true)}
+                aria-label={estudio.logo_url ? `Ver foto de ${estudio.nombre}` : undefined}
+                className={`w-16 h-16 sm:w-24 sm:h-24 rounded-full border-4 border-gray-100 bg-gray-100 shadow-md overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+              >
                 {estudio.logo_url ? (
                   <img src={cloudinaryFill(estudio.logo_url, 200, 200)} alt={estudio.nombre} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-gray-300 text-2xl sm:text-4xl font-black">{estudio.nombre?.[0]?.toUpperCase() || '?'}</div>
                 )}
-              </div>
+              </button>
               <div className="relative max-w-md pb-4 min-w-0">
                 <div className="bg-gray-100 border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5">
                   <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest leading-tight mb-1">Marca Profesional</p>
@@ -216,13 +223,18 @@ export default function EstudioLandingPage() {
             <div className="max-w-3xl mx-auto px-4">
               <div className="relative min-h-16 sm:min-h-[85px]">
                 <div className="absolute left-0 top-0 -translate-y-1/3">
-                  <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => estudio.logo_url && setAvatarOpen(true)}
+                    aria-label={estudio.logo_url ? `Ver foto de ${estudio.nombre}` : undefined}
+                    className={`w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+                  >
                     {estudio.logo_url ? (
                       <img src={cloudinaryFill(estudio.logo_url, 260, 260)} alt={estudio.nombre} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-black">{estudio.nombre?.[0]?.toUpperCase() || '?'}</div>
                     )}
-                  </div>
+                  </button>
                 </div>
                 <div className="pt-3 pl-[108px] sm:pl-[144px] min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -296,6 +308,22 @@ export default function EstudioLandingPage() {
           )}
 
           <div className="mt-8">
+            <Link
+              to={`/tattoo-artist-colombia/actividad/estudio/${estudio.id}?nombre=${encodeURIComponent(estudio.nombre || '')}`}
+              className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100/80 px-4 py-3.5 transition-colors mb-7"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-white border border-gray-200 text-stone-700 flex items-center justify-center flex-shrink-0">
+                  <MessageSquareText size={16} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-black uppercase text-gray-900 leading-tight">Publicaciones en Comunidad INK</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5 truncate">Ver novedades y actividad de {estudio.nombre}</p>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />
+            </Link>
+
             {/* fase 6.1 (2026-08-07, Jose) — para una empresa (no un
                 estudio real), este mismo vínculo/grid se reencuadra como
                 patrocinio: una marca puede patrocinar a un tatuador real
@@ -349,6 +377,7 @@ export default function EstudioLandingPage() {
           </div>
         </div>
       </footer>
+      <AvatarLightbox src={avatarOpen ? estudio.logo_url : null} alt={estudio.nombre} onClose={() => setAvatarOpen(false)} />
     </div>
   )
 }

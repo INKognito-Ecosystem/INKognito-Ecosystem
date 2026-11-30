@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, redirect, useLoaderData, useNavigate, useSearchParams } from 'react-router'
-import { Camera, LoaderCircle, Mail, Menu, Pencil, MapPin, Users, UserPlus, X, Navigation, Check, ShoppingBag, ExternalLink, ChevronLeft, ChevronRight, Copy } from 'lucide-react'
+import { Camera, LoaderCircle, Mail, Menu, Pencil, MapPin, Users, UserPlus, X, Navigation, Check, ShoppingBag, ExternalLink, ChevronLeft, ChevronRight, Copy, Flame, MessageSquareText, Globe } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
+import AvatarLightbox from './AvatarLightbox'
+import PerfilCuentaHeader from './PerfilCuentaHeader'
 import ComboboxBuscable from './ComboboxBuscable'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 
@@ -284,6 +286,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
   // (como ya hace ArtistaEditarPerfilPage.jsx), con el botón ☰ para llegar
   // a esa misma lista incrustado en la esquina de la portada — ver más abajo.
   const [vista, setVista] = useState('perfil')
+  const [avatarOpen, setAvatarOpen] = useState(false)
 
   const linkPerfil = `${SITE_URL}/tattoo-artist-colombia/estudio/${estudio.id}`
   const linkSupply = `${SITE_URL}/supply/${estudio.slug || `estudio/${estudio.id}`}`
@@ -448,18 +451,35 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
           de la portada (ver más abajo), igual que en Artista. Para
           'equipo'/'supply' (sin portada donde meter un botón) se queda
           exactamente igual que antes: flecha para volver a 'menu' + título. */}
-      {vista !== 'perfil' && (
+      {vista === 'menu' && (
+        <div className="-mt-4 mb-5 max-w-md mx-auto lg:max-w-3xl">
+          <PerfilCuentaHeader
+            onBack={() => setVista('perfil')}
+            tipo="estudio"
+            nombre={form.nombre || estudio.nombre || ''}
+            foto={form.logo_url || null}
+            perfilPublicoPath={`/tattoo-artist-colombia/estudio/${estudio.id}`}
+            perfilPublicoUrl={linkPerfil}
+            mpConectado={!!estudio.mp_conectado}
+            gpsActivo={!!form.lat}
+          />
+        </div>
+      )}
+
+      {vista !== 'perfil' && vista !== 'menu' && (
         <div className="px-4 max-w-md mx-auto lg:max-w-3xl">
           <div className="flex items-center gap-2 mb-5 sticky top-16 md:top-20 bg-white pt-3 pb-2 -mx-4 px-4 z-10 border-b border-gray-100">
-            {vista !== 'menu' ? (
-              <button type="button" onClick={() => setVista('menu')} aria-label="Volver" className="text-gray-400 hover:text-gray-700 flex-shrink-0">
-                <ChevronLeft size={20} />
-              </button>
-            ) : (
-              <span className="w-5 flex-shrink-0" />
-            )}
+            <button type="button" onClick={() => setVista('menu')} aria-label="Volver" className="text-gray-400 hover:text-gray-700 flex-shrink-0">
+              <ChevronLeft size={20} />
+            </button>
             <p className="flex-1 text-sm font-black uppercase tracking-widest text-gray-900">
-              {vista === 'menu' ? 'Panel de tu estudio' : vista === 'equipo' ? (esEmpresa ? 'Patrocinados' : 'Mis artistas') : VISTA_TITULOS[vista]}
+              {vista === 'datos'
+                ? 'Datos y ubicación'
+                : vista === 'contacto'
+                  ? 'Contacto y redes'
+                  : vista === 'equipo'
+                    ? (esEmpresa ? 'Patrocinados' : 'Mis artistas')
+                    : VISTA_TITULOS[vista]}
             </p>
           </div>
         </div>
@@ -470,7 +490,17 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
           <div className="border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
             <button type="button" onClick={() => setVista('perfil')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
               <Pencil size={16} className="text-gray-400 flex-shrink-0" />
-              <span className="flex-1 text-sm font-bold text-gray-900">Editar mi perfil</span>
+              <span className="flex-1 text-sm font-bold text-gray-900">Mi perfil</span>
+              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
+            </button>
+            <button type="button" onClick={() => setVista('datos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <MapPin size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Datos y ubicación</span>
+              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
+            </button>
+            <button type="button" onClick={() => setVista('contacto')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <Globe size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Contacto y redes</span>
               <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
             </button>
             {!esProveedor && (
@@ -586,13 +616,18 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
 
       <div className="relative min-h-16 sm:min-h-[85px]">
         <div className="absolute left-0 top-0 -translate-y-1/3">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden">
+          <button
+            type="button"
+            onClick={() => form.logo_url && setAvatarOpen(true)}
+            aria-label={form.logo_url ? `Ver foto de ${form.nombre}` : undefined}
+            className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden ${form.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+          >
             {form.logo_url ? (
               <img src={form.logo_url} alt={form.nombre} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-black">{form.nombre?.[0]?.toUpperCase() || '?'}</div>
             )}
-          </div>
+          </button>
           <button
             type="button"
             onClick={() => elegirFoto('logo_url')}
@@ -678,13 +713,81 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
         </div>
       </div>
 
-      {/* Ubicación/redes SIEMPRE visibles (2026-09-13, Jose: "creo que
-          deberia mostrarce siempre y no esperar a dar editar") — "Editar"
-          ahora solo controla nombre+bio (los dos campos de arriba que
-          alternan entre texto plano e input/textarea); estos campos son
-          inputs de toda la vida, no tiene sentido esconderlos detrás de
-          ese mismo botón. */}
-      <div className="mt-8">
+      {/* Vista limpia de redes + accesos a Comunidad INK (las cards editables
+          de "Datos y ubicación" y "Contacto y redes" viven ahora dentro del
+          menú ☰ de la portada, igual que en ArtistaEditarPerfilPage). */}
+      {(form.whatsapp || form.instagram || form.facebook) && (
+        <div className="flex items-center gap-3 mt-5 py-3 border-t border-b border-gray-200">
+          {form.whatsapp && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold" style={{ backgroundColor: '#25D366' }}>
+              <FaWhatsapp size={13} /> WhatsApp
+            </span>
+          )}
+          <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white ${form.facebook ? '' : 'opacity-30'}`} style={{ backgroundColor: '#1877F2' }}>
+            <FaFacebook size={14} />
+          </span>
+          <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 ${form.instagram ? '' : 'opacity-30'}`}>
+            <FaInstagram size={14} />
+          </span>
+        </div>
+      )}
+
+      {editandoHero && (
+        <div className="mt-4">
+          {error && <p className="text-red-600 text-sm text-center mb-2">{error}</p>}
+          <button
+            type="button"
+            onClick={guardar}
+            disabled={guardando}
+            className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-xs"
+            style={{ backgroundColor: BTN }}
+          >
+            {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios del perfil'}
+          </button>
+        </div>
+      )}
+
+      <div className="mt-5 grid sm:grid-cols-2 gap-2.5">
+        <Link
+          to="/tattoo-artist-colombia/novedades"
+          className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100/80 px-4 py-3.5 transition-colors"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-stone-800 text-white flex items-center justify-center flex-shrink-0">
+              <Flame size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-black uppercase text-gray-900 leading-tight">Participa en Comunidad INK</p>
+              <p className="text-[11px] text-gray-500 mt-0.5 truncate">Comparte novedades, da like y comenta</p>
+            </div>
+          </div>
+          <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />
+        </Link>
+
+        <Link
+          to={`/tattoo-artist-colombia/actividad/estudio/${estudio.id}?nombre=${encodeURIComponent(form.nombre || estudio.nombre || '')}`}
+          className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 px-4 py-3.5 transition-colors"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-gray-100 text-stone-700 border border-gray-200 flex items-center justify-center flex-shrink-0">
+              <MessageSquareText size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-black uppercase text-gray-900 leading-tight">Mis publicaciones</p>
+              <p className="text-[11px] text-gray-500 mt-0.5 truncate">Lo que ha compartido tu estudio</p>
+            </div>
+          </div>
+          <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />
+        </Link>
+      </div>
+
+      </div>
+      </div>
+      </div>
+
+      {/* Sección "Datos y ubicación" — movida dentro del menú ☰ de la portada */}
+      <div className={vista === 'datos' ? 'block' : 'hidden'}>
+      <div className="px-4 max-w-3xl mx-auto lg:mx-0">
         <div className={cardClass}>
           <h2 className={cardTitleClass}>Datos del estudio</h2>
           <div className="flex flex-col gap-4">
@@ -709,32 +812,34 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
               {ubicando ? <LoaderCircle size={14} className="animate-spin" /> : form.lat ? <Check size={14} /> : <Navigation size={14} />}
               {ubicando ? 'Ubicando...' : form.lat ? 'Ubicación agregada' : 'Ubicación exacta'}
             </button>
-            {/* Aclaración (2026-08-07, Jose confundió esto con el link de
-                Google Maps, pensando que uno reemplaza al otro) — son
-                independientes: esto alimenta el orden por cercanía del
-                buscador, el link de Google Maps de abajo NO. Suma
-                (2026-09-17, Jose: la descripción debe aclarar que hay que
-                estar físicamente en el punto exacto al activarla, no en
-                otro lado) — mismo criterio en todos los formularios/
-                ediciones que tienen este botón. */}
-            <p className="text-gray-400 text-[10px] mt-1.5 text-center">Actívala estando físicamente en el punto exacto que quieres mostrar. Es independiente del link de Google Maps de abajo — actívala siempre.</p>
+            <p className="text-gray-400 text-[10px] mt-1.5 text-center">Actívala estando físicamente en el punto exacto que quieres mostrar. Es independiente del link de Google Maps — actívala siempre.</p>
           </div>
-          {/* fase 6.2 (2026-08-07) — link a su propio catálogo (interno o
-              externo), solo para marcas/empresas. Reusa el mismo mecanismo
-              que ya redirige /supply/estudio/:id cuando este campo está
-              seteado (fase 6.1). Movido a la tarjeta de datos (2026-09-19)
-              — es un dato del negocio, no una red de contacto. */}
           {estudio.tipo === 'empresa' && (
             <div>
               <label className={labelClass}>Link de tu catálogo (opcional)</label>
               <input value={form.catalogo_url} onChange={set('catalogo_url')} placeholder="https://tu-sitio.com o /supply/brands/tu-marca" className={inputClass} />
-              <p className="text-gray-400 text-[10px] mt-1">Puede ser tu propia web, o si ya tienes una página armada con nosotros, pégala acá. Quien vea tu perfil en el buscador va a llegar directo ahí en vez de a una página genérica.</p>
+              <p className="text-gray-400 text-[10px] mt-1">Puede ser tu propia web, o si ya tienes una página armada con nosotros, pégala acá.</p>
             </div>
           )}
           </div>
         </div>
+        {error && <p className="text-red-600 text-sm text-center mt-4">{error}</p>}
+        <button
+          type="button"
+          onClick={guardar}
+          disabled={guardando}
+          className="w-full mt-4 py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+          style={{ backgroundColor: BTN }}
+        >
+          {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}
+        </button>
+      </div>
+      </div>
 
-        <div className={`${cardClass} mt-5`}>
+      {/* Sección "Contacto y redes" — movida dentro del menú ☰ de la portada */}
+      <div className={vista === 'contacto' ? 'block' : 'hidden'}>
+      <div className="px-4 max-w-3xl mx-auto lg:mx-0">
+        <div className={cardClass}>
           <h2 className={cardTitleClass}>Contacto y redes</h2>
           <div className="flex flex-col gap-4">
           <div>
@@ -750,37 +855,26 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
             <input value={form.facebook} onChange={set('facebook')} placeholder="https://facebook.com/..." className={inputClass} />
           </div>
           <div>
-            {/* Link de Google Maps (2026-08-07, Jose: "conectar el botón
-                de ubicación con el mapa real de ese negocio") — opcional;
-                sin esto, el chip de ubicación del perfil público igual
-                funciona (cae a la ubicación exacta capturada o a una
-                búsqueda por nombre+municipio). Texto de ayuda explícito
-                (2026-08-07, Jose confundió esto con la ubicación exacta,
-                pensando que había que elegir una de las dos) — deja claro
-                que esto es ADEMÁS de la ubicación exacta, no en su lugar,
-                y que no afecta el orden del buscador. */}
             <label className={labelClass}><MapPin size={12} className="inline -mt-0.5 mr-1" />Link de Google Maps (opcional)</label>
             <input value={form.google_maps_url} onChange={set('google_maps_url')} placeholder="https://maps.app.goo.gl/..." className={inputClass} />
-            <p className="text-gray-400 text-[10px] mt-1">Si ya tienes ficha de tu negocio en Google Maps, pégala acá — el botón de ubicación de tu perfil abrirá esa ficha real en vez de un pin genérico. No reemplaza la ubicación exacta de arriba, es un extra: no afecta el orden del buscador.</p>
+            <p className="text-gray-400 text-[10px] mt-1">Si ya tienes ficha de tu negocio en Google Maps, pégala acá — el botón de ubicación de tu perfil abrirá esa ficha real.</p>
           </div>
           </div>
         </div>
+        {error && <p className="text-red-600 text-sm text-center mt-4">{error}</p>}
+        <button
+          type="button"
+          onClick={guardar}
+          disabled={guardando}
+          className="w-full mt-4 py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+          style={{ backgroundColor: BTN }}
+        >
+          {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}
+        </button>
+      </div>
       </div>
 
-      {error && <p className="text-red-600 text-sm text-center mt-8">{error}</p>}
-      <button
-        type="button"
-        onClick={guardar}
-        disabled={guardando}
-        className="w-full mt-4 py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
-        style={{ backgroundColor: BTN }}
-      >
-        {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}
-      </button>
-
-      </div>
-      </div>
-      </div>
+      <AvatarLightbox src={avatarOpen ? form.logo_url : null} alt={form.nombre} onClose={() => setAvatarOpen(false)} />
 
       {/* "Mis artistas"/"Patrocinados" (2026-08-19) — self-contained (guarda
           aparte, no necesita el botón de arriba). */}
@@ -873,7 +967,7 @@ export default function EstudioEditarPerfilPage() {
           <FormularioEdicionEstudio token={token} estudio={estudio} cloud_name={cloud_name} upload_preset={upload_preset} invitaciones={invitaciones} />
         )}
       </div>
-      <footer className="border-t border-gray-200 py-6 px-4">
+      <footer className="border-t border-gray-200 pt-6 pb-20 md:pb-6 px-4">
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-3">
           <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} Tattoo Artist Colombia — Todos los derechos reservados.</p>
           <div className="flex items-center gap-4">
