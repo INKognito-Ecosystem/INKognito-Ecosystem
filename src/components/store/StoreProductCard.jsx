@@ -221,7 +221,7 @@ export default function StoreProductCard({ product, category, sizes }) {
       </div>
 
       <div className="p-3 flex flex-col flex-1 gap-1.5 min-h-0">
-        <h3 className="text-xs md:text-sm font-black uppercase leading-tight text-gray-900">
+        <h3 className="text-xs md:text-sm font-black leading-tight text-gray-900">
           {product.name}
         </h3>
         <span className="text-gray-900 font-bold text-sm">{product.price}</span>

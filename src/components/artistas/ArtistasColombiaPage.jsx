@@ -216,16 +216,16 @@ function ArtistaCercanoCard({ a, distanciaTexto, onVerInfo, full = false, sesion
           <p className="font-black text-xs leading-tight truncate text-gray-900 min-w-0 flex-1">{a.nombre}</p>
           <BadgeCheck size={13} className="flex-shrink-0 text-gray-600" />
         </div>
-        <p className="text-gray-500 text-[10px] uppercase tracking-wide mt-1.5 truncate">
+        <p className="text-gray-500 text-[11px] mt-1.5 truncate">
           {a.municipio}{a.departamento ? `, ${a.departamento}` : ''}
         </p>
         {a.estilo && (
           a.estilo.length > ESTILO_BOTON_MIN ? (
-            <button type="button" onClick={abrirInfo} className="text-[10px] font-bold uppercase tracking-wide underline underline-offset-2 mt-1 text-gray-600">
+            <button type="button" onClick={abrirInfo} className="text-[11px] font-semibold underline underline-offset-2 mt-1 text-gray-600">
               Especialidades
             </button>
           ) : (
-            <p className="text-gray-500 text-[10px] uppercase tracking-wide mt-1 truncate">{a.estilo}</p>
+            <p className="text-gray-500 text-[11px] mt-1 truncate">{a.estilo}</p>
           )
         )}
         {a.bio && (
@@ -295,7 +295,7 @@ function EstudioCercanoCard({ e, distanciaTexto, onVerInfo, full = false }) {
           </div>
           <p className="font-black text-xs leading-tight truncate text-gray-900 min-w-0 flex-1">{e.nombre}</p>
         </div>
-        <p className="text-gray-500 text-[10px] uppercase tracking-wide mt-1.5 truncate">
+        <p className="text-gray-500 text-[11px] mt-1.5 truncate">
           {e.municipio}{e.departamento ? `, ${e.departamento}` : ''}
         </p>
         {e.bio && (
@@ -361,7 +361,7 @@ function ListingRow({ to, nombre, municipio, estilo, bio, foto, onVerInfo, kicke
         {kicker && <p className="text-gray-400 text-[9px] font-black uppercase tracking-widest leading-tight">{kicker}</p>}
         <p className="font-black text-sm leading-tight truncate text-gray-900">{nombre}</p>
         <div className="flex items-center gap-3 mt-0.5 flex-nowrap min-w-0">
-          <span className="flex items-center gap-1 text-gray-500 text-[11px] uppercase tracking-wide leading-snug flex-shrink-0">
+          <span className="flex items-center gap-1 text-gray-500 text-[11.5px] leading-snug flex-shrink-0">
             <MapPin size={11} />
             {municipio}
           </span>
@@ -376,7 +376,7 @@ function ListingRow({ to, nombre, municipio, estilo, bio, foto, onVerInfo, kicke
                 Especialidades
               </button>
             ) : (
-              <span className="flex items-center gap-1 text-gray-500 text-[11px] uppercase tracking-wide leading-snug min-w-0">
+              <span className="flex items-center gap-1 text-gray-500 text-[11.5px] leading-snug min-w-0">
                 <Palette size={11} className="flex-shrink-0" />
                 <span className="truncate">{estilo}</span>
               </span>

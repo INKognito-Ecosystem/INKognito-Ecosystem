@@ -402,7 +402,7 @@ export default function ArtistaLandingPage() {
               </button>
             </div>
             <div className="flex-1 min-w-0 pt-3 pb-4 px-4 flex flex-col justify-start">
-              <p className="font-black text-sm uppercase leading-tight">{d.titulo || 'Diseño'}</p>
+              <p className="font-black text-sm leading-tight">{d.titulo || 'Diseño'}</p>
               {d.descripcion && (
                 <>
                   {/* "Ver más" (2026-08-06, Jose) — por defecto recortado a
@@ -794,7 +794,7 @@ export default function ArtistaLandingPage() {
                     bueno a simple vista. */}
                 {artista.disponibilidad && (
                   <span
-                    className="absolute -top-4 right-4 px-2 py-1 rounded-full whitespace-nowrap text-[8.5px] font-bold uppercase tracking-wide text-white shadow-md"
+                    className="absolute -top-4 right-4 px-2.5 py-1 rounded-full whitespace-nowrap text-[10px] font-bold text-white shadow-md"
                     style={{ backgroundColor: DISPONIBILIDAD_COLOR[artista.disponibilidad] || ACCENT }}
                   >
                     {DISPONIBILIDAD_TEXTO[artista.disponibilidad] || artista.disponibilidad}
@@ -1413,7 +1413,7 @@ export default function ArtistaLandingPage() {
               </div>
 
               <div className="p-5">
-                <p className="font-black uppercase text-base leading-tight mb-1.5">{disenoComprando.titulo || 'Diseño'}</p>
+                <p className="font-black text-base leading-tight mb-1.5">{disenoComprando.titulo || 'Diseño'}</p>
                 {/* Frase orientativa (2026-08-05, Jose) — distinta según el
                     tipo: para tatuaje se apoya en un hecho real (el diseño
                     se reserva/desaparece al venderse, no es solo hype). */}

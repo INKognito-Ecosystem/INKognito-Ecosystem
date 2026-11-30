@@ -216,7 +216,7 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <p className={`${t.noImg} uppercase tracking-[0.3em] text-[10px] text-center px-3`}>{item.name}</p>
+            <p className={`${t.noImg} tracking-wide text-[11px] text-center px-3`}>{item.name}</p>
           </div>
         )}
         {/* Carrito como ícono incrustado en la foto (2026-09-15, piloto de
@@ -285,7 +285,7 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
               Suministrado por {proveedorNombre}
             </Link>
           ) : (
-            <p className="text-[8px] font-bold uppercase tracking-wide text-blue-400">Suministrado por {proveedorNombre}</p>
+            <p className="text-[10px] font-semibold text-blue-500">Suministrado por {proveedorNombre}</p>
           )
         )}
         {/* Nombre más chico y sin mayúsculas forzadas en light (2026-09-15,

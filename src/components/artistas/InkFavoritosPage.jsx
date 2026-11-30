@@ -223,7 +223,7 @@ export default function InkFavoritosPage() {
                         <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">
                           {d.tipo === 'lamina' ? 'Lámina digital' : 'Diseño para tatuar'}
                         </span>
-                        <Link to={d.artistaUrl || '/tattoo-artist-colombia'} className="block font-black uppercase text-xs text-gray-900 truncate hover:underline">
+                        <Link to={d.artistaUrl || '/tattoo-artist-colombia'} className="block font-black text-xs text-gray-900 truncate hover:underline">
                           {d.titulo || 'Diseño'}
                         </Link>
                         {d.artistaNombre && (

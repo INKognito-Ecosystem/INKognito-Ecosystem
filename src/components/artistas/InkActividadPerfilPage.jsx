@@ -341,7 +341,7 @@ export default function InkActividadPerfilPage() {
                       </div>
 
                       {post.titulo && (
-                        <h2 className="font-black uppercase text-sm text-gray-900 mt-3 leading-snug">{post.titulo}</h2>
+                        <h2 className="font-black text-sm text-gray-900 mt-3 leading-snug">{post.titulo}</h2>
                       )}
                       <p className="text-[13.5px] sm:text-sm text-gray-800 mt-2.5 leading-relaxed whitespace-pre-line">{post.contenido}</p>
                     </div>

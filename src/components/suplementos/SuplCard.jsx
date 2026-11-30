@@ -197,7 +197,7 @@ export function SuplCard({ item }) {
       )}
 
       <div className="p-3 flex flex-col flex-1 gap-1.5 min-h-0">
-        <h3 className="text-xs md:text-sm font-black uppercase leading-tight text-zinc-900">{nombre}</h3>
+        <h3 className="text-xs md:text-sm font-black leading-tight text-zinc-900">{nombre}</h3>
         <span className="text-zinc-900 font-bold text-sm">{precio}</span>
         {ultimas && (
           <span className="text-[10px] font-bold text-amber-700">Últimas {sel.stock}</span>

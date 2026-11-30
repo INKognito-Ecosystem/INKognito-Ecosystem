@@ -94,7 +94,7 @@ export default function GymMaquinaCard({ item, className = '' }) {
 
       {/* INFO */}
       <div className="p-3 flex flex-col flex-1">
-        <h3 className="font-black uppercase text-xs leading-tight mb-1">{p.nombre}</h3>
+        <h3 className="font-black text-xs leading-tight mb-1">{p.nombre}</h3>
         <p className="text-zinc-900 text-xs font-black">{gymFormatPrice(p.precio) || 'Desde $XX.000'}</p>
         {p.descripcion && (
           <>

@@ -369,7 +369,7 @@ export default function InkNovedadesPage() {
               <div className="mb-4 rounded-xl border border-stone-300 bg-stone-50 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                 <div className="min-w-0">
                   <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Actividad en Comunidad INK</p>
-                  <p className="text-xs sm:text-sm font-black uppercase text-gray-900 leading-snug break-words mt-0.5">
+                  <p className="text-xs sm:text-sm font-black text-gray-900 leading-snug break-words mt-0.5">
                     Publicaciones de {autorFiltroNombre || 'este perfil'}
                   </p>
                 </div>
@@ -574,7 +574,7 @@ export default function InkNovedadesPage() {
 
                           {/* Contenido */}
                           {post.titulo && (
-                            <h3 className="font-black uppercase text-sm text-gray-900 mt-3 leading-snug">{post.titulo}</h3>
+                            <h3 className="font-black text-sm text-gray-900 mt-3 leading-snug">{post.titulo}</h3>
                           )}
                           <p className="text-[13.5px] sm:text-sm text-gray-800 mt-2.5 leading-relaxed whitespace-pre-line">{post.contenido}</p>
                         </div>
@@ -745,7 +745,7 @@ export default function InkNovedadesPage() {
                           </span>
                         )}
                       </div>
-                      {ev.titulo && <h2 className="font-black uppercase text-base text-gray-900 leading-snug">{ev.titulo}</h2>}
+                      {ev.titulo && <h2 className="font-black text-base text-gray-900 leading-snug">{ev.titulo}</h2>}
                       <p className="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed whitespace-pre-line">{ev.contenido}</p>
                       {ev.url_externa && (
                         <a
