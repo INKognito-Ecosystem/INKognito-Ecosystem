@@ -1648,44 +1648,42 @@ export default function ArtistaLandingPage() {
                         ))}
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <p className="text-[10px] font-bold text-gray-500 mb-1">Tamaño aprox.</p>
-                        <div className="flex flex-wrap gap-1">
-                          {['Mini (<7cm)', 'Mediano', 'Grande'].map((t) => (
-                            <button
-                              key={t}
-                              type="button"
-                              onClick={() => setResTamano(resTamano === t ? '' : t)}
-                              className={`px-2 py-1 rounded-full text-[10.5px] font-semibold border transition-colors cursor-pointer ${
-                                resTamano === t
-                                  ? 'bg-gray-900 text-white border-gray-900'
-                                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
-                              }`}
-                            >
-                              {t}
-                            </button>
-                          ))}
-                        </div>
+                    <div>
+                      <p className="text-[10px] font-bold text-gray-500 mb-1">Tamaño aprox.</p>
+                      <div className="flex flex-wrap gap-1">
+                        {['Mini (<7cm)', 'Mediano (8–15cm)', 'Grande (>15cm)'].map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => setResTamano(resTamano === t ? '' : t)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                              resTamano === t
+                                ? 'bg-gray-900 text-white border-gray-900'
+                                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                            }`}
+                          >
+                            {t}
+                          </button>
+                        ))}
                       </div>
-                      <div>
-                        <p className="text-[10px] font-bold text-gray-500 mb-1">Estilo</p>
-                        <div className="flex flex-wrap gap-1">
-                          {['Black & Grey', 'Color'].map((est) => (
-                            <button
-                              key={est}
-                              type="button"
-                              onClick={() => setResEstilo(resEstilo === est ? '' : est)}
-                              className={`px-2 py-1 rounded-full text-[10.5px] font-semibold border transition-colors cursor-pointer ${
-                                resEstilo === est
-                                  ? 'bg-gray-900 text-white border-gray-900'
-                                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
-                              }`}
-                            >
-                              {est}
-                            </button>
-                          ))}
-                        </div>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold text-gray-500 mb-1">Estilo</p>
+                      <div className="flex flex-wrap gap-1">
+                        {['Black & Grey', 'Color', 'Línea fina', 'Realismo', 'Blackwork', 'Tradicional', 'Microrealismo', 'Otro'].map((est) => (
+                          <button
+                            key={est}
+                            type="button"
+                            onClick={() => setResEstilo(resEstilo === est ? '' : est)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                              resEstilo === est
+                                ? 'bg-gray-900 text-white border-gray-900'
+                                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                            }`}
+                          >
+                            {est}
+                          </button>
+                        ))}
                       </div>
                     </div>
                     <textarea
