@@ -2,43 +2,47 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   ArrowLeft, ChevronDown, ExternalLink, Copy, Check, LogOut,
-  Building2, UserCircle, MapPin, Wallet, X, ArrowLeftRight,
+  Building2, UserCircle, MapPin, Wallet, X, ArrowLeftRight, ShoppingBag, Store,
 } from 'lucide-react'
 import { cloudinaryFill } from '../../lib/cloudinary'
 
-// Cabecera del menú "Configuración del perfil" (solo visible al pulsar ☰ en la
-// portada de Artista o Estudio):
-//   [ ← ]      Configuración del perfil      [ Avatar ▾ ]
-// Al tocar el avatar + flechita despliega el centro rápido de cuenta:
-//   1. Cambiar entre perfiles (Artista ↔ Estudio) o crear el otro perfil
-//   2. Ver perfil público
-//   3. Copiar link público del perfil
-//   4. Estado rápido (Mercado Pago + GPS)
-//   5. Cerrar sesión en este dispositivo
+// Cabecera unificada de configuración de cuenta (Artista, Estudio y Supply):
+//   [ ← ]      Configuración del perfil / Panel de tu catálogo      [ Avatar ▾ ]
+// Solo aparece al pulsar el botón ☰ del perfil/catálogo.
 export default function PerfilCuentaHeader({
   onBack,
-  tipo = 'artista', // 'artista' | 'estudio'
+  titulo = 'Configuración del perfil',
+  tipo = 'artista', // 'artista' | 'estudio' | 'supply'
   nombre = '',
   foto = null,
   perfilPublicoPath = '/tattoo-artist-colombia',
   perfilPublicoUrl = '',
   mpConectado = false,
   gpsActivo = false,
+  // Exclusivo de estudio con tienda Supply activa:
+  supplyEditPath = null,
+  supplyPublicUrl = '',
+  // Exclusivo de Supply (volver al perfil de estudio en INK):
+  inkEstudioPath = null,
+  estudioId = null,
   onAfterNavigate,
 }) {
   const navigate = useNavigate()
   const [modalAbierto, setModalAbierto] = useState(false)
   const [copiado, setCopiado] = useState(false)
-  const [tieneOtroPerfil, setTieneOtroPerfil] = useState(false)
+  const [copiadoSupply, setCopiadoSupply] = useState(false)
+  const [tieneArtista, setTieneArtista] = useState(false)
+  const [tieneEstudio, setTieneEstudio] = useState(false)
 
   useEffect(() => {
     try {
-      const otroKey = tipo === 'artista' ? 'estudio_edit_token' : 'artista_edit_token'
-      setTieneOtroPerfil(!!localStorage.getItem(otroKey))
+      setTieneArtista(!!localStorage.getItem('artista_edit_token'))
+      setTieneEstudio(!!localStorage.getItem('estudio_edit_token'))
     } catch {}
-  }, [tipo])
+  }, [])
 
   const urlFinal = perfilPublicoUrl || (typeof window !== 'undefined' ? `${window.location.origin}${perfilPublicoPath}` : perfilPublicoPath)
+  const previewPath = perfilPublicoPath.includes('?') ? `${perfilPublicoPath}&preview=1` : `${perfilPublicoPath}?preview=1`
 
   const copiarLink = () => {
     if (!urlFinal) return
@@ -48,22 +52,39 @@ export default function PerfilCuentaHeader({
     }).catch(() => {})
   }
 
+  const copiarLinkSupply = () => {
+    if (!supplyPublicUrl) return
+    navigator.clipboard?.writeText(supplyPublicUrl).then(() => {
+      setCopiadoSupply(true)
+      setTimeout(() => setCopiadoSupply(false), 1800)
+    }).catch(() => {})
+  }
+
   const cerrarSesion = () => {
     try {
-      localStorage.removeItem(tipo === 'artista' ? 'artista_edit_token' : 'estudio_edit_token')
+      if (tipo === 'artista') {
+        localStorage.removeItem('artista_edit_token')
+      } else if (tipo === 'estudio') {
+        localStorage.removeItem('estudio_edit_token')
+      } else if (tipo === 'supply') {
+        if (estudioId) localStorage.removeItem(`supply_edit_token_${estudioId}`)
+        localStorage.removeItem('estudio_edit_token')
+      }
     } catch {}
     setModalAbierto(false)
     if (onAfterNavigate) onAfterNavigate()
-    navigate(tipo === 'artista' ? '/tattoo-artist-colombia/mi-perfil' : '/tattoo-artist-colombia/estudio/mi-perfil', { replace: true })
+    if (tipo === 'artista') {
+      navigate('/tattoo-artist-colombia/mi-perfil', { replace: true })
+    } else if (tipo === 'estudio') {
+      navigate('/tattoo-artist-colombia/estudio/mi-perfil', { replace: true })
+    } else {
+      navigate(perfilPublicoPath, { replace: true })
+    }
     if (typeof window !== 'undefined') window.location.reload()
   }
 
-  const rutaOtroPerfil = tipo === 'artista'
-    ? '/tattoo-artist-colombia/estudio/mi-perfil'
-    : '/tattoo-artist-colombia/mi-perfil'
-  const rutaCrearOtro = tipo === 'artista'
-    ? '/tattoo-artist-colombia/estudio/unete'
-    : '/tattoo-artist-colombia/unete'
+  const subtituloTipo =
+    tipo === 'supply' ? 'Tienda en Supply' : tipo === 'estudio' ? 'Perfil de estudio' : 'Perfil de artista'
 
   return (
     <>
@@ -78,7 +99,7 @@ export default function PerfilCuentaHeader({
         </button>
 
         <p className="text-xs font-black uppercase tracking-widest text-gray-900 text-center truncate">
-          Configuración del perfil
+          {titulo}
         </p>
 
         <button
@@ -108,10 +129,10 @@ export default function PerfilCuentaHeader({
           aria-label="Centro rápido de cuenta"
         >
           <div
-            className="w-full sm:max-w-sm bg-white rounded-t-2xl sm:rounded-2xl border border-gray-200 shadow-2xl overflow-hidden pb-6 sm:pb-4"
+            className="w-full sm:max-w-sm bg-white rounded-t-2xl sm:rounded-2xl border border-gray-200 shadow-2xl overflow-hidden pb-6 sm:pb-4 max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Cabecera del modal con identidad actual */}
+            {/* Identidad actual */}
             <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-gray-100">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 border border-gray-200 flex items-center justify-center flex-shrink-0">
@@ -123,9 +144,7 @@ export default function PerfilCuentaHeader({
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-black uppercase text-gray-900 truncate">{nombre || 'Mi cuenta'}</p>
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">
-                    {tipo === 'estudio' ? 'Perfil de estudio' : 'Perfil de artista'}
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">{subtituloTipo}</p>
                 </div>
               </div>
               <button
@@ -138,14 +157,21 @@ export default function PerfilCuentaHeader({
               </button>
             </div>
 
-            {/* 4. Estado rápido de la cuenta */}
+            {/* Estado rápido de la cuenta */}
             <div className="px-4 py-3 bg-gray-50/80 border-b border-gray-100 flex flex-wrap items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border ${
-                gpsActivo ? 'bg-green-50 border-green-200 text-green-700' : 'bg-white border-gray-200 text-gray-500'
-              }`}>
-                <MapPin size={11} />
-                {gpsActivo ? 'GPS activo' : 'GPS pendiente'}
-              </span>
+              {tipo === 'supply' ? (
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border bg-green-50 border-green-200 text-green-700">
+                  <Store size={11} />
+                  Tienda activa en Supply
+                </span>
+              ) : (
+                <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                  gpsActivo ? 'bg-green-50 border-green-200 text-green-700' : 'bg-white border-gray-200 text-gray-500'
+                }`}>
+                  <MapPin size={11} />
+                  {gpsActivo ? 'GPS activo' : 'GPS pendiente'}
+                </span>
+              )}
               <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border ${
                 mpConectado ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-white border-gray-200 text-gray-500'
               }`}>
@@ -156,53 +182,127 @@ export default function PerfilCuentaHeader({
 
             {/* Acciones rápidas */}
             <div className="divide-y divide-gray-100">
-              {/* 1. Cambiar de perfil (Artista ↔ Estudio) */}
-              {tieneOtroPerfil ? (
-                <Link
-                  to={rutaOtroPerfil}
-                  onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
-                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
-                >
-                  <ArrowLeftRight size={16} className="text-stone-700 flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-black uppercase text-gray-900">
-                      {tipo === 'artista' ? 'Cambiar a mi Estudio' : 'Cambiar a mi perfil de Artista'}
-                    </p>
-                    <p className="text-[11px] text-gray-500">Salta directo entre tus dos perfiles</p>
-                  </div>
-                </Link>
-              ) : (
-                <Link
-                  to={rutaCrearOtro}
-                  onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
-                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
-                >
-                  {tipo === 'artista' ? <Building2 size={16} className="text-stone-600 flex-shrink-0" /> : <UserCircle size={16} className="text-stone-600 flex-shrink-0" />}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-black uppercase text-gray-900">
-                      {tipo === 'artista' ? '¿Tienes estudio? Regístralo' : '¿También tatúas? Crea tu perfil'}
-                    </p>
-                    <p className="text-[11px] text-gray-500">
-                      {tipo === 'artista' ? 'Gestiona tu equipo y tienda desde aquí' : 'Aparece también como artista en el buscador'}
-                    </p>
-                  </div>
-                </Link>
+              {/* Navegación entre perfiles según el módulo actual */}
+              {tipo === 'artista' && (
+                tieneEstudio ? (
+                  <Link
+                    to="/tattoo-artist-colombia/estudio/mi-perfil"
+                    onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
+                    className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
+                  >
+                    <ArrowLeftRight size={16} className="text-stone-700 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-black uppercase text-gray-900">Cambiar a mi Estudio</p>
+                      <p className="text-[11px] text-gray-500">Salta directo entre tus dos perfiles</p>
+                    </div>
+                  </Link>
+                ) : (
+                  <Link
+                    to="/tattoo-artist-colombia/estudio/unete"
+                    onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
+                    className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
+                  >
+                    <Building2 size={16} className="text-stone-600 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-black uppercase text-gray-900">¿Tienes estudio? Regístralo</p>
+                      <p className="text-[11px] text-gray-500">Gestiona tu equipo y tienda desde aquí</p>
+                    </div>
+                  </Link>
+                )
               )}
 
-              {/* 2. Ver perfil público */}
+              {tipo === 'estudio' && (
+                <>
+                  {supplyEditPath && (
+                    <Link
+                      to={supplyEditPath}
+                      onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
+                      className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
+                    >
+                      <ShoppingBag size={16} className="text-blue-600 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black uppercase text-gray-900">Ir a editar mi tienda Supply</p>
+                        <p className="text-[11px] text-gray-500">Gestiona productos, precios y ventas</p>
+                      </div>
+                    </Link>
+                  )}
+                  {tieneArtista ? (
+                    <Link
+                      to="/tattoo-artist-colombia/mi-perfil"
+                      onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
+                      className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
+                    >
+                      <ArrowLeftRight size={16} className="text-stone-700 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black uppercase text-gray-900">Cambiar a mi perfil de Artista</p>
+                        <p className="text-[11px] text-gray-500">Salta directo entre tus dos perfiles</p>
+                      </div>
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/tattoo-artist-colombia/unete"
+                      onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
+                      className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
+                    >
+                      <UserCircle size={16} className="text-stone-600 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black uppercase text-gray-900">¿También tatúas? Crea tu perfil</p>
+                        <p className="text-[11px] text-gray-500">Aparece también como artista en el buscador</p>
+                      </div>
+                    </Link>
+                  )}
+                </>
+              )}
+
+              {tipo === 'supply' && (
+                <>
+                  {inkEstudioPath && (
+                    <Link
+                      to={inkEstudioPath}
+                      onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
+                      className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
+                    >
+                      <Building2 size={16} className="text-stone-700 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black uppercase text-gray-900">Ir a mi perfil de Estudio en INK</p>
+                        <p className="text-[11px] text-gray-500">Vuelve al panel de tu estudio en el buscador</p>
+                      </div>
+                    </Link>
+                  )}
+                  {tieneArtista && (
+                    <Link
+                      to="/tattoo-artist-colombia/mi-perfil"
+                      onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
+                      className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
+                    >
+                      <ArrowLeftRight size={16} className="text-stone-700 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black uppercase text-gray-900">Cambiar a mi perfil de Artista</p>
+                        <p className="text-[11px] text-gray-500">Salta directo a tu perfil personal en INK</p>
+                      </div>
+                    </Link>
+                  )}
+                </>
+              )}
+
+              {/* Ver perfil / tienda como cliente (con píldora de regreso) */}
               <Link
-                to={perfilPublicoPath}
+                to={previewPath}
                 onClick={() => { setModalAbierto(false); if (onAfterNavigate) onAfterNavigate() }}
                 className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors"
               >
                 <ExternalLink size={16} className="text-gray-500 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-gray-900">Ver mi perfil como cliente</p>
-                  <p className="text-[11px] text-gray-500">Vista previa pública en INK</p>
+                  <p className="text-xs font-bold text-gray-900">
+                    {tipo === 'supply' ? 'Ver mi tienda como cliente' : 'Ver mi perfil como cliente'}
+                  </p>
+                  <p className="text-[11px] text-gray-500">
+                    {tipo === 'supply' ? 'Vista previa pública en Supply' : 'Vista previa pública en INK'}
+                  </p>
                 </div>
               </Link>
 
-              {/* 3. Copiar link de mi perfil */}
+              {/* Copiar link público principal */}
               <button
                 type="button"
                 onClick={copiarLink}
@@ -210,12 +310,35 @@ export default function PerfilCuentaHeader({
               >
                 {copiado ? <Check size={16} className="text-green-600 flex-shrink-0" /> : <Copy size={16} className="text-gray-500 flex-shrink-0" />}
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-gray-900">{copiado ? '¡Link copiado!' : 'Copiar link de mi perfil'}</p>
+                  <p className="text-xs font-bold text-gray-900">
+                    {copiado
+                      ? '¡Link copiado!'
+                      : tipo === 'supply'
+                        ? 'Copiar link de mi tienda Supply'
+                        : 'Copiar link de mi perfil'}
+                  </p>
                   <p className="text-[11px] text-gray-500 truncate">Ideal para tu bio de Instagram o WhatsApp</p>
                 </div>
               </button>
 
-              {/* 5. Cerrar sesión en este dispositivo */}
+              {/* Si es Estudio con Supply activo, también copiar link de Supply */}
+              {tipo === 'estudio' && supplyPublicUrl && (
+                <button
+                  type="button"
+                  onClick={copiarLinkSupply}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors cursor-pointer"
+                >
+                  {copiadoSupply ? <Check size={16} className="text-green-600 flex-shrink-0" /> : <Copy size={16} className="text-amber-600 flex-shrink-0" />}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-gray-900">
+                      {copiadoSupply ? '¡Link de Supply copiado!' : 'Copiar link de mi tienda Supply'}
+                    </p>
+                    <p className="text-[11px] text-gray-500 truncate">Comparte tu catálogo directo con tus clientes</p>
+                  </div>
+                </button>
+              )}
+
+              {/* Cerrar sesión en este dispositivo */}
               <button
                 type="button"
                 onClick={cerrarSesion}

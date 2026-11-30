@@ -213,9 +213,9 @@ export default function InkActividadPerfilPage() {
           </Link>
         </div>
 
-        {/* Encabezado limpio del perfil — sin pestañas de Convenciones/Seminarios */}
-        <div className="mb-5 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-4 sm:px-5 flex items-center gap-3.5">
-          <Link to={urlPerfil} className="w-12 h-12 rounded-full overflow-hidden bg-white border border-gray-200 flex-shrink-0 flex items-center justify-center">
+        {/* Encabezado limpio del perfil — abierto estilo muro social */}
+        <div className="-mx-4 sm:mx-0 px-4 sm:px-2 pb-4 border-b border-gray-200 flex items-center gap-3.5">
+          <Link to={urlPerfil} className="w-12 h-12 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
             {fotoAutor ? (
               <img src={cloudinaryFill(fotoAutor, 120, 120)} alt={nombreVisible} className="w-full h-full object-cover" />
             ) : (
@@ -232,6 +232,7 @@ export default function InkActividadPerfilPage() {
             </h1>
           </div>
         </div>
+        <div className="-mx-4 sm:mx-0 h-2 bg-gray-100 border-b border-gray-200/70" />
 
         {/* Aviso si un visitante no verificado intenta dar like o comentar */}
         {avisoSoloVerificados && (
@@ -296,150 +297,152 @@ export default function InkActividadPerfilPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
-            {items.map((post) => {
-              const esMio = identidad && identidad.tipo === post.autor_tipo && Number(identidad.id) === Number(post.autor_id)
-              const abierto = !!comentariosAbiertos[post.id]
-              const listaCom = comentariosData[post.id] || []
-              return (
-                <article key={post.id} className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
-                  <div className="p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <Link to={urlPerfil} className="flex items-center gap-2.5 min-w-0 group">
-                        <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
-                          {post.autor_foto ? (
-                            <img src={cloudinaryFill(post.autor_foto, 90, 90)} alt={post.autor_nombre} className="w-full h-full object-cover" loading="lazy" />
-                          ) : (
-                            <span className="text-xs font-black text-gray-400">{post.autor_nombre?.[0]?.toUpperCase() || '?'}</span>
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-black uppercase text-gray-900 truncate flex items-center gap-1 group-hover:underline">
-                            {post.autor_nombre}
-                            <BadgeCheck size={13} className="text-stone-700 flex-shrink-0" />
-                          </p>
-                          <p className="text-[10px] text-gray-400 flex items-center gap-1.5">
-                            <span className="uppercase font-bold">{post.autor_tipo === 'estudio' ? 'Estudio' : 'Artista'}</span>
-                            {post.ciudad && <><span>·</span><span>{post.ciudad}</span></>}
-                            <span>·</span>
-                            <span>{tiempoRelativo(post.created_at)}</span>
-                          </p>
-                        </div>
-                      </Link>
-                      {esMio && (
-                        <button
-                          type="button"
-                          onClick={() => eliminarPublicacion(post.id)}
-                          aria-label="Eliminar publicación"
-                          className="p-1.5 text-gray-400 hover:text-[#B3202F] transition-colors cursor-pointer"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      )}
-                    </div>
-
-                    {post.titulo && (
-                      <h2 className="font-black uppercase text-sm text-gray-900 mt-3 leading-snug">{post.titulo}</h2>
-                    )}
-                    <p className="text-xs sm:text-sm text-gray-700 mt-1.5 leading-relaxed whitespace-pre-line">{post.contenido}</p>
-                  </div>
-
-                  {post.imagen_url && (
-                    <div className="bg-gray-100 max-h-96 overflow-hidden">
-                      <img src={cloudinaryLimit(post.imagen_url, 900)} alt={post.titulo || 'Publicación'} className="w-full h-full object-cover" loading="lazy" />
-                    </div>
-                  )}
-
-                  <div className="px-4 py-2.5 border-t border-gray-100 flex items-center gap-5">
-                    <button
-                      type="button"
-                      onClick={() => toggleLike(post.id)}
-                      className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                        post.liked_by_me ? 'text-[#B3202F]' : 'text-gray-500 hover:text-gray-900'
-                      }`}
-                    >
-                      <Heart size={15} fill={post.liked_by_me ? ACCENT : 'none'} />
-                      <span>{post.likes_count || 0}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleComentarios(post.id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
-                    >
-                      <MessageCircle size={15} />
-                      <span>{post.comments_count || 0}</span>
-                    </button>
-                  </div>
-
-                  {abierto && (
-                    <div className="px-4 pb-4 pt-2 border-t border-gray-100 bg-gray-50/70">
-                      {cargandoCom[post.id] ? (
-                        <p className="text-[11px] text-gray-400 py-2">Cargando comentarios...</p>
-                      ) : listaCom.length === 0 ? (
-                        <p className="text-[11px] text-gray-400 py-1.5">Aún no hay comentarios en esta publicación.</p>
-                      ) : (
-                        <div className="space-y-2.5 mb-3">
-                          {listaCom.map((c) => (
-                            <div key={c.id} className="flex items-start gap-2">
-                              <Link to={c.autor_url || '/tattoo-artist-colombia'} className="w-6 h-6 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 flex items-center justify-center mt-0.5">
-                                {c.autor_foto ? (
-                                  <img src={cloudinaryFill(c.autor_foto, 60, 60)} alt={c.autor_nombre} className="w-full h-full object-cover" />
-                                ) : (
-                                  <span className="text-[9px] font-black text-gray-500">{c.autor_nombre?.[0]?.toUpperCase()}</span>
-                                )}
-                              </Link>
-                              <div className="flex-1 min-w-0 bg-white border border-gray-200 rounded-xl px-3 py-2">
-                                <div className="flex items-center gap-1.5">
-                                  <Link to={c.autor_url || '/tattoo-artist-colombia'} className="text-[11px] font-black uppercase text-gray-900 hover:underline truncate">
-                                    {c.autor_nombre}
-                                  </Link>
-                                  <BadgeCheck size={11} className="text-stone-600 flex-shrink-0" />
-                                  <span className="text-[9px] text-gray-400 ml-auto">{tiempoRelativo(c.created_at)}</span>
-                                </div>
-                                <p className="text-xs text-gray-700 mt-0.5 leading-snug whitespace-pre-line">{c.contenido}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {identidad ? (
-                        <form onSubmit={(e) => enviarComentario(e, post.id)} className="flex items-center gap-2 mt-2">
-                          <input
-                            type="text"
-                            value={textoCom[post.id] || ''}
-                            onChange={(e) => setTextoCom(prev => ({ ...prev, [post.id]: e.target.value }))}
-                            maxLength={600}
-                            placeholder={`Comentar como ${identidad.nombre}...`}
-                            className="flex-1 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-stone-500"
-                          />
+          <>
+            <div className="-mx-4 sm:mx-0 bg-gray-100 space-y-2 border-b border-gray-200/70">
+              {items.map((post) => {
+                const esMio = identidad && identidad.tipo === post.autor_tipo && Number(identidad.id) === Number(post.autor_id)
+                const abierto = !!comentariosAbiertos[post.id]
+                const listaCom = comentariosData[post.id] || []
+                return (
+                  <article key={post.id} className="bg-white">
+                    <div className="px-4 sm:px-2 pt-3.5 pb-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <Link to={urlPerfil} className="flex items-center gap-2.5 min-w-0 group">
+                          <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
+                            {post.autor_foto ? (
+                              <img src={cloudinaryFill(post.autor_foto, 96, 96)} alt={post.autor_nombre} className="w-full h-full object-cover" loading="lazy" />
+                            ) : (
+                              <span className="text-xs font-black text-gray-400">{post.autor_nombre?.[0]?.toUpperCase() || '?'}</span>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-black uppercase text-gray-900 truncate flex items-center gap-1 group-hover:underline">
+                              {post.autor_nombre}
+                              <BadgeCheck size={13} className="text-stone-700 flex-shrink-0" />
+                            </p>
+                            <p className="text-[11px] text-gray-400 flex items-center gap-1.5">
+                              <span className="uppercase font-bold">{post.autor_tipo === 'estudio' ? 'Estudio' : 'Artista'}</span>
+                              {post.ciudad && <><span>·</span><span>{post.ciudad}</span></>}
+                              <span>·</span>
+                              <span>{tiempoRelativo(post.created_at)}</span>
+                            </p>
+                          </div>
+                        </Link>
+                        {esMio && (
                           <button
-                            type="submit"
-                            disabled={enviandoCom[post.id] || !(textoCom[post.id] || '').trim()}
-                            className="w-8 h-8 rounded-full text-white flex items-center justify-center flex-shrink-0 hover:opacity-90 disabled:opacity-40 cursor-pointer"
-                            style={{ backgroundColor: ACCENT }}
-                            aria-label="Enviar comentario"
+                            type="button"
+                            onClick={() => eliminarPublicacion(post.id)}
+                            aria-label="Eliminar publicación"
+                            className="p-1.5 text-gray-400 hover:text-[#B3202F] transition-colors cursor-pointer"
                           >
-                            {enviandoCom[post.id] ? <LoaderCircle size={13} className="animate-spin" /> : <Send size={13} />}
+                            <Trash2 size={14} />
                           </button>
-                        </form>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setAvisoSoloVerificados(true)}
-                          className="mt-1 text-[11px] font-bold text-gray-500 hover:text-gray-900 underline underline-offset-2 cursor-pointer"
-                        >
-                          Inicia en tu perfil de artista o estudio para comentar
-                        </button>
+                        )}
+                      </div>
+
+                      {post.titulo && (
+                        <h2 className="font-black uppercase text-sm text-gray-900 mt-3 leading-snug">{post.titulo}</h2>
                       )}
+                      <p className="text-[13.5px] sm:text-sm text-gray-800 mt-2.5 leading-relaxed whitespace-pre-line">{post.contenido}</p>
                     </div>
-                  )}
-                </article>
-              )
-            })}
+
+                    {post.imagen_url && (
+                      <div className="bg-gray-100 max-h-[460px] overflow-hidden">
+                        <img src={cloudinaryLimit(post.imagen_url, 900)} alt={post.titulo || 'Publicación'} className="w-full h-full object-cover" loading="lazy" />
+                      </div>
+                    )}
+
+                    <div className="px-4 sm:px-2 py-2 border-t border-gray-100 flex items-center gap-6">
+                      <button
+                        type="button"
+                        onClick={() => toggleLike(post.id)}
+                        className={`inline-flex items-center gap-1.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                          post.liked_by_me ? 'text-[#B3202F]' : 'text-gray-500 hover:text-gray-900'
+                        }`}
+                      >
+                        <Heart size={16} fill={post.liked_by_me ? ACCENT : 'none'} />
+                        <span>{post.likes_count || 0}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleComentarios(post.id)}
+                        className="inline-flex items-center gap-1.5 py-1 text-xs font-bold text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+                      >
+                        <MessageCircle size={16} />
+                        <span>{post.comments_count || 0}</span>
+                      </button>
+                    </div>
+
+                    {abierto && (
+                      <div className="px-4 sm:px-2 pb-4 pt-2.5 border-t border-gray-100 bg-white">
+                        {cargandoCom[post.id] ? (
+                          <p className="text-[11px] text-gray-400 py-2">Cargando comentarios...</p>
+                        ) : listaCom.length === 0 ? (
+                          <p className="text-[11px] text-gray-400 py-1.5">Aún no hay comentarios en esta publicación.</p>
+                        ) : (
+                          <div className="space-y-2.5 mb-3">
+                            {listaCom.map((c) => (
+                              <div key={c.id} className="flex items-start gap-2">
+                                <Link to={c.autor_url || '/tattoo-artist-colombia'} className="w-7 h-7 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 flex items-center justify-center mt-0.5">
+                                  {c.autor_foto ? (
+                                    <img src={cloudinaryFill(c.autor_foto, 60, 60)} alt={c.autor_nombre} className="w-full h-full object-cover" />
+                                  ) : (
+                                    <span className="text-[9px] font-black text-gray-500">{c.autor_nombre?.[0]?.toUpperCase()}</span>
+                                  )}
+                                </Link>
+                                <div className="flex-1 min-w-0 bg-gray-100 rounded-2xl px-3 py-2">
+                                  <div className="flex items-center gap-1.5">
+                                    <Link to={c.autor_url || '/tattoo-artist-colombia'} className="text-[11px] font-black uppercase text-gray-900 hover:underline truncate">
+                                      {c.autor_nombre}
+                                    </Link>
+                                    <BadgeCheck size={11} className="text-stone-600 flex-shrink-0" />
+                                    <span className="text-[9px] text-gray-400 ml-auto">{tiempoRelativo(c.created_at)}</span>
+                                  </div>
+                                  <p className="text-xs text-gray-800 mt-0.5 leading-snug whitespace-pre-line">{c.contenido}</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {identidad ? (
+                          <form onSubmit={(e) => enviarComentario(e, post.id)} className="flex items-center gap-2 mt-2">
+                            <input
+                              type="text"
+                              value={textoCom[post.id] || ''}
+                              onChange={(e) => setTextoCom(prev => ({ ...prev, [post.id]: e.target.value }))}
+                              maxLength={600}
+                              placeholder={`Comentar como ${identidad.nombre}...`}
+                              className="flex-1 rounded-full bg-gray-100 px-3.5 py-2 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-stone-400"
+                            />
+                            <button
+                              type="submit"
+                              disabled={enviandoCom[post.id] || !(textoCom[post.id] || '').trim()}
+                              className="w-8 h-8 rounded-full text-white flex items-center justify-center flex-shrink-0 hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                              style={{ backgroundColor: ACCENT }}
+                              aria-label="Enviar comentario"
+                            >
+                              {enviandoCom[post.id] ? <LoaderCircle size={13} className="animate-spin" /> : <Send size={13} />}
+                            </button>
+                          </form>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setAvisoSoloVerificados(true)}
+                            className="mt-1 text-[11px] font-bold text-gray-500 hover:text-gray-900 underline underline-offset-2 cursor-pointer"
+                          >
+                            Inicia en tu perfil de artista o estudio para comentar
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
 
             {hasMore && (
-              <div className="flex justify-center pt-2">
+              <div className="flex justify-center pt-5">
                 <button
                   type="button"
                   disabled={cargandoMas}
@@ -450,7 +453,7 @@ export default function InkActividadPerfilPage() {
                 </button>
               </div>
             )}
-          </div>
+          </>
         )}
       </main>
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLoaderData } from 'react-router'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
-import { MapPin, Palette, Search, X, ChevronLeft, ChevronRight, ShoppingBag, Image as ImageIcon, LoaderCircle, Building2, Award, ClipboardList, Share2, MessageSquareText } from 'lucide-react'
+import { MapPin, Palette, Search, X, ChevronLeft, ChevronRight, ShoppingBag, Image as ImageIcon, LoaderCircle, Building2, Award, ClipboardList, Share2, MessageSquareText, ArrowLeft } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
@@ -115,6 +115,8 @@ export default function ArtistaLandingPage() {
   const { artista, ciudadDetectada } = useLoaderData()
   const [lightbox, setLightbox] = useState(null)
   const [avatarOpen, setAvatarOpen] = useState(false)
+  const [searchParams] = useSearchParams()
+  const esVistaPrevia = searchParams.get('preview') === '1'
   const touchStartX = useRef(null)
   // Compartir (2026-09-22, Jose: "un botón de compartir en la esquina
   // superior derecha de la portada... le permitirá a cada artista
@@ -262,6 +264,15 @@ export default function ArtistaLandingPage() {
   if (!artista) return (
     <div className="min-h-screen bg-white flex flex-col">
       <NavbarArtistas ciudadDetectada={ciudadDetectada} />
+
+      {esVistaPrevia && (
+        <Link
+          to="/tattoo-artist-colombia/mi-perfil"
+          className="fixed top-[72px] md:top-[88px] left-4 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-900/85 text-white text-[10px] font-black uppercase tracking-widest backdrop-blur-md shadow-lg hover:bg-gray-900 transition-colors"
+        >
+          <ArrowLeft size={12} /> Volver a editar
+        </Link>
+      )}
       <div className="flex-1 flex items-center justify-center text-gray-400 text-sm uppercase tracking-widest pt-20">
         Artista no encontrado
       </div>
@@ -547,6 +558,15 @@ export default function ArtistaLandingPage() {
     // abajo como corresponde"). NavbarArtistas es fixed, no participa.
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       <NavbarArtistas ciudadDetectada={ciudadDetectada} />
+
+      {esVistaPrevia && (
+        <Link
+          to="/tattoo-artist-colombia/mi-perfil"
+          className="fixed top-[72px] md:top-[88px] left-4 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-900/85 text-white text-[10px] font-black uppercase tracking-widest backdrop-blur-md shadow-lg hover:bg-gray-900 transition-colors"
+        >
+          <ArrowLeft size={12} /> Volver a editar
+        </Link>
+      )}
 
       <div className="flex-1 pt-16 md:pt-20">
 

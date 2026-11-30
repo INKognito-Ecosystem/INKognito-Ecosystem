@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, useLoaderData, redirect } from 'react-router'
+import { Link, useLoaderData, redirect, useSearchParams } from 'react-router'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
-import { MapPin, Users, Building2, ShoppingBag, Award, Share2, MessageSquareText, ChevronRight } from 'lucide-react'
+import { MapPin, Users, Building2, ShoppingBag, Award, Share2, MessageSquareText, ChevronRight, ArrowLeft } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
@@ -95,6 +95,8 @@ export default function EstudioLandingPage() {
   // pueden ser condicionales.
   const [shareMsg, setShareMsg] = useState(null)
   const [avatarOpen, setAvatarOpen] = useState(false)
+  const [searchParams] = useSearchParams()
+  const esVistaPrevia = searchParams.get('preview') === '1'
   const handleShare = async () => {
     if (!estudio) return
     const url = `${window.location.origin}/tattoo-artist-colombia/estudio/${estudio.id}`
@@ -127,6 +129,15 @@ export default function EstudioLandingPage() {
           claro que es un estudio, así que el nombre del estudio en sí
           puede ser corto (ej. "INKognito") sin perder contexto. */}
       <NavbarArtistas titulo="Tattoo Studios Colombia" />
+
+      {esVistaPrevia && (
+        <Link
+          to="/tattoo-artist-colombia/estudio/mi-perfil"
+          className="fixed top-[72px] md:top-[88px] left-4 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-900/85 text-white text-[10px] font-black uppercase tracking-widest backdrop-blur-md shadow-lg hover:bg-gray-900 transition-colors"
+        >
+          <ArrowLeft size={12} /> Volver a editar
+        </Link>
+      )}
 
       <div className="flex-1 pt-16 md:pt-20">
         {estudio.tipo === 'empresa' ? (

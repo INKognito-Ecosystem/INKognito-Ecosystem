@@ -1,6 +1,6 @@
 import { useLoaderData, redirect, useSearchParams, useNavigate } from 'react-router'
 import { useEffect, useMemo, useState } from 'react'
-import { Award, MapPin, Menu } from 'lucide-react'
+import { Award, MapPin, Menu, ArrowLeft } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import FooterSupply from './FooterSupply'
 import NavbarCategory from './NavbarCategory'
@@ -153,7 +153,7 @@ export default function EstudioSupplyPage() {
       try { if (localStorage.getItem(key) === tokenUrl) localStorage.removeItem(key) } catch {}
       return
     }
-    if (!searchParams.get('token')) {
+    if (!searchParams.get('token') && searchParams.get('preview') !== '1') {
       try {
         const guardado = localStorage.getItem(key)
         if (guardado) {
@@ -480,6 +480,25 @@ export default function EstudioSupplyPage() {
           alto real sin volver a quedar corto. */}
       <div className="h-16 md:hidden" />
       <SupplyMobileNav active={null} light />
+
+      {searchParams.get('preview') === '1' && (
+        <button
+          type="button"
+          onClick={() => {
+            try {
+              const guardado = localStorage.getItem(`${EDIT_TOKEN_KEY_PREFIX}${estudio.id}`) || localStorage.getItem('estudio_edit_token')
+              if (guardado) {
+                navigate(`?token=${encodeURIComponent(guardado)}`, { replace: true })
+                return
+              }
+            } catch {}
+            navigate(-1)
+          }}
+          className="fixed top-[72px] md:top-[88px] left-4 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-900/85 text-white text-[10px] font-black uppercase tracking-widest backdrop-blur-md shadow-lg hover:bg-gray-900 transition-colors cursor-pointer"
+        >
+          <ArrowLeft size={12} /> Volver a editar
+        </button>
+      )}
 
       {panelAbierto && (
         <EstudioSupplyOwnerPanel
