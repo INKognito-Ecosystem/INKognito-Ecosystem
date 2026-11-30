@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, redirect, useLoaderData, useNavigate, useSearchParams } from 'react-router'
-import { Camera, LoaderCircle, Mail, Menu, Pencil, MapPin, Users, UserPlus, X, Navigation, Check, ShoppingBag, ExternalLink, ChevronLeft, ChevronRight, Copy, Flame, MessageSquareText, Globe, FileText } from 'lucide-react'
+import { Camera, LoaderCircle, Mail, Menu, Pencil, MapPin, Users, UserPlus, X, Navigation, Check, ShoppingBag, ExternalLink, ChevronLeft, ChevronRight, Copy, Flame, MessageSquareText, Globe, FileText, QrCode, FileSignature } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import AvatarLightbox from './AvatarLightbox'
 import PerfilCuentaHeader from './PerfilCuentaHeader'
 import ComboboxBuscable from './ComboboxBuscable'
 import MisRecursosPdfSection from './MisRecursosPdfSection'
+import FidelidadSellosSection from './FidelidadSellosSection'
+import ConsentimientosSection from './ConsentimientosSection'
+import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -480,11 +483,15 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
                 ? 'Datos y ubicación'
                 : vista === 'contacto'
                   ? 'Contacto y redes'
-                  : vista === 'recursos'
-                    ? 'Recursos PDF'
-                    : vista === 'equipo'
-                      ? (esEmpresa ? 'Patrocinados' : 'Mis artistas')
-                      : VISTA_TITULOS[vista]}
+                  : vista === 'sellos'
+                    ? 'Tarjeta de sellos'
+                    : vista === 'consentimientos'
+                      ? 'Consentimientos y cuidados'
+                      : vista === 'recursos'
+                        ? 'Recursos PDF'
+                        : vista === 'equipo'
+                          ? (esEmpresa ? 'Patrocinados' : 'Mis artistas')
+                          : VISTA_TITULOS[vista]}
             </p>
           </div>
         </div>
@@ -515,6 +522,16 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
                 <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
               </button>
             )}
+            <button type="button" onClick={() => setVista('sellos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <QrCode size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Tarjeta de sellos</span>
+              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
+            </button>
+            <button type="button" onClick={() => setVista('consentimientos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
+              <FileSignature size={16} className="text-gray-400 flex-shrink-0" />
+              <span className="flex-1 text-sm font-bold text-gray-900">Consentimientos y cuidados</span>
+              <ChevronRight size={16} className="text-gray-300 flex-shrink-0" />
+            </button>
             <button type="button" onClick={() => setVista('recursos')} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
               <FileText size={16} className="text-gray-400 flex-shrink-0" />
               <span className="flex-1 text-sm font-bold text-gray-900">Recursos PDF</span>
@@ -875,6 +892,21 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
       </div>
       </div>
       )}
+
+      {/* Sección "Tarjeta de sellos" — fidelización con QR de un solo uso */}
+      <div className={vista === 'sellos' ? 'block' : 'hidden'}>
+        <div className="px-4 max-w-3xl mx-auto lg:mx-0">
+          <FidelidadSellosSection token={token} />
+        </div>
+      </div>
+
+      {/* Sección "Consentimientos y cuidados" */}
+      <div className={vista === 'consentimientos' ? 'block' : 'hidden'}>
+        <div className="px-4 max-w-3xl mx-auto lg:mx-0 space-y-5">
+          <ConsentimientosSection token={token} tipo="estudio" autorId={estudio.id} />
+          <CuidadosPostTatuajeCard token={token} tipo="estudio" autorId={estudio.id} />
+        </div>
+      </div>
 
       {/* Sección "Recursos PDF" — sube PDFs gratuitos que aparecen en Supply */}
       <div className={vista === 'recursos' ? 'block' : 'hidden'}>

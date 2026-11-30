@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useSearchParams, useNavigate } from 'react-router'
-import { Camera, LoaderCircle, Navigation, Check, Mail, Plus, Trash2, Wallet, ExternalLink, Pencil, X, CheckCircle2, MapPin, Palette, Clock, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Banknote, ChevronDown, Upload, UserCircle, SlidersHorizontal, Flame, MessageSquareText, FileText } from 'lucide-react'
+import { Camera, LoaderCircle, Navigation, Check, Mail, Plus, Trash2, Wallet, ExternalLink, Pencil, X, CheckCircle2, MapPin, Palette, Clock, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Banknote, ChevronDown, Upload, UserCircle, SlidersHorizontal, Flame, MessageSquareText, FileText, QrCode, FileSignature, Sparkles } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import AvatarLightbox from './AvatarLightbox'
 import ComboboxBuscable from './ComboboxBuscable'
 import EditarPerfilTabs, { BotonMenuSecciones } from './EditarPerfilTabs'
 import MisRecursosPdfSection from './MisRecursosPdfSection'
+import FidelidadSellosSection from './FidelidadSellosSection'
+import ConsentimientosSection from './ConsentimientosSection'
+import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
 import { MESES_CALENDARIO, celdasDelMes, fechaISO } from './calendarioUtil'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 import { OPCIONES_DISPONIBILIDAD, DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
@@ -34,6 +37,8 @@ const TABS_ARTISTA = [
   { key: 'parametros', label: 'Parámetros de servicio', icon: SlidersHorizontal },
   { key: 'disenos', label: 'Mis diseños', icon: Palette },
   { key: 'agenda', label: 'Reservas y agenda', icon: CalendarCheck },
+  { key: 'sellos', label: 'Tarjeta de sellos', icon: QrCode },
+  { key: 'consentimientos', label: 'Consentimientos y cuidados', icon: FileSignature },
   { key: 'recursos', label: 'Recursos PDF', icon: FileText },
 ]
 
@@ -1011,6 +1016,40 @@ function CalendarioBloqueosSection({ token }) {
                 {detalle.datos.mensaje && <p><span className="text-gray-400 text-[11px] uppercase tracking-widest block">Idea de diseño</span>{detalle.datos.mensaje}</p>}
                 {detalle.datos.origen === 'online' && <p><span className="text-gray-400 text-[11px] uppercase tracking-widest block">Pagó</span>${Number(detalle.datos.monto_pagado).toLocaleString('es-CO')}</p>}
                 {detalle.datos.origen === 'manual' && <p className="text-gray-400 text-[11px] italic">Anotada a mano, sin pago en línea.</p>}
+                {detalle.datos.cliente_email && (
+                  <div className="pt-2 border-t border-gray-100">
+                    <button
+                      type="button"
+                      disabled={detalle.enviandoCuidados || detalle.cuidadosEnviados}
+                      onClick={async () => {
+                        setDetalle((d) => ({ ...d, enviandoCuidados: true }))
+                        try {
+                          const r = await fetch(`${PANEL_URL}/api/cuidados-enviar`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              token,
+                              cliente_email: detalle.datos.cliente_email,
+                              cliente_nombre: detalle.datos.cliente_nombre || null,
+                            }),
+                          })
+                          if (r.ok) setDetalle((d) => ({ ...d, enviandoCuidados: false, cuidadosEnviados: true }))
+                          else setDetalle((d) => ({ ...d, enviandoCuidados: false }))
+                        } catch {
+                          setDetalle((d) => ({ ...d, enviandoCuidados: false }))
+                        }
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      <Sparkles size={13} />
+                      {detalle.cuidadosEnviados
+                        ? '✓ Cuidados enviados por correo'
+                        : detalle.enviandoCuidados
+                          ? 'Enviando...'
+                          : 'Enviar cuidados post-tatuaje'}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
             <button type="button" onClick={() => setDetalle(null)} className="w-full mt-4 text-center text-gray-400 text-[11px] uppercase tracking-widest py-1">Cerrar</button>
@@ -2006,6 +2045,21 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         </div>
       </div>
       </div>
+      </div>
+
+      {/* Pestaña Tarjeta de sellos (fidelización QR) */}
+      <div className={activeTab === 'sellos' ? 'block' : 'hidden'}>
+        <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
+          <FidelidadSellosSection token={token} />
+        </div>
+      </div>
+
+      {/* Pestaña Consentimientos digitales (marca blanca) y Cuidados post-tatuaje */}
+      <div className={activeTab === 'consentimientos' ? 'block' : 'hidden'}>
+        <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0 space-y-5">
+          <ConsentimientosSection token={token} tipo="artista" autorId={artista.id} />
+          <CuidadosPostTatuajeCard token={token} tipo="artista" autorId={artista.id} />
+        </div>
       </div>
 
       {/* Pestaña Recursos PDF gratuitos para Supply */}

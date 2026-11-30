@@ -191,6 +191,9 @@ export default function ArtistaLandingPage() {
   const [resNombre, setResNombre] = useState('')
   const [resTelefono, setResTelefono] = useState('')
   const [resEmail, setResEmail] = useState('')
+  const [resZona, setResZona] = useState('')
+  const [resTamano, setResTamano] = useState('')
+  const [resEstilo, setResEstilo] = useState('')
   const [resMensaje, setResMensaje] = useState('')
   const [enviandoReserva, setEnviandoReserva] = useState(false)
   const [errorReserva, setErrorReserva] = useState(null)
@@ -464,12 +467,22 @@ export default function ArtistaLandingPage() {
     setEnviandoReserva(true)
     setErrorReserva(null)
     try {
+      const detallesBrief = [
+        resZona ? `Zona: ${resZona}` : null,
+        resTamano ? `Tamaño: ${resTamano}` : null,
+        resEstilo ? `Estilo: ${resEstilo}` : null,
+      ].filter(Boolean)
+      const mensajeFinal = [
+        detallesBrief.length ? `[${detallesBrief.join(' · ')}]` : null,
+        resMensaje.trim() || null,
+      ].filter(Boolean).join('\n')
+
       const res = await fetch(`${PANEL_URL}/api/artistas-reservar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           artista_id: artista.id, cliente_nombre: resNombre, cliente_telefono: resTelefono,
-          cliente_email: resEmail, mensaje: resMensaje,
+          cliente_email: resEmail, mensaje: mensajeFinal,
           ...(artista.tiene_horario ? { fecha_slot: fechaElegida, hora_inicio_slot: horaElegida } : {}),
         }),
       })
@@ -1576,9 +1589,14 @@ export default function ArtistaLandingPage() {
                     ? `Vas a agendar directamente tu cita — ${artista.nombre} confirma por WhatsApp los detalles del diseño.`
                     : `${artista.nombre} se pondrá en contacto contigo para coordinar la fecha después de tu pago.`}
                 </p>
-                <p className="text-2xl font-black mb-3" style={{ color: MP_BLUE }}>
-                  ${Number(artista.precio_agendar).toLocaleString('es-CO')} <span className="text-xs font-bold text-gray-400">COP</span>
-                </p>
+                <div className="mb-3">
+                  <p className="text-2xl font-black leading-none" style={{ color: MP_BLUE }}>
+                    ${Number(artista.precio_agendar).toLocaleString('es-CO')} <span className="text-xs font-bold text-gray-400">COP</span>
+                  </p>
+                  <p className="text-[11px] text-emerald-700 font-semibold mt-1">
+                    Este abono se descuenta del valor total de tu tatuaje.
+                  </p>
+                </div>
 
                 <form onSubmit={hacerReserva} className="space-y-2.5">
                   <input
@@ -1605,13 +1623,79 @@ export default function ArtistaLandingPage() {
                     onChange={(e) => setResEmail(e.target.value)}
                     className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm placeholder:text-gray-400 focus:outline-none focus:border-gray-500"
                   />
-                  <textarea
-                    rows={2}
-                    placeholder="¿Qué tatuaje tienes en mente? (opcional)"
-                    value={resMensaje}
-                    onChange={(e) => setResMensaje(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm placeholder:text-gray-400 focus:outline-none focus:border-gray-500 resize-none"
-                  />
+
+                  {/* Brief rápido opcional (1 toque) para que el artista reciba todo listo para diseñar */}
+                  <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2.5">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-gray-500">
+                      Detalles de tu idea <span className="font-normal lowercase text-gray-400">(opcional)</span>
+                    </p>
+                    <div>
+                      <p className="text-[10px] font-bold text-gray-500 mb-1">Zona del cuerpo</p>
+                      <div className="flex flex-wrap gap-1">
+                        {['Brazo', 'Antebrazo', 'Espalda', 'Pierna', 'Pecho', 'Otra'].map((z) => (
+                          <button
+                            key={z}
+                            type="button"
+                            onClick={() => setResZona(resZona === z ? '' : z)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                              resZona === z
+                                ? 'bg-gray-900 text-white border-gray-900'
+                                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                            }`}
+                          >
+                            {z}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <p className="text-[10px] font-bold text-gray-500 mb-1">Tamaño aprox.</p>
+                        <div className="flex flex-wrap gap-1">
+                          {['Mini (<7cm)', 'Mediano', 'Grande'].map((t) => (
+                            <button
+                              key={t}
+                              type="button"
+                              onClick={() => setResTamano(resTamano === t ? '' : t)}
+                              className={`px-2 py-1 rounded-full text-[10.5px] font-semibold border transition-colors cursor-pointer ${
+                                resTamano === t
+                                  ? 'bg-gray-900 text-white border-gray-900'
+                                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                              }`}
+                            >
+                              {t}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold text-gray-500 mb-1">Estilo</p>
+                        <div className="flex flex-wrap gap-1">
+                          {['Black & Grey', 'Color'].map((est) => (
+                            <button
+                              key={est}
+                              type="button"
+                              onClick={() => setResEstilo(resEstilo === est ? '' : est)}
+                              className={`px-2 py-1 rounded-full text-[10.5px] font-semibold border transition-colors cursor-pointer ${
+                                resEstilo === est
+                                  ? 'bg-gray-900 text-white border-gray-900'
+                                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                              }`}
+                            >
+                              {est}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder="Cuéntale tu idea al artista..."
+                      value={resMensaje}
+                      onChange={(e) => setResMensaje(e.target.value)}
+                      className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs placeholder:text-gray-400 focus:outline-none focus:border-gray-500 resize-none"
+                    />
+                  </div>
                   {errorReserva && <p className="text-xs" style={{ color: ACCENT }}>{errorReserva}</p>}
                   <button
                     type="submit"
