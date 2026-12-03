@@ -55,6 +55,7 @@ export const brands = [
   { name: 'HYPE INK', to: '/supply/ink/hype-ink', img: '/marcas-marquee/hype-ink.png' },
   { name: 'ROYAL THREE', to: '/supply/brands/royal-three' },
   { name: 'MAMACURE', to: '/supply/brands/mamacure', img: '/marcas-marquee/mamacure.png' },
+  { name: 'PROTON', to: '/supply/brands/proton', img: '/marcas-marquee/proton.png' },
   // Don Melo y Difuso Galeria (2026-09-15, Jose) — todavía sin página
   // propia ni logo cargado en el panel (sin fila en `settings`, así que
   // `imgs[key]` nunca las va a encontrar) — `to: null` hasta que se les

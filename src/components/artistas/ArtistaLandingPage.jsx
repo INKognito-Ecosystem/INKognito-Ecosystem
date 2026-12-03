@@ -9,6 +9,7 @@ import { municipioDesdeNombreIP } from '../../data/colombiaGeo'
 import { idDesdeParam, artistaUrl } from './artistaSlug'
 import { DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
 import { urlGoogleMaps } from './mapaUrl'
+import { safeHttpUrl } from '../../utils/safeUrl'
 import { cloudinaryFill, cloudinaryLimit } from '../../lib/cloudinary'
 import { MESES_CALENDARIO, _pad2, fechaISO, celdasDelMes } from './calendarioUtil'
 
@@ -1146,27 +1147,35 @@ export default function ArtistaLandingPage() {
                 <FaWhatsapp size={13} /> WhatsApp
               </a>
             )}
-            <a
-              href={artista.facebook || undefined}
-              target={artista.facebook ? '_blank' : undefined}
-              rel={artista.facebook ? 'noopener noreferrer' : undefined}
-              onClick={artista.facebook ? undefined : (e) => { e.preventDefault(); mostrarAvisoRed('Facebook') }}
-              aria-disabled={!artista.facebook}
-              className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white transition-opacity ${artista.facebook ? 'hover:opacity-80' : 'opacity-30'}`}
-              style={{ backgroundColor: '#1877F2' }}
-            >
-              <FaFacebook size={14} />
-            </a>
-            <a
-              href={artista.instagram || undefined}
-              target={artista.instagram ? '_blank' : undefined}
-              rel={artista.instagram ? 'noopener noreferrer' : undefined}
-              onClick={artista.instagram ? undefined : (e) => { e.preventDefault(); mostrarAvisoRed('Instagram') }}
-              aria-disabled={!artista.instagram}
-              className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white transition-opacity bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 ${artista.instagram ? 'hover:opacity-80' : 'opacity-30'}`}
-            >
-              <FaInstagram size={14} />
-            </a>
+            {(() => {
+              const fbUrl = safeHttpUrl(artista.facebook)
+              const igUrl = safeHttpUrl(artista.instagram)
+              return (
+                <>
+                  <a
+                    href={fbUrl || undefined}
+                    target={fbUrl ? '_blank' : undefined}
+                    rel={fbUrl ? 'noopener noreferrer' : undefined}
+                    onClick={fbUrl ? undefined : (e) => { e.preventDefault(); mostrarAvisoRed('Facebook') }}
+                    aria-disabled={!fbUrl}
+                    className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white transition-opacity ${fbUrl ? 'hover:opacity-80' : 'opacity-30'}`}
+                    style={{ backgroundColor: '#1877F2' }}
+                  >
+                    <FaFacebook size={14} />
+                  </a>
+                  <a
+                    href={igUrl || undefined}
+                    target={igUrl ? '_blank' : undefined}
+                    rel={igUrl ? 'noopener noreferrer' : undefined}
+                    onClick={igUrl ? undefined : (e) => { e.preventDefault(); mostrarAvisoRed('Instagram') }}
+                    aria-disabled={!igUrl}
+                    className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white transition-opacity bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 ${igUrl ? 'hover:opacity-80' : 'opacity-30'}`}
+                  >
+                    <FaInstagram size={14} />
+                  </a>
+                </>
+              )
+            })()}
           </div>
 
           {/* Empujón hacia Agenda en línea + invitación a redes

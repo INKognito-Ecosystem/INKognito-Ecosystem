@@ -77,13 +77,38 @@ const hayFalloReciente = () => Date.now() - ultimoFalloFetch < 20_000
 const debeCachearse = (request, status) =>
   status === 200 && esRutaPublicaCacheable(request) && !hayFalloReciente()
 
+const esRutaPrivada = (request) => {
+  try {
+    const { pathname, searchParams } = new URL(request.url)
+    return (
+      searchParams.has('token') ||
+      pathname.includes('/mi-perfil') ||
+      pathname.includes('/mi-panel') ||
+      pathname.includes('/seguimiento') ||
+      pathname.includes('/consentimiento/')
+    )
+  } catch {
+    return false
+  }
+}
+
 export default function handleRequest(request, responseStatusCode, responseHeaders, routerContext, loadContext, options) {
-  if (debeCachearse(request, responseStatusCode)) responseHeaders.set('Cache-Control', CACHE_BORDE)
+  if (esRutaPrivada(request)) {
+    responseHeaders.set('Cache-Control', 'no-store, private')
+    responseHeaders.set('Referrer-Policy', 'no-referrer')
+  } else if (debeCachearse(request, responseStatusCode)) {
+    responseHeaders.set('Cache-Control', CACHE_BORDE)
+  }
   return vercelHandleRequest(request, responseStatusCode, responseHeaders, routerContext, loadContext, options)
 }
 
 // Clics dentro del sitio: React Router pide `<ruta>.data` en vez del HTML.
 export function handleDataRequest(response, { request }) {
-  if (debeCachearse(request, response.status)) response.headers.set('Cache-Control', CACHE_BORDE)
+  if (esRutaPrivada(request)) {
+    response.headers.set('Cache-Control', 'no-store, private')
+    response.headers.set('Referrer-Policy', 'no-referrer')
+  } else if (debeCachearse(request, response.status)) {
+    response.headers.set('Cache-Control', CACHE_BORDE)
+  }
   return response
 }

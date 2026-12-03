@@ -329,7 +329,7 @@ export const SUPPLY_SUBCATEGORIES = {
       name: 'Proton',
       image: '/supply-assets/subcategorias/care_proton.webp',
       marcas: ['proton'],
-      keywords: ['proton', 'colours obsession', 'proton butter', 'proton cream'],
+      keywords: ['proton', 'colours obsession', 'proton butter', 'process butter', 'proton cream', 'proton soap', 'proton green soap', 'proton pink soap', 'proton foam'],
     },
     {
       id: 'cuidados-green-soap',
@@ -445,18 +445,18 @@ export const SUPPLY_SUBCATEGORIES = {
       keywords: ['ozer', 'termocopiadora', 'impresora stencil', 'phomemo'],
     },
     {
-      id: 'accesorios-proton-stencil',
-      name: 'Proton Stencil',
-      image: '/supply-assets/subcategorias/acc_stencil_gel.webp',
-      marcas: ['proton', 'electrum', 'stencil-stuff'],
-      keywords: ['gel stencil', 'proton stencil', 'stencil stuff'],
-    },
-    {
       id: 'accesorios-removedor',
       name: 'Removedor Stencil',
-      image: '/supply-assets/subcategorias/stencil_proton.webp',
+      image: '/supply-assets/proton/proton_stencil_remover_clean.webp',
       marcas: [],
-      keywords: ['removedor', 'stencil remover'],
+      keywords: ['removedor', 'stencil remover', 'proton remover', 'skin clear'],
+    },
+    {
+      id: 'accesorios-proton-stencil',
+      name: 'Proton Stencil',
+      image: '/supply-assets/proton/proton_stencil_primer_clean.webp',
+      marcas: ['proton', 'electrum', 'stencil-stuff'],
+      keywords: ['gel stencil', 'proton stencil', 'stencil primer', 'proton primer', 'black label', 'stencil stuff'],
     },
     {
       id: 'accesorios-coban',
@@ -693,9 +693,9 @@ export const SUPPLY_SUBCATEGORIES = {
  * categoría (/supply/aftercare, /supply/furniture, /supply/accessories, etc.).
  */
 const AFFILIATE_CATEGORY_RULES = [
-  { cat: 'Cuidados', keywords: ['hustle butter', 'cuidado posterior', 'aftercare', 'balsamo', 'jabon', 'second skin', 'dermalize', 'saniderm', 'crema', 'anestesia', 'mamacure', 'heaven pro'] },
+  { cat: 'Cuidados', keywords: ['hustle butter', 'cuidado posterior', 'aftercare', 'balsamo', 'jabon', 'second skin', 'dermalize', 'saniderm', 'crema', 'anestesia', 'mamacure', 'heaven pro', 'proton butter', 'process butter', 'colours obsession', 'proton cream', 'proton soap'] },
   { cat: 'Mobiliario', keywords: ['lampara led de pie', 'lampara de pie', 'lampara para tatuajes', 'camilla', 'apoyabrazos', 'reposabrazos', 'mesa auxiliar', 'bandeja rodante', 'estacion de trabajo', 'taburete', 'silla pony', 'exhibidor'] },
-  { cat: 'Accesorios', keywords: ['spirit', 'papel transferencia', 'hectografico', 'stencil', 'termocopiadora', 'piel sintetica', 'coban', 'piseta', 'ink caps', 'gafas', 'tattoo vision'] },
+  { cat: 'Accesorios', keywords: ['spirit', 'papel transferencia', 'hectografico', 'stencil', 'proton stencil', 'stencil primer', 'proton remover', 'termocopiadora', 'piel sintetica', 'coban', 'piseta', 'ink caps', 'gafas', 'tattoo vision'] },
   { cat: 'Guantes', keywords: ['guantes', 'nitrilo', 'latex', 'campos esteriles', 'dental bib', 'barrera'] },
   { cat: 'Combos', keywords: ['kit completo', 'kit de tatuaje', 'combo principiante', 'kit principiante', 'set completo'] },
   { cat: 'Máquinas', keywords: ['maquina de tatuar', 'maquina inalambrica', 'pen inalambrica', 'rotativa', 'bobina', 'fold2', 'filter x30', 'dragonhawk pen'] },

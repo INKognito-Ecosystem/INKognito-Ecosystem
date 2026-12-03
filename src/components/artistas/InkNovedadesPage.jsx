@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import { cloudinaryFill, cloudinaryLimit } from '../../lib/cloudinary'
+import { safeHttpUrl } from '../../utils/safeUrl'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
@@ -817,11 +818,11 @@ export default function InkNovedadesPage() {
                       </div>
                       {ev.titulo && <h2 className="font-black text-base text-gray-900 leading-snug">{ev.titulo}</h2>}
                       <p className="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed whitespace-pre-line">{ev.contenido}</p>
-                      {ev.url_externa && (
+                      {safeHttpUrl(ev.url_externa) && (
                         <a
-                          href={ev.url_externa}
+                          href={safeHttpUrl(ev.url_externa)}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
                           style={{ backgroundColor: ACCENT }}
                         >

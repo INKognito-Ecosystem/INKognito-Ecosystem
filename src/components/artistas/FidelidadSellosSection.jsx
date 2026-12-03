@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   QrCode, Gift, CheckCircle2, Copy, Check, LoaderCircle, RefreshCw, Award, ExternalLink,
 } from 'lucide-react'
+import QrLocalImg from './QrLocalImg'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
@@ -146,7 +147,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
           {qrActual ? (
             <div className="rounded-2xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center">
               <div className="bg-white p-3 rounded-2xl border border-gray-200 shadow-xs">
-                <img src={qrImgSrc} alt="QR de sello" className="w-48 h-48 sm:w-52 sm:h-52 block" />
+                <QrLocalImg value={qrActual?.url} size={260} alt="QR de sello" className="w-48 h-48 sm:w-52 sm:h-52 block" />
               </div>
               <p className="text-xs font-bold text-gray-900 mt-3">
                 {esEstudio ? 'Pídele al tatuador invitado que escanee este código' : 'Pídele a tu cliente que escanee este código'}

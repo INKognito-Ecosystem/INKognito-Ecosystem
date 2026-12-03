@@ -972,7 +972,7 @@ export default function ArtistasColombiaPage() {
     if (navigator.share) {
       navigator.share({ title: 'Tattoo Artist Colombia', text: texto, url }).catch(() => {})
     } else {
-      window.open(`https://wa.me/?text=${encodeURIComponent(`${texto} ${url}`)}`, '_blank')
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${texto} ${url}`)}`, '_blank', 'noopener,noreferrer')
     }
   }
 

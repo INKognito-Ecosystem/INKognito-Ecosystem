@@ -63,9 +63,8 @@ export async function loader({ params, request }) {
   // páginas de marcasProfesionales/ leen este parámetro para ocultar sus
   // flechas prev/next solo en ese caso, sin tocar su comportamiento
   // normal cuando se navega entre ellas desde el menú de Supply.
-  if (estudio?.catalogo_url) {
-    const externo = /^https?:\/\//.test(estudio.catalogo_url)
-    const destino = externo ? estudio.catalogo_url : `${estudio.catalogo_url}${estudio.catalogo_url.includes('?') ? '&' : '?'}flechas=0`
+  if (estudio?.catalogo_url && /^\/(?!\/)/.test(estudio.catalogo_url)) {
+    const destino = `${estudio.catalogo_url}${estudio.catalogo_url.includes('?') ? '&' : '?'}flechas=0`
     throw redirect(destino)
   }
   // Botón de gestión (2026-09-12, Jose: "como en las tiendas de Store, que

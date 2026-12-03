@@ -7,6 +7,7 @@ import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
 import { idDesdeParam } from './artistaSlug'
 import { urlGoogleMaps } from './mapaUrl'
+import { safeHttpUrl } from '../../utils/safeUrl'
 import { cloudinaryFill } from '../../lib/cloudinary'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -293,17 +294,17 @@ export default function EstudioLandingPage() {
           {(estudio.instagram || estudio.facebook || estudio.whatsapp) && (
             <div className="flex items-center gap-3 mt-4">
               {estudio.whatsapp && (
-                <a href={`https://wa.me/${estudio.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold" style={{ backgroundColor: '#25D366' }}>
+                <a href={`https://wa.me/${estudio.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold" style={{ backgroundColor: '#25D366' }}>
                   <FaWhatsapp size={13} /> WhatsApp
                 </a>
               )}
-              {estudio.instagram && (
-                <a href={estudio.instagram} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white" style={{ backgroundColor: BTN }}>
+              {safeHttpUrl(estudio.instagram) && (
+                <a href={safeHttpUrl(estudio.instagram)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white" style={{ backgroundColor: BTN }}>
                   <FaInstagram size={14} />
                 </a>
               )}
-              {estudio.facebook && (
-                <a href={estudio.facebook} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white" style={{ backgroundColor: BTN }}>
+              {safeHttpUrl(estudio.facebook) && (
+                <a href={safeHttpUrl(estudio.facebook)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white" style={{ backgroundColor: BTN }}>
                   <FaFacebook size={14} />
                 </a>
               )}

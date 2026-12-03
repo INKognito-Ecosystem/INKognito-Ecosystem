@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Sparkles, Send, QrCode, Copy, Check, ExternalLink, LoaderCircle, CheckCircle2, Pencil, Plus, Trash2, RotateCcw, X } from 'lucide-react'
 import { CUIDADOS_DEFAULT_INTRO, clonarEtapasDefault } from './cuidadosDefault'
+import QrLocalImg from './QrLocalImg'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -420,7 +421,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
       {mostrarQr && (
         <div className="rounded-2xl border border-gray-200 bg-white p-4 flex flex-col items-center text-center">
           <div className="bg-white p-2.5 rounded-xl border border-gray-200">
-            <img src={qrSrc} alt="QR guía de cuidados" className="w-40 h-40 block" />
+            <QrLocalImg value={urlGuia} size={240} alt="QR guía de cuidados" className="w-40 h-40 block" />
           </div>
           <p className="text-[11px] text-gray-500 mt-2">
             Tu cliente escanea este código y abre tu guía de cuidados al instante.

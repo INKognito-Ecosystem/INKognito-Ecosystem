@@ -273,6 +273,18 @@ function useAnalyticsScripts() {
   useEffect(() => {
     if (window.gtag) return // evita duplicar en re-renders / HMR
 
+    // No cargar analítica de terceros en rutas con token o paneles privados
+    // (evita filtrar ?token= o datos sensibles a GA4 / Meta Pixel).
+    const path = window.location.pathname || ''
+    const hasToken = new URLSearchParams(window.location.search).has('token')
+    const esPrivada =
+      hasToken ||
+      path.includes('/mi-perfil') ||
+      path.includes('/mi-panel') ||
+      path.includes('/seguimiento') ||
+      path.includes('/consentimiento/')
+    if (esPrivada) return
+
     const gtagScript = document.createElement('script')
     gtagScript.async = true
     gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-G9KWZEY1GY'
@@ -281,7 +293,9 @@ function useAnalyticsScripts() {
     window.dataLayer = window.dataLayer || []
     window.gtag = function gtag() { window.dataLayer.push(arguments) }
     window.gtag('js', new Date())
-    window.gtag('config', 'G-G9KWZEY1GY')
+    window.gtag('config', 'G-G9KWZEY1GY', {
+      page_location: `${window.location.origin}${window.location.pathname}`,
+    })
 
     ;(function (f, b, e, v, n, t, s) {
       if (f.fbq) return

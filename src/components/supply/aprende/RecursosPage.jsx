@@ -7,6 +7,7 @@ import {
 import { PANEL_URL, SeccionAfiliados, AprendePageShell } from './AprendeShared'
 import { RECURSOS_PROPIOS_PDF, RECURSOS_EXTERNOS_VERIFICADOS } from '../../../data/supplyRecursos'
 import { cloudinaryFill } from '../../../lib/cloudinary'
+import { safeCloudinaryUrl, safeHttpUrl } from '../../../utils/safeUrl'
 
 export async function loader() {
   const [catRes, comRes] = await Promise.all([
@@ -268,7 +269,7 @@ export default function RecursosPage() {
       authorPhoto: r.autor_foto || null,
       authorUrl: r.autor_url || (r.autor_tipo === 'estudio' ? `/tattoo-artist-colombia/estudio/${r.autor_id}` : `/artista/${r.autor_id}`),
       downloads: Number(r.descargas) || 0,
-      href: r.archivo_url,
+      href: safeCloudinaryUrl(r.archivo_url) || safeHttpUrl(r.archivo_url),
       fileName: r.archivo_nombre || `${r.titulo}.pdf`,
     }))
   }, [comunidadRaw])

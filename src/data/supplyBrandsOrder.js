@@ -7,6 +7,7 @@ export const SUPPLY_BRANDS_ORDER = [
   { name: 'Hype Ink', path: '/supply/ink/hype-ink' },
   { name: 'Heaven Pro', path: '/supply/brands/heaven-pro' },
   { name: 'MamaCure', path: '/supply/brands/mamacure' },
+  { name: 'Proton', path: '/supply/brands/proton' },
   { name: 'Royal Three', path: '/supply/brands/royal-three' },
   { name: 'Don Melo', path: '/supply/brands/don-melo' },
   { name: 'Difuso Galería', path: '/supply/brands/difuso-galeria' },

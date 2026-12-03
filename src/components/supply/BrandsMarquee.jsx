@@ -35,6 +35,7 @@ const RECORTE_LOCAL = {
   'HEAVEN PRO': '/marcas-marquee/heaven-pro.png',
   'HYPE INK': '/marcas-marquee/hype-ink.png',
   MAMACURE: '/marcas-marquee/mamacure.png',
+  PROTON: '/marcas-marquee/proton.png',
   'ROYAL THREE': '/marcas-marquee/royal-three.png',
   DYNAMIC: '/marcas-marquee/dynamic.png',
   'INDUSTRIAS WARLOCK': '/marcas-marquee/warlock.png',
@@ -63,6 +64,7 @@ const RECORTE_LOCAL = {
 // arriba ya los deja al tamaño correcto dentro de la caja default.
 const ALTO_EXTRA = {
   'ROYAL THREE': 'h-12 md:h-14',
+  PROTON: 'h-12 md:h-14',
 }
 
 // Recolor forzado en light (2026-09-15, Jose: "wjx a color azul") — WJX

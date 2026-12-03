@@ -57,9 +57,8 @@ export async function loader({ params, request }) {
       products = catalogo.products
     } catch {}
   }
-  if (estudio?.catalogo_url) {
-    const externo = /^https?:\/\//.test(estudio.catalogo_url)
-    throw redirect(externo ? estudio.catalogo_url : estudio.catalogo_url)
+  if (estudio?.catalogo_url && /^\/(?!\/)/.test(estudio.catalogo_url)) {
+    throw redirect(estudio.catalogo_url)
   }
   // Verificación de dueño (2026-08-30) — el botón de gestión solo se
   // renderiza si el token de la URL es de verdad el de ESTA tienda

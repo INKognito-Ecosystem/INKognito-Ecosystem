@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   FileSignature, QrCode, Copy, Check, ExternalLink, Search, LoaderCircle, RefreshCw, ShieldCheck,
 } from 'lucide-react'
+import QrLocalImg from './QrLocalImg'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -115,7 +116,7 @@ export default function ConsentimientosSection({ token, tipo, autorId, children 
         {mostrarQr && (
           <div className="mt-4 rounded-2xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center">
             <div className="bg-white p-3 rounded-2xl border border-gray-200">
-              <img src={qrSrc} alt="QR de consentimiento informado" className="w-48 h-48 block" />
+              <QrLocalImg value={urlFirma} size={240} alt="QR de consentimiento informado" className="w-48 h-48 block" />
             </div>
             <p className="text-xs font-bold text-gray-900 mt-3">
               QR permanente para tu cabina

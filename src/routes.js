@@ -74,6 +74,7 @@ export default [
   route('supply/brands/heaven-pro', 'components/supply/marcasProfesionales/HeavenProPage.jsx'),
   route('supply/brands/mamacure', 'components/supply/marcasProfesionales/MamacurePage.jsx'),
   route('supply/brands/royal-three', 'components/supply/marcasProfesionales/RoyalThreePage.jsx'),
+  route('supply/brands/proton', 'components/supply/marcasProfesionales/ProtonPage.jsx'),
   route('supply/mobiliario/warlock', 'components/supply/marcasProfesionales/IndustriasWarlockPage.jsx'),
   // 2026-09-13, Jose: "separemos las card de educación... cada uno deberá
   // abrir su propio espacio" — antes una sola AprendePage.jsx con anclas

@@ -1454,4 +1454,115 @@ export const BRAND_SHOWCASE_DATA = {
 
     technicalHighlights: [],
   },
+
+  // Proton Professional (Tattoo Proton) — Fórmula nacida en Medellín, fabricada en España
+  'proton': {
+    brandId: 'proton',
+    brandName: 'Proton',
+    logoFallback: '/marcas-marquee/proton.png',
+    logoClassName: 'h-24 sm:h-28 md:h-32 w-auto max-w-[240px] sm:max-w-[300px] md:max-w-[340px] object-contain',
+    officialUrl: 'https://www.tattooproton.com',
+    officialLabel: 'Sitio Oficial Proton',
+    eyebrow: 'STENCIL PRIMER & CUIDADO PROFESIONAL · MEDELLÍN → ESPAÑA',
+    title: 'Proton Professional',
+    subtitle: 'Transferencia de Más de 15 Horas con Textura Tipo Cera, Sistema Airless y Cosmética Vegana de Cabina',
+    description: 'Nacida de la fórmula maestra creada por tatuadores en Medellín, Colombia, y fabricada en España bajo estrictos estándares sanitarios europeos. Proton es referente internacional por su fijación extrema de stencil sin expansión ni borrado, junto a su línea de limpieza y mantequillas 100% veganas.',
+    accentColor: '#1D4ED8',
+    badge: 'Stencil & Care',
+
+    heroSlides: [
+      {
+        id: 'proton-stencil-primer',
+        title: 'Proton Professional Stencil Primer · 250 ml',
+        subtitle: 'Sistema Airless · Textura Tipo Cera · +15 Horas de Duración',
+        category: 'TRANSFERENCIA · STENCIL PRIMER',
+        src: '/supply-assets/proton/proton_stencil_primer_clean.webp',
+        alt: 'Proton Professional Stencil Primer 250ml con sistema Airless',
+        maxHeight: 'max-h-[280px] sm:max-h-[340px] md:max-h-[390px]',
+        maxWidth: 'max-w-[250px] sm:max-w-[310px] md:max-w-[360px]',
+        shadowWidth: 'w-[175px] sm:w-[220px] md:w-[260px]',
+        badge: 'Airless 250 ml',
+        detail: 'Textura densa tipo cera que se adhiere al instante sin formar bolsas de aire ni expandir el trazo. Su envase Airless aprovecha el 100% del producto sin contaminación.',
+      },
+      {
+        id: 'proton-stencil-remover',
+        title: 'Proton Stencil Remover · 250 ml',
+        subtitle: 'Limpieza Profunda y Borrado Limpio de Plantilla Sin Irritación',
+        category: 'PREPARACIÓN · REMOVER & CLEANSER',
+        src: '/supply-assets/proton/proton_stencil_remover_clean.webp',
+        alt: 'Proton Stencil Remover 250ml limpiador y removedor de stencil',
+        maxHeight: 'max-h-[280px] sm:max-h-[340px] md:max-h-[390px]',
+        maxWidth: 'max-w-[250px] sm:max-w-[310px] md:max-w-[360px]',
+        shadowWidth: 'w-[175px] sm:w-[220px] md:w-[260px]',
+        badge: 'Remover Pro',
+        detail: 'Solución higienizante formulada para preparar la piel antes de transferir o retirar completamente un stencil mal ubicado sin enrojecer ni maltratar la dermis.',
+      },
+    ],
+
+    stats: [
+      { label: 'Duración', value: '+15 Horas', note: 'Sin borrado' },
+      { label: 'Origen', value: 'Medellín', note: 'Fabricado en España' },
+      { label: 'Envase', value: 'Airless', note: '100% aprovechamiento' },
+      { label: 'Fórmula', value: '100% Vegana', note: 'Sin parabenos' },
+    ],
+
+    systemSection: {
+      eyebrow: 'Protocolo Profesional Proton',
+      title: 'Fijación Extrema, Limpieza y Cuidado de Cabina',
+    },
+
+    systemTools: [
+      {
+        name: 'Stencil Primer (Classic / Blue / Black Label)',
+        desc: 'Disponible en 100 ml y 250 ml con sistema Airless. Fijación tipo cera sin expansión de líneas; versión Black Label con +200% de poder de transferencia.',
+        tag: 'Transfer',
+      },
+      {
+        name: 'Proton Stencil Remover',
+        desc: 'Prepara y desinfecta la zona o elimina plantillas desalineadas en segundos sin irritar la piel antes de volver a transferir.',
+        tag: 'Limpieza',
+      },
+      {
+        name: 'Process Butter & Colours Obsession',
+        desc: 'Mantequillas veganas a base de mango y aceites esenciales naturales para sesiones largas sin obstruir cartuchos.',
+        tag: 'Proceso',
+      },
+      {
+        name: 'Green Soap & Pink Foam',
+        desc: 'Jabones profesionales con Pantenol, Alantoína y Aloe Vera que limpian el exceso de tinta y calman el enrojecimiento.',
+        tag: 'Higiene',
+      },
+    ],
+
+    bento: {
+      featured: {
+        image: '/supply-assets/proton/proton_bento.webp',
+        imageAlt: 'Estación de trabajo profesional equipada con línea Proton Professional Tattoo',
+        overlayLeft: 'Fórmula Maestra Medellín · Fabricación España',
+        overlayRight: 'Estándar Sanitario Europeo',
+        eyebrow: 'REFERENTE EN TRANSFERENCIA TATTOO',
+        badge: 'Sistema Airless',
+        title: 'Cero Desperdicio y Stencil Intacto en Sesiones Largas',
+        description: 'Proton combina la experiencia real de tatuadores colombianos con fabricación cosmética certificada en España. Su tecnología Airless evita el contacto con el aire y garantiza aprovechamiento total del producto en cabina.',
+      },
+      cards: [
+        {
+          eyebrow: 'BLACK LABEL EDITION',
+          badge: '+200% Fijación',
+          title: 'Máxima Retención Para Proyectos Complejos',
+          description: 'Para sesiones maratónicas de realismo o blackwork, la línea Black Label eleva el agarre del papel hectográfico manteniendo cada detalle nítido de principio a fin.',
+          footer: 'Disponible en formatos de 100 ml y 250 ml',
+        },
+        {
+          eyebrow: 'COSMÉTICA VEGANA',
+          badge: 'Sin Parabenos',
+          title: 'Cuidado Integral de la Piel en Cabina',
+          description: 'Desde la limpieza con Pantenol y Aloe Vera hasta la lubricación con manteca de mango natural, cada fórmula respeta la barrera cutánea del cliente.',
+          footer: 'Disponible en tiendas aliadas de INKognito Supply',
+        },
+      ],
+    },
+
+    technicalHighlights: [],
+  },
 }
