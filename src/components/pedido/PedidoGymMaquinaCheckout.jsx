@@ -7,6 +7,12 @@ import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaG
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
+const parsePrecioCOP = (v) => {
+  if (typeof v === 'number' && Number.isFinite(v)) return v
+  const limpio = String(v || '').replace(/[^\d]/g, '')
+  return limpio ? Number(limpio) : 0
+}
+
 export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
   const [pintura, setPintura] = useState('Negro')
   const [discos, setDiscos] = useState('Estándar (1")')
@@ -24,8 +30,11 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
   const [pagando, setPagando] = useState(false)
   const [error, setError] = useState(null)
 
-  const montoHoy = modalidad === 'total_100' ? total : Math.round(total * 0.5)
-  const saldoPendiente = Math.max(0, total - montoHoy)
+  const totalNum = Number(total) > 0
+    ? Number(total)
+    : items.reduce((acc, it) => acc + parsePrecioCOP(it.price) * (Number(it.qty) || 1), 0)
+  const montoHoy = modalidad === 'total_100' ? totalNum : Math.round(totalNum * 0.5)
+  const saldoPendiente = Math.max(0, totalNum - montoHoy)
   const municipios = form.departamento ? (MUNICIPIOS_POR_DEPARTAMENTO[form.departamento] || []) : []
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
@@ -42,7 +51,7 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items: items.map((i) => ({ id: i.inventoryId, name: i.name, variant: i.variant, price: i.price, qty: i.qty })),
+          items: items.map((i) => ({ id: i.inventoryId, name: i.name, variant: i.variant, price: parsePrecioCOP(i.price), qty: Number(i.qty) || 1 })),
           modalidad_pago: modalidad,
           pintura,
           discos,
@@ -84,12 +93,12 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
           {items.map((it) => (
             <div key={it.key || it.name} className="flex items-center justify-between gap-2 text-xs sm:text-sm">
               <span className="font-bold text-zinc-900 truncate">{it.name} × {it.qty}</span>
-              <span className="font-black text-zinc-900 whitespace-nowrap">${(Number(it.price) * Number(it.qty)).toLocaleString('es-CO')}</span>
+              <span className="font-black text-zinc-900 whitespace-nowrap">${(parsePrecioCOP(it.price) * (Number(it.qty) || 1)).toLocaleString('es-CO')}</span>
             </div>
           ))}
           <div className="pt-2 border-t border-zinc-200 flex items-center justify-between text-sm font-black text-zinc-900">
             <span>Subtotal fabricación</span>
-            <span>${Number(total).toLocaleString('es-CO')} COP</span>
+            <span>${totalNum.toLocaleString('es-CO')} COP</span>
           </div>
           <div className="flex flex-wrap gap-3 text-[11px] text-zinc-500 pt-1">
             <span className="inline-flex items-center gap-1"><Clock size={12} /> Fabricación ~30 días</span>
@@ -135,7 +144,7 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
                 }`}
               >
                 <p className="text-xs font-black text-zinc-900">Abono inicial 50 % (Recomendado)</p>
-                <p className="text-lg font-black text-zinc-900 mt-0.5">${Math.round(total * 0.5).toLocaleString('es-CO')} COP</p>
+                <p className="text-lg font-black text-zinc-900 mt-0.5">${Math.round(totalNum * 0.5).toLocaleString('es-CO')} COP</p>
                 <p className="text-[11px] text-zinc-500 mt-0.5">Inicia fabricación hoy · 50 % restante antes del despacho.</p>
               </button>
               <button
@@ -146,7 +155,7 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
                 }`}
               >
                 <p className="text-xs font-black text-zinc-900">Pago total 100 %</p>
-                <p className="text-lg font-black text-zinc-900 mt-0.5">${Number(total).toLocaleString('es-CO')} COP</p>
+                <p className="text-lg font-black text-zinc-900 mt-0.5">${totalNum.toLocaleString('es-CO')} COP</p>
                 <p className="text-[11px] text-zinc-500 mt-0.5">Dejas tu equipo pago por completo desde hoy.</p>
               </button>
             </div>
