@@ -443,8 +443,14 @@ export default function TransportadoraPanelPage() {
           </>
         ) : (
           <>
-            {searchParams.get('bienvenida') === '1' && (
+            {searchParams.get('bienvenida') === '1' && !transportadora.activo && (
               <p className="text-green-700 text-sm bg-green-50 border border-green-200 rounded-lg px-3 py-2 mb-4 text-center">¡Correo confirmado! Tu registro está en revisión.</p>
+            )}
+            {transportadora.activo && (
+              <div className="flex items-center justify-center gap-1.5 text-emerald-700 text-xs font-bold bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mb-4">
+                <Check size={14} />
+                <span>Transportadora activa en Ruta del Golfo</span>
+              </div>
             )}
             <div className="flex border-b border-gray-200 mb-5">
               <button type="button" onClick={() => setVista('envios')} className={`flex-1 py-2.5 text-xs font-black uppercase tracking-widest ${vista === 'envios' ? 'border-b-2' : 'text-gray-400'}`} style={vista === 'envios' ? { borderColor: ACCENT, color: ACCENT } : {}}>
