@@ -4,6 +4,7 @@ import { CheckCircle2, ImagePlus, X, ShoppingBag, Landmark } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
 import PedidoSupplyVendorCheckout from './PedidoSupplyVendorCheckout'
+import PedidoGymMaquinaCheckout from './PedidoGymMaquinaCheckout'
 import { useStoreCart } from '../../contexts/StoreCartContext'
 import { useGymCart } from '../../contexts/GymCartContext'
 import { useSupleCart } from '../../contexts/SupleCartContext'
@@ -433,6 +434,17 @@ export default function PedidoOnlinePage() {
     return (
       <>
         <PedidoSupplyVendorCheckout cart={{ ...cart, vendorLock: vendorLive }} module={module} fleteTabla={fleteTabla} fleteOrigen={fleteOrigen} />
+        <MiniFooter moduleLabel={MODULE_LABELS[module]} light={light} />
+      </>
+    )
+  }
+
+  // Máquinas de Gym Equipment (bajo pedido) — pago online del abono 50% o 100%
+  // vía Mercado Pago Checkout Pro (sin Nequi manual ni subida de comprobante).
+  if (module === 'gym') {
+    return (
+      <>
+        <PedidoGymMaquinaCheckout items={items} total={total} />
         <MiniFooter moduleLabel={MODULE_LABELS[module]} light={light} />
       </>
     )

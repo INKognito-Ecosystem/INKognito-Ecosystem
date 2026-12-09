@@ -3,7 +3,7 @@ import NavbarGym from '../NavbarGym'
 import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import { FaInstagram, FaFacebookF, FaYoutube } from 'react-icons/fa'
-import { BookOpen, ArrowLeft, ArrowRight, Download } from 'lucide-react'
+import { Download, ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { fetchCatalogCategoriaItems } from '../../../hooks/useCatalog'
 import { getAdjacentCategories } from '../../../data/gymCategoriesOrder'
 import CategoriaVaciaCard from '../../CategoriaVaciaCard'
@@ -41,39 +41,38 @@ export default function RecursosPage() {
       <section className="relative pt-20 md:pt-28 pb-10 md:pb-14 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
         <div className="absolute inset-0 opacity-[0.035] pointer-events-none" style={GRID_PATTERN} />
         <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-zinc-100">
+          <div className="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-zinc-100">
             {prev ? (
-              <Link
-                to={`/gym/${prev.slug}`}
-                replace
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-500 hover:text-zinc-900 transition-colors"
-              >
+              <Link to={`/gym/${prev.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
                 <ArrowLeft size={15} />
-                <span className="hidden sm:inline">{prev.name}</span>
+                <span>{prev.name}</span>
               </Link>
             ) : <span />}
-            <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.24em] text-zinc-500">
-              <BookOpen size={13} /> INKognito Gym System · Biblioteca
-            </span>
             {next ? (
-              <Link
-                to={`/gym/${next.slug}`}
-                replace
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-500 hover:text-zinc-900 transition-colors"
-              >
-                <span className="hidden sm:inline">{next.name}</span>
+              <Link to={`/gym/${next.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
+                <span>{next.name}</span>
                 <ArrowRight size={15} />
               </Link>
             ) : <span />}
           </div>
 
-          <div className="max-w-3xl">
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[0.98] text-zinc-900">
-              Recursos <span className="text-zinc-400">gratuitos</span>
-            </h1>
-            <p className="mt-4 text-zinc-600 text-sm md:text-base leading-relaxed">
-              Ebooks y guías prácticas nacidas de la experiencia real: cómo construir hábitos, entrenar sin equipo y montar tu espacio desde cero sin gastar de más. Descárgalos gratis y empieza hoy.
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="max-w-3xl">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.02] text-zinc-900">
+                Recursos <span className="text-zinc-400">gratuitos</span>
+              </h1>
+              <p className="mt-4 text-zinc-600 text-sm md:text-base leading-relaxed">
+                Ebooks y guías prácticas nacidas de la experiencia real: cómo construir hábitos, entrenar sin equipo y montar tu espacio desde cero sin gastar de más. Descárgalos gratis y empieza hoy.
+              </p>
+            </div>
+            <Link
+              to="/gym"
+              aria-label="Volver a Gym System"
+              className="w-9 h-9 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
+            >
+              <X size={17} />
+            </Link>
+          </div>
             <div className="mt-5 flex flex-wrap gap-2">
               <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
                 Descarga directa
@@ -85,7 +84,6 @@ export default function RecursosPage() {
                 Formato PDF
               </span>
             </div>
-          </div>
         </div>
       </section>
 
@@ -117,7 +115,7 @@ export default function RecursosPage() {
 
                   <div className="p-4 flex flex-col flex-1 border-t border-zinc-100">
                     <div className="flex-1">
-                      <h2 className="font-black uppercase text-xs md:text-sm leading-snug text-zinc-900">
+                      <h2 className="font-bold text-xs md:text-sm leading-snug text-zinc-900">
                         {eb.name}
                       </h2>
                       {eb.descripcion && (
@@ -131,7 +129,7 @@ export default function RecursosPage() {
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-1.5 bg-zinc-900 text-white font-bold uppercase tracking-[0.14em] text-[10px] md:text-xs py-2.5 px-3 rounded-xl hover:bg-zinc-800 transition-colors"
+                        className="w-full inline-flex items-center justify-center gap-1.5 bg-zinc-900 text-white font-bold text-[11px] md:text-xs py-2.5 px-3 rounded-xl hover:bg-zinc-800 transition-colors"
                       >
                         <Download size={13} /> Descargar gratis
                       </a>
@@ -151,7 +149,7 @@ export default function RecursosPage() {
         <div className="max-w-7xl mx-auto bg-white border border-zinc-200 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-xl">
             <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-zinc-400">Sigue el proceso</p>
-            <h2 className="text-xl md:text-2xl font-black uppercase text-zinc-900 mt-1">
+            <h2 className="text-xl md:text-2xl font-black text-zinc-900 mt-1">
               ¿Te sirvieron estas guías?
             </h2>
             <p className="text-zinc-600 text-sm leading-relaxed mt-2">

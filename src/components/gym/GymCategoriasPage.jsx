@@ -1,13 +1,76 @@
-import { Link } from 'react-router'
-import { ArrowRight } from 'lucide-react'
-import NavbarGym from './NavbarGym'
-import FooterGym from './FooterGym'
+import { useState, useRef, useMemo } from 'react'
+import { useLoaderData, Link, useNavigate } from 'react-router'
+import {
+  Search, Share2, ChevronRight, Dumbbell, Wrench, FileText,
+  PlayCircle, GraduationCap, BookOpen, FlaskConical, MapPin, ExternalLink,
+} from 'lucide-react'
 import GymMobileNav from './GymMobileNav'
-import { GYM_SECCIONES, gymSeccionHref } from '../../data/gymSecciones'
+import GymMaquinaCard from './GymMaquinaCard'
+import { fetchCatalogPage } from '../../hooks/useCatalog'
+import { resolveGymMachineImage } from '../../lib/gymImages'
+import { DEMO_GYMS_DIRECTORIO } from '../../data/demoGymSystem'
+import logoGym from '../../assets/milogo/gym.webp'
+
+const PANEL_URL = import.meta.env.VITE_PANEL_URL
+
+const GYM_CATEGORIES = [
+  { id: 'gimnasios', name: 'Gimnasios', path: '/gym/gimnasios', icon: Dumbbell },
+  { id: 'maquinas', name: 'Máquinas', path: '/gym/maquinas-pedido', icon: Wrench },
+  { id: 'planos', name: 'Planos PDF', path: '/gym#planos', icon: FileText },
+  { id: 'tutoriales', name: 'Tutoriales', path: '/gym/tutoriales', icon: PlayCircle },
+  { id: 'cursos', name: 'Cursos', path: '/gym/cursos', icon: GraduationCap },
+  { id: 'recursos', name: 'Recursos', path: '/gym/recursos', icon: BookOpen },
+  { id: 'suplementos', name: 'Suplementos', path: '/suplementos', icon: FlaskConical },
+]
+
+const PLANOS_ITEMS = [
+  { id: 'plano-1', name: 'Prensa Hack 45° — Armado general', badge: 'PDF', image: '/gym-assets/planos/muestra-1.webp', to: '/gym#planos' },
+  { id: 'plano-2', name: 'Jalón Dorsal de Discos — Vistas y 3D', badge: 'PDF', image: '/gym-assets/planos/muestra-2.webp', to: '/gym#planos' },
+  { id: 'plano-3', name: 'Máquina Smith Inclinada — Ensamble', badge: 'PDF', image: '/gym-assets/planos/muestra-3.webp', to: '/gym#planos' },
+  { id: 'plano-all', name: 'Membresía de por vida (biblioteca completa)', badge: 'Acceso total', image: null, to: '/gym#planos' },
+]
+
+const TUTORIALES_ITEMS = [
+  { id: 'tut-1', name: 'Abertura para pecho con material reciclado', badge: 'Video', image: 'https://i.ytimg.com/vi/p0C6Y4gV1d4/hqdefault.jpg', to: '/gym/tutoriales' },
+  { id: 'tut-2', name: 'Prensa casera para pierna con riel', badge: 'Video', image: 'https://i.ytimg.com/vi/7hY_i7tV1k4/hqdefault.jpg', to: '/gym/tutoriales' },
+  { id: 'tut-3', name: 'Aparato casero para tibial anterior', badge: 'Video', image: 'https://i.ytimg.com/vi/ChCrs-vKvdA/hqdefault.jpg', to: '/gym/tutoriales' },
+  { id: 'tut-4', name: 'Cómo hacer mancuernas de cemento', badge: 'Video', image: 'https://i.ytimg.com/vi/7KPO3MGvrzY/hqdefault.jpg', to: '/gym/tutoriales' },
+  { id: 'tut-5', name: 'Rack casero de madera para pesas', badge: 'Video', image: 'https://i.ytimg.com/vi/6pe_x5fqYOM/hqdefault.jpg', to: '/gym/tutoriales' },
+]
+
+const SUPLEMENTOS_ITEMS = [
+  { id: 'sup-prot', name: 'Proteínas', badge: 'Suple', to: '/suplementos/proteinas' },
+  { id: 'sup-crea', name: 'Creatina', badge: 'Suple', to: '/suplementos/creatina' },
+  { id: 'sup-pre', name: 'Pre-entreno', badge: 'Suple', to: '/suplementos/pre-entreno' },
+  { id: 'sup-vit', name: 'Vitaminas', badge: 'Suple', to: '/suplementos/vitaminas' },
+  { id: 'sup-acc', name: 'Accesorios', badge: 'Suple', to: '/suplementos/accesorios' },
+  { id: 'sup-tiendas', name: 'Tiendas aliadas', badge: 'Directorio', to: '/suplementos/tiendas' },
+]
+
+export async function loader() {
+  const [maquinasRes, cursosRes, recursosRes, materialesRes, gymsRes] = await Promise.all([
+    fetchCatalogPage('gym', { tipo: 'fisico', limit: 100, orden: 'antiguos' }).catch(() => ({ items: [] })),
+    fetchCatalogPage('gym', { categoria: 'Cursos', tipo: 'afiliado', limit: 100 }).catch(() => ({ items: [] })),
+    fetchCatalogPage('gym', { categoria: 'Recursos', tipo: 'afiliado', limit: 100 }).catch(() => ({ items: [] })),
+    fetchCatalogPage('gym', { categoria: 'Materiales', tipo: 'afiliado', limit: 100 }).catch(() => ({ items: [] })),
+    fetch(`${PANEL_URL}/api/gym-directorio`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.items || [])
+      .catch(() => []),
+  ])
+
+  return {
+    maquinas: maquinasRes?.items || [],
+    cursos: cursosRes?.items || [],
+    recursos: recursosRes?.items || [],
+    materiales: materialesRes?.items || [],
+    gimnasios: gymsRes.length > 0 ? gymsRes : (import.meta.env.DEV ? DEMO_GYMS_DIRECTORIO : []),
+  }
+}
 
 export function meta() {
   const title = 'Categorías | INKognito Gym System'
-  const description = 'Máquinas de gym bajo pedido, planos PDF, suplementos, tutoriales, cursos y recursos para entrenar en casa. Desde Urabá a toda Colombia.'
+  const description = 'Explora gimnasios registrados, máquinas bajo pedido, planos PDF, tutoriales, cursos, recursos y suplementos en INKognito Gym System.'
   return [
     { title },
     { name: 'description', content: description },
@@ -17,81 +80,444 @@ export function meta() {
   ]
 }
 
-const DOT_PATTERN = {
-  backgroundImage: 'radial-gradient(rgba(24,24,27,1) 1px, transparent 1px)',
-  backgroundSize: '18px 18px',
-}
+const normaliza = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export default function GymCategoriasPage() {
+  const {
+    maquinas = [],
+    cursos = [],
+    recursos = [],
+    materiales = [],
+    gimnasios = [],
+  } = useLoaderData() || {}
+
+  const navigate = useNavigate()
+  const [activeId, setActiveId] = useState('gimnasios')
+  const [busqueda, setBusqueda] = useState('')
+  const [shareMsg, setShareMsg] = useState(null)
+  const rightPaneRef = useRef(null)
+
+  const shareUrl = `${import.meta.env.VITE_SITE_URL}/gym/categorias`
+  const handleShare = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Categorías | INKognito Gym System', url: shareUrl }) } catch {}
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setShareMsg('Link copiado')
+      setTimeout(() => setShareMsg(null), 2000)
+    } catch {}
+  }
+
+  const activeCategoryObj = useMemo(
+    () => GYM_CATEGORIES.find((c) => c.id === activeId) || GYM_CATEGORIES[0],
+    [activeId]
+  )
+
+  // Foto representativa por categoría en la columna izquierda
+  const fotoPorCategoria = useMemo(() => ({
+    gimnasios: gimnasios[0]?.foto_portada || null,
+    maquinas: maquinas[0] ? resolveGymMachineImage(maquinas[0].name, maquinas[0].image_url) : null,
+    planos: PLANOS_ITEMS[0].image,
+    tutoriales: TUTORIALES_ITEMS[0].image,
+    cursos: cursos[0]?.image_url || null,
+    recursos: recursos[0]?.image_url || null,
+    suplementos: null,
+  }), [gimnasios, maquinas, cursos, recursos])
+
+  // Tarjetas dinámicas del panel derecho según la categoría activa
+  const itemsActivos = useMemo(() => {
+    if (activeId === 'gimnasios') {
+      const cards = gimnasios.map((g) => ({
+        id: `gym-${g.id}`,
+        name: g.nombre,
+        badge: g.ciudad || 'Gym',
+        image: g.foto_portada || null,
+        to: `/gym/club/${encodeURIComponent(g.slug)}`,
+        available: true,
+      }))
+      cards.push({
+        id: 'gym-b2b',
+        name: '¿Tienes un gimnasio? Conoce los planes',
+        badge: 'Software',
+        image: null,
+        to: '/gym/para-gimnasios',
+        available: true,
+      })
+      return cards
+    }
+
+    if (activeId === 'maquinas') {
+      const cards = maquinas.map((m, idx) => {
+        const invId = m.variantes?.[0]?.id
+        return {
+          id: `maq-${invId ?? idx}`,
+          name: m.name,
+          badge: m.variantes?.[0]?.price ? `$${Number(m.variantes[0].price).toLocaleString('es-CO')}` : 'Bajo pedido',
+          image: resolveGymMachineImage(m.name, m.image_url),
+          to: invId ? `/gym/producto/${invId}` : '/gym/maquinas-pedido',
+          available: true,
+        }
+      })
+      if (materiales.length > 0) {
+        cards.push({
+          id: 'maq-materiales',
+          name: 'Piezas y materiales para fabricar',
+          badge: `${materiales.length} disp.`,
+          image: materiales[0]?.image_url || null,
+          to: '/gym/maquinas-pedido',
+          available: true,
+        })
+      }
+      return cards
+    }
+
+    if (activeId === 'planos') {
+      return PLANOS_ITEMS.map((p) => ({ ...p, available: true }))
+    }
+
+    if (activeId === 'tutoriales') {
+      return TUTORIALES_ITEMS.map((t) => ({ ...t, available: true }))
+    }
+
+    if (activeId === 'cursos') {
+      if (cursos.length === 0) {
+        return [{ id: 'cur-empty', name: 'Ver sección de cursos', badge: 'Próximamente', image: null, to: '/gym/cursos', available: true }]
+      }
+      return cursos.map((c, i) => ({
+        id: `cur-${i}`,
+        name: c.name,
+        badge: c.plataforma || 'Curso',
+        image: c.image_url || null,
+        href: c.url_ventas || c.url_checkout || null,
+        to: '/gym/cursos',
+        available: true,
+      }))
+    }
+
+    if (activeId === 'recursos') {
+      if (recursos.length === 0) {
+        return [{ id: 'rec-empty', name: 'Ver biblioteca de recursos', badge: 'Gratis', image: null, to: '/gym/recursos', available: true }]
+      }
+      return recursos.map((r, i) => ({
+        id: `rec-${i}`,
+        name: r.name,
+        badge: r.plataforma || 'Recurso',
+        image: r.image_url || null,
+        href: r.url_ventas || r.url_checkout || null,
+        to: '/gym/recursos',
+        available: true,
+      }))
+    }
+
+    if (activeId === 'suplementos') {
+      return SUPLEMENTOS_ITEMS.map((s) => ({ ...s, image: null, available: true }))
+    }
+
+    return []
+  }, [activeId, gimnasios, maquinas, materiales, cursos, recursos])
+
+  const totalCategoria = useMemo(() => {
+    if (activeId === 'gimnasios') return gimnasios.length
+    if (activeId === 'maquinas') return maquinas.length
+    if (activeId === 'planos') return PLANOS_ITEMS.length
+    if (activeId === 'tutoriales') return TUTORIALES_ITEMS.length
+    if (activeId === 'cursos') return cursos.length
+    if (activeId === 'recursos') return recursos.length
+    return 0
+  }, [activeId, gimnasios.length, maquinas.length, cursos.length, recursos.length])
+
+  // Búsqueda global instantánea en Gym System (gimnasios, máquinas, cursos, recursos, tutoriales)
+  const qNorm = normaliza(busqueda.trim())
+  const enBusqueda = qNorm.length >= 2
+
+  const resultadosBusqueda = useMemo(() => {
+    if (!enBusqueda) return null
+    const gymsMatch = gimnasios.filter(
+      (g) => normaliza(g.nombre).includes(qNorm) || normaliza(g.ciudad).includes(qNorm) || normaliza(g.direccion).includes(qNorm)
+    )
+    const maqMatch = maquinas.filter(
+      (m) => normaliza(m.name).includes(qNorm) || normaliza(m.descripcion).includes(qNorm)
+    )
+    const otrosMatch = [
+      ...cursos.map((c, i) => ({ id: `c-${i}`, name: c.name, badge: 'Curso', image: c.image_url, href: c.url_ventas || c.url_checkout, to: '/gym/cursos' })),
+      ...recursos.map((r, i) => ({ id: `r-${i}`, name: r.name, badge: 'Recurso', image: r.image_url, href: r.url_ventas || r.url_checkout, to: '/gym/recursos' })),
+      ...TUTORIALES_ITEMS,
+      ...PLANOS_ITEMS,
+    ].filter((x) => normaliza(x.name).includes(qNorm) || normaliza(x.badge).includes(qNorm))
+
+    return {
+      gyms: gymsMatch,
+      maquinas: maqMatch,
+      otros: otrosMatch,
+      total: gymsMatch.length + maqMatch.length + otrosMatch.length,
+    }
+  }, [enBusqueda, qNorm, gimnasios, maquinas, cursos, recursos])
+
+  const handleSelectCategory = (id) => {
+    setActiveId(id)
+    if (rightPaneRef.current) rightPaneRef.current.scrollTop = 0
+  }
+
   return (
     <div className="min-h-screen bg-white text-zinc-900">
-      <NavbarGym />
+      {/* HEADER FIJO: logo Gym + buscador global + compartir */}
+      <div className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-zinc-200">
+        <div className="h-16 md:h-20 max-w-7xl mx-auto px-3 md:px-6 flex items-center gap-2">
+          <Link to="/gym" aria-label="Volver a Gym System" className="flex-shrink-0">
+            <img src={logoGym} alt="INKognito Gym System" className="w-11 h-11 md:w-14 md:h-14 object-contain" />
+          </Link>
 
-      <section className="relative overflow-hidden pt-20 md:pt-28 pb-12 md:pb-20 bg-white">
-        <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={DOT_PATTERN} />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6">
-          <div className="max-w-2xl mb-8 md:mb-12">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-zinc-400">
-              INKognito Gym System
-            </p>
-            <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tight leading-none text-zinc-900 mt-2">
-              Categorías
-            </h1>
-            <p className="text-zinc-600 text-sm md:text-base leading-relaxed mt-3">
-              Todo lo que necesitas para armar tu gimnasio y entrenar en casa, organizado por sección: máquinas bajo pedido, planos técnicos, suplementos, tutoriales, cursos y recursos gratuitos.
-            </p>
+          <div className="relative flex-1 min-w-0">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+            <input
+              type="text"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
+              placeholder="Buscar gimnasios, máquinas, planos, cursos..."
+              className="w-full bg-zinc-100 border border-zinc-200 text-zinc-900 text-sm rounded-full pl-9 pr-4 py-2 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900"
+            />
           </div>
 
-          {/* MÓVIL: mosaicos cuadrados de 2 columnas (igual que los demás módulos) */}
-          <div className="grid grid-cols-2 gap-3 md:hidden">
-            {GYM_SECCIONES.map((s) => {
-              const Icon = s.icon
-              return (
-                <Link
-                  key={s.titulo}
-                  to={gymSeccionHref(s)}
-                  className="relative h-36 w-full border border-zinc-200 bg-white rounded-xl transition-all duration-300 overflow-hidden uppercase tracking-[0.08em] font-bold text-[10px] flex flex-col items-center justify-center gap-2 text-center px-2 text-zinc-800 active:scale-[0.98]"
-                >
-                  <Icon size={26} className="text-zinc-800" />
-                  <span>{s.titulo}</span>
-                </Link>
-              )
-            })}
-          </div>
-
-          {/* ESCRITORIO: cards arquitectónicas 3x2 con descripción completa */}
-          <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {GYM_SECCIONES.map((s) => {
-              const Icon = s.icon
-              return (
-                <Link
-                  key={s.titulo}
-                  to={gymSeccionHref(s)}
-                  className="group bg-white border border-zinc-200 hover:border-zinc-900 hover:shadow-lg rounded-2xl p-6 flex flex-col justify-between gap-6 transition-all duration-300"
-                >
-                  <div>
-                    <div className="w-11 h-11 rounded-xl bg-zinc-100 group-hover:bg-zinc-900 text-zinc-800 group-hover:text-white flex items-center justify-center transition-colors">
-                      <Icon size={20} />
-                    </div>
-                    <h2 className="text-lg font-black uppercase tracking-wide text-zinc-900 mt-4">
-                      {s.titulo}
-                    </h2>
-                    <p className="text-sm text-zinc-600 leading-relaxed mt-2">
-                      {s.texto}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-900">
-                    Explorar <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-                  </span>
-                </Link>
-              )
-            })}
-          </div>
+          <button
+            type="button"
+            onClick={handleShare}
+            aria-label="Compartir"
+            className="flex-shrink-0 flex items-center justify-center w-9 h-9 text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
+          >
+            <Share2 size={18} />
+          </button>
         </div>
-      </section>
 
-      <FooterGym />
-      <div className="h-16 md:hidden" />
+        {shareMsg && (
+          <div className="absolute left-0 right-0 top-full mt-2 flex justify-center pointer-events-none">
+            <p className="bg-zinc-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">{shareMsg}</p>
+          </div>
+        )}
+      </div>
+
+      {/* CONTENIDO PRINCIPAL */}
+      {enBusqueda && resultadosBusqueda ? (
+        <div className="pt-20 md:pt-24 pb-28 md:pb-16 px-4 md:px-6 max-w-7xl mx-auto space-y-8">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-zinc-600">
+              Resultados ({resultadosBusqueda.total})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setBusqueda('')}
+              className="text-xs font-bold text-zinc-500 hover:text-zinc-900 cursor-pointer"
+            >
+              Limpiar búsqueda
+            </button>
+          </div>
+
+          {resultadosBusqueda.total === 0 ? (
+            <p className="text-zinc-500 text-sm">No encontramos resultados para “{busqueda}”.</p>
+          ) : (
+            <>
+              {resultadosBusqueda.gyms.length > 0 && (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">Gimnasios</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {resultadosBusqueda.gyms.map((g) => (
+                      <Link
+                        key={g.id}
+                        to={`/gym/club/${encodeURIComponent(g.slug)}`}
+                        className="flex items-center gap-3 p-3 rounded-2xl border border-zinc-200 hover:border-zinc-900 transition-all"
+                      >
+                        <div className="w-14 h-14 rounded-xl bg-zinc-100 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                          {g.foto_portada
+                            ? <img src={g.foto_portada} alt={g.nombre} className="w-full h-full object-cover" />
+                            : <Dumbbell size={20} className="text-zinc-400" />}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-black text-zinc-900 truncate">{g.nombre}</p>
+                          <p className="text-xs text-zinc-500 flex items-center gap-1 mt-0.5">
+                            <MapPin size={11} /> {g.ciudad}
+                          </p>
+                        </div>
+                        <ChevronRight size={16} className="text-zinc-400" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {resultadosBusqueda.maquinas.length > 0 && (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">Máquinas bajo pedido</p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+                    {resultadosBusqueda.maquinas.map((item) => (
+                      <GymMaquinaCard key={item.name} item={item} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {resultadosBusqueda.otros.length > 0 && (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">Planos, tutoriales y recursos</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                    {resultadosBusqueda.otros.map((item) => {
+                      const inner = (
+                        <div className="p-3 rounded-2xl border border-zinc-200 hover:border-zinc-900 transition-all h-full flex flex-col">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">{item.badge}</span>
+                          <p className="text-xs font-bold text-zinc-900 mt-1 line-clamp-2">{item.name}</p>
+                        </div>
+                      )
+                      return item.href ? (
+                        <a key={item.id} href={item.href} target="_blank" rel="noopener noreferrer">{inner}</a>
+                      ) : (
+                        <Link key={item.id} to={item.to}>{inner}</Link>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      ) : (
+        /* LAYOUT 2 COLUMNAS ESTILO MERCADO LIBRE (consistente con Supply, Store y Suple) */
+        <div className="pt-16 md:pt-20 h-[100dvh] flex max-w-7xl mx-auto">
+          {/* COLUMNA IZQUIERDA: CATEGORÍAS PRINCIPALES */}
+          <aside
+            aria-label="Categorías de Gym System"
+            className="w-[104px] sm:w-[144px] md:w-[230px] flex-shrink-0 bg-zinc-100/90 border-r border-zinc-200 overflow-y-auto pb-24 md:pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {GYM_CATEGORIES.map((cat) => {
+              const Icon = cat.icon
+              const isSelected = cat.id === activeId
+              const catPhoto = fotoPorCategoria[cat.id] || null
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleSelectCategory(cat.id)}
+                  className={`relative w-full text-left px-2 sm:px-3 md:px-3.5 py-2.5 md:py-3 flex flex-col md:flex-row items-center gap-1.5 md:gap-3 border-b border-zinc-200/70 transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-white text-zinc-900 font-black'
+                      : 'bg-transparent text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 font-semibold'
+                  }`}
+                >
+                  {isSelected && (
+                    <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-900" />
+                  )}
+                  <span
+                    className={`relative w-12 h-12 md:w-11 md:h-11 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 border ${
+                      isSelected ? 'border-zinc-900 bg-white shadow-xs' : 'border-zinc-200 bg-white'
+                    }`}
+                  >
+                    {catPhoto ? (
+                      <img
+                        src={catPhoto}
+                        alt={cat.name}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <Icon size={18} strokeWidth={1.8} className={isSelected ? 'text-zinc-900' : 'text-zinc-400'} />
+                    )}
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] md:text-xs leading-tight text-center md:text-left flex-1 min-w-0">
+                    {cat.name}
+                  </span>
+                </button>
+              )
+            })}
+          </aside>
+
+          {/* PANEL DERECHO: CONTENIDO DE LA CATEGORÍA ACTIVA */}
+          <main
+            ref={rightPaneRef}
+            className="flex-1 min-w-0 bg-white overflow-y-auto px-3.5 sm:px-5 md:px-8 pt-4 md:pt-6 pb-28 md:pb-12"
+          >
+            {/* ENCABEZADO DE LA CATEGORÍA ACTIVA */}
+            <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-100">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                  Categoría Gym System
+                </p>
+                <h1 className="mt-0.5 text-base sm:text-xl md:text-2xl font-black tracking-tight text-zinc-900 truncate">
+                  {activeCategoryObj.name}
+                </h1>
+              </div>
+
+              <Link
+                to={activeCategoryObj.path}
+                className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-zinc-700 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/70 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full transition-colors"
+              >
+                <span>{totalCategoria > 0 ? `Ver todos (${totalCategoria})` : 'Ver todo'}</span>
+                <ChevronRight size={14} />
+              </Link>
+            </div>
+
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">
+              Qué encuentras en {activeCategoryObj.name}
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+              {itemsActivos.map((item) => {
+                const ActiveIcon = activeCategoryObj.icon
+                const cardContent = (
+                  <>
+                    <div className="relative aspect-square w-full bg-zinc-50 rounded-xl overflow-hidden flex items-center justify-center p-2 border border-zinc-100">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover rounded-lg transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <ActiveIcon size={28} strokeWidth={1.5} className="text-zinc-600" />
+                      )}
+                      {item.badge && (
+                        <span className="absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-zinc-900 text-white shadow-sm max-w-[85%] truncate">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-2 text-[11px] sm:text-xs font-bold leading-snug text-center px-0.5 line-clamp-2 text-zinc-900 group-hover:text-black flex items-center justify-center gap-1">
+                      <span>{item.name}</span>
+                      {item.href && <ExternalLink size={10} className="flex-shrink-0 text-zinc-400" />}
+                    </p>
+                  </>
+                )
+
+                if (item.href) {
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex flex-col items-center text-left p-2 rounded-2xl border border-zinc-300 bg-white hover:border-zinc-900 hover:shadow-md transition-all cursor-pointer"
+                    >
+                      {cardContent}
+                    </a>
+                  )
+                }
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => navigate(item.to)}
+                    className="group flex flex-col items-center text-left p-2 rounded-2xl border border-zinc-300 bg-white hover:border-zinc-900 hover:shadow-md transition-all cursor-pointer"
+                  >
+                    {cardContent}
+                  </button>
+                )
+              })}
+            </div>
+          </main>
+        </div>
+      )}
+
       <GymMobileNav active="categorias" />
     </div>
   )

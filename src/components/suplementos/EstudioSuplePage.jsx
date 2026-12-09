@@ -1,6 +1,6 @@
-import { useLoaderData, redirect, useNavigate, useSearchParams } from 'react-router'
+import { useLoaderData, redirect, useNavigate, useSearchParams, Link } from 'react-router'
 import { useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, MapPin, Menu, Bell } from 'lucide-react'
+import { CheckCircle2, MapPin, Menu, Bell, Dumbbell, ArrowRight } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import FooterSuple from './FooterSuple'
 import NavbarSuple from './NavbarSuple'
@@ -24,6 +24,61 @@ const SUPLE_CATEGORIAS_ORDEN = SUPLE_CATEGORIES_ORDER.map(c => c.categoria)
 export async function loader({ params, request }) {
   const url = new URL(request.url)
   const token = url.searchParams.get('token')
+  if (import.meta.env.DEV && params.slug === 'iron-uraba-fitness') {
+    const esDemoDueno = token === 'demo-suple-token'
+    return {
+      estudio: {
+        id: 9901,
+        slug: 'iron-uraba-fitness',
+        nombre: 'Iron Urabá Fitness Club',
+        nombre_suple: 'Iron Urabá Nutrition',
+        departamento: 'Antioquia',
+        municipio: 'Apartadó',
+        direccion: 'Calle 99 #101-24, Barrio Ortiz',
+        whatsapp: '573105551234',
+        bio: 'Suplementación deportiva original con entrega inmediata en recepción del gimnasio o envío a todo Urabá.',
+        logo_url: '',
+        tipo: 'suple',
+        vende_suple: true,
+        mp_conectado: true,
+        gym_vinculado_slug: 'iron-uraba-fitness',
+        gym_vinculado_nombre: 'Iron Urabá Fitness Club',
+      },
+      products: [
+        {
+          name: 'Proteína Whey Isolate 2 lb',
+          categoria: 'Proteínas',
+          marca: 'ProScience',
+          image_url: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=600&q=80',
+          estudio_id: 9901,
+          estudio_nombre: 'Iron Urabá Nutrition',
+          variantes: [{ id: 901, variant: 'Vainilla 2 lb', price: 155000, stock: 8, image_url: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=600&q=80' }],
+        },
+        {
+          name: 'Creatina Monohidratada 300 g',
+          categoria: 'Creatina',
+          marca: 'Optimum',
+          image_url: 'https://images.unsplash.com/photo-1579722820308-d74e571900a9?auto=format&fit=crop&w=600&q=80',
+          estudio_id: 9901,
+          estudio_nombre: 'Iron Urabá Nutrition',
+          variantes: [{ id: 902, variant: 'Sin sabor 300 g', price: 89000, stock: 12, image_url: 'https://images.unsplash.com/photo-1579722820308-d74e571900a9?auto=format&fit=crop&w=600&q=80' }],
+        },
+        {
+          name: 'Shaker Pro Mezclador 700 ml',
+          categoria: 'Accesorios',
+          marca: 'Iron Urabá',
+          image_url: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80',
+          estudio_id: 9901,
+          estudio_nombre: 'Iron Urabá Nutrition',
+          variantes: [{ id: 903, variant: 'Negro mate 700 ml', price: 32000, stock: 15, image_url: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80' }],
+        },
+      ],
+      esDueno: esDemoDueno,
+      token: esDemoDueno ? token : null,
+      cloud_name: null,
+      upload_preset: null,
+    }
+  }
   let estudio = null, products = [], esDueno = false, cloud_name = null, upload_preset = null
   try {
     const estudioRes = params.slug
@@ -258,6 +313,31 @@ export default function EstudioSuplePage() {
             <div className="bg-white border border-zinc-200 rounded-2xl rounded-tl-sm px-4 py-3.5">
               <p className="text-zinc-700 text-sm leading-relaxed">{estudio.bio}</p>
             </div>
+          </div>
+        )}
+
+        {/* Vínculo bidireccional con su gimnasio en INKognito Gym System */}
+        {estudio.gym_vinculado_slug && (
+          <div className="max-w-3xl mx-auto mt-4">
+            <Link
+              to={`/gym/club/${encodeURIComponent(estudio.gym_vinculado_slug)}`}
+              className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-900 hover:bg-black text-white px-4 py-3.5 transition-colors"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
+                  <Dumbbell size={17} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                    Tienda oficial del gimnasio
+                  </p>
+                  <p className="text-xs sm:text-sm font-black truncate">
+                    {estudio.gym_vinculado_nombre || nombreSuple} · Ver planes y horarios
+                  </p>
+                </div>
+              </div>
+              <ArrowRight size={16} className="text-zinc-300 flex-shrink-0" />
+            </Link>
           </div>
         )}
         {/* Dirección exacta — nunca se muestra acá (mismo criterio que

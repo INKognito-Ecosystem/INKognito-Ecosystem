@@ -1,121 +1,77 @@
-import { Link, useNavigate, useLocation } from 'react-router'
-import { FaInstagram, FaFacebookF, FaYoutube } from 'react-icons/fa'
-import { Dumbbell } from 'lucide-react'
+import { useState } from 'react'
+import { QrCode, Activity, Lock } from 'lucide-react'
+import LegalModal from '../legal/LegalModal'
 
-export default function FooterGym() {
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
+const GRID_PATTERN = {
+  backgroundImage:
+    'repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(24,24,27,1) 39px,rgba(24,24,27,1) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(24,24,27,1) 39px,rgba(24,24,27,1) 40px)',
+}
 
-  const goToPlanos = (e) => {
-    e.preventDefault()
-    if (pathname === '/gym') {
-      document.getElementById('planos')?.scrollIntoView({ behavior: 'smooth' })
-    } else {
-      navigate('/gym')
-      setTimeout(() => document.getElementById('planos')?.scrollIntoView({ behavior: 'smooth' }), 400)
-    }
-  }
+export default function FooterGym({ mostrarInfo = false }) {
+  const [legalOpen, setLegalOpen] = useState(null)
 
   return (
-    <footer className="relative border-t border-zinc-200 bg-white px-6 py-10 md:py-16 overflow-hidden">
-      <div
-        className="absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(24,24,27,1) 39px,rgba(24,24,27,1) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(24,24,27,1) 39px,rgba(24,24,27,1) 40px)',
-        }}
-      />
-      <div className="relative z-10 max-w-7xl mx-auto">
+    <>
+      <footer className={`relative overflow-hidden border-t border-zinc-200 bg-white px-6 ${mostrarInfo ? 'pt-7 pb-5 md:py-9' : 'py-5'}`}>
+        <div className="absolute inset-0 opacity-[0.04]" style={GRID_PATTERN} />
+        <div className="relative z-10 max-w-7xl mx-auto">
 
-        <div className="grid md:grid-cols-3 gap-12">
+          {/* BLOQUE INSTITUCIONAL — solo en la Home de Gym System */}
+          {mostrarInfo && (
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+              <div className="max-w-md">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-700 mb-1">
+                  INKognito Gym System · Ecosistema INKognito
+                </p>
+                <p className="text-zinc-600 text-xs sm:text-sm leading-relaxed">
+                  Software de gestión para gimnasios, control de entradas por QR, seguimiento antropométrico, máquinas bajo pedido y recursos de entrenamiento.
+                </p>
+              </div>
 
-          {/* IZQUIERDA */}
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <Dumbbell size={20} className="text-zinc-500" />
-              <h2 className="text-2xl font-black uppercase tracking-[0.15em]">
-                <span className="text-zinc-900">INK</span>
-                <span className="text-zinc-500">OGNITO </span>
-                <span className="text-zinc-500">GYM SYSTEM</span>
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-700 text-[11px] font-semibold">
+                  <QrCode size={13} className="text-zinc-800" />
+                  Control de entradas QR
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-700 text-[11px] font-semibold">
+                  <Activity size={13} className="text-zinc-800" />
+                  Control antropométrico
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-700 text-[11px] font-semibold">
+                  <Lock size={13} className="text-zinc-800" />
+                  Pagos seguros
+                </span>
+              </div>
             </div>
-            <p className="text-zinc-500 leading-relaxed max-w-sm">
-              Máquinas fabricadas a mano, planos digitales y recursos para entrenar en casa sin gastar una fortuna.
-            </p>
-          </div>
+          )}
 
-          {/* CENTRO */}
-          <div>
-            <p className="uppercase tracking-[0.25em] text-zinc-500 text-sm mb-6 font-semibold">
-              Navegación
+          {/* LÍNEA INFERIOR / COPYRIGHT */}
+          <div className={`${mostrarInfo ? 'border-t border-zinc-200 mt-6 pt-5' : ''} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3`}>
+            <p className="text-zinc-500 text-[9.5px] sm:text-[12px] text-center sm:text-left whitespace-nowrap">
+              © {new Date().getFullYear()} INKognito Gym System. Todos los derechos reservados.
             </p>
-            <div className="flex flex-col gap-4">
-              <Link to="/gym/maquinas-pedido" className="uppercase text-sm tracking-[0.2em] text-zinc-500 hover:text-zinc-900 transition-all duration-300">
-                Máquinas bajo pedido
-              </Link>
-              <a href="/gym#planos" onClick={goToPlanos} className="uppercase text-sm tracking-[0.2em] text-zinc-500 hover:text-zinc-900 transition-all duration-300">
-                Planos digitales
-              </a>
-              <Link to="/gym/tutoriales" className="uppercase text-sm tracking-[0.2em] text-zinc-500 hover:text-zinc-900 transition-all duration-300">
-                Tutoriales en video
-              </Link>
-              <Link to="/gym/cursos" className="uppercase text-sm tracking-[0.2em] text-zinc-500 hover:text-zinc-900 transition-all duration-300">
-                Cursos
-              </Link>
-              <Link to="/gym/recursos" className="uppercase text-sm tracking-[0.2em] text-zinc-500 hover:text-zinc-900 transition-all duration-300">
-                Recursos gratis
-              </Link>
-              <Link to="/suplementos" className="uppercase text-sm tracking-[0.2em] text-zinc-500 hover:text-zinc-900 transition-all duration-300">
-                INKognito Suple
-              </Link>
+            <div className="flex flex-wrap justify-center sm:justify-end items-center gap-x-6 gap-y-2 text-[12px]">
+              <button
+                type="button"
+                onClick={() => setLegalOpen('terminos')}
+                className="text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
+              >
+                Términos
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalOpen('privacidad')}
+                className="text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
+              >
+                Privacidad
+              </button>
+              <span className="text-zinc-500">Desarrollado por INKognito</span>
             </div>
-          </div>
-
-          {/* DERECHA */}
-          <div className="md:text-right">
-            <p className="uppercase tracking-[0.25em] text-zinc-500 text-sm mb-6 font-semibold">
-              Redes sociales
-            </p>
-            <div className="flex md:justify-end gap-5 mb-8">
-              <a href="#" target="_blank" rel="noopener noreferrer"
-                className="text-zinc-500 hover:text-zinc-900 transition-all duration-300">
-                <FaYoutube size={20} />
-              </a>
-              <a href="#" target="_blank" rel="noopener noreferrer"
-                className="text-zinc-500 hover:text-zinc-900 transition-all duration-300">
-                <FaInstagram size={20} />
-              </a>
-              <a href="#" target="_blank" rel="noopener noreferrer"
-                className="text-zinc-500 hover:text-zinc-900 transition-all duration-300">
-                <FaFacebookF size={20} />
-              </a>
-            </div>
-            <Link
-              to="/"
-              className="inline-block border border-zinc-300 px-6 py-3 uppercase tracking-[0.2em] text-sm text-zinc-700 hover:border-zinc-600 hover:text-zinc-900 transition-all duration-300"
-            >
-              Volver al Ecosistema
-            </Link>
           </div>
 
         </div>
-
-        <div className="border-t border-zinc-200 mt-16 pt-8 flex flex-col sm:flex-row sm:justify-between items-center gap-3">
-          <p className="text-zinc-400 text-[9.5px] sm:text-[12px] whitespace-nowrap">
-            © 2026 INKognito Gym System. Todos los derechos reservados.
-          </p>
-          <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-[12px]">
-            <Link to="/terminos" className="text-zinc-400 hover:text-zinc-900 transition-colors">
-              Términos
-            </Link>
-            <Link to="/privacidad" className="text-zinc-400 hover:text-zinc-900 transition-colors">
-              Privacidad
-            </Link>
-            <span className="text-zinc-400">Desarrollado por INKognito</span>
-          </div>
-        </div>
-
-      </div>
-    </footer>
+      </footer>
+      <LegalModal type={legalOpen} variant="ecosystem" onClose={() => setLegalOpen(null)} />
+    </>
   )
 }

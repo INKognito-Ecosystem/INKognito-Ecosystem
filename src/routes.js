@@ -188,6 +188,17 @@ export default [
   // las rutas fijas de arriba (las estáticas ganan igual, pero así queda
   // claro); el loader solo acepta filas `tipo='gym'`, así que /gym/<slug de
   // otro módulo> no muestra nada.
+  // Gym System SaaS (software de gestión para gimnasios: acceso QR, antropometría y mensualidades)
+  route('gym/gimnasios', 'components/gym/sistema/GymDirectorioPage.jsx'),
+  route('gym/para-gimnasios', 'components/gym/sistema/GymParaGimnasiosPage.jsx'),
+  route('gym/club/:slug', 'components/gym/sistema/GymPublicoDetallePage.jsx'),
+  route('gym/registrar', 'components/gym/sistema/GymRegistroPage.jsx'),
+  route('gym/mi-gimnasio', 'components/gym/sistema/GymMiGimnasioPage.jsx'),
+  route('gym/panel', 'components/gym/sistema/GymAdminPanelPage.jsx'),
+  route('gym/pantalla-qr/:slug', 'components/gym/sistema/GymPantallaQrPage.jsx'),
+  route('gym/entrada/:slug', 'components/gym/sistema/GymEntradaQrPage.jsx'),
+  route('gym/carnet/:codigo_qr', 'components/gym/sistema/GymCarnetPage.jsx'),
+
   route('gym/estudio/:id', 'components/gym/EstudioGymPage.jsx'),
   route('gym/:slug', 'components/gym/EstudioGymPage.jsx', { id: 'gym-tienda-slug' }),
 

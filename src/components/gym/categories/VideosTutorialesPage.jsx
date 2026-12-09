@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import NavbarGym from '../NavbarGym'
 import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
-import { PlayCircle, ArrowLeft, ArrowRight, ExternalLink, FileText, Wrench } from 'lucide-react'
+import { PlayCircle, ArrowLeft, ArrowRight, ExternalLink, FileText, Wrench, X } from 'lucide-react'
 import { getAdjacentCategories } from '../../../data/gymCategoriesOrder'
 
 const GRID_PATTERN = {
@@ -76,37 +76,35 @@ export default function VideosTutorialesPage() {
       <section className="relative pt-20 md:pt-28 pb-10 md:pb-14 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
         <div className="absolute inset-0 opacity-[0.035] pointer-events-none" style={GRID_PATTERN} />
         <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-zinc-100">
+          <div className="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-zinc-100">
             {prev ? (
-              <Link
-                to={`/gym/${prev.slug}`}
-                replace
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-500 hover:text-zinc-900 transition-colors"
-              >
+              <Link to={`/gym/${prev.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
                 <ArrowLeft size={15} />
-                <span className="hidden sm:inline">{prev.name}</span>
+                <span>{prev.name}</span>
               </Link>
             ) : <span />}
-            <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.24em] text-zinc-500">
-              <PlayCircle size={13} /> INKognito Gym System · Tutoriales
-            </span>
             {next ? (
-              <Link
-                to={`/gym/${next.slug}`}
-                replace
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-zinc-500 hover:text-zinc-900 transition-colors"
-              >
-                <span className="hidden sm:inline">{next.name}</span>
+              <Link to={`/gym/${next.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
+                <span>{next.name}</span>
                 <ArrowRight size={15} />
               </Link>
             ) : <span />}
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-3xl">
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[0.98] text-zinc-900">
-                Tutoriales <span className="text-zinc-400">en video</span>
-              </h1>
+            <div className="max-w-3xl flex-1">
+              <div className="flex items-start justify-between gap-3">
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.02] text-zinc-900">
+                  Tutoriales <span className="text-zinc-400">en video</span>
+                </h1>
+                <Link
+                  to="/gym"
+                  aria-label="Volver a Gym System"
+                  className="w-9 h-9 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
+                >
+                  <X size={17} />
+                </Link>
+              </div>
               <p className="mt-4 text-zinc-600 text-sm md:text-base leading-relaxed">
                 Aprende paso a paso cómo construir tus propios equipos caseros con materiales accesibles: discos, mancuernas, racks y accesorios probados en entrenamiento real. Todos los videos son gratuitos y se reproducen directo desde YouTube.
               </p>
@@ -127,7 +125,7 @@ export default function VideosTutorialesPage() {
               href="https://www.youtube.com/@JhumanezZ"
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 inline-flex items-center justify-center gap-2 bg-zinc-900 text-white hover:bg-zinc-800 text-xs font-bold uppercase tracking-[0.18em] py-3.5 px-6 rounded-xl transition-colors"
+              className="shrink-0 inline-flex items-center justify-center gap-2 bg-zinc-900 text-white hover:bg-zinc-800 text-xs font-bold py-3.5 px-6 rounded-xl transition-colors"
             >
               Ver canal en YouTube <ExternalLink size={14} />
             </a>
@@ -162,7 +160,7 @@ export default function VideosTutorialesPage() {
                     {v.num}
                   </span>
                 </div>
-                <h2 className="font-black uppercase text-sm md:text-base leading-snug text-zinc-900">
+                <h2 className="font-bold text-sm md:text-base leading-snug text-zinc-900">
                   {v.titulo}
                 </h2>
                 <p className="mt-2 text-xs md:text-sm text-zinc-600 leading-relaxed">
@@ -182,7 +180,7 @@ export default function VideosTutorialesPage() {
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-zinc-400">
                 <FileText size={13} /> Fabricación con medidas exactas
               </span>
-              <h2 className="text-xl md:text-2xl font-black uppercase text-zinc-900 mt-2">
+              <h2 className="text-xl md:text-2xl font-black text-zinc-900 mt-2">
                 ¿Prefieres fabricar con planos técnicos?
               </h2>
               <p className="text-sm text-zinc-600 leading-relaxed mt-2">
@@ -191,7 +189,7 @@ export default function VideosTutorialesPage() {
             </div>
             <Link
               to="/gym#planos"
-              className="inline-flex items-center justify-center gap-2 self-start border border-zinc-300 hover:border-zinc-900 text-zinc-900 text-xs font-bold uppercase tracking-[0.16em] px-5 py-3 rounded-xl transition-colors"
+              className="inline-flex items-center justify-center gap-2 self-start border border-zinc-300 hover:border-zinc-900 text-zinc-900 text-xs font-bold px-5 py-3 rounded-xl transition-colors"
             >
               Ver planos digitales <ArrowRight size={14} />
             </Link>
@@ -202,7 +200,7 @@ export default function VideosTutorialesPage() {
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-zinc-400">
                 <Wrench size={13} /> Acero estructural Cal. 14
               </span>
-              <h2 className="text-xl md:text-2xl font-black uppercase mt-2">
+              <h2 className="text-xl md:text-2xl font-black mt-2">
                 ¿Quieres tu máquina ya fabricada?
               </h2>
               <p className="text-sm text-zinc-300 leading-relaxed mt-2">
@@ -211,7 +209,7 @@ export default function VideosTutorialesPage() {
             </div>
             <Link
               to="/gym/maquinas-pedido"
-              className="inline-flex items-center justify-center gap-2 self-start bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-black uppercase tracking-[0.16em] px-5 py-3 rounded-xl transition-colors"
+              className="inline-flex items-center justify-center gap-2 self-start bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-bold px-5 py-3 rounded-xl transition-colors"
             >
               Explorar máquinas <ArrowRight size={14} />
             </Link>

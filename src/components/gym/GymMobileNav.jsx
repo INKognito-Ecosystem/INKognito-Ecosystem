@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Globe, FileText, Shield } from 'lucide-react'
+import { Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Globe, FileText, Shield, PlusCircle, UserCircle, Dumbbell } from 'lucide-react'
+import { irAMiGimnasio } from '../../lib/gymSystem'
 import CategoriesGridIcon from '../CategoriesGridIcon'
 import { useGymCart } from '../../contexts/GymCartContext'
 import CartDrawerGym from './CartDrawerGym'
@@ -109,6 +110,21 @@ export default function GymMobileNav({ active = null }) {
           </div>
           {/* pb-[70px]: la barra inferior sigue visible encima del menú. */}
           <div className="flex-1 overflow-y-auto pb-[70px]">
+            <p className={etiqueta}>Gimnasios</p>
+            <Link to="/gym/gimnasios" onClick={() => setMenuOpen(false)} className={itemMenu}>
+              <Dumbbell size={18} className="flex-shrink-0" />
+              Ver gimnasios
+            </Link>
+            <Link to="/gym/para-gimnasios" onClick={() => setMenuOpen(false)} className={itemMenu}>
+              <PlusCircle size={18} className="flex-shrink-0" />
+              Planes para gimnasios
+            </Link>
+            <button type="button" onClick={() => { setMenuOpen(false); irAMiGimnasio(navigate) }} className={`${itemMenu} w-full text-left`}>
+              <UserCircle size={18} className="flex-shrink-0" />
+              Mi Gimnasio
+            </button>
+
+            <div className="border-t border-zinc-100" />
             <p className={etiqueta}>Categorías</p>
             {GYM_SECCIONES.map(s => {
               const Icon = s.icon
