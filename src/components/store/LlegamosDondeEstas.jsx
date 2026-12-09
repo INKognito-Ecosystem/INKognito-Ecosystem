@@ -1,5 +1,8 @@
+import { ExternalLink } from 'lucide-react'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
 import rutaDelGolfoLogo from '../../assets/milogo/rutadelgolfologo.png'
+
+const RUTA_DEL_GOLFO_URL = 'https://rutadelgolfo.inkognito-ecosystem.com/'
 
 const GARANTIAS = ['Pago contraentrega disponible', 'Contacto directo con cada tienda', 'Cobertura en toda la región de Urabá']
 
@@ -22,16 +25,22 @@ const GARANTIAS = ['Pago contraentrega disponible', 'Contacto directo con cada t
 export default function LlegamosDondeEstas() {
   return (
     <div className="md:hidden bg-white text-gray-900 border-t border-gray-200 px-6 py-8">
-      <div className="flex items-center gap-3 mb-5 bg-[#0057D9]/5 border border-[#0057D9]/15 rounded-xl px-3 py-2.5">
+      <a
+        href={RUTA_DEL_GOLFO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group flex items-center gap-3 mb-5 bg-[#0057D9]/5 hover:bg-[#0057D9]/10 border border-[#0057D9]/15 hover:border-[#0057D9]/35 rounded-xl px-3 py-2.5 transition-colors"
+      >
         <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-14 h-14 flex-shrink-0" />
-        <div>
-          <p className="text-gray-900 text-xs font-bold uppercase tracking-wide leading-tight">Ruta del Golfo</p>
-          <p className="text-gray-500 text-[10px] mt-0.5">Transportadoras verificadas</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-gray-900 text-xs font-bold uppercase tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
+          <p className="text-gray-500 text-[10px] mt-0.5">Red logística y envíos regionales</p>
         </div>
-      </div>
+        <ExternalLink size={14} className="text-[#0057D9]/60 group-hover:text-[#0057D9] flex-shrink-0 transition-colors" />
+      </a>
       <h2 className="text-2xl font-black uppercase leading-none mb-3 text-gray-900">Llegamos donde estás</h2>
       <p className="text-gray-600 text-sm leading-relaxed mb-5">
-        Entregas seguras con Ruta del Golfo, nuestra red de transportadoras verificadas en toda la región de Urabá.
+        Entregas respaldadas por Ruta del Golfo, la plataforma que conecta mensajeros y transportadoras locales en toda la región de Urabá.
       </p>
       <p className="text-[#0057D9] text-[10px] uppercase tracking-widest mb-2 font-semibold">Zonas de cobertura</p>
       <div className="flex flex-wrap gap-1.5 mb-5">

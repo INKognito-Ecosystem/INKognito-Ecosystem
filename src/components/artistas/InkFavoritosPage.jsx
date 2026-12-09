@@ -49,7 +49,7 @@ export default function InkFavoritosPage() {
         <div className="flex items-center justify-between gap-3 mb-4">
           <div>
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Tu colección guardada</p>
-            <h1 className="text-lg sm:text-xl font-black uppercase tracking-tight text-gray-900 flex items-center gap-2 mt-0.5">
+            <h1 className="text-lg sm:text-xl font-black tracking-tight text-gray-900 flex items-center gap-2 mt-0.5">
               <Heart size={18} fill={ACCENT} className="text-[#B3202F]" />
               Mis Favoritos
             </h1>
@@ -71,7 +71,7 @@ export default function InkFavoritosPage() {
                 key={key}
                 type="button"
                 onClick={() => setTab(key)}
-                className={`flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wide border transition-colors cursor-pointer ${
+                className={`flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                   activo
                     ? 'bg-stone-800 text-white border-stone-800'
                     : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
@@ -97,7 +97,7 @@ export default function InkFavoritosPage() {
             <div className="w-12 h-12 rounded-full bg-white border border-gray-200 flex items-center justify-center mx-auto mb-3">
               <Heart size={20} className="text-gray-400" />
             </div>
-            <p className="font-black uppercase text-sm text-gray-900">
+            <p className="font-black text-sm text-gray-900">
               {totalCount === 0 ? 'Todavía no tienes favoritos guardados' : 'No tienes guardados en esta categoría'}
             </p>
             <p className="text-xs text-gray-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
@@ -136,7 +136,7 @@ export default function InkFavoritosPage() {
                         <div className="p-2.5">
                           <p className="font-black text-xs text-gray-900 truncate">{a.nombre}</p>
                           {a.municipio && (
-                            <p className="text-[10px] text-gray-500 uppercase tracking-wide truncate mt-0.5 flex items-center gap-1">
+                            <p className="text-[11px] text-gray-500 truncate mt-0.5 flex items-center gap-1">
                               <MapPin size={10} className="flex-shrink-0" />
                               <span className="truncate">{a.municipio}</span>
                             </p>
@@ -180,7 +180,7 @@ export default function InkFavoritosPage() {
                         <div className="p-2.5">
                           <p className="font-black text-xs text-gray-900 truncate">{e.nombre}</p>
                           {e.municipio && (
-                            <p className="text-[10px] text-gray-500 uppercase tracking-wide truncate mt-0.5 flex items-center gap-1">
+                            <p className="text-[11px] text-gray-500 truncate mt-0.5 flex items-center gap-1">
                               <MapPin size={10} className="flex-shrink-0" />
                               <span className="truncate">{e.municipio}</span>
                             </p>

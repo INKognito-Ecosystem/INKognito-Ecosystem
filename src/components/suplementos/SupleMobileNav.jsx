@@ -4,7 +4,6 @@ import { Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Globe, FileText, Shie
 import CategoriesGridIcon from '../CategoriesGridIcon'
 import { useSupleCart } from '../../contexts/SupleCartContext'
 import CartDrawerSuple from './CartDrawerSuple'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
@@ -151,9 +150,6 @@ export default function SupleMobileNav({ active = null }) {
               <UserCircle size={18} className="flex-shrink-0" />
               Mi Suple
             </button>
-
-            <div className="border-t border-zinc-100" />
-            <InkognitoModuleMenu current="suple" extraLinks={[{ label: 'INK — encuentra tu tatuador', to: '/tattoo-artist-colombia' }]} uppercase={false} textSize="text-[15px]" textClassName="text-zinc-800 font-medium" icon={LayoutGrid} onNavigate={() => setMenuOpen(false)} />
 
             <div className="border-t border-zinc-100" />
             <p className={etiqueta}>Ecosistema y legal</p>

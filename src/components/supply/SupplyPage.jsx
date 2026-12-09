@@ -105,92 +105,36 @@ export default function SupplyPage() {
       {/* VISTA MÓVIL INTACTA (MobileHomeSupply + secciones móviles de Supply) */}
       <div className="md:hidden">
         {/* Home móvil — formato marketplace limpio con tab bar */}
-        <MobileHomeSupply imgs={imgs} initialProducts={productsInitial} />
+        <MobileHomeSupply imgs={imgs} initialProducts={productsInitial} onOpenEducacionDesc={setDescAbierta} />
 
-        {/* Sección educación móvil */}
+        {/* Sección educación móvil: Equípate bien a ancho completo */}
         <section id="educacion" className="relative overflow-hidden bg-white border-t border-zinc-200 py-6">
           <div className="absolute inset-0 opacity-[0.05]" style={DOT_PATTERN} />
           <div className="relative z-10 max-w-7xl mx-auto px-4">
-            <div className="mb-4">
-              <h2 className="text-lg font-black uppercase mb-3 text-zinc-900">Educación</h2>
-            </div>
-
-            <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-2 scrollbar-hide">
-              <div className="group relative overflow-hidden snap-start flex-shrink-0 w-[44vw] border border-amber-500/30 bg-amber-500/5 rounded-xl p-4 flex flex-col">
-                <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-amber-600/10" />
-                <div className="relative flex items-center gap-2 mb-2">
-                  <div className="w-8 h-8 rounded-full bg-white border border-amber-500/30 flex items-center justify-center text-amber-600 flex-shrink-0">
-                    <GraduationCap size={15} />
-                  </div>
-                  <h3 className="text-sm font-black uppercase leading-tight text-zinc-900">Domina tu oficio.</h3>
+            <div className="group relative overflow-hidden w-full border border-blue-500/30 bg-blue-500/5 rounded-xl p-4 flex flex-col">
+              <div className="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-blue-500/10" />
+              <div className="relative flex items-center gap-2.5 mb-2">
+                <div className="w-9 h-9 rounded-full bg-white border border-blue-500/30 flex items-center justify-center text-blue-600 flex-shrink-0">
+                  <Package size={16} />
                 </div>
-                <p className="relative text-zinc-600 text-[11px] leading-snug flex-1 line-clamp-2">
-                  Formación en técnica, higiene y gestión de estudio. Acceso ilimitado para aprender a tu propio ritmo.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setDescAbierta('cursos')}
-                  className="relative self-start text-zinc-500 text-[9.5px] font-bold uppercase tracking-wide underline underline-offset-2 mt-1 mb-3"
-                >
-                  Ver más
-                </button>
-                <Link
-                  to="/supply/aprende/cursos"
-                  className="relative shrink-0 border border-amber-500/40 text-amber-600 text-[10px] font-black uppercase tracking-[0.1em] py-2 px-3 rounded-lg text-center"
-                >
-                  Ver cursos →
-                </Link>
+                <h3 className="text-sm font-black leading-tight text-zinc-900">Equípate bien</h3>
               </div>
-
-              <div className="group relative overflow-hidden snap-start flex-shrink-0 w-[44vw] border border-blue-500/30 bg-blue-500/5 rounded-xl p-4 flex flex-col">
-                <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-blue-500/10" />
-                <div className="relative flex items-center gap-2 mb-2">
-                  <div className="w-8 h-8 rounded-full bg-white border border-blue-500/30 flex items-center justify-center text-blue-600 flex-shrink-0">
-                    <Package size={15} />
-                  </div>
-                  <h3 className="text-sm font-black uppercase leading-tight text-zinc-900">Equípate bien</h3>
-                </div>
-                <p className="relative text-zinc-600 text-[11px] leading-snug flex-1 line-clamp-2">
-                  Equipamiento inicial y configuraciones clave para tu mesa de trabajo, sin sobrecostos.
-                </p>
+              <p className="relative text-zinc-600 text-xs leading-relaxed">
+                Equipamiento inicial y configuraciones clave para armar tu mesa de trabajo con criterio profesional y sin sobrecostos.
+              </p>
+              <div className="relative mt-4 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setDescAbierta('kit')}
-                  className="relative self-start text-zinc-500 text-[9.5px] font-bold uppercase tracking-wide underline underline-offset-2 mt-1 mb-3"
+                  className="text-zinc-500 text-[10px] font-bold uppercase tracking-wide underline underline-offset-2"
                 >
                   Ver más
                 </button>
                 <Link
                   to="/supply/aprende/kit"
-                  className="relative shrink-0 border border-blue-500/40 text-blue-600 text-[10px] font-black uppercase tracking-[0.1em] py-2 px-3 rounded-lg text-center"
+                  className="flex-1 max-w-[200px] border border-blue-500/40 bg-white/80 text-blue-600 text-[11px] font-black uppercase tracking-[0.1em] py-2 px-4 rounded-lg text-center"
                 >
                   Ver kit →
-                </Link>
-              </div>
-
-              <div className="group relative overflow-hidden snap-start flex-shrink-0 w-[44vw] border border-emerald-500/30 bg-emerald-500/5 rounded-xl p-4 flex flex-col">
-                <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-emerald-500/10" />
-                <div className="relative flex items-center gap-2 mb-2">
-                  <div className="w-8 h-8 rounded-full bg-white border border-emerald-500/30 flex items-center justify-center text-emerald-600 flex-shrink-0">
-                    <BookOpen size={15} />
-                  </div>
-                  <h3 className="text-sm font-black uppercase leading-tight text-zinc-900">Conocimiento</h3>
-                </div>
-                <p className="relative text-zinc-600 text-[11px] leading-snug flex-1 line-clamp-2">
-                  Guías, plantillas y herramientas descargables para potenciar tu técnica.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setDescAbierta('recursos')}
-                  className="relative self-start text-zinc-500 text-[9.5px] font-bold uppercase tracking-wide underline underline-offset-2 mt-1 mb-3"
-                >
-                  Ver más
-                </button>
-                <Link
-                  to="/supply/aprende/recursos"
-                  className="relative shrink-0 border border-emerald-500/40 text-emerald-600 text-[10px] font-black uppercase tracking-[0.1em] py-2 px-3 rounded-lg text-center"
-                >
-                  Ver recursos →
                 </Link>
               </div>
             </div>

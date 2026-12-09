@@ -348,7 +348,7 @@ export default function InkNovedadesPage() {
         {/* Cabecera */}
         <div className="mb-5">
           <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Escena del tatuaje en Colombia</p>
-          <h1 className="text-lg sm:text-xl font-black uppercase tracking-tight text-gray-900 flex items-center gap-2 mt-0.5">
+          <h1 className="text-lg sm:text-xl font-black tracking-tight text-gray-900 flex items-center gap-2 mt-0.5">
             <Flame size={18} className="text-[#B3202F]" />
             Novedades y Eventos
           </h1>
@@ -364,7 +364,7 @@ export default function InkNovedadesPage() {
               key={key}
               type="button"
               onClick={() => setFiltro(key)}
-              className={`flex-shrink-0 px-3.5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wide border transition-colors cursor-pointer ${
+              className={`flex-shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                 filtro === key
                   ? 'bg-stone-800 text-white border-stone-800'
                   : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
@@ -380,7 +380,7 @@ export default function InkNovedadesPage() {
           <div className="mb-5 rounded-xl border border-stone-300 bg-stone-50 p-4 flex items-start gap-3">
             <ShieldCheck size={18} className="text-stone-700 flex-shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-black uppercase text-gray-900">Exclusivo para perfiles verificados</p>
+              <p className="text-xs font-black text-gray-900">Exclusivo para perfiles verificados</p>
               <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">
                 Solo artistas y estudios registrados en INK pueden publicar, dar like o comentar. Si ya tienes perfil, ábrelo una vez en este dispositivo para activarte automáticamente.
               </p>
@@ -431,7 +431,7 @@ export default function InkNovedadesPage() {
                     <span className="w-7 h-7 rounded-lg bg-stone-800 text-white flex items-center justify-center flex-shrink-0">
                       <MessageCircle size={14} />
                     </span>
-                    <h2 className="text-xs sm:text-sm font-black uppercase tracking-wide text-gray-900">
+                    <h2 className="text-xs sm:text-sm font-black text-gray-900">
                       Comunidad INK
                     </h2>
                   </div>
@@ -846,7 +846,7 @@ export default function InkNovedadesPage() {
                     <span className="inline-block text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/15 text-gray-200 mb-1.5">
                       Alianzas y patrocinio de eventos
                     </span>
-                    <h2 className="font-black uppercase text-sm sm:text-base leading-tight">
+                    <h2 className="font-black text-sm sm:text-base leading-tight">
                       ¿Organizas una convención o expo de tatuaje en Colombia?
                     </h2>
                     <p className="text-xs text-gray-300 mt-1.5 leading-relaxed">
@@ -876,7 +876,7 @@ export default function InkNovedadesPage() {
                     <span className="inline-block text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-white border border-gray-200 text-stone-700 mb-1.5">
                       Formación para tatuadores
                     </span>
-                    <h2 className="font-black uppercase text-sm sm:text-base text-gray-900 leading-tight">
+                    <h2 className="font-black text-sm sm:text-base text-gray-900 leading-tight">
                       ¿Dictas un seminario, taller o masterclass de tatuaje?
                     </h2>
                     <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">

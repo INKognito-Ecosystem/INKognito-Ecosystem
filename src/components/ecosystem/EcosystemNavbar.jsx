@@ -291,7 +291,8 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
             icon={Truck}
             label="Red de transportadoras"
             items={[
-              { label: 'Ruta del Golfo', href: 'https://eljach-web.vercel.app/' },
+              { label: 'Ruta del Golfo', href: 'https://rutadelgolfo.inkognito-ecosystem.com/' },
+              { label: 'Mi panel de transportadora', to: '/transportadoras/mi-panel' },
               { label: 'Formulario de registro', to: '/transportadoras/unete' },
             ]}
             onNavigate={() => setMenuOpen(false)}

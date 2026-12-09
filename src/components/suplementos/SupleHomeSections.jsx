@@ -3,6 +3,8 @@ import { FaWhatsapp } from 'react-icons/fa'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
 import rutaDelGolfoLogo from '../../assets/milogo/rutadelgolfologo.png'
 
+const RUTA_DEL_GOLFO_URL = 'https://rutadelgolfo.inkognito-ecosystem.com/'
+
 export const WA = '573207911013'
 
 // Mismo patrón punteado que ya usan las secciones de cobertura/contacto de
@@ -88,19 +90,25 @@ export function CoberturaMovilSuple() {
       <div className="relative z-10">
         <h2 className="text-2xl font-black uppercase leading-none mb-3 text-zinc-900">Llegamos donde estás</h2>
         <p className="text-zinc-500 text-sm leading-relaxed mb-5">
-          Entregas seguras con Ruta del Golfo, nuestra red de transportadoras verificadas en toda la región de Urabá.
+          Entregas respaldadas por Ruta del Golfo, la plataforma que conecta mensajeros y transportadoras locales en toda la región de Urabá.
         </p>
         {/* Ruta del Golfo — mismo bloque y colores de marca que Store
             (LlegamosDondeEstas.jsx); reemplaza al viejo bloque de Eljach.
             Sin días por municipio a propósito: con varias transportadoras el
             tiempo real varía. */}
-        <div className="flex items-center gap-3 mb-5 bg-[#0057D9]/5 border border-[#0057D9]/15 rounded-xl px-3 py-2.5">
+        <a
+          href={RUTA_DEL_GOLFO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex items-center gap-3 mb-5 bg-[#0057D9]/5 hover:bg-[#0057D9]/10 border border-[#0057D9]/15 hover:border-[#0057D9]/35 rounded-xl px-3 py-2.5 transition-colors"
+        >
           <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-14 h-14 flex-shrink-0" />
-          <div>
-            <p className="text-zinc-900 text-xs font-bold uppercase tracking-wide leading-tight">Ruta del Golfo</p>
-            <p className="text-zinc-500 text-[10px] mt-0.5">Transportadoras verificadas</p>
+          <div className="flex-1 min-w-0">
+            <p className="text-zinc-900 text-xs font-bold uppercase tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
+            <p className="text-zinc-500 text-[10px] mt-0.5">Red logística y envíos regionales</p>
           </div>
-        </div>
+          <ExternalLink size={14} className="text-[#0057D9]/60 group-hover:text-[#0057D9] flex-shrink-0 transition-colors" />
+        </a>
         <p className="text-[#0057D9] text-[10px] uppercase tracking-widest mb-2 font-semibold">Zonas de cobertura</p>
         <div className="flex flex-wrap gap-1.5 mb-5">
           {Object.values(ZONAS_FLETE).map(z => (
@@ -136,13 +144,19 @@ export function LogisticaGarantiasSuple() {
           {/* Ruta del Golfo — mismo bloque y colores de marca que Store
               (StorePage.jsx, col. logística); reemplaza al viejo bloque de
               Eljach. Sin días por municipio a propósito. */}
-          <div className="flex items-center gap-3 mb-6 bg-[#0057D9]/5 border border-[#0057D9]/15 rounded-xl px-4 py-3">
+          <a
+            href={RUTA_DEL_GOLFO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center gap-3 mb-6 bg-[#0057D9]/5 hover:bg-[#0057D9]/10 border border-[#0057D9]/15 hover:border-[#0057D9]/35 rounded-xl px-4 py-3 transition-colors"
+          >
             <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-14 h-14 flex-shrink-0" />
-            <div>
-              <p className="text-zinc-900 text-sm font-bold uppercase tracking-wide leading-tight">Ruta del Golfo</p>
-              <p className="text-zinc-500 text-xs mt-0.5">Transportadoras verificadas</p>
+            <div className="flex-1 min-w-0">
+              <p className="text-zinc-900 text-sm font-bold uppercase tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
+              <p className="text-zinc-500 text-xs mt-0.5">Red logística y envíos regionales</p>
             </div>
-          </div>
+            <ExternalLink size={15} className="text-[#0057D9]/60 group-hover:text-[#0057D9] flex-shrink-0 transition-colors" />
+          </a>
           <h2 className="text-3xl font-black uppercase leading-none mb-6 text-zinc-900">Llegamos donde estás</h2>
           <p className="text-zinc-500 text-[10px] uppercase tracking-widest mb-2">Zonas de cobertura</p>
           <div className="flex flex-wrap gap-1.5 mb-5">

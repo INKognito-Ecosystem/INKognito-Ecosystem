@@ -5,7 +5,6 @@ import { useSupplyCart } from '../../contexts/SupplyCartContext'
 import CartDrawerSupply from './CartDrawerSupply'
 import logoSupply from '../../assets/milogo/supply.webp'
 import AnimatedWordmark from '../AnimatedWordmark'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import { leerMisCompras } from '../../lib/misCompras'
@@ -258,20 +257,6 @@ export default function NavbarCategory({
               className={`flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] transition-all duration-300 ${t.menuText}`}>
               <GraduationCap size={16} className="flex-shrink-0" /> Educación para el artista
             </Link>
-
-            <div className={`border-t ${t.menuDivider}`} />
-            {/* only=['store'] + extraLinks (2026-09-15, Jose: "el botón
-                inkognito store se llamará Moda y estilo... quitaremos el
-                de suple, lo reemplazaremos por el de INK, pero el buscador
-                debe ir arriba y Moda y estilo abajo") — extraLinks pinta
-                ANTES que la lista de `only`, así que INK queda primero. */}
-            <InkognitoModuleMenu
-              current="supply"
-              only={['store']}
-              extraLinks={[{ label: 'INK — encuentra tu tatuador', to: '/tattoo-artist-colombia' }]}
-              textClassName={t.menuText}
-              onNavigate={() => setMenuOpen(false)}
-            />
 
             <div className={`border-t ${t.menuDivider}`} />
             <p className={`px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] ${t.menuLabel}`}>Ecosistema y legal</p>

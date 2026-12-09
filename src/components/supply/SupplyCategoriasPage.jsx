@@ -160,6 +160,8 @@ export default function SupplyCategoriasPage() {
     [activeCat, activeProducts]
   )
 
+  const totalCategoria = Math.max(counts[activeCat] || 0, activeProducts.length)
+
   const handleSelectCategory = (cat) => {
     setActiveCat(cat)
     if (rightPaneRef.current) rightPaneRef.current.scrollTop = 0
@@ -381,16 +383,16 @@ export default function SupplyCategoriasPage() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
                   Categoría Supply
                 </p>
-                <h1 className="mt-0.5 text-base sm:text-xl md:text-2xl font-black uppercase tracking-tight text-zinc-900 truncate">
+                <h1 className="mt-0.5 text-base sm:text-xl md:text-2xl font-black tracking-tight text-zinc-900 truncate">
                   {activeCategoryObj.name}
                 </h1>
               </div>
 
               <Link
                 to={activeCategoryObj.path}
-                className="flex-shrink-0 inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/70 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full transition-colors"
+                className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-zinc-700 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/70 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full transition-colors"
               >
-                <span>Ver todo</span>
+                <span>{totalCategoria > 0 ? `Ver todos (${totalCategoria})` : 'Ver todo'}</span>
                 <ChevronRight size={14} />
               </Link>
             </div>
@@ -406,14 +408,20 @@ export default function SupplyCategoriasPage() {
                 const cardContent = (
                   <>
                     <div className="relative aspect-square w-full bg-zinc-50 rounded-xl overflow-hidden flex items-center justify-center p-2.5 sm:p-3 border border-zinc-100">
-                      <img
-                        src={sub.image}
-                        alt={sub.name}
-                        loading="lazy"
-                        className={`w-full h-full object-contain transition-transform duration-300 ${
-                          hasStock ? 'group-hover:scale-105' : 'opacity-80'
-                        }`}
-                      />
+                      {sub.image ? (
+                        <img
+                          src={sub.image}
+                          alt={sub.name}
+                          loading="lazy"
+                          className={`w-full h-full object-contain transition-transform duration-300 ${
+                            hasStock ? 'group-hover:scale-105' : 'opacity-80'
+                          }`}
+                        />
+                      ) : (
+                        <span className="text-lg font-black text-zinc-300">
+                          {sub.name?.[0]?.toUpperCase() || '?'}
+                        </span>
+                      )}
                       <span
                         className={`absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
                           hasStock

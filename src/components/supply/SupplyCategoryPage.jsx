@@ -9,61 +9,62 @@ import AccordionCard from './AccordionCard'
 import SupplyProductCard from './SupplyProductCard'
 import { fetchCatalogPage } from '../../hooks/useCatalog'
 import { FaWhatsapp } from 'react-icons/fa'
-import { ExternalLink, Droplet, PenTool, Crosshair, Drill, Hand, ShieldCheck, PlugZap, Toolbox, BedDouble, Package, ArrowLeft, ArrowRight, Search, SlidersHorizontal, MapPin, BookOpen, X } from 'lucide-react'
+import { ExternalLink, Droplet, PenTool, Crosshair, Drill, Hand, ShieldCheck, PlugZap, Toolbox, BedDouble, Package, ArrowLeft, ArrowRight, ArrowDown, Globe, Search, SlidersHorizontal, MapPin, BookOpen, X } from 'lucide-react'
 import { getAdjacentCategories } from '../../data/supplyCategoriesOrder'
 import { categories } from './CategoriesSupply'
+import { safeHttpUrl } from '../../utils/safeUrl'
 
 import CategoriaVaciaCard from '../CategoriaVaciaCard'
 const AFILIADO_COPY = {
   'Tintas': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'Las mismas marcas — traídas directamente del exterior',
-    desc:  'Eternal, Intenze, World Famous y más: las mismas marcas de referencia que usas o quieres usar, pero importadas. No están en el mercado local — se gestionan bajo pedido y llegan a Colombia con envío incluido.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Catálogo internacional de tintas y pigmentos',
+    desc:  'Selección curada de marcas internacionales disponibles por compra directa desde el exterior, como alternativa complementaria al inventario local en Colombia.',
   },
   'Cartuchos': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'Cartuchos de marcas internacionales, traídos para ti',
-    desc:  'Kwadron, EZ Tattoo, WJX y otros: marcas que no se consiguen fácil en Colombia. Se importan bajo pedido — mismos productos, diferente canal. Consulta disponibilidad y tiempos por WhatsApp.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Catálogo internacional de cartuchos',
+    desc:  'Referencias profesionales de marcas globales disponibles por compra directa internacional, ideales cuando buscas calibres o presentaciones específicas.',
   },
   'Agujas': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'La configuración exacta que buscas, traída del exterior',
-    desc:  'Si necesitas una configuración específica que no hay en el mercado local, estas se importan bajo pedido. Las mismas agujas, sin pasar por distribuidores colombianos.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Catálogo internacional de agujas',
+    desc:  'Configuraciones y presentaciones profesionales disponibles mediante compra directa internacional para complementar tu stock habitual.',
   },
   'Máquinas': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'Tu próxima rotativa, gestionada desde el exterior',
-    desc:  'Equipos de marcas internacionales que raramente llegan al mercado colombiano. Se importan bajo pedido con asesoría incluida — el equipo de INKognito te orienta en la elección antes de confirmar.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Equipos y máquinas del catálogo internacional',
+    desc:  'Rotativas, pens inalámbricas y equipos de referencia global disponibles por compra directa internacional con respaldo de marcas reconocidas.',
   },
   'Guantes': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'Bioseguridad de grado médico, importada directamente',
-    desc:  'Los mismos guantes nitrilo que usan estudios de referencia internacional, disponibles para importar en volumen. Calidad certificada que no siempre circula en el mercado local.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Bioseguridad y consumibles internacionales',
+    desc:  'Guantes de nitrilo y barreras de protección de marcas internacionales disponibles para pedido directo desde el exterior.',
   },
   'Cuidados': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'Aftercare de primer nivel, traído directamente',
-    desc:  'Cremas y protectores de las marcas que recomiendan tatuadores de referencia fuera del país. Se importan bajo pedido — los mismos productos que ves en referentes internacionales, sin intermediarios locales.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Aftercare y cuidados de referencia internacional',
+    desc:  'Bálsamos, espumas y protectores de marcas globales recomendadas por estudios internacionales, disponibles por compra directa.',
   },
   'Fuentes': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'Fuentes de marcas internacionales, bajo pedido',
-    desc:  'Si buscas una fuente específica que no encuentras en Colombia, se puede importar. Consulta disponibilidad y tiempos de entrega por WhatsApp antes de confirmar el pedido.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Fuentes y baterías del catálogo internacional',
+    desc:  'Fuentes de poder, baterías inalámbricas y accesorios eléctricos de marcas internacionales disponibles por compra directa.',
   },
   'Accesorios': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'Accesorios de estudio que no llegan al mercado local',
-    desc:  'Organizadores, racks y accesorios de marcas internacionales que no circulan en Colombia. Importados bajo pedido según lo que necesites para completar tu set.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Accesorios profesionales del catálogo internacional',
+    desc:  'Insumos de transferencia, iluminación y herramientas de estudio de marcas internacionales disponibles por compra directa como complemento al inventario local.',
   },
   'Mobiliario': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'Mobiliario de estándar internacional, importado',
-    desc:  'Camillas y mobiliario profesional de nivel internacional, disponibles para importar. Los tiempos de entrega son mayores que el stock local — consulta condiciones antes de pedir.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Mobiliario y equipamiento internacional',
+    desc:  'Estaciones, iluminación y mobiliario de estudio seleccionados del catálogo internacional para compra directa desde el exterior.',
   },
   'Combos': {
-    badge: 'Importación internacional · bajo pedido',
-    title: 'Sets completos de marcas internacionales, bajo pedido',
-    desc:  'Combos de equipos y consumibles que no se arman con lo que hay en el mercado local. Se gestionan desde el exterior — ideal para quien quiere escalar con marcas de referencia internacional.',
+    badge: 'Catálogo internacional · compra directa',
+    title: 'Sets y kits del catálogo internacional',
+    desc:  'Kits y combos seleccionados de marcas globales disponibles mediante compra directa internacional.',
   },
 }
 
@@ -101,33 +102,75 @@ const REVEAL = {
   transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
 }
 
-function AfiliadoCard({ item }) {
-  const url = item.url_ventas || item.url_checkout || null
+const PLATAFORMA_AFILIADO_LABEL = {
+  amazon: 'Amazon',
+  mercadolibre: 'Mercado Libre',
+  aliexpress: 'AliExpress',
+  hotmart: 'Hotmart',
+}
+
+function AfiliadoCard({ item, light = false }) {
+  const url = safeHttpUrl(item.url_ventas || item.url_checkout)
+  const platKey = String(item.plataforma || '').trim().toLowerCase()
+  const platLabel = PLATAFORMA_AFILIADO_LABEL[platKey] || (item.plataforma ? item.plataforma : null)
+  const firstPrice = item.variantes?.[0]?.price
+  const precioRef = firstPrice && Number(firstPrice) > 0
+    ? '$' + Math.round(Number(firstPrice)).toLocaleString('es-CO')
+    : null
+
+  const cardShell = light
+    ? 'border border-blue-200/80 bg-white hover:border-blue-500 hover:shadow-md'
+    : 'border border-blue-500/25 bg-zinc-950 hover:border-blue-500/60 hover:shadow-[0_0_16px_rgba(59,130,246,0.12)]'
+  const imgBox = light ? 'bg-zinc-50 border-b border-zinc-100' : 'bg-zinc-900 border-b border-zinc-800'
+  const titleCls = light ? 'text-zinc-900' : 'text-white'
+  const descCls = light ? 'text-zinc-500' : 'text-zinc-400'
+
   const inner = (
-    <div className="border border-blue-500/20 bg-zinc-950 rounded-2xl overflow-hidden flex flex-col h-full hover:border-blue-500/50 hover:shadow-[0_0_16px_rgba(59,130,246,0.12)] transition-all duration-300">
-      <div className="aspect-square w-full bg-zinc-900 overflow-hidden flex-shrink-0 flex items-center justify-center">
-        {item.image_url
-          ? <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" loading="lazy" />
-          : <ExternalLink size={32} className="text-zinc-700" strokeWidth={1} />
-        }
+    <div className={`${cardShell} rounded-xl overflow-hidden flex flex-col h-full transition-all duration-300 group`}>
+      <div className={`relative aspect-square w-full ${imgBox} overflow-hidden flex-shrink-0 flex items-center justify-center p-2`}>
+        {item.image_url ? (
+          <img
+            src={item.image_url}
+            alt={item.name}
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+            loading="lazy"
+          />
+        ) : (
+          <Globe size={26} className="text-zinc-400" strokeWidth={1.3} />
+        )}
+        <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[8.5px] font-bold tracking-wide shadow-sm">
+          <Globe size={9} />
+          <span>{platLabel ? `Internacional · ${platLabel}` : 'Internacional'}</span>
+        </span>
       </div>
-      <div className="p-3 flex flex-col gap-1.5 flex-1">
-        <span className="text-[9px] font-black uppercase tracking-widest text-blue-400/70">Importación internacional{item.plataforma ? ` · ${item.plataforma}` : ''}</span>
-        <h3 className="text-xs font-black uppercase leading-tight text-white">{item.name}</h3>
+      <div className="p-2.5 flex flex-col gap-1 flex-1">
+        <h3 className={`text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${titleCls}`}>
+          {item.name}
+        </h3>
         {item.descripcion && (
-          <p className="text-zinc-500 text-[10px] leading-relaxed flex-1">{item.descripcion}</p>
+          <p className={`${descCls} text-[10px] leading-snug line-clamp-2 flex-1`}>
+            {item.descripcion}
+          </p>
         )}
-        {url && (
-          <span className="mt-auto pt-1 text-[9px] font-bold uppercase tracking-widest text-blue-400 flex items-center gap-1">
-            Ver recurso <ExternalLink size={9} />
-          </span>
-        )}
+        <div className="mt-auto pt-1.5 flex flex-col gap-1.5">
+          {precioRef && (
+            <span className={`text-xs font-black ${titleCls}`}>
+              {precioRef}
+            </span>
+          )}
+          {url && (
+            <span className="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 group-hover:bg-blue-700 text-white text-[10px] font-bold transition-colors">
+              <span>{platLabel ? `Ver en ${platLabel}` : 'Ver producto'}</span>
+              <ExternalLink size={10} />
+            </span>
+          )}
+        </div>
       </div>
     </div>
   )
   return url
-    ? <a href={url} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 w-[44vw] md:w-auto snap-start">{inner}</a>
-    : <div className="flex-shrink-0 w-[44vw] md:w-auto snap-start">{inner}</div>
+    ? <a href={url} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 w-[44vw] sm:w-[200px] md:w-auto snap-start">{inner}</a>
+    : <div className="flex-shrink-0 w-[44vw] sm:w-[200px] md:w-auto snap-start">{inner}</div>
 }
 
 
@@ -265,14 +308,6 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
     return proveedoresOrdenados.filter(p => normaliza(p.nombre).includes(q) || normaliza(p.municipio).includes(q))
   }, [proveedoresOrdenados, provBusqueda])
 
-  // Productos físicos de afiliados (Amazon/ML) que ya vinieron clasificados
-  // en esta categoría desde el loader — se conservan al ordenar o buscar
-  // (mientras no se filtre por un proveedor local específico).
-  const afiliadosFisicosIniciales = useMemo(
-    () => products.filter(p => p.tipo === 'afiliado'),
-    [products]
-  )
-
   // Sincroniza cuando el usuario cambia de categoría (nueva prop `products`).
   useEffect(() => {
     setItems(products)
@@ -281,9 +316,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
   }, [products, nextCursor, hasMore])
 
   // Cada cambio REAL de búsqueda/orden/proveedor pide una página nueva al
-  // servidor. Comparar contra la clave de filtros previa (en vez de un boolean
-  // `primerRender`) evita que el doble-montaje de React Strict Mode en dev
-  // dispare un fetch innecesario que borraba los productos afiliados.
+  // servidor.
   const prevFilterKey = useRef(`${orden}|${busqueda}|${provFiltro}`)
   useEffect(() => {
     const nextKey = `${orden}|${busqueda}|${provFiltro}`
@@ -298,21 +331,14 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
     const timer = setTimeout(async () => {
       const page = await fetchCatalogPage('supply', { categoria, tipo: 'fisico', limit: PAGE_SIZE, orden, q: qTrim || undefined, estudioId })
       if (!activo) return
-      const afiliadosFiltrados = provFiltro === 'todos'
-        ? afiliadosFisicosIniciales.filter(item => {
-            if (!qTrim) return true
-            const hay = normaliza(`${item.name || ''} ${item.marca || ''} ${item.descripcion || ''}`)
-            return hay.includes(normaliza(qTrim))
-          })
-        : []
-      setItems([...page.items, ...afiliadosFiltrados])
+      setItems(page.items)
       setCursor(page.nextCursor)
       setMasDisponible(page.hasMore)
       setCargandoFiltro(false)
     }, demora)
     return () => { activo = false; clearTimeout(timer) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orden, busqueda, provFiltro, categoria, afiliadosFisicosIniciales])
+  }, [orden, busqueda, provFiltro, categoria])
 
   async function cargarMas() {
     if (!masDisponible || cargandoMas) return
@@ -732,7 +758,28 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
               </div>
             </div>
           {!hayStockInicial ? (
-            <CategoriaVaciaCard className={`mx-6 border border-blue-500/20 ${t.panel}`} labelClassName={t.textMuted} titleClassName={t.text} />
+            afiliados.length > 0 ? (
+              <div className={`mx-4 sm:mx-6 border border-blue-200/80 ${t.panel} rounded-2xl p-6 text-center`}>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-blue-600 mb-1">
+                  Stock local en preparación
+                </p>
+                <p className={`text-sm sm:text-base font-bold ${t.text}`}>
+                  Por ahora no hay stock local en Colombia para {title.toLowerCase()}
+                </p>
+                <p className={`${t.textMuted} text-xs sm:text-sm mt-1.5 max-w-md mx-auto`}>
+                  Tenemos {afiliados.length === 1 ? '1 opción disponible' : `${afiliados.length} opciones disponibles`} por importación internacional aquí abajo.
+                </p>
+                <a
+                  href="#importacion-internacional"
+                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
+                >
+                  <span>Ver importación internacional</span>
+                  <ArrowDown size={13} />
+                </a>
+              </div>
+            ) : (
+              <CategoriaVaciaCard className={`mx-6 border border-blue-500/20 ${t.panel}`} labelClassName={t.textMuted} titleClassName={t.text} />
+            )
           ) : items.length === 0 && !cargandoFiltro ? (
             <div className={`mx-6 border ${t.border} ${t.panel} rounded-2xl p-8 text-center`}>
               <p className={`${t.textMuted2} text-sm mb-4`}>Ningún producto coincide con tu búsqueda o filtro.</p>
@@ -780,14 +827,16 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
           )}
         </motion.div>
 
-        {/* RECURSOS DIGITALES AFILIADOS — sección fija, siempre visible */}
+        {/* IMPORTACIÓN INTERNACIONAL / PRODUCTOS AFILIADOS — sección fija, siempre visible */}
         {(() => {
-          const copy = AFILIADO_COPY[categoria] || { badge: `Recursos para ${title.toLowerCase()}`, title: 'Lleva tu técnica al siguiente nivel', desc: `Selección curada para dominar ${title.toLowerCase()}.` }
+          const copy = AFILIADO_COPY[categoria] || { badge: `Importación internacional · ${title.toLowerCase()}`, title: 'Disponibles por importación internacional', desc: `Selección curada para ${title.toLowerCase()}.` }
           return (
-          <motion.div {...REVEAL} className="pb-10 max-w-7xl mx-auto px-6">
+          <motion.div id="importacion-internacional" {...REVEAL} className="pb-10 max-w-7xl mx-auto px-6 scroll-mt-24">
             <div className="border-t-2 border-blue-500/20 pt-8 mb-6">
-              <p className="text-blue-400/70 text-[10px] font-bold uppercase tracking-widest mb-1">✦ {copy.badge}</p>
-              <h2 className={`text-xl md:text-2xl font-black uppercase leading-none ${t.text}`}>
+              <p className="inline-flex items-center gap-1.5 text-blue-600 text-[10px] font-bold uppercase tracking-widest mb-1.5">
+                <Globe size={12} /> {copy.badge}
+              </p>
+              <h2 className={`text-xl md:text-2xl font-black leading-tight ${t.text}`}>
                 {copy.title}
               </h2>
               <p className={`${t.textMuted} text-sm mt-2 max-w-lg leading-relaxed`}>
@@ -797,13 +846,13 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
             {afiliados.length > 0 ? (
               <div className="flex md:grid md:grid-cols-3 lg:grid-cols-4 gap-4 overflow-x-auto snap-x snap-mandatory -mx-6 px-6 md:mx-0 md:px-0 pb-3 md:pb-0 scrollbar-hide">
                 {afiliados.map(item => (
-                  <AfiliadoCard key={item.name} item={item} />
+                  <AfiliadoCard key={`${item.name}-${item.url_ventas || item.url_checkout || ''}`} item={item} light={light} />
                 ))}
               </div>
             ) : (
               <div className={`border border-blue-500/20 ${t.panel} rounded-2xl p-6 text-center`}>
                 <p className={`${t.textMuted} text-sm mb-4 max-w-sm mx-auto`}>
-                  Aún no tenemos activo el canal de importación para {title.toLowerCase()}. Avísanos y te contactamos en cuanto esté disponible — gestionamos el pedido desde el exterior.
+                  Estamos curando nuevas referencias del catálogo internacional para {title.toLowerCase()}. Si buscas una marca o referencia puntual, escríbenos y te ayudamos a ubicarla.
                 </p>
                 <a
                   href={`https://wa.me/${WA}?text=${encodeURIComponent(`Hola, quiero que me avisen cuando haya ${title} disponibles en INKognito Supply.`)}`}

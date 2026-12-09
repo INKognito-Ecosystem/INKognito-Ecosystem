@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useLoaderData } from 'react-router'
+import { useLoaderData, Link } from 'react-router'
 import { CheckCircle2, Camera, LoaderCircle } from 'lucide-react'
 import ZonasCoberturaCheckboxes from './ZonasCoberturaCheckboxes'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
@@ -132,9 +132,15 @@ export default function TransportadoraRegistroPage() {
         </div>
       ) : (
         <div className="flex-1 pt-10 max-w-2xl mx-auto px-4 pb-16 w-full">
-          <h1 className="text-xl font-black uppercase mb-2 text-center">Regístrate como transportadora</h1>
-          <p className="text-gray-500 text-sm text-center mb-5">
-            Recibe envíos de tiendas de INKognito Store en tu zona de cobertura.
+          <h1 className="text-xl font-black mb-2 text-center">Regístrate como transportadora</h1>
+          <p className="text-gray-500 text-sm text-center mb-2">
+            Recibe envíos de tiendas de INKognito Ecosystem en tu zona de cobertura.
+          </p>
+          <p className="text-center text-xs text-gray-500 mb-6">
+            ¿Ya tienes registro?{' '}
+            <Link to="/transportadoras/mi-panel" className="font-bold hover:underline" style={{ color: ACCENT }}>
+              Entrar a mi panel →
+            </Link>
           </p>
 
           <input

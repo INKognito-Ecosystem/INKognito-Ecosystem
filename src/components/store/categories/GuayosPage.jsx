@@ -48,7 +48,7 @@ const faqs = [
   },
   {
     q: '¿Cómo llegan los guayos a mi municipio?',
-    a: 'Despachamos con Ruta del Golfo, nuestra red de transportadoras verificadas en toda la región de Urabá — el tiempo exacto depende de la transportadora y la zona. Pago contraentrega: pagas cuando recibes el paquete en tu puerta, sin adelantos.',
+    a: 'Despachamos con Ruta del Golfo, la plataforma que conecta mensajeros y transportadoras locales en toda la región de Urabá — el tiempo exacto depende de la transportadora y la zona. Pago contraentrega: pagas cuando recibes el paquete en tu puerta, sin adelantos.',
   },
   {
     q: '¿Qué tipo de guayo sirve para las canchas de Urabá?',

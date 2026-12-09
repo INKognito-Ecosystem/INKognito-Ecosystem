@@ -1,8 +1,10 @@
-import { useState } from 'react'
-import { useLoaderData, useSearchParams } from 'react-router'
-import { Mail, Camera, LoaderCircle, Package, MapPin, Check } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { useLoaderData, useSearchParams, useNavigate, Link } from 'react-router'
+import { Mail, Camera, LoaderCircle, Package, MapPin, Check, LogOut } from 'lucide-react'
 import ZonasCoberturaCheckboxes from './ZonasCoberturaCheckboxes'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
+
+const RDG_TOKEN_KEY = 'rdg_transportadora_token'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#0057D9'
@@ -372,14 +374,59 @@ function EnviosSection({ token, envios: enviosIniciales }) {
 export default function TransportadoraPanelPage() {
   const loaderData = useLoaderData()
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const [transportadora, setTransportadora] = useState(loaderData.transportadora)
   const { token, envios, error } = loaderData
   const [vista, setVista] = useState('envios')
 
+  // Sincroniza estado si el loader cambia (ej. redirección automática con token guardado)
+  useEffect(() => {
+    setTransportadora(loaderData.transportadora)
+  }, [loaderData.transportadora])
+
+  // Recordar sesión de la transportadora en este navegador (igual que Mi Supply / Mi Tienda / Mi Suple)
+  useEffect(() => {
+    try {
+      if (token && loaderData.transportadora) {
+        localStorage.setItem(RDG_TOKEN_KEY, token)
+      } else if (token && error) {
+        localStorage.removeItem(RDG_TOKEN_KEY)
+      } else if (!token) {
+        const guardado = localStorage.getItem(RDG_TOKEN_KEY)
+        if (guardado) {
+          navigate(`/transportadoras/mi-panel?token=${encodeURIComponent(guardado)}`, { replace: true })
+        }
+      }
+    } catch {}
+  }, [token, loaderData.transportadora, error, navigate])
+
+  const cerrarSesion = () => {
+    try { localStorage.removeItem(RDG_TOKEN_KEY) } catch {}
+    navigate('/transportadoras/mi-panel', { replace: true })
+  }
+
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
-      <div className="border-b border-gray-200 px-4 py-4 text-center">
-        <p className="font-black uppercase tracking-[0.15em] text-sm" style={{ color: ACCENT }}>Ruta del Golfo</p>
+      <div className="border-b border-gray-200 px-4 py-4 flex items-center justify-between max-w-md mx-auto w-full">
+        <a
+          href="https://rutadelgolfo.inkognito-ecosystem.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-black uppercase tracking-[0.15em] text-sm hover:opacity-80 transition-opacity"
+          style={{ color: ACCENT }}
+        >
+          Ruta del Golfo
+        </a>
+        {token && transportadora && (
+          <button
+            type="button"
+            onClick={cerrarSesion}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+          >
+            <LogOut size={13} />
+            Salir
+          </button>
+        )}
       </div>
 
       <div className="flex-1 pt-8 max-w-md mx-auto px-4 pb-16 w-full">
@@ -387,6 +434,12 @@ export default function TransportadoraPanelPage() {
           <>
             {error && <p className="text-red-600 text-sm text-center mb-4">{error}</p>}
             <PedirLinkForm />
+            <p className="text-center text-xs text-gray-500 mt-6">
+              ¿Aún no estás registrado?{' '}
+              <Link to="/transportadoras/unete" className="font-bold hover:underline" style={{ color: ACCENT }}>
+                Registra tu transportadora →
+              </Link>
+            </p>
           </>
         ) : (
           <>

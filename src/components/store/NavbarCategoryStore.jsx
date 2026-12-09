@@ -5,7 +5,6 @@ import { useStoreCart } from '../../contexts/StoreCartContext'
 import CartDrawerStore from './CartDrawerStore'
 import logoStore from '../../assets/milogo/store.webp'
 import AnimatedWordmark from '../AnimatedWordmark'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import { irAMiTienda } from '../../lib/storeTienda'
@@ -145,15 +144,6 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
             <button type="button" onClick={() => { setMenuOpen(false); irAMiTienda(navigate) }} className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <UserCircle size={16} className="flex-shrink-0" /> Mi Tienda
             </button>
-
-            <div className="border-t border-zinc-100" />
-            <InkognitoModuleMenu
-              current="store"
-              only={['supply']}
-              extraLinks={[{ label: 'INK — encuentra tu tatuador', to: '/tattoo-artist-colombia' }]}
-              textClassName="text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50"
-              onNavigate={() => setMenuOpen(false)}
-            />
 
             <div className="border-t border-zinc-100" />
             <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400">Ecosistema y legal</p>

@@ -4,7 +4,6 @@ import { Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Store, PlusCircle, Gr
 import CategoriesGridIcon from '../CategoriesGridIcon'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
 import CartDrawerSupply from './CartDrawerSupply'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import logoSupply from '../../assets/milogo/supply.webp'
@@ -175,14 +174,6 @@ export default function SupplyMobileNav({ active = null, light = false }) {
               <UserCircle size={18} className="flex-shrink-0" />
               Mi Supply
             </button>
-
-            <div className={`border-t ${menuDividerBorder}`} />
-            {/* only=['store'] + extraLinks (2026-09-15, Jose: "el botón
-                inkognito store se llamará Moda y estilo... quitaremos el
-                de suple, lo reemplazaremos por el de INK, pero el buscador
-                debe ir arriba y Moda y estilo abajo") — extraLinks pinta
-                ANTES que la lista de `only`, así que INK queda primero. */}
-            <InkognitoModuleMenu current="supply" only={['store']} extraLinks={[{ label: 'INK — encuentra tu tatuador', to: '/tattoo-artist-colombia' }]} uppercase={false} textSize="text-[15px]" textClassName={`${menuItemText} font-medium`} icon={LayoutGrid} onNavigate={() => setMenuOpen(false)} />
 
             <div className={`border-t ${menuDividerBorder}`} />
             <p className={`px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] ${menuLabelText}`}>Ecosistema y legal</p>

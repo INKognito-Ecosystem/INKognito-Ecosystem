@@ -1,35 +1,49 @@
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router'
-import { Search } from 'lucide-react'
-import NavbarCategoryStore from './NavbarCategoryStore'
+import { useState, useEffect, useRef, useMemo } from 'react'
+import { useLoaderData, Link, useNavigate } from 'react-router'
+import {
+  Search, MapPin, SlidersHorizontal, Share2, ChevronRight,
+  Shirt, Footprints, Sun, Trophy, Zap, Watch,
+} from 'lucide-react'
+import { matchStoreProductsToSubcategories } from '../../data/storeSubcategories'
 import StoreMobileNav from './StoreMobileNav'
 import StoreProductCard from './StoreProductCard'
-import { CATEGORY_GROUPS } from '../../data/storeCategories'
-import { fetchCatalogPage, toProdCard } from '../../hooks/useCatalog'
+import { fetchCatalogCounts, fetchCatalogPage, toProdCard } from '../../hooks/useCatalog'
 import logoStore from '../../assets/milogo/store.webp'
 
-const categoryGroups = [CATEGORY_GROUPS.deportiva, CATEGORY_GROUPS.casual]
+const ORDEN_OPTIONS = [
+  { value: 'recientes', label: 'Recientes' },
+  { value: 'precio_asc', label: 'Menor precio' },
+]
 
-// Mapea la categoria real de la DB al slug de su página — necesario para
-// que StoreProductCard arme el cartKey correcto sobre un resultado que
-// puede venir de cualquier categoría (búsqueda global, no una sola como en
-// las páginas de categoría). "Tenis y guayo" es el único nombre de DB que
-// no coincide con el `name` de storeCategories.jsx (ahí se muestra como
-// "Teniguayos"), así que no basta con derivarlo de esa lista.
-const CATEGORIA_TO_SLUG = {
-  'Ropa Dama': 'ropa-dama',
-  'Ropa Caballeros': 'ropa-caballeros',
-  'Zapatos Deportivos': 'zapatos-deportivos',
-  'Zapatos Casuales': 'zapatos-casuales',
-  'Guayos': 'guayos',
-  'Tenis y guayo': 'tenis-guayo',
-  'Ropa General': 'ropa-general',
-  'Accesorios': 'accesorios',
+// 8 categorías oficiales de Store — `cat` coincide exacto con el valor en DB
+// (`STORE_CATEGORIAS_ESTUDIO`), `name` es la etiqueta visible.
+const STORE_CATEGORIES = [
+  { name: 'Ropa Dama', cat: 'Ropa Dama', path: '/store/ropa-dama', slug: 'ropa-dama', icon: Shirt },
+  { name: 'Ropa Caballeros', cat: 'Ropa Caballeros', path: '/store/ropa-caballeros', slug: 'ropa-caballeros', icon: Shirt },
+  { name: 'Zapatos Deportivos', cat: 'Zapatos Deportivos', path: '/store/zapatos-deportivos', slug: 'zapatos-deportivos', icon: Footprints },
+  { name: 'Zapatos Casuales', cat: 'Zapatos Casuales', path: '/store/zapatos-casuales', slug: 'zapatos-casuales', icon: Sun },
+  { name: 'Guayos', cat: 'Guayos', path: '/store/guayos', slug: 'guayos', icon: Trophy },
+  { name: 'Teniguayos', cat: 'Tenis y guayo', path: '/store/tenis-guayo', slug: 'tenis-guayo', icon: Zap },
+  { name: 'Ropa General', cat: 'Ropa General', path: '/store/ropa-general', slug: 'ropa-general', icon: Shirt },
+  { name: 'Accesorios', cat: 'Accesorios', path: '/store/accesorios', slug: 'accesorios', icon: Watch },
+]
+
+const CATEGORIA_TO_SLUG = Object.fromEntries(STORE_CATEGORIES.map((c) => [c.cat, c.slug]))
+
+export async function loader() {
+  const [counts, inicialProductos] = await Promise.all([
+    fetchCatalogCounts('store'),
+    fetchCatalogPage('store', { limit: 120 }),
+  ])
+  return {
+    counts: counts || {},
+    productos: inicialProductos?.items || [],
+  }
 }
 
 export function meta() {
   const title = 'Categorías | INKognito Store'
-  const description = 'Explora ropa y calzado deportivo y casual — sets, camisetas dry-fit, tenis de running, guayos, zapatos casuales y más, en Urabá.'
+  const description = 'Explora ropa, calzado deportivo, casual, guayos, teniguayos y accesorios de tiendas verificadas.'
   return [
     { title },
     { name: 'description', content: description },
@@ -37,155 +51,453 @@ export function meta() {
   ]
 }
 
-// Página propia de categorías (2026-09-16, Jose: "quita las dos card que
-// contenían las categorías [de la home]... esas cards van a pasar a estar
-// dentro de una página, que estará enlazada a el botón categorías del
-// navbar inferior") — mismo patrón ya resuelto en Supply
-// (SupplyCategoriasPage.jsx, enlazada desde SupplyMobileNav). Mueve tal
-// cual el bloque de "Nuestras Categorías" que antes vivía en StorePage.jsx,
-// sin rediseñarlo — Jose pidió moverlo, no rehacerlo.
 export default function StoreCategoriasPage() {
-  // Buscador global de Store (2026-09-16, Jose: "la page categorías...
-  // no tiene el buscador en el navbar superior") — a diferencia de las 8
-  // páginas de categoría (que filtran DENTRO de una sola categoría), acá
-  // no hay una categoría fija: busca en todo el catálogo de Store, mismo
-  // fetch de bajo nivel (fetchCatalogPage), sin filtro de categoria.
+  const { counts = {}, productos = [] } = useLoaderData() || {}
+  const navigate = useNavigate()
+
+  const initialCat = useMemo(() => {
+    const conStock = STORE_CATEGORIES.find((c) => (counts[c.cat] || 0) > 0)
+    return (conStock || STORE_CATEGORIES[0]).cat
+  }, [counts])
+
+  const [activeCat, setActiveCat] = useState(initialCat)
+
   const [busqueda, setBusqueda] = useState('')
   const [buscando, setBuscando] = useState(false)
-  const [resultados, setResultados] = useState(null) // null = sin búsqueda activa
+  const [resultados, setResultados] = useState(null)
+  const [orden, setOrden] = useState('recientes')
+  const [provFiltro, setProvFiltro] = useState('todos')
+  const [provBusqueda, setProvBusqueda] = useState('')
+
+  const [ordenAbierto, setOrdenAbierto] = useState(false)
+  const [provAbierto, setProvAbierto] = useState(false)
+  const [shareMsg, setShareMsg] = useState(null)
+  const ordenRef = useRef(null)
+  const provRef = useRef(null)
+  const yaHizoScroll = useRef(false)
+  const rightPaneRef = useRef(null)
+
+  const shareUrl = `${import.meta.env.VITE_SITE_URL}/store/categorias`
+  const handleShare = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Categorías | INKognito Store', url: shareUrl }) } catch {}
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setShareMsg('Link copiado')
+      setTimeout(() => setShareMsg(null), 2000)
+    } catch {}
+  }
+
+  useEffect(() => {
+    function onClickFuera(e) {
+      if (ordenRef.current && !ordenRef.current.contains(e.target)) setOrdenAbierto(false)
+      if (provRef.current && !provRef.current.contains(e.target)) setProvAbierto(false)
+    }
+    document.addEventListener('mousedown', onClickFuera)
+    return () => document.removeEventListener('mousedown', onClickFuera)
+  }, [])
+
+  const normaliza = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
   useEffect(() => {
     const q = busqueda.trim()
-    if (q.length < 2) { setResultados(null); setBuscando(false); return }
+    if (q.length < 2) { setResultados(null); setBuscando(false); yaHizoScroll.current = false; return }
     setBuscando(true)
     const t = setTimeout(async () => {
-      const page = await fetchCatalogPage('store', { q, limit: 24 })
-      setResultados(page.items)
+      const qNorm = normaliza(q)
+      const categoriaCoincide = STORE_CATEGORIES.find(
+        (c) => normaliza(c.name).includes(qNorm) || normaliza(c.cat).includes(qNorm)
+      )
+      const [porNombre, porCategoria] = await Promise.all([
+        fetchCatalogPage('store', { q, limit: 24, orden }),
+        categoriaCoincide
+          ? fetchCatalogPage('store', { categoria: categoriaCoincide.cat, limit: 24, orden })
+          : Promise.resolve({ items: [] }),
+      ])
+      const mapa = new Map()
+      for (const item of [...porCategoria.items, ...porNombre.items]) {
+        mapa.set(`${item.name}-${item.estudio_id ?? 'x'}`, item)
+      }
+      const nuevosResultados = [...mapa.values()]
+      setResultados(nuevosResultados)
       setBuscando(false)
+      if (nuevosResultados.length > 0 && !yaHizoScroll.current) {
+        document.getElementById('store-categorias-resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        yaHizoScroll.current = true
+      }
     }, 300)
     return () => clearTimeout(t)
-  }, [busqueda])
+  }, [busqueda, orden])
+
+  const proveedoresEnResultados = useMemo(() => {
+    if (!resultados) return []
+    const map = new Map()
+    for (const item of resultados) {
+      const id = item.estudio_id
+      if (id == null) continue
+      if (!map.has(id)) {
+        map.set(id, {
+          id,
+          nombre: item.estudio_nombre_display || item.estudio_nombre_supply || item.estudio_nombre || 'Tienda',
+          municipio: item.estudio_municipio || null,
+        })
+      }
+    }
+    return [...map.values()].sort((a, b) => (a.municipio || '').localeCompare(b.municipio || '') || a.nombre.localeCompare(b.nombre))
+  }, [resultados])
+
+  const proveedoresFiltrados = useMemo(() => {
+    const q = provBusqueda.trim().toLowerCase()
+    if (!q) return proveedoresEnResultados
+    return proveedoresEnResultados.filter((p) => p.nombre.toLowerCase().includes(q) || (p.municipio || '').toLowerCase().includes(q))
+  }, [proveedoresEnResultados, provBusqueda])
+
+  const resultadosFiltrados = provFiltro === 'todos' ? resultados : (resultados || []).filter((r) => String(r.estudio_id) === provFiltro)
+  const hayFiltros = resultados !== null && resultados.length > 0
+
+  // Foto representativa por categoría para la barra izquierda (primer producto real con foto)
+  const fotoPorCategoria = useMemo(() => {
+    const map = {}
+    for (const p of productos) {
+      const key = normaliza(p.categoria)
+      if (!map[key]) {
+        const img = p.image_url || p.variantes?.find((v) => v.image_url)?.image_url || null
+        if (img) map[key] = img
+      }
+    }
+    return map
+  }, [productos])
+
+  const activeCategoryObj = useMemo(
+    () => STORE_CATEGORIES.find((c) => c.cat === activeCat) || STORE_CATEGORIES[0],
+    [activeCat]
+  )
+
+  const activeProducts = useMemo(
+    () => productos.filter((p) => normaliza(p.categoria) === normaliza(activeCat)),
+    [productos, activeCat]
+  )
+
+  const subcategorias = useMemo(
+    () => matchStoreProductsToSubcategories(activeCat, activeProducts),
+    [activeCat, activeProducts]
+  )
+
+  const totalCategoria = Math.max(counts[activeCat] || 0, activeProducts.length)
+
+  const handleSelectCategory = (cat) => {
+    setActiveCat(cat)
+    if (rightPaneRef.current) rightPaneRef.current.scrollTop = 0
+  }
+
+  const handleSubcatClick = (sub) => {
+    if (sub.count <= 0) return
+    navigate(sub.customPath || activeCategoryObj.path)
+  }
 
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900">
-      {/* Navbar fijo — solo escritorio; en móvil lo reemplaza la barra
-          compacta con buscador de abajo (mismo criterio que las 8 páginas
-          de categoría y TiendasDirectorioPage.jsx). */}
-      <div className="hidden md:block">
-        <NavbarCategoryStore pageName="Categorías" hideMobileActions />
-      </div>
+    <div className="min-h-screen bg-white text-zinc-900">
+      {/* NAVBAR SUPERIOR CON BUSCADOR — mismo diseño que SupplyCategoriasPage */}
+      <div className="fixed top-0 inset-x-0 z-50 bg-white border-b border-zinc-200">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center gap-2 md:gap-3">
+          <Link to="/store" aria-label="Volver a Store" className="flex-shrink-0">
+            <img src={logoStore} alt="INKognito Store" className="w-11 h-11 md:w-14 md:h-14 object-contain" />
+          </Link>
 
-      <div className="md:hidden sticky top-0 z-40 flex items-center gap-2 px-4 py-2 bg-white border-b border-zinc-200">
-        <Link to="/store" aria-label="Volver a Store" className="flex-shrink-0">
-          <img src={logoStore} alt="INKognito Store" className="w-12 h-12 object-contain" />
-        </Link>
-        <div className="relative flex-1 min-w-0">
-          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
-          <input
-            type="text"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar en Store"
-            className="w-full min-w-0 bg-zinc-100 border border-zinc-200 text-zinc-900 text-xs rounded-lg pl-8 pr-2 py-2 placeholder:text-zinc-500 focus:outline-none focus:border-[#C9A84C]"
-          />
-        </div>
-      </div>
-
-      <div className="pt-0 md:pt-28 pb-24 md:pb-16 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-4 md:mb-8">
-            <p className="uppercase tracking-[0.25em] text-[#C9A84C] text-xs mb-2">
-              Catálogo
-            </p>
-            <h1 className="text-2xl md:text-4xl font-black uppercase leading-none text-gray-900">
-              Nuestras Categorías
-            </h1>
+          <div className="relative flex-1 min-w-0">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+            <input
+              type="text"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
+              placeholder="Buscar ropa, tenis, guayos, gorras..."
+              className="w-full bg-zinc-100 border border-zinc-200 text-zinc-900 text-sm rounded-full pl-9 pr-4 py-2 placeholder:text-zinc-500 focus:outline-none focus:border-[#C9A84C]"
+            />
           </div>
 
-          {/* Buscador — fila propia, solo escritorio (en móvil ya vive en
-              la barra superior compacta). */}
-          <div className="hidden md:flex items-center gap-2 mb-6 max-w-md">
-            <div className="relative flex-1 min-w-0">
-              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-              <input
-                type="text"
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar en Store"
-                className="w-full min-w-0 bg-white border border-gray-200 text-gray-900 text-sm rounded-lg pl-9 pr-3 py-2.5 placeholder:text-gray-400 focus:outline-none focus:border-[#C9A84C]"
-              />
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={handleShare}
+            aria-label="Compartir"
+            className="flex-shrink-0 flex items-center justify-center w-9 h-9 text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
+          >
+            <Share2 size={18} />
+          </button>
 
-          {resultados !== null ? (
-            buscando ? (
-              <p className="text-gray-400 text-sm text-center py-10">Buscando…</p>
-            ) : resultados.length === 0 ? (
-              <p className="text-gray-400 text-sm text-center py-10">Ningún producto coincide con "{busqueda}".</p>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {resultados.map(item => {
-                  const prod = toProdCard(item)
-                  const sizes = item.variantes.map(v => v.variant).filter(Boolean)
-                  return (
-                    <StoreProductCard
-                      key={item.name}
-                      product={prod}
-                      category={CATEGORIA_TO_SLUG[item.categoria] || 'general'}
-                      sizes={sizes.length ? sizes : ['Única']}
-                    />
-                  )
-                })}
-              </div>
-            )
-          ) : (
-          <div className="grid md:grid-cols-2 gap-4">
-            {categoryGroups.map((group) => {
-              const isGym = group.key === 'deportiva'
-              return (
-                <Link
-                  key={group.link}
-                  to={group.link}
-                  className={`group relative overflow-hidden rounded-2xl border bg-gradient-to-br p-6 md:p-7 flex flex-col transition-all duration-300 hover:-translate-y-1 min-h-[240px] md:min-h-[280px] ${
-                    isGym
-                      ? 'from-zinc-600 to-zinc-900 border-zinc-400/30 hover:border-zinc-300/50 hover:shadow-[0_12px_35px_rgba(161,161,170,0.2)]'
-                      : 'from-[#4a350f] to-black border-[#C9A84C]/40 hover:border-[#C9A84C]/70 hover:shadow-[0_12px_35px_rgba(201,168,76,0.3)]'
+          {hayFiltros && (
+            <>
+              <div className="relative flex-shrink-0" ref={provRef}>
+                <button
+                  type="button"
+                  onClick={() => setProvAbierto((o) => !o)}
+                  aria-label="Filtrar por tienda"
+                  aria-expanded={provAbierto}
+                  className={`flex items-center justify-center w-9 h-9 bg-zinc-100 border rounded-lg transition-colors cursor-pointer ${
+                    provAbierto || provFiltro !== 'todos' ? 'border-[#C9A84C] text-[#9A7B2C]' : 'border-zinc-200 text-zinc-500 hover:text-zinc-900'
                   }`}
                 >
-                  <div className={isGym
-                    ? 'absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/10'
-                    : 'absolute -bottom-14 -right-14 w-44 h-44 rounded-full bg-[#C9A84C]/15'
-                  } />
-                  <div className={`relative w-12 h-12 rounded-full border flex items-center justify-center mb-4 group-hover:scale-110 transition-transform ${
-                    isGym ? 'bg-zinc-900/60 border-zinc-300/30 text-zinc-200' : 'bg-black/40 border-[#C9A84C]/50 text-[#C9A84C]'
-                  }`}>
-                    {group.icon}
+                  <MapPin size={14} />
+                </button>
+                {provAbierto && (
+                  <div className="absolute right-0 top-full mt-1.5 z-20 w-64 bg-white border border-zinc-200 rounded-lg shadow-xl overflow-hidden">
+                    <div className="p-2 border-b border-zinc-100">
+                      <div className="relative">
+                        <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={provBusqueda}
+                          onChange={(e) => setProvBusqueda(e.target.value)}
+                          placeholder="Buscar tienda o ciudad"
+                          className="w-full bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs rounded-md pl-7 pr-2 py-1.5 placeholder:text-zinc-400 focus:outline-none focus:border-[#C9A84C]"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setProvFiltro('todos'); setProvBusqueda(''); setProvAbierto(false) }}
+                      className={`w-full text-left px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                        provFiltro === 'todos' ? 'text-[#9A7B2C] bg-amber-50' : 'text-zinc-600 hover:bg-zinc-50'
+                      }`}
+                    >
+                      Todas las ubicaciones
+                    </button>
+                    <div className="max-h-60 overflow-y-auto border-t border-zinc-100">
+                      {proveedoresFiltrados.length === 0 ? (
+                        <p className="px-3 py-3 text-xs text-zinc-400">Ninguna tienda coincide</p>
+                      ) : proveedoresFiltrados.map((p) => (
+                        <div key={p.id} className="flex items-center">
+                          <button
+                            type="button"
+                            onClick={() => { setProvFiltro(String(p.id)); setProvBusqueda(''); setProvAbierto(false) }}
+                            className={`flex-1 min-w-0 text-left px-3 py-2 text-xs truncate transition-colors ${
+                              provFiltro === String(p.id) ? 'text-[#9A7B2C] bg-amber-50 font-bold' : 'text-zinc-600 hover:bg-zinc-50'
+                            }`}
+                          >
+                            {p.nombre}
+                            {p.municipio && <span className="text-zinc-400 font-normal"> · {p.municipio}</span>}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <p className={`relative uppercase tracking-[0.25em] text-[10px] mb-2 font-semibold ${isGym ? 'text-zinc-300' : 'text-[#C9A84C]'}`}>
-                    {group.tag}
-                  </p>
-                  <h2 className="relative text-lg md:text-2xl font-black uppercase leading-tight mb-3 text-white">
-                    {group.name}
-                  </h2>
-                  <p className={`relative text-xs md:text-sm leading-relaxed mb-5 flex-1 text-justify [hyphens:auto] ${isGym ? 'text-zinc-200' : 'text-zinc-400'}`}>
-                    {group.description}
-                  </p>
-                  <span className={`relative shrink-0 border text-xs md:text-sm font-black uppercase tracking-[0.2em] py-3 px-6 rounded-xl text-center transition-all duration-300 ${
-                    isGym
-                      ? 'border-zinc-300/40 text-zinc-100 group-hover:border-zinc-100 group-hover:bg-white/10'
-                      : 'border-[#C9A84C]/50 text-[#C9A84C] group-hover:border-[#C9A84C] group-hover:bg-[#C9A84C]/15'
-                  }`}>
-                    Ver categorías →
-                  </span>
-                </Link>
-              )
-            })}
-          </div>
+                )}
+              </div>
+
+              <div className="relative flex-shrink-0" ref={ordenRef}>
+                <button
+                  type="button"
+                  onClick={() => setOrdenAbierto((o) => !o)}
+                  aria-label="Ordenar por"
+                  aria-expanded={ordenAbierto}
+                  className={`flex items-center justify-center w-9 h-9 bg-zinc-100 border rounded-lg transition-colors cursor-pointer ${
+                    ordenAbierto ? 'border-[#C9A84C] text-[#9A7B2C]' : 'border-zinc-200 text-zinc-500 hover:text-zinc-900'
+                  }`}
+                >
+                  <SlidersHorizontal size={14} />
+                </button>
+                {ordenAbierto && (
+                  <div className="absolute right-0 top-full mt-1.5 z-20 min-w-[140px] bg-white border border-zinc-200 rounded-lg overflow-hidden shadow-xl">
+                    {ORDEN_OPTIONS.map((o) => (
+                      <button
+                        key={o.value}
+                        type="button"
+                        onClick={() => { setOrden(o.value); setOrdenAbierto(false) }}
+                        className={`w-full text-left px-3 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                          orden === o.value ? 'text-[#9A7B2C] bg-amber-50' : 'text-zinc-600 hover:bg-zinc-50'
+                        }`}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
+
+        {shareMsg && (
+          <div className="absolute left-0 right-0 top-full mt-2 flex justify-center pointer-events-none">
+            <p className="bg-zinc-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">{shareMsg}</p>
+          </div>
+        )}
       </div>
 
+      {/* CONTENIDO PRINCIPAL */}
+      {resultados !== null ? (
+        <div id="store-categorias-resultados" className="pt-20 md:pt-24 pb-28 md:pb-16 px-4 md:px-6 max-w-7xl mx-auto">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-500 mb-3">
+            {buscando ? 'Buscando…' : `Resultados (${resultadosFiltrados.length})`}
+          </h2>
+          {!buscando && resultadosFiltrados.length === 0 ? (
+            <p className="text-zinc-500 text-sm">Ningún producto coincide con tu búsqueda.</p>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+              {resultadosFiltrados.map((item) => {
+                const prod = toProdCard(item)
+                const sizes = (item.variantes || []).map((v) => v.variant).filter(Boolean)
+                return (
+                  <StoreProductCard
+                    key={`${item.name}-${item.estudio_id ?? 'x'}`}
+                    product={prod}
+                    category={CATEGORIA_TO_SLUG[item.categoria] || 'ropa-general'}
+                    sizes={sizes.length ? sizes : ['Única']}
+                  />
+                )
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* LAYOUT 2 COLUMNAS ESTILO MERCADO LIBRE (mismo formato que Supply) */
+        <div className="pt-16 md:pt-20 h-[100dvh] flex max-w-7xl mx-auto">
+          {/* COLUMNA IZQUIERDA: CATEGORÍAS PRINCIPALES */}
+          <aside
+            aria-label="Categorías de Store"
+            className="w-[104px] sm:w-[144px] md:w-[230px] flex-shrink-0 bg-zinc-100/90 border-r border-zinc-200 overflow-y-auto pb-24 md:pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {STORE_CATEGORIES.map((cat) => {
+              const Icon = cat.icon
+              const isSelected = cat.cat === activeCat
+              const catPhoto = fotoPorCategoria[normaliza(cat.cat)] || null
+              return (
+                <button
+                  key={cat.cat}
+                  type="button"
+                  onClick={() => handleSelectCategory(cat.cat)}
+                  className={`relative w-full text-left px-2 sm:px-3 md:px-3.5 py-2.5 md:py-3 flex flex-col md:flex-row items-center gap-1.5 md:gap-3 border-b border-zinc-200/70 transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-white text-[#9A7B2C] font-black'
+                      : 'bg-transparent text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 font-semibold'
+                  }`}
+                >
+                  {isSelected && (
+                    <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#C9A84C]" />
+                  )}
+                  <span
+                    className={`relative w-12 h-12 md:w-11 md:h-11 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 border ${
+                      isSelected ? 'border-[#C9A84C] bg-white shadow-xs' : 'border-zinc-200 bg-white'
+                    }`}
+                  >
+                    {catPhoto ? (
+                      <img
+                        src={catPhoto}
+                        alt={cat.name}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <Icon size={18} strokeWidth={1.8} className={isSelected ? 'text-[#9A7B2C]' : 'text-zinc-400'} />
+                    )}
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] md:text-xs leading-tight text-center md:text-left uppercase tracking-wide flex-1 min-w-0">
+                    {cat.name}
+                  </span>
+                </button>
+              )
+            })}
+          </aside>
+
+          {/* PANEL DERECHO: SUBCATEGORÍAS Y PRODUCTOS DE LA CATEGORÍA ACTIVA */}
+          <main
+            ref={rightPaneRef}
+            className="flex-1 min-w-0 bg-white overflow-y-auto px-3.5 sm:px-5 md:px-8 pt-4 md:pt-6 pb-28 md:pb-12"
+          >
+            {/* ENCABEZADO DE LA CATEGORÍA ACTIVA */}
+            <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-100">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                  Categoría Store
+                </p>
+                <h1 className="mt-0.5 text-base sm:text-xl md:text-2xl font-black tracking-tight text-zinc-900 truncate">
+                  {activeCategoryObj.name}
+                </h1>
+              </div>
+
+              <Link
+                to={activeCategoryObj.path}
+                className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-zinc-700 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/70 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full transition-colors"
+              >
+                <span>{totalCategoria > 0 ? `Ver todos (${totalCategoria})` : 'Ver todo'}</span>
+                <ChevronRight size={14} />
+              </Link>
+            </div>
+
+            {/* SUBCATEGORÍAS / TIPOS DE LA CATEGORÍA SELECCIONADA */}
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">
+              Qué encuentras en {activeCategoryObj.name}
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+              {subcategorias.map((sub) => {
+                const hasStock = sub.count > 0
+                const ActiveIcon = activeCategoryObj.icon
+                const cardContent = (
+                  <>
+                    <div className="relative aspect-square w-full bg-zinc-50 rounded-xl overflow-hidden flex items-center justify-center p-2 border border-zinc-100">
+                      {sub.image ? (
+                        <img
+                          src={sub.image}
+                          alt={sub.name}
+                          loading="lazy"
+                          className={`w-full h-full object-cover rounded-lg transition-transform duration-300 ${
+                            hasStock ? 'group-hover:scale-105' : 'opacity-80'
+                          }`}
+                        />
+                      ) : (
+                        <ActiveIcon size={28} strokeWidth={1.5} className={hasStock ? 'text-[#9A7B2C]' : 'text-zinc-300'} />
+                      )}
+                      <span
+                        className={`absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                          hasStock
+                            ? 'bg-zinc-900 text-[#E6C767] shadow-sm'
+                            : 'bg-white/90 text-zinc-400 border border-zinc-200'
+                        }`}
+                      >
+                        {hasStock ? `${sub.count} disp.` : 'Sin stock'}
+                      </span>
+                    </div>
+                    <p
+                      className={`mt-2 text-[11px] sm:text-xs font-bold leading-snug text-center px-0.5 line-clamp-2 ${
+                        hasStock ? 'text-zinc-900 group-hover:text-[#9A7B2C]' : 'text-zinc-500'
+                      }`}
+                    >
+                      {sub.name}
+                    </p>
+                  </>
+                )
+
+                if (hasStock) {
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => handleSubcatClick(sub)}
+                      className="group flex flex-col items-center text-left p-2 rounded-2xl border border-[#C9A84C]/60 bg-white hover:border-[#C9A84C] hover:shadow-md transition-all cursor-pointer"
+                    >
+                      {cardContent}
+                    </button>
+                  )
+                }
+
+                return (
+                  <div
+                    key={sub.id}
+                    className="flex flex-col items-center p-2 rounded-2xl border border-zinc-200/70 bg-white/70"
+                  >
+                    {cardContent}
+                  </div>
+                )
+              })}
+            </div>
+          </main>
+        </div>
+      )}
+
       <StoreMobileNav active="categorias" />
-    </main>
+    </div>
   )
 }

@@ -4,7 +4,6 @@ import { Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Globe, FileText, Shie
 import CategoriesGridIcon from '../CategoriesGridIcon'
 import { useGymCart } from '../../contexts/GymCartContext'
 import CartDrawerGym from './CartDrawerGym'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import LegalModal from '../legal/LegalModal'
 import { GYM_SECCIONES, gymSeccionHref } from '../../data/gymSecciones'
 import logoGym from '../../assets/milogo/gym.webp'
@@ -120,9 +119,6 @@ export default function GymMobileNav({ active = null }) {
                 </Link>
               )
             })}
-
-            <div className="border-t border-zinc-100" />
-            <InkognitoModuleMenu current="gym" extraLinks={[{ label: 'INK — encuentra tu tatuador', to: '/tattoo-artist-colombia' }]} uppercase={false} textSize="text-[15px]" textClassName="text-zinc-800 font-medium" icon={LayoutGrid} onNavigate={() => setMenuOpen(false)} />
 
             <div className="border-t border-zinc-100" />
             <p className={etiqueta}>Ecosistema y legal</p>

@@ -94,17 +94,24 @@ export async function fetchCatalogCategoria(module, categoria, { limit = 12, ord
     ])
 
     // Productos físicos de afiliados (Amazon / Mercado Libre en "Kit Externo")
-    // se muestran dentro de su categoría física correspondiente (ej. lámpara en
-    // Mobiliario, Hustle Butter en Cuidados, Papel Spirit en Accesorios).
+    // se clasifican en su categoría correspondiente y van a la sección dedicada
+    // de "Importación internacional · bajo pedido" (`afiliados`), manteniendo
+    // `products` limpio con el inventario local de proveedores en Colombia.
     const afiliadosFisicosDeCategoria = (kitExternoPage.items || []).filter(
       (item) => inferPhysicalCategoryForAffiliate(item) === categoria
     )
 
+    const afiliadosMap = new Map()
+    for (const item of [...(afiliadosPage.items || []), ...afiliadosFisicosDeCategoria]) {
+      const key = `${item.name || ''}-${item.url_ventas || item.url_checkout || ''}`
+      if (!afiliadosMap.has(key)) afiliadosMap.set(key, item)
+    }
+
     return {
-      products: [...fisicos.items, ...afiliadosFisicosDeCategoria],
+      products: fisicos.items,
       nextCursor: fisicos.nextCursor,
       hasMore: fisicos.hasMore,
-      afiliados: afiliadosPage.items,
+      afiliados: [...afiliadosMap.values()],
       providers,
     }
   } catch {

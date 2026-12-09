@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Search, Bell, Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Store, PlusCircle, GraduationCap, Globe, FileText, Shield, UserCircle, Package } from 'lucide-react'
+import { Search, Bell, Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Store, PlusCircle, GraduationCap, BookOpen, Globe, FileText, Shield, UserCircle, Package } from 'lucide-react'
 import CategoriesGridIcon from '../CategoriesGridIcon'
 import { categories } from './CategoriesSupply'
 import BrandsMarquee from './BrandsMarquee'
 import SupplyProductCard from './SupplyProductCard'
 import CartDrawerSupply from './CartDrawerSupply'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import BannerEventoPublicitario from '../artistas/BannerEventoPublicitario'
@@ -25,7 +24,7 @@ import { leerMisCompras } from '../../lib/misCompras'
 // Textos del banner y del carrusel de marcas son los MISMOS que ya existen
 // en HeroSupply.jsx — Jose fue explícito: no inventar copy nuevo, reusar
 // "Professional Tattoo Equipment" y "De un tatuador, para tatuadores."
-export default function MobileHomeSupply({ imgs = {}, initialProducts }) {
+export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEducacionDesc }) {
   const navigate = useNavigate()
   const { count } = useSupplyCart()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -275,6 +274,65 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts }) {
         <p className="mt-4 text-center text-xs italic tracking-wide text-zinc-500">
           &ldquo;De un tatuador, para tatuadores.&rdquo;
         </p>
+
+        {/* Tarjetas destacadas de formación: Domina tu oficio + Conocimiento (ancho completo en 2 columnas) */}
+        <div className="grid grid-cols-2 gap-3 px-4 mt-5">
+          <div className="group relative overflow-hidden border border-amber-500/30 bg-amber-500/5 rounded-xl p-3.5 flex flex-col">
+            <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-amber-600/10" />
+            <div className="relative flex items-center gap-2 mb-2">
+              <div className="w-8 h-8 rounded-full bg-white border border-amber-500/30 flex items-center justify-center text-amber-600 flex-shrink-0">
+                <GraduationCap size={15} />
+              </div>
+              <h3 className="text-[13px] font-black leading-tight text-zinc-900">Domina tu oficio</h3>
+            </div>
+            <p className="relative text-zinc-600 text-[11px] leading-snug flex-1 line-clamp-2">
+              Formación en técnica, higiene y gestión de estudio. Acceso ilimitado para aprender a tu propio ritmo.
+            </p>
+            {onOpenEducacionDesc && (
+              <button
+                type="button"
+                onClick={() => onOpenEducacionDesc('cursos')}
+                className="relative self-start text-zinc-500 text-[9.5px] font-bold uppercase tracking-wide underline underline-offset-2 mt-1 mb-3"
+              >
+                Ver más
+              </button>
+            )}
+            <Link
+              to="/supply/aprende/cursos"
+              className="relative shrink-0 border border-amber-500/40 text-amber-600 text-[10px] font-black uppercase tracking-[0.1em] py-2 px-3 rounded-lg text-center"
+            >
+              Ver cursos →
+            </Link>
+          </div>
+
+          <div className="group relative overflow-hidden border border-emerald-500/30 bg-emerald-500/5 rounded-xl p-3.5 flex flex-col">
+            <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-emerald-500/10" />
+            <div className="relative flex items-center gap-2 mb-2">
+              <div className="w-8 h-8 rounded-full bg-white border border-emerald-500/30 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                <BookOpen size={15} />
+              </div>
+              <h3 className="text-[13px] font-black leading-tight text-zinc-900">Conocimiento</h3>
+            </div>
+            <p className="relative text-zinc-600 text-[11px] leading-snug flex-1 line-clamp-2">
+              Guías, plantillas y herramientas descargables para potenciar tu técnica.
+            </p>
+            {onOpenEducacionDesc && (
+              <button
+                type="button"
+                onClick={() => onOpenEducacionDesc('recursos')}
+                className="relative self-start text-zinc-500 text-[9.5px] font-bold uppercase tracking-wide underline underline-offset-2 mt-1 mb-3"
+              >
+                Ver más
+              </button>
+            )}
+            <Link
+              to="/supply/aprende/recursos"
+              className="relative shrink-0 border border-emerald-500/40 text-emerald-600 text-[10px] font-black uppercase tracking-[0.1em] py-2 px-3 rounded-lg text-center"
+            >
+              Ver recursos →
+            </Link>
+          </div>
+        </div>
       </div>
 
       {/* SECCIONES DE PRODUCTOS — separadas por origen (Aliados, Equípate bien, Cursos) */}
@@ -530,14 +588,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts }) {
               <UserCircle size={18} className="flex-shrink-0" />
               Mi Supply
             </button>
-
-            <div className="border-t border-zinc-100" />
-            {/* only=['store'] + extraLinks (2026-09-15, Jose: "el botón
-                inkognito store se llamará Moda y estilo... quitaremos el
-                de suple, lo reemplazaremos por el de INK, pero el buscador
-                debe ir arriba y Moda y estilo abajo") — extraLinks pinta
-                ANTES que la lista de `only`, así que INK queda primero. */}
-            <InkognitoModuleMenu current="supply" only={['store']} extraLinks={[{ label: 'INK — encuentra tu tatuador', to: '/tattoo-artist-colombia' }]} uppercase={false} textSize="text-[15px]" textClassName="text-zinc-800 font-medium" icon={LayoutGrid} onNavigate={() => setMenuOpen(false)} />
 
             <div className="border-t border-zinc-100" />
             <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Ecosistema y legal</p>

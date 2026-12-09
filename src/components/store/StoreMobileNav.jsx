@@ -4,7 +4,6 @@ import { Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Store, PlusCircle, Us
 import CategoriesGridIcon from '../CategoriesGridIcon'
 import { useStoreCart } from '../../contexts/StoreCartContext'
 import CartDrawerStore from './CartDrawerStore'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import logoStore from '../../assets/milogo/store.webp'
@@ -147,9 +146,6 @@ export default function StoreMobileNav({ active = null }) {
               <UserCircle size={18} className="flex-shrink-0" />
               Mi Tienda
             </button>
-
-            <div className="border-t border-zinc-100" />
-            <InkognitoModuleMenu current="store" only={['supply']} extraLinks={[{ label: 'INK — encuentra tu tatuador', to: '/tattoo-artist-colombia' }]} uppercase={false} textSize="text-[15px]" textClassName="text-zinc-800 font-medium" icon={LayoutGrid} onNavigate={() => setMenuOpen(false)} />
 
             <div className="border-t border-zinc-100" />
             <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Ecosistema y legal</p>

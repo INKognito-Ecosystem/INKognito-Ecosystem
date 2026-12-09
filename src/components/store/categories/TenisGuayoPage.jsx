@@ -52,7 +52,7 @@ const faqs = [
   },
   {
     q: '¿Cómo llegan a mi municipio y en cuánto tiempo?',
-    a: 'Despachamos con Ruta del Golfo, nuestra red de transportadoras verificadas en toda la región de Urabá — el tiempo exacto depende de la transportadora y la zona. Pago contraentrega: pagas cuando recibes el paquete, sin adelantos.',
+    a: 'Despachamos con Ruta del Golfo, la plataforma que conecta mensajeros y transportadoras locales en toda la región de Urabá — el tiempo exacto depende de la transportadora y la zona. Pago contraentrega: pagas cuando recibes el paquete, sin adelantos.',
   },
   {
     q: '¿Qué pasa si la talla no me queda?',

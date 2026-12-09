@@ -19,7 +19,7 @@ export function meta() {
   ]
 }
 
-const MODALIDADES_ALIANZA = [
+const MODALIDADES_CONVENCION = [
   {
     key: 'pauta_destacada',
     titulo: 'Difusión destacada (Pauta en INK + Supply)',
@@ -39,6 +39,29 @@ const MODALIDADES_ALIANZA = [
     key: 'paquete_integral',
     titulo: 'Paquete integral (Patrocinio + Difusión + Boletería)',
     desc: 'Cobertura completa en INK + Supply para convenciones de gran formato o giras nacionales.',
+  },
+]
+
+const MODALIDADES_SEMINARIO = [
+  {
+    key: 'pauta_seminario',
+    titulo: 'Difusión destacada para llenar cupos (INK + Supply)',
+    desc: 'Publicación oficial destacada en Seminarios de INK + tira publicitaria visible en INKognito Supply dirigida a artistas y estudios verificados.',
+  },
+  {
+    key: 'alianza_formativa',
+    titulo: 'Alianza de Marca / Auspicio Formativo',
+    desc: 'Difusión en INK y Supply a cambio de presencia de marca INKognito en flyers, redes, certificados o entrega de beneficios de Supply a los asistentes.',
+  },
+  {
+    key: 'comision_cupos',
+    titulo: 'Comisión por cupos e inscripciones',
+    desc: 'Modelo a resultados con enlace o código rastreable donde INKognito comisiona por cada tatuador inscrito en tu seminario o masterclass.',
+  },
+  {
+    key: 'paquete_gira_seminario',
+    titulo: 'Alianza integral (Gira o ciclo de seminarios)',
+    desc: 'Cobertura completa para varias fechas, ciudades o formación continua: difusión prioritaria, presencia de marca y esquema por inscripciones.',
   },
 ]
 
@@ -82,7 +105,7 @@ export default function PromocionarEventoPage() {
     boleteria_url: '',
     flyer_url: '',
     banner_url: '',
-    modalidad_alianza: 'pauta_destacada',
+    modalidad_alianza: tipoInicial === 'seminario' ? 'pauta_seminario' : 'pauta_destacada',
     propuesta_comercial: '',
     organizador_nombre: '',
     organizador_cargo: '',
@@ -103,6 +126,7 @@ export default function PromocionarEventoPage() {
   const set = (campo) => (e) => setForm(f => ({ ...f, [campo]: e.target.value }))
   const municipiosDisponibles = form.departamento ? (MUNICIPIOS_POR_DEPARTAMENTO[form.departamento] || []) : []
   const aforosOpciones = form.tipo === 'seminario' ? AFOROS_SEMINARIO : AFOROS_CONVENCION
+  const modalidadesOpciones = form.tipo === 'seminario' ? MODALIDADES_SEMINARIO : MODALIDADES_CONVENCION
 
   const subirPieza = async (file, campo) => {
     if (!file) return
@@ -186,7 +210,7 @@ export default function PromocionarEventoPage() {
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">
               Solicitud registrada · Radicado #{enviadoId}
             </p>
-            <h1 className="text-lg sm:text-xl font-black uppercase text-gray-900 mt-1">
+            <h1 className="text-lg sm:text-xl font-black text-gray-900 mt-1">
               Recibimos tu propuesta para {form.nombre_evento}
             </h1>
             <p className="text-xs sm:text-sm text-gray-600 mt-2.5 max-w-md mx-auto leading-relaxed">
@@ -209,7 +233,7 @@ export default function PromocionarEventoPage() {
               <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-gray-200">
                 <ShieldCheck size={11} /> Alianzas comerciales · INKognito Ecosystem
               </span>
-              <h1 className="text-lg sm:text-2xl font-black uppercase leading-tight mt-2.5">
+              <h1 className="text-lg sm:text-2xl font-black leading-tight mt-2.5">
                 Solicitud oficial de difusión y patrocinio
               </h1>
               <p className="text-xs sm:text-sm text-gray-300 mt-1.5 leading-relaxed">
@@ -227,8 +251,8 @@ export default function PromocionarEventoPage() {
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
-                    onClick={() => setForm(f => ({ ...f, tipo: 'convencion', aforo_estimado: '' }))}
-                    className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border text-xs font-black uppercase tracking-wide transition-colors cursor-pointer ${
+                    onClick={() => setForm(f => ({ ...f, tipo: 'convencion', aforo_estimado: '', modalidad_alianza: 'pauta_destacada' }))}
+                    className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                       form.tipo === 'convencion'
                         ? 'bg-stone-800 text-white border-stone-800'
                         : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
@@ -238,8 +262,8 @@ export default function PromocionarEventoPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setForm(f => ({ ...f, tipo: 'seminario', aforo_estimado: '' }))}
-                    className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border text-xs font-black uppercase tracking-wide transition-colors cursor-pointer ${
+                    onClick={() => setForm(f => ({ ...f, tipo: 'seminario', aforo_estimado: '', modalidad_alianza: 'pauta_seminario' }))}
+                    className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                       form.tipo === 'seminario'
                         ? 'bg-stone-800 text-white border-stone-800'
                         : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
@@ -249,7 +273,7 @@ export default function PromocionarEventoPage() {
                   </button>
                 </div>
 
-                <div className="grid sm:grid-cols-3 gap-3">
+                <div className="grid sm:grid-cols-3 gap-3 items-end">
                   <div className="sm:col-span-2">
                     <label className={labelClass}>Nombre oficial del evento *</label>
                     <input
@@ -375,18 +399,18 @@ export default function PromocionarEventoPage() {
                   <MapPin size={14} className="text-[#B3202F]" /> 2. Fechas, sede y verificación digital
                 </p>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-2 gap-3 items-end">
+                  <div className="min-w-0">
                     <label className={labelClass}>Fecha de inicio *</label>
                     <input required type="date" value={form.fecha_inicio} onChange={set('fecha_inicio')} className={inputClass} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className={labelClass}>Fecha de cierre (opcional)</label>
                     <input type="date" value={form.fecha_fin} onChange={set('fecha_fin')} className={inputClass} />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3 items-end">
                   <div>
                     <label className={labelClass}>Departamento *</label>
                     <ComboboxBuscable
@@ -410,10 +434,20 @@ export default function PromocionarEventoPage() {
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid sm:grid-cols-2 gap-3 items-end">
                   <div>
-                    <label className={labelClass}>Recinto o sede</label>
-                    <input maxLength={140} value={form.recinto} onChange={set('recinto')} placeholder="Ej. Plaza Mayor, Centro de Convenciones..." className={inputClass} />
+                    <label className={labelClass}>{form.tipo === 'seminario' ? 'Lugar o modalidad' : 'Recinto o sede'}</label>
+                    <input
+                      maxLength={140}
+                      value={form.recinto}
+                      onChange={set('recinto')}
+                      placeholder={
+                        form.tipo === 'seminario'
+                          ? 'Ej. Estudio anfitrión, salón privado o En vivo (Online)'
+                          : 'Ej. Plaza Mayor, Centro de Convenciones...'
+                      }
+                      className={inputClass}
+                    />
                   </div>
                   <div>
                     <label className={labelClass}>{form.tipo === 'seminario' ? 'Cupos estimados' : 'Aforo estimado'}</label>
@@ -424,13 +458,13 @@ export default function PromocionarEventoPage() {
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid sm:grid-cols-2 gap-3 items-end">
                   <div>
                     <label className={labelClass}>Instagram oficial del evento *</label>
                     <input required maxLength={240} value={form.instagram_url} onChange={set('instagram_url')} placeholder="https://instagram.com/tuevento" className={inputClass} />
                   </div>
                   <div>
-                    <label className={labelClass}>Web oficial o link de boletería</label>
+                    <label className={labelClass}>{form.tipo === 'seminario' ? 'Web oficial o link de inscripción' : 'Web oficial o link de boletería'}</label>
                     <input maxLength={300} value={form.boleteria_url} onChange={set('boleteria_url')} placeholder="https://..." className={inputClass} />
                   </div>
                 </div>
@@ -443,7 +477,7 @@ export default function PromocionarEventoPage() {
                 </p>
 
                 <div className="space-y-2.5">
-                  {MODALIDADES_ALIANZA.map((m) => {
+                  {modalidadesOpciones.map((m) => {
                     const sel = form.modalidad_alianza === m.key
                     return (
                       <button
@@ -456,7 +490,7 @@ export default function PromocionarEventoPage() {
                             : 'border-gray-200 bg-white hover:border-gray-400'
                         }`}
                       >
-                        <p className="text-xs font-black uppercase text-gray-900">{m.titulo}</p>
+                        <p className="text-xs sm:text-[13px] font-black text-gray-900">{m.titulo}</p>
                         <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">{m.desc}</p>
                       </button>
                     )
@@ -470,7 +504,11 @@ export default function PromocionarEventoPage() {
                     maxLength={1000}
                     value={form.propuesta_comercial}
                     onChange={set('propuesta_comercial')}
-                    placeholder="Ej. Presupuesto estimado de pauta, beneficios de patrocinio ofrecidos (stand, logo en tarima), o % de comisión por boletería..."
+                    placeholder={
+                      form.tipo === 'seminario'
+                        ? 'Ej. Valor del cupo, % de comisión por inscripción, mención de marca INKognito en certificados/redes o kits de Supply para asistentes...'
+                        : 'Ej. Presupuesto estimado de pauta, beneficios de patrocinio ofrecidos (stand, logo en tarima), o % de comisión por boletería...'
+                    }
                     className={`${inputClass} resize-none`}
                   />
                 </div>
@@ -482,14 +520,20 @@ export default function PromocionarEventoPage() {
                   <Building2 size={14} className="text-[#B3202F]" /> 4. Organizador responsable
                 </p>
 
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid sm:grid-cols-2 gap-3 items-end">
                   <div>
                     <label className={labelClass}>Nombre completo *</label>
                     <input required maxLength={120} value={form.organizador_nombre} onChange={set('organizador_nombre')} placeholder="Nombre y apellido" className={inputClass} />
                   </div>
                   <div>
                     <label className={labelClass}>Cargo / Rol</label>
-                    <input maxLength={80} value={form.organizador_cargo} onChange={set('organizador_cargo')} placeholder="Ej. Director general, Productor..." className={inputClass} />
+                    <input
+                      maxLength={80}
+                      value={form.organizador_cargo}
+                      onChange={set('organizador_cargo')}
+                      placeholder={form.tipo === 'seminario' ? 'Ej. Artista ponente, Director de estudio...' : 'Ej. Director general, Productor...'}
+                      className={inputClass}
+                    />
                   </div>
                 </div>
 
@@ -498,7 +542,7 @@ export default function PromocionarEventoPage() {
                   <input maxLength={120} value={form.organizacion} onChange={set('organizacion')} placeholder="Nombre de la empresa o estudio organizador" className={inputClass} />
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid sm:grid-cols-2 gap-3 items-end">
                   <div>
                     <label className={labelClass}>Correo corporativo / contacto *</label>
                     <input required type="email" maxLength={160} value={form.organizador_email} onChange={set('organizador_email')} placeholder="contacto@tuevento.com" className={inputClass} />

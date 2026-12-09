@@ -724,22 +724,35 @@ export function getEffectiveSupplyCategory(item) {
   return item.categoria || ''
 }
 
+function formatBrandLabel(slug = '') {
+  return String(slug)
+    .trim()
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
 /**
  * Distribuye los productos reales de una categoría entre sus marcas/líneas:
  * 1) Coincidencia exacta de `item.marca` (+200)
  * 2) Coincidencia parcial de `item.marca` (+80)
  * 3) Palabras clave en nombre + marca + descripción
- * 4) Si ninguna coincide, cae en `fallback: true`
+ * 4) Si NO coincide con ninguna tarjeta fija:
+ *    - Si trae una `marca` nueva real, crea dinámicamente su propia tarjeta
+ *      de marca usando el nombre de esa marca y la foto real del producto.
+ *    - Si es genérico (sin marca) y no empata con ninguna subcategoría, NO se
+ *      mete a la fuerza en otra marca ni en un cajón de "Otros" — queda visible
+ *      directamente en la vitrina de productos disponibles de la categoría.
  * Ordena las tarjetas con stock real primero.
  */
 export function matchProductsToSubcategories(categoria, products = []) {
   const subs = SUPPLY_SUBCATEGORIES[categoria] || []
   const buckets = subs.map((sub) => ({ ...sub, products: [] }))
-  const fallbackIdx = Math.max(0, buckets.findIndex((b) => b.fallback))
+  const dynamicBrandBuckets = new Map()
 
   for (const item of products) {
-    const itemMarca = normaliza(item.marca || '')
-    const hay = normaliza(`${item.name || ''} ${item.marca || ''} ${item.descripcion || ''}`)
+    const rawMarca = String(item.marca || '').trim()
+    const itemMarca = normaliza(rawMarca)
+    const hay = normaliza(`${item.name || ''} ${rawMarca} ${item.descripcion || ''}`)
     let matchedIdx = -1
     let bestScore = 0
 
@@ -766,12 +779,42 @@ export function matchProductsToSubcategories(categoria, products = []) {
 
     if (matchedIdx >= 0) {
       buckets[matchedIdx].products.push(item)
-    } else if (buckets[fallbackIdx]) {
-      buckets[fallbackIdx].products.push(item)
+    } else if (itemMarca && itemMarca !== 'generica' && itemMarca !== 'sin marca') {
+      if (!dynamicBrandBuckets.has(itemMarca)) {
+        const foto = item.image_url || item.variantes?.find((v) => v.image_url)?.image_url || null
+        dynamicBrandBuckets.set(itemMarca, {
+          id: `dyn-${normaliza(categoria)}-${itemMarca.replace(/\s+/g, '-')}`,
+          name: formatBrandLabel(rawMarca),
+          image: foto,
+          marcas: [rawMarca],
+          keywords: [],
+          isDynamic: true,
+          products: [],
+        })
+      }
+      dynamicBrandBuckets.get(itemMarca).products.push(item)
+    } else {
+      // Producto sin marca que no coincide con ninguna subcategoría fija:
+      // aparece con su propio nombre y foto real en la misma grilla (sin "Otros"
+      // y sin meterse en una marca ajena) y navega a la página de su categoría.
+      const foto = item.image_url || item.variantes?.find((v) => v.image_url)?.image_url || null
+      const prodKey = `prod-${normaliza(item.name)}-${item.estudio_id ?? 'x'}`
+      if (!dynamicBrandBuckets.has(prodKey)) {
+        dynamicBrandBuckets.set(prodKey, {
+          id: `dyn-item-${normaliza(categoria)}-${dynamicBrandBuckets.size}`,
+          name: item.name,
+          image: foto,
+          marcas: [],
+          keywords: [],
+          isDynamic: true,
+          products: [],
+        })
+      }
+      dynamicBrandBuckets.get(prodKey).products.push(item)
     }
   }
 
-  return buckets
+  return [...buckets, ...dynamicBrandBuckets.values()]
     .map((b) => ({ ...b, count: b.products.length }))
     .sort((a, b) => (b.count > 0 ? 1 : 0) - (a.count > 0 ? 1 : 0))
 }

@@ -2,7 +2,7 @@ import { Link, useLoaderData } from 'react-router'
 import { motion } from 'motion/react'
 import { STORE_HOURS } from '../../config/business'
 import { FaWhatsapp } from 'react-icons/fa'
-import { Truck, Shield, Clock, Star, Award } from 'lucide-react'
+import { Truck, Shield, Clock, Star, Award, ExternalLink } from 'lucide-react'
 import NavbarStore from './NavbarStore'
 import MobileHomeStore from './MobileHomeStore'
 import FooterStore from './FooterStore'
@@ -10,7 +10,7 @@ import TechMarquee from '../TechMarquee'
 import LlegamosDondeEstas from './LlegamosDondeEstas'
 import StoreProductCard from './StoreProductCard'
 import CoverflowRow from '../CoverflowRow'
-import { fetchCatalogCategoriaItems, toProdCard } from '../../hooks/useCatalog'
+import { fetchCatalogPage, toProdCard } from '../../hooks/useCatalog'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
 import rutaDelGolfoLogo from '../../assets/milogo/rutadelgolfologo.png'
 const ogStore = '/og/store.webp'
@@ -85,7 +85,7 @@ const storeJsonLd = {
 }
 
 export async function loader() {
-  return fetchCatalogCategoriaItems('store', 'Destacados')
+  return fetchCatalogPage('store', { limit: 24 })
 }
 
 export function meta() {
@@ -103,7 +103,8 @@ export function meta() {
 }
 
 export default function StorePage() {
-  const { items: featuredItems } = useLoaderData()
+  const productsPage = useLoaderData()
+  const storeItems = productsPage?.items || []
 
   return (
     <main className="bg-white text-gray-900">
@@ -111,7 +112,7 @@ export default function StorePage() {
       {/* Home móvil (MobileHomeStore, 2026-09-16, Jose: "usaremos la misma
           lógica que aplicamos en Supply e INK") — reemplaza SOLO en móvil
           al navbar+hero de abajo (envueltos en hidden md:block). */}
-      <MobileHomeStore initialProducts={featuredItems} />
+      <MobileHomeStore initialProducts={productsPage} />
 
       <div className="hidden md:block">
       <NavbarStore />
@@ -200,13 +201,19 @@ export default function StorePage() {
                 <p className="text-[#0057D9] uppercase tracking-[0.3em] text-xs mb-4 font-semibold">
                   Logística · Cobertura
                 </p>
-                <div className="flex items-center gap-3 mb-6 bg-[#0057D9]/5 border border-[#0057D9]/15 rounded-xl px-4 py-3">
+                <a
+                  href="https://rutadelgolfo.inkognito-ecosystem.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3 mb-6 bg-[#0057D9]/5 hover:bg-[#0057D9]/10 border border-[#0057D9]/15 hover:border-[#0057D9]/35 rounded-xl px-4 py-3 transition-colors"
+                >
                   <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-14 h-14 flex-shrink-0" />
-                  <div>
-                    <p className="text-gray-900 text-sm font-bold uppercase tracking-wide leading-tight">Ruta del Golfo</p>
-                    <p className="text-gray-500 text-xs mt-0.5">Transportadoras verificadas</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-gray-900 text-sm font-bold uppercase tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
+                    <p className="text-gray-500 text-xs mt-0.5">Red logística y envíos regionales</p>
                   </div>
-                </div>
+                  <ExternalLink size={15} className="text-[#0057D9]/60 group-hover:text-[#0057D9] flex-shrink-0 transition-colors" />
+                </a>
                 <div className="flex flex-wrap gap-1.5 mb-6">
                   {Object.values(ZONAS_FLETE).map((z) => (
                     <span key={z} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#F2854C]/40 text-[#F2854C] bg-[#F2854C]/10">{z}</span>
@@ -226,36 +233,48 @@ export default function StorePage() {
       </section>
       </div>
 
-      {/* ── DESTACADOS ── solo desktop (2026-09-16) — en móvil ya lo muestra
-          MobileHomeStore, con la misma selección `featuredItems`, para no
-          duplicar la sección. */}
-      <motion.section {...REVEAL} id="destacados" className="hidden md:block bg-white pt-3 md:pt-6 pb-8 md:pb-12 px-6">
+      {/* ── PRODUCTOS DE TIENDAS ALIADAS ── solo desktop (en móvil ya lo muestra
+          MobileHomeStore con la misma selección real de tiendas). */}
+      <motion.section {...REVEAL} id="tiendas" className="hidden md:block bg-white pt-3 md:pt-6 pb-8 md:pb-12 px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-4 md:mb-8">
-            <p className="uppercase tracking-[0.25em] text-[#C9A84C] text-xs mb-2">
-              Selección
-            </p>
-            <h2 className="text-2xl md:text-4xl font-black uppercase leading-none text-gray-900">
-              Destacados
-            </h2>
+          <div className="flex items-end justify-between gap-4 mb-4 md:mb-8">
+            <div>
+              <p className="uppercase tracking-[0.25em] text-[#9A7B2C] text-xs font-bold mb-1.5">
+                Tiendas verificadas
+              </p>
+              <h2 className="text-2xl md:text-4xl font-black leading-none text-gray-900">
+                Descubre nuestras tiendas
+              </h2>
+            </div>
+            <Link
+              to="/store/tiendas"
+              className="text-sm font-bold text-[#9A7B2C] hover:text-zinc-900 transition-colors whitespace-nowrap pb-1"
+            >
+              Ver tiendas →
+            </Link>
           </div>
 
-          {featuredItems.length === 0 ? (
+          {storeItems.length === 0 ? (
             <div className="border border-gray-200 rounded-xl py-10 text-center">
-              <p className="text-gray-400 text-sm mb-1">Selección en preparación</p>
-              <p className="text-gray-500 text-xs">Agrega productos con categoría "Destacados" desde el panel</p>
+              <p className="text-gray-500 text-sm mb-3">Aún no hay productos publicados en las tiendas.</p>
+              <Link
+                to="/store/tiendas"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9A7B2C] hover:underline"
+              >
+                Explorar tiendas verificadas →
+              </Link>
             </div>
           ) : (
             <CoverflowRow desktopClassName="md:grid md:grid-cols-4 gap-4">
-              {featuredItems.map(item => {
+              {storeItems.map(item => {
                 const prod = toProdCard(item)
-                const sizes = item.variantes.map(v => v.variant).filter(Boolean)
+                const sizes = (item.variantes || []).map(v => v.variant).filter(Boolean)
                 const isClothing = item.descripcion?.toLowerCase().includes('ropa') || item.name?.toLowerCase().includes('ropa')
                 return (
                   <StoreProductCard
-                    key={item.name}
+                    key={`${item.name}-${item.estudio_id ?? 'x'}`}
                     product={prod}
-                    category="destacados"
+                    category={item.categoria || 'store'}
                     sizes={sizes.length ? sizes : (isClothing ? CLOTHING_SIZES : SHOE_SIZES)}
                   />
                 )
@@ -281,13 +300,19 @@ export default function StorePage() {
               <div>
                 <p className="uppercase tracking-[0.25em] text-[#0057D9] text-[10px] mb-4 font-semibold">Logística · Cobertura</p>
 
-                <div className="flex items-center gap-3 mb-6 bg-[#0057D9]/5 border border-[#0057D9]/15 rounded-xl px-4 py-3">
+                <a
+                  href="https://rutadelgolfo.inkognito-ecosystem.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3 mb-6 bg-[#0057D9]/5 hover:bg-[#0057D9]/10 border border-[#0057D9]/15 hover:border-[#0057D9]/35 rounded-xl px-4 py-3 transition-colors"
+                >
                   <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-14 h-14 flex-shrink-0" />
-                  <div>
-                    <p className="text-gray-900 text-sm font-bold uppercase tracking-wide leading-tight">Ruta del Golfo</p>
-                    <p className="text-gray-500 text-xs mt-0.5">Transportadoras verificadas</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-gray-900 text-sm font-bold uppercase tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
+                    <p className="text-gray-500 text-xs mt-0.5">Red logística y envíos regionales</p>
                   </div>
-                </div>
+                  <ExternalLink size={15} className="text-[#0057D9]/60 group-hover:text-[#0057D9] flex-shrink-0 transition-colors" />
+                </a>
 
                 <h2 className="text-3xl font-black uppercase leading-none mb-6 text-gray-900">Llegamos donde estás</h2>
 
@@ -386,7 +411,7 @@ export default function StorePage() {
         </div>
       </motion.section>
 
-      <FooterStore />
+      <FooterStore mostrarInfo />
 
       {/* Espacio para que la tab bar fija de MobileHomeStore no tape el
           footer (2026-09-16, mismo ajuste ya hecho en SupplyPage.jsx). */}

@@ -7,7 +7,6 @@ import { Menu, X, ShoppingCart, Search, Share2, Home, LayoutGrid, Globe, FileTex
 // "así como estaban en gym").
 import logoSuple from '../../assets/milogo/gym.webp'
 import AnimatedWordmark from '../AnimatedWordmark'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import LegalModal from '../legal/LegalModal'
 import { useSupleCart } from '../../contexts/SupleCartContext'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
@@ -211,14 +210,6 @@ export default function NavbarSuple({
             <button type="button" onClick={() => { close(); irAMiSuple(navigate) }} className={itemClass}>
               <UserCircle size={16} className="flex-shrink-0" /> Mi Suple
             </button>
-
-            <div className="border-t border-zinc-100" />
-            <InkognitoModuleMenu
-              current="suple"
-              extraLinks={[{ label: 'INK — encuentra tu tatuador', to: '/tattoo-artist-colombia' }]}
-              textClassName="text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50"
-              onNavigate={close}
-            />
 
             <div className="border-t border-zinc-100" />
             <p className={labelClass}>Ecosistema y legal</p>

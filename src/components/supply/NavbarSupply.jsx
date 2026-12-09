@@ -5,7 +5,6 @@ import { useSupplyCart } from '../../contexts/SupplyCartContext'
 import CartDrawerSupply from './CartDrawerSupply'
 import logoSupply from '../../assets/milogo/supply.webp'
 import AnimatedWordmark from '../AnimatedWordmark'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import { irAMiSupply } from '../../lib/supplyTienda'
@@ -171,21 +170,6 @@ export default function NavbarSupply() {
                   className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <UserCircle size={16} className="flex-shrink-0" /> Mi Supply
                 </button>
-
-                <div className="border-t border-zinc-900" />
-                {/* only=['store'] + extraLinks (2026-09-15, Jose: "el botón
-                    inkognito store se llamará Moda y estilo... quitaremos
-                    el de suple, lo reemplazaremos por el de INK, pero el
-                    buscador debe ir arriba y Moda y estilo abajo") —
-                    extraLinks pinta ANTES que la lista de `only`, así que
-                    INK queda primero. */}
-                <InkognitoModuleMenu
-                  current="supply"
-                  only={['store']}
-                  extraLinks={[{ label: 'INK — encuentra tu tatuador', to: '/tattoo-artist-colombia' }]}
-                  textClassName="text-zinc-400 hover:text-white hover:bg-zinc-900"
-                  onNavigate={() => setMenuOpen(false)}
-                />
 
                 <div className="border-t border-zinc-900" />
                 <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-600">Ecosistema y legal</p>
