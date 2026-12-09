@@ -103,7 +103,7 @@ export default function GymParaGimnasiosPage() {
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">Planes para gimnasios</p>
               <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mt-1">Elige el plan ideal para tu gimnasio</h2>
               <p className="text-xs sm:text-sm text-zinc-500 mt-1.5 max-w-xl mx-auto">
-                Mensualidad fija sin cláusulas de permanencia + $2.000 COP únicamente cuando un alumno pague su renovación en línea por Mercado Pago.
+                Empieza con <strong>14 días de prueba gratis</strong> sin tarjeta. Renueva o cambia de plan cuando quieras desde tu panel por Mercado Pago.
               </p>
             </div>
 
@@ -138,12 +138,12 @@ export default function GymParaGimnasiosPage() {
                     </ul>
                   </div>
                   <Link
-                    to="/gym/registrar"
-                    className={`mt-6 w-full py-3 rounded-full text-center text-xs font-black uppercase tracking-wider transition-colors ${
+                    to={`/gym/registrar?plan=${plan.id}`}
+                    className={`mt-6 w-full py-3 rounded-full text-center text-xs font-black tracking-wide transition-colors ${
                       plan.destacado ? 'bg-white text-zinc-950 hover:bg-zinc-200' : 'bg-zinc-900 text-white hover:bg-black'
                     }`}
                   >
-                    Activar {plan.nombre}
+                    Probar 14 días gratis · {plan.nombre}
                   </Link>
                 </div>
               ))}

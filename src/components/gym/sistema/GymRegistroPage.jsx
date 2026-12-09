@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { Link, useLoaderData } from 'react-router'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { Dumbbell, CheckCircle2, ArrowLeft, ImagePlus, LoaderCircle, X, Camera } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
 import GymMobileNav from '../GymMobileNav'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
+import { PLANES_SAAS_GYM } from '../../../lib/gymSystem'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -27,10 +28,13 @@ export function meta() {
 
 export default function GymRegistroPage() {
   const { cloud_name, upload_preset } = useLoaderData() || {}
+  const [searchParams] = useSearchParams()
+  const planInicialUrl = searchParams.get('plan') === 'pro' ? 'pro' : 'inicial'
   const [captchaA] = useState(() => Math.floor(Math.random() * 8) + 2)
   const [captchaB] = useState(() => Math.floor(Math.random() * 7) + 2)
   const [captchaRespuesta, setCaptchaRespuesta] = useState('')
   const [form, setForm] = useState({
+    plan_saas: planInicialUrl,
     nombre: '',
     departamento: 'Antioquia',
     ciudad: '',
@@ -158,6 +162,39 @@ export default function GymRegistroPage() {
             </div>
 
             <form onSubmit={enviar} className="space-y-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-6">
+              <div>
+                <label className={labelCls}>Plan seleccionado (14 días de prueba gratis)</label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {PLANES_SAAS_GYM.map((p) => {
+                    const activo = form.plan_saas === p.id
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, plan_saas: p.id }))}
+                        className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                          activo ? 'border-zinc-900 bg-zinc-900 text-white shadow-sm' : 'border-zinc-200 bg-white text-zinc-900 hover:border-zinc-400'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-black">{p.nombre}</span>
+                          {p.destacado && (
+                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${activo ? 'bg-white text-zinc-900' : 'bg-zinc-100 text-zinc-700'}`}>
+                              Pro
+                            </span>
+                          )}
+                        </div>
+                        <p className={`text-sm font-black mt-1 ${activo ? 'text-white' : 'text-zinc-900'}`}>
+                          ${p.precio.toLocaleString('es-CO')} <span className={`text-[10px] font-medium ${activo ? 'text-zinc-300' : 'text-zinc-500'}`}>/ mes</span>
+                        </p>
+                        <p className={`text-[10px] mt-0.5 ${activo ? 'text-zinc-300' : 'text-zinc-500'}`}>
+                          {p.id === 'pro' ? 'Ilimitado · Fotos · Excel' : 'Hasta 80 alumnos'}
+                        </p>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
               <input type="text" value={form.sitio_web} onChange={set('sitio_web')} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
               {/* Logo opcional */}

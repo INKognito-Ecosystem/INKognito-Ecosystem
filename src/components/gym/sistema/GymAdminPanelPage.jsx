@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import {
   Dumbbell, QrCode, Users, Activity, Wallet, Settings, LayoutDashboard,
   CheckCircle2, AlertTriangle, XCircle, Plus, Search, ExternalLink,
-  Trash2, ImagePlus, CreditCard, TrendingDown, TrendingUp, Printer, BellRing, MessageCircle, Pencil, Camera, Eye, Store,
+  Trash2, ImagePlus, CreditCard, TrendingDown, TrendingUp, Printer, BellRing, MessageCircle, Pencil, Camera, Eye, Store, Download, Crown, Lock,
 } from 'lucide-react'
 import QrLocalImg from '../../artistas/QrLocalImg'
 import CamaraProgresoModal from './CamaraProgresoModal'
@@ -14,6 +14,21 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pro
 
 export function meta() {
   return [{ title: 'Panel Administrativo del Gimnasio | INKognito Gym System' }]
+}
+
+function exportarCSV(nombreArchivo, headers, filas) {
+  const esc = (v) => {
+    const s = String(v ?? '').replace(/"/g, '""')
+    return /[",\n;]/.test(s) ? `"${s}"` : s
+  }
+  const contenido = '\uFEFF' + [headers.map(esc).join(';'), ...filas.map((f) => f.map(esc).join(';'))].join('\n')
+  const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nombreArchivo
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 function addDaysISO(baseStr, days) {
@@ -49,6 +64,9 @@ export default function GymAdminPanelPage() {
 
   const [gym, setGym] = useState(esDemo ? DEMO_GYM_DATA.gym : null)
   const [planes, setPlanes] = useState(esDemo ? DEMO_GYM_DATA.planes : [])
+  const [entrenadores, setEntrenadores] = useState(esDemo ? (DEMO_GYM_DATA.entrenadores || []) : [])
+  const [nuevoEntrenador, setNuevoEntrenador] = useState({ nombre: '', especialidad: '', tarifa_mensual_cop: '', whatsapp: '', foto_url: '' })
+  const entFotoRef = useRef(null)
   const [alumnos, setAlumnos] = useState(esDemo ? DEMO_GYM_DATA.alumnos : [])
   const [asistenciasHoy, setAsistenciasHoy] = useState(esDemo ? DEMO_GYM_DATA.asistencias_hoy : [])
   const [pagos, setPagos] = useState(esDemo ? DEMO_GYM_DATA.pagos : [])
@@ -58,6 +76,10 @@ export default function GymAdminPanelPage() {
   const [accesoResultado, setAccesoResultado] = useState(null)
   const [validandoAcceso, setValidandoAcceso] = useState(false)
   const [alertaVencido, setAlertaVencido] = useState(null)
+  const [pagandoSuscripcion, setPagandoSuscripcion] = useState(false)
+  const [suscripcionModalPlan, setSuscripcionModalPlan] = useState(null)
+  const [planCardSel, setPlanCardSel] = useState(null)
+  const [errorSuscripcion, setErrorSuscripcion] = useState(null)
   const [alertasDescartadas, setAlertasDescartadas] = useState([])
 
   // Alumnos
@@ -118,6 +140,7 @@ export default function GymAdminPanelPage() {
       setGym(data.gym)
       setPerfilForm(data.gym)
       setPlanes(data.planes || [])
+      setEntrenadores(data.entrenadores || [])
       setAlumnos(data.alumnos || [])
       setAsistenciasHoy(data.asistencias_hoy || [])
       setPagos(data.pagos || [])
@@ -559,6 +582,226 @@ export default function GymAdminPanelPage() {
     if (editPlanId === id) { setEditPlanId(null); setEditPlanForm(null) }
   }
 
+  const crearEntrenador = async (e) => {
+    e.preventDefault()
+    if (!nuevoEntrenador.nombre.trim()) return
+    if (esDemo) {
+      const nuevo = {
+        id: Date.now(),
+        nombre: nuevoEntrenador.nombre.trim(),
+        especialidad: nuevoEntrenador.especialidad.trim() || 'Entrenamiento personalizado',
+        tarifa_mensual_cop: Math.max(0, Number(nuevoEntrenador.tarifa_mensual_cop) || 0),
+        whatsapp: nuevoEntrenador.whatsapp.trim(),
+        foto_url: nuevoEntrenador.foto_url || '',
+        token_acceso: `demo-coach-${Date.now()}`,
+        alumnos_count: 0,
+        pendiente_liquidar: 0,
+        pagos_pendientes_count: 0,
+        total_liquidado: 0,
+      }
+      setEntrenadores((prev) => [...prev, nuevo])
+      setNuevoEntrenador({ nombre: '', especialidad: '', tarifa_mensual_cop: '', whatsapp: '', foto_url: '' })
+      setMsg(`Entrenador ${nuevo.nombre} agregado. Ya puedes compartirle su enlace privado.`)
+      return
+    }
+    const res = await fetch(`${PANEL_URL}/api/gym-entrenadores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...nuevoEntrenador, token }),
+    })
+    const data = await res.json()
+    if (res.ok && data.item) {
+      setEntrenadores((prev) => [...prev, data.item])
+      setNuevoEntrenador({ nombre: '', especialidad: '', tarifa_mensual_cop: '', whatsapp: '', foto_url: '' })
+      setMsg(`Entrenador ${data.item.nombre} agregado. Ya puedes compartirle su enlace privado.`)
+    } else {
+      setMsg(data.error || 'No se pudo agregar el entrenador.')
+    }
+  }
+
+  const eliminarEntrenador = async (id) => {
+    if (!confirm('¿Desactivar este entrenador? Su enlace de acceso dejará de funcionar.')) return
+    if (!esDemo) {
+      await fetch(`${PANEL_URL}/api/gym-entrenadores?token=${encodeURIComponent(token)}&id=${id}`, { method: 'DELETE' })
+    }
+    setEntrenadores((prev) => prev.filter((e) => e.id !== id))
+    setMsg('Entrenador desactivado.')
+  }
+
+  const liquidarEntrenador = async (ent) => {
+    if (!ent.pendiente_liquidar) return
+    if (!confirm(`¿Confirmas que ya entregaste $${Number(ent.pendiente_liquidar).toLocaleString('es-CO')} COP a ${ent.nombre}?`)) return
+    if (esDemo) {
+      setEntrenadores((prev) => prev.map((e) => (
+        e.id === ent.id
+          ? { ...e, total_liquidado: (Number(e.total_liquidado) || 0) + (Number(e.pendiente_liquidar) || 0), pendiente_liquidar: 0, pagos_pendientes_count: 0 }
+          : e
+      )))
+      setPagos((prev) => prev.map((p) => (p.entrenador_id === ent.id ? { ...p, entrenador_liquidado: true } : p)))
+      setMsg(`Liquidación registrada para ${ent.nombre}.`)
+      return
+    }
+    const res = await fetch(`${PANEL_URL}/api/gym-entrenador-liquidar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, entrenador_id: ent.id }),
+    })
+    if (res.ok) {
+      setMsg(`Liquidación registrada para ${ent.nombre}.`)
+      cargarResumen(token)
+    }
+  }
+
+  const linkEntrenador = (tok) => (typeof window !== 'undefined' ? `${window.location.origin}/gym/entrenador?token=${encodeURIComponent(tok)}` : `/gym/entrenador?token=${encodeURIComponent(tok)}`)
+
+  const asignarEntrenadorAlumno = async (alumnoObj, nuevoEntIdStr) => {
+    const nuevoEntId = nuevoEntIdStr ? Number(nuevoEntIdStr) : null
+    const entObj = entrenadores.find((e) => e.id === nuevoEntId) || null
+    setAlumnos((prev) => prev.map((a) => (
+      a.id === alumnoObj.id ? { ...a, entrenador_id: nuevoEntId, entrenador_nombre: entObj?.nombre || null } : a
+    )))
+    if (esDemo) {
+      setMsg(entObj ? `${alumnoObj.nombre} asignado a ${entObj.nombre}.` : `${alumnoObj.nombre} quedó en entrenamiento libre.`)
+      return
+    }
+    const res = await fetch(`${PANEL_URL}/api/gym-alumnos`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, id: alumnoObj.id, entrenador_id: nuevoEntId }),
+    })
+    if (res.ok) {
+      setMsg(entObj ? `${alumnoObj.nombre} asignado a ${entObj.nombre}.` : `${alumnoObj.nombre} quedó en entrenamiento libre.`)
+    } else {
+      setMsg('No se pudo actualizar el entrenador asignado.')
+      cargarResumen(token)
+    }
+  }
+
+  const esPro = gym?.plan_saas === 'pro'
+  const planTarjeta = planCardSel || (esPro ? 'pro' : 'inicial')
+  const tarjetaEsPro = planTarjeta === 'pro'
+
+  const seleccionarPlanTarjeta = (planObjetivo) => {
+    const p = planObjetivo === 'pro' ? 'pro' : 'inicial'
+    setPlanCardSel(p)
+    if (esDemo) {
+      setGym((g) => ({
+        ...g,
+        plan_saas: p,
+        es_pro: p === 'pro',
+        limite_alumnos: p === 'pro' ? 999999 : 80,
+        mensualidad_saas_cop: p === 'pro' ? 99000 : 59000,
+      }))
+    }
+  }
+
+  const irASuscripcion = () => {
+    setTab('config')
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const abrirModalSuscripcion = (planObjetivo) => {
+    setErrorSuscripcion(null)
+    setSuscripcionModalPlan(planObjetivo === 'pro' ? 'pro' : 'inicial')
+  }
+
+  const confirmarPagoSuscripcion = async () => {
+    const planElegido = suscripcionModalPlan === 'pro' ? 'pro' : 'inicial'
+    setErrorSuscripcion(null)
+    if (esDemo) {
+      setGym((g) => ({
+        ...g,
+        plan_saas: planElegido,
+        es_pro: planElegido === 'pro',
+        estado_suscripcion: 'activa',
+        suscripcion_dias_restantes: 30,
+        suscripcion_vencida: false,
+        limite_alumnos: planElegido === 'pro' ? 999999 : 80,
+        mensualidad_saas_cop: planElegido === 'pro' ? 99000 : 59000,
+      }))
+      setSuscripcionModalPlan(null)
+      setMsg(`Pago confirmado · ${planElegido === 'pro' ? 'Plan Pro ($99.000/mes)' : 'Plan Inicial ($59.000/mes)'} activo por 30 días.`)
+      return
+    }
+    setPagandoSuscripcion(true)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/gym-suscripcion-checkout-mp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, plan_saas: planElegido }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.init_point) throw new Error(data.error || 'No pudimos iniciar el pago de la suscripción.')
+      window.location.href = data.init_point
+    } catch (err) {
+      setErrorSuscripcion(err.message)
+      setPagandoSuscripcion(false)
+    }
+  }
+
+  const exportarAlumnosCSV = () => {
+    exportarCSV(
+      `alumnos-${gym?.slug || 'gimnasio'}.csv`,
+      ['Nombre', 'Documento', 'Teléfono', 'Correo', 'Plan', 'Vence', 'Días restantes', 'Estado'],
+      alumnos.map((a) => [
+        a.nombre, a.documento || '', a.telefono || '', a.email || '',
+        a.plan_nombre || '', String(a.fecha_vencimiento || '').slice(0, 10),
+        a.dias_restantes, estadoAlumnoBadge(a).label,
+      ])
+    )
+  }
+
+  const exportarCajaCSV = () => {
+    exportarCSV(
+      `caja-${gym?.slug || 'gimnasio'}.csv`,
+      ['Fecha', 'Alumno', 'Plan', 'Método', 'Monto (COP)', 'Vigente hasta'],
+      pagos.map((p) => [
+        String(p.created_at || '').slice(0, 10),
+        p.alumno_nombre || '',
+        p.plan_nombre || '',
+        p.metodo === 'mercadopago' ? 'Mercado Pago (online)' : (p.metodo || 'efectivo'),
+        p.monto_cop || 0,
+        String(p.nueva_fecha_vencimiento || '').slice(0, 10),
+      ])
+    )
+  }
+
+  const resumenMetodos = useMemo(() => {
+    const mesActual = new Date().toISOString().slice(0, 7)
+    const acc = { efectivo: 0, nequi: 0, transferencia: 0, mercadopago: 0 }
+    for (const p of pagos) {
+      if (String(p.created_at || '').slice(0, 7) !== mesActual) continue
+      const m = String(p.metodo || 'efectivo').toLowerCase()
+      if (m in acc) acc[m] += Number(p.monto_cop) || 0
+      else acc.efectivo += Number(p.monto_cop) || 0
+    }
+    return acc
+  }, [pagos])
+
+  const alumnosRecuperacion = useMemo(() => {
+    return alumnos.filter((a) => {
+      const b = estadoAlumnoBadge(a)
+      const inactivo = a.dias_restantes >= 0 && (Number(a.dias_sin_asistir) || 0) >= 7
+      return b.tipo !== 'activo' || inactivo
+    })
+  }, [alumnos])
+
+  const linkRecordatorioWa = (a) => {
+    const tel = String(a.telefono || '').replace(/\D/g, '')
+    const num = tel.startsWith('57') ? tel : (tel.length === 10 ? `57${tel}` : tel)
+    const portal = typeof window !== 'undefined' ? `${window.location.origin}/gym/carnet/${a.codigo_qr}` : ''
+    const b = estadoAlumnoBadge(a)
+    let texto = `Hola ${a.nombre}, te escribimos desde ${gym?.nombre || 'el gimnasio'}. `
+    if (b.tipo === 'vencido') {
+      texto += `Notamos que tu mensualidad venció. Puedes renovarla al instante desde tu portal: ${portal}`
+    } else if (b.tipo === 'por_vencer') {
+      texto += `Tu mensualidad vence en ${a.dias_restantes} día(s). Renuévala fácil desde tu portal: ${portal}`
+    } else {
+      texto += `Hace varios días no te vemos entrenando ¡te extrañamos! Revisa tu progreso aquí: ${portal}`
+    }
+    return num ? `https://wa.me/${num}?text=${encodeURIComponent(texto)}` : null
+  }
+
   const abrirFormSuple = () => {
     setSupleForm({
       usarMismoNombre: true,
@@ -740,6 +983,63 @@ export default function GymAdminPanelPage() {
       </header>
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-5 space-y-5">
+        {/* PANTALLA DE RENOVACIÓN SI LA SUSCRIPCIÓN / PRUEBA ESTÁ VENCIDA (SOLO PRODUCCIÓN) */}
+        {gym.suscripcion_vencida && !esDemo ? (
+          <div className="max-w-xl mx-auto rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 text-center space-y-4 my-6">
+            <div className="w-12 h-12 rounded-2xl bg-zinc-900 text-white flex items-center justify-center mx-auto">
+              <Crown size={22} />
+            </div>
+            <h2 className="text-xl font-black text-zinc-900">Tu período de suscripción venció</h2>
+            <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              Tus datos, alumnos y valoraciones están seguros. Renueva tu mensualidad por Mercado Pago para reactivar el panel al instante.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-3 pt-2">
+              <button
+                type="button"
+                disabled={pagandoSuscripcion}
+                onClick={() => abrirModalSuscripcion('inicial')}
+                className="p-4 rounded-2xl border border-zinc-200 hover:border-zinc-900 text-left cursor-pointer disabled:opacity-50"
+              >
+                <p className="text-xs font-black text-zinc-900">Plan Inicial</p>
+                <p className="text-lg font-black text-zinc-900 mt-0.5">$59.000 <span className="text-[11px] font-medium text-zinc-500">/ mes</span></p>
+                <p className="text-[11px] text-zinc-500 mt-1">Hasta 80 alumnos activos</p>
+              </button>
+              <button
+                type="button"
+                disabled={pagandoSuscripcion}
+                onClick={() => abrirModalSuscripcion('pro')}
+                className="p-4 rounded-2xl border-2 border-zinc-900 bg-zinc-900 text-white text-left cursor-pointer disabled:opacity-50"
+              >
+                <p className="text-xs font-black">Plan Pro · Recomendado</p>
+                <p className="text-lg font-black mt-0.5">$99.000 <span className="text-[11px] font-medium text-zinc-300">/ mes</span></p>
+                <p className="text-[11px] text-zinc-300 mt-1">Ilimitado · Fotos · Recuperación · Excel</p>
+              </button>
+            </div>
+          </div>
+        ) : (
+        <>
+        {/* AVISO DE PRUEBA / SUSCRIPCIÓN */}
+        {(gym.estado_suscripcion === 'prueba' || (gym.suscripcion_dias_restantes != null && gym.suscripcion_dias_restantes <= 5)) && (
+          <div className="rounded-2xl bg-zinc-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-semibold flex items-center gap-2">
+              <Crown size={15} className="text-amber-400 flex-shrink-0" />
+              <span>
+                <strong>{esPro ? 'Plan Pro' : 'Plan Inicial'}</strong> ·{' '}
+                {gym.estado_suscripcion === 'prueba'
+                  ? `Te quedan ${Math.max(0, gym.suscripcion_dias_restantes ?? 14)} días de prueba gratis.`
+                  : `Tu mensualidad vence en ${Math.max(0, gym.suscripcion_dias_restantes ?? 0)} días.`}
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={irASuscripcion}
+              className="px-4 py-1.5 rounded-full bg-white hover:bg-zinc-200 text-zinc-900 text-[11px] font-black cursor-pointer flex-shrink-0"
+            >
+              Activar / Renovar plan
+            </button>
+          </div>
+        )}
+
         {/* AVISO OBLIGATORIO DE MERCADO PAGO si el gimnasio aún no lo conecta */}
         {!gym.mp_conectado && (
           <div className="rounded-2xl bg-blue-50 border border-blue-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -829,26 +1129,63 @@ export default function GymAdminPanelPage() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
-              {/* Alertas de vencimiento */}
+              {/* Recuperación de alumnos (Plan Pro) */}
               <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-black text-zinc-900">Por vencer y vencidos</h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-black text-zinc-900 flex items-center gap-1.5">
+                    <span>Recuperación de alumnos</span>
+                    <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-zinc-900 text-white">Pro</span>
+                  </h2>
                   <button type="button" onClick={() => { setFiltroEstado('vencido'); setTab('alumnos') }} className="text-[11px] font-bold text-zinc-600 hover:text-zinc-900 cursor-pointer">
                     Ver todos →
                   </button>
                 </div>
-                {alumnos.filter((a) => estadoAlumnoBadge(a).tipo !== 'activo').length === 0 ? (
-                  <p className="text-xs text-zinc-500 py-4 text-center">Todos tus alumnos están al día.</p>
-                ) : alumnos.filter((a) => estadoAlumnoBadge(a).tipo !== 'activo').map((a) => {
+                {!esPro ? (
+                  <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-4 text-center space-y-2">
+                    <Lock size={18} className="mx-auto text-zinc-400" />
+                    <p className="text-xs font-bold text-zinc-800">
+                      Tienes {alumnosRecuperacion.length} alumno(s) por vencer, vencidos o inactivos (+7 días)
+                    </p>
+                    <p className="text-[11px] text-zinc-500">
+                      Sube al Plan Pro para ver alertas automáticas y enviar recordatorios por WhatsApp en 1 clic.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={irASuscripcion}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-zinc-900 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      <Crown size={12} /> Subir a Plan Pro
+                    </button>
+                  </div>
+                ) : alumnosRecuperacion.length === 0 ? (
+                  <p className="text-xs text-zinc-500 py-4 text-center">Todos tus alumnos están al día y entrenando.</p>
+                ) : alumnosRecuperacion.slice(0, 6).map((a) => {
                   const b = estadoAlumnoBadge(a)
+                  const inactivo = b.tipo === 'activo' && (Number(a.dias_sin_asistir) || 0) >= 7
+                  const waHref = linkRecordatorioWa(a)
                   return (
                     <div key={a.id} className="flex items-center justify-between gap-2 py-2 border-t border-zinc-100 first:border-t-0">
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-zinc-900 truncate">{a.nombre}</p>
-                        <p className="text-[11px] text-zinc-500">{a.plan_nombre || 'Sin plan'} · Vence {String(a.fecha_vencimiento || '').slice(0, 10)}</p>
+                        <p className="text-[11px] text-zinc-500">
+                          {inactivo ? `Inactivo · ${a.dias_sin_asistir}d sin asistir` : `${a.plan_nombre || 'Sin plan'} · Vence ${String(a.fecha_vencimiento || '').slice(0, 10)}`}
+                        </p>
                       </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${b.cls}`}>{b.label}</span>
+                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${inactivo ? 'bg-purple-100 text-purple-800' : b.cls}`}>
+                          {inactivo ? 'Inactivo' : b.label}
+                        </span>
+                        {waHref && (
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Enviar recordatorio por WhatsApp"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"
+                          >
+                            <MessageCircle size={12} /> Recordar
+                          </a>
+                        )}
                         <button
                           type="button"
                           onClick={() => { setNuevoPago((p) => ({ ...p, alumno_id: String(a.id), plan_id: String(a.plan_id || '') })); setTab('pagos') }}
@@ -1034,13 +1371,38 @@ export default function GymAdminPanelPage() {
                   <option value="vencido">Vencidos</option>
                 </select>
               </div>
-              <button
-                type="button"
-                onClick={() => setMostrarFormAlumno((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold cursor-pointer"
-              >
-                <Plus size={14} /> Nuevo alumno
-              </button>
+              <div className="flex items-center gap-2">
+                {!esPro && (
+                  <span className="text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-zinc-100 text-zinc-600">
+                    {kpis.activos} / {gym.limite_alumnos || 80} activos
+                  </span>
+                )}
+                {esPro ? (
+                  <button
+                    type="button"
+                    onClick={exportarAlumnosCSV}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-bold cursor-pointer"
+                  >
+                    <Download size={13} /> Exportar Excel
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={irASuscripcion}
+                    title="Disponible en Plan Pro"
+                    className="inline-flex items-center gap-1 px-3 py-2.5 rounded-full border border-zinc-200 bg-zinc-50 text-zinc-500 text-xs font-bold cursor-pointer"
+                  >
+                    <Lock size={12} /> Excel (Pro)
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setMostrarFormAlumno((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold cursor-pointer"
+                >
+                  <Plus size={14} /> Nuevo alumno
+                </button>
+              </div>
             </div>
 
             {mostrarFormAlumno && (
@@ -1063,6 +1425,16 @@ export default function GymAdminPanelPage() {
                     {METODOS_PAGO_GYM.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                   </select>
                 </div>
+                {entrenadores.length > 0 && (
+                  <select value={nuevoAlumno.entrenador_id || ''} onChange={(e) => setNuevoAlumno((f) => ({ ...f, entrenador_id: e.target.value }))} className={inputCls}>
+                    <option value="">Entrenador: Ninguno (entrenamiento libre)</option>
+                    {entrenadores.map((ent) => (
+                      <option key={ent.id} value={ent.id}>
+                        Entrenador: {ent.nombre}{Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <label className="inline-flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
                   <input type="checkbox" checked={nuevoAlumno.registrar_pago_inicial} onChange={(e) => setNuevoAlumno((f) => ({ ...f, registrar_pago_inicial: e.target.checked }))} className="accent-zinc-900" />
                   Registrar pago inicial en caja automáticamente
@@ -1092,6 +1464,23 @@ export default function GymAdminPanelPage() {
                       Plan: <strong>{a.plan_nombre || 'Sin plan'}</strong> · Vence: <strong>{String(a.fecha_vencimiento || '').slice(0, 10)}</strong>
                       {a.entradas_restantes != null && ` · Quedan ${a.entradas_restantes} entradas`}
                     </p>
+                    {entrenadores.length > 0 && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-bold text-zinc-500 flex-shrink-0">Entrenador:</span>
+                        <select
+                          value={a.entrenador_id || ''}
+                          onChange={(e) => asignarEntrenadorAlumno(a, e.target.value)}
+                          className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-semibold text-zinc-800 focus:outline-none focus:border-zinc-900"
+                        >
+                          <option value="">Ninguno (entrenamiento libre)</option>
+                          {entrenadores.map((ent) => (
+                            <option key={ent.id} value={ent.id}>
+                              {ent.nombre}{Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                     <div className="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-100">
                       <Link
                         to={`/gym/carnet/${encodeURIComponent(a.codigo_qr)}`}
@@ -1201,7 +1590,8 @@ export default function GymAdminPanelPage() {
                   </div>
                   <input placeholder="Observaciones del entrenador (postura, metas, recomendaciones)..." value={nuevaAntro.notas} onChange={(e) => setNuevaAntro((f) => ({ ...f, notas: e.target.value }))} className={inputCls} />
 
-                  {/* Evidencia fotográfica directa con cámara web (sin llenar el teléfono del entrenador) */}
+                  {/* Evidencia fotográfica directa con cámara web (exclusivo Plan Pro) */}
+                  {esPro ? (
                   <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
@@ -1265,6 +1655,21 @@ export default function GymAdminPanelPage() {
                       </>
                     )}
                   </div>
+                  ) : (
+                  <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs text-zinc-600">
+                      <Lock size={14} className="text-zinc-400 flex-shrink-0" />
+                      <span>Las <strong>fotos de progreso y comparador Inicial vs. Actual</strong> están disponibles en el <strong>Plan Pro</strong>.</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={irASuscripcion}
+                      className="px-3 py-1.5 rounded-full bg-zinc-900 text-white text-[11px] font-bold cursor-pointer flex-shrink-0"
+                    >
+                      Subir a Pro
+                    </button>
+                  </div>
+                  )}
 
                   <button type="submit" className="px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold cursor-pointer">
                     Guardar valoración
@@ -1373,10 +1778,80 @@ export default function GymAdminPanelPage() {
             </form>
 
             <div className="md:col-span-3 rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-black text-zinc-900">Historial de pagos y caja ({pagos.length})</h3>
-                <span className="text-xs font-black text-emerald-700">Mes: ${kpis.ingresosMes.toLocaleString('es-CO')}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-black text-emerald-700">Mes: ${kpis.ingresosMes.toLocaleString('es-CO')}</span>
+                  {esPro ? (
+                    <button
+                      type="button"
+                      onClick={exportarCajaCSV}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 text-[11px] font-bold cursor-pointer"
+                    >
+                      <Download size={12} /> Exportar Excel
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={irASuscripcion}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-zinc-200 bg-zinc-50 text-zinc-500 text-[10px] font-bold cursor-pointer"
+                    >
+                      <Lock size={11} /> Excel (Pro)
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {esPro && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    ['Efectivo', resumenMetodos.efectivo],
+                    ['Nequi', resumenMetodos.nequi],
+                    ['Transferencia', resumenMetodos.transferencia],
+                    ['Online (MP)', resumenMetodos.mercadopago],
+                  ].map(([lbl, val]) => (
+                    <div key={lbl} className="rounded-xl bg-zinc-50 border border-zinc-100 p-2.5">
+                      <p className="text-[10px] font-bold text-zinc-400">{lbl}</p>
+                      <p className="text-xs font-black text-zinc-900 mt-0.5">${Number(val).toLocaleString('es-CO')}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {entrenadores.length > 0 && (
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
+                    Liquidación a entrenadores (tarifas de personalizado)
+                  </p>
+                  {entrenadores.map((ent) => {
+                    const pend = Number(ent.pendiente_liquidar) || 0
+                    return (
+                      <div key={ent.id} className="rounded-xl bg-white border border-zinc-200 p-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-black text-zinc-900 truncate">{ent.nombre}</p>
+                          <p className="text-[11px] text-zinc-500">
+                            Tarifa: ${Number(ent.tarifa_mensual_cop || 0).toLocaleString('es-CO')}/mes · Ya entregado: ${Number(ent.total_liquidado || 0).toLocaleString('es-CO')}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className={`text-xs font-black ${pend > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                            {pend > 0 ? `Por entregar: $${pend.toLocaleString('es-CO')}` : 'Al día'}
+                          </span>
+                          {pend > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => liquidarEntrenador(ent)}
+                              className="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-black text-white text-[10.5px] font-bold cursor-pointer"
+                            >
+                              Marcar entregado
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+
               <div className="space-y-2">
                 {pagos.map((p) => (
                   <div key={p.id} className="rounded-xl border border-zinc-100 bg-zinc-50 p-3 flex items-center justify-between gap-2">
@@ -1385,9 +1860,14 @@ export default function GymAdminPanelPage() {
                       <p className="text-[11px] text-zinc-500">
                         {String(p.created_at).slice(0, 10)} · {p.metodo === 'mercadopago' ? 'Mercado Pago (online)' : p.metodo} · Vigente hasta {String(p.nueva_fecha_vencimiento || '').slice(0, 10)}
                       </p>
+                      {Number(p.monto_entrenador) > 0 && (
+                        <p className="text-[10.5px] font-semibold text-amber-800 mt-0.5">
+                          Entrenador {p.entrenador_nombre || ''}: +${Number(p.monto_entrenador).toLocaleString('es-CO')} ({p.entrenador_liquidado ? 'Entregado' : 'Pendiente por entregar'})
+                        </p>
+                      )}
                     </div>
                     <span className="text-xs font-black text-emerald-700 flex-shrink-0">
-                      +${Number(p.monto_cop).toLocaleString('es-CO')}
+                      +${(Number(p.monto_cop) + (Number(p.monto_entrenador) || 0)).toLocaleString('es-CO')}
                     </span>
                   </div>
                 ))}
@@ -1398,7 +1878,63 @@ export default function GymAdminPanelPage() {
 
         {/* ─── TAB 6: PLANES Y CONFIGURACIÓN ──────────────────────────── */}
         {tab === 'config' && (
-          <div className="space-y-4 max-w-2xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-5 items-start">
+            <div className="space-y-4">
+            {/* SUSCRIPCIÓN DEL SOFTWARE (INICIAL / PRO) */}
+            <div className="rounded-2xl border border-zinc-900 bg-zinc-950 text-white p-4 sm:p-5 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 flex items-center gap-1.5">
+                    <Crown size={13} className="text-amber-400" />
+                    Suscripción INKognito Gym System
+                  </p>
+                  <h3 className="text-base font-black mt-0.5">
+                    {tarjetaEsPro ? 'Plan Pro · $99.000 / mes' : 'Plan Inicial · $59.000 / mes'}
+                  </h3>
+                </div>
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/10 text-zinc-200">
+                  {gym.estado_suscripcion === 'prueba'
+                    ? `Prueba · ${Math.max(0, gym.suscripcion_dias_restantes ?? 14)}d`
+                    : `Vigente · ${Math.max(0, gym.suscripcion_dias_restantes ?? 0)}d`}
+                </span>
+              </div>
+              <p className="text-xs text-zinc-300 leading-relaxed">
+                {tarjetaEsPro
+                  ? 'Alumnos ilimitados, fotos de progreso en antropometría, recuperación por WhatsApp en 1 clic y exportación a Excel.'
+                  : 'Hasta 80 alumnos activos, control QR en vivo, pagos online, tienda en Suple y antropometría numérica.'}
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={pagandoSuscripcion}
+                  onClick={() => abrirModalSuscripcion(planTarjeta)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-black cursor-pointer disabled:opacity-50"
+                >
+                  <CreditCard size={13} />
+                  {`Pagar / Renovar ${tarjetaEsPro ? 'Pro ($99.000)' : 'Inicial ($59.000)'}`}
+                </button>
+                {!tarjetaEsPro ? (
+                  <button
+                    type="button"
+                    disabled={pagandoSuscripcion}
+                    onClick={() => seleccionarPlanTarjeta('pro')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-black cursor-pointer disabled:opacity-50"
+                  >
+                    <Crown size={13} /> Subir a Plan Pro ($99.000/mes)
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={pagandoSuscripcion}
+                    onClick={() => seleccionarPlanTarjeta('inicial')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-white/25 hover:border-white/50 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    Cambiar a Plan Inicial ($59.000/mes)
+                  </button>
+                )}
+              </div>
+            </div>
+
             {perfilForm && (
               <form onSubmit={guardarPerfil} className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 space-y-3">
                 <p className="text-sm font-black text-zinc-900">Identidad y cobros online</p>
@@ -1511,7 +2047,9 @@ export default function GymAdminPanelPage() {
                 </button>
               </form>
             )}
+            </div>
 
+            <div className="space-y-4">
             {/* CONEXIÓN CON INKOGNITO SUPLE (TIENDA DE SUPLEMENTOS DEL GIMNASIO) */}
             <div className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${gym.suple_tienda ? 'border-emerald-200 bg-emerald-50/50' : 'border-zinc-200 bg-white'}`}>
               <div className="flex items-start justify-between gap-2">
@@ -1620,6 +2158,112 @@ export default function GymAdminPanelPage() {
               )}
             </div>
 
+            {/* EQUIPO Y ENTRENADORES (ACCESO PRIVADO SOLO A ANTROPOMETRÍA + TARIFA PERSONALIZADA) */}
+            <div className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 space-y-3">
+              <div>
+                <p className="text-sm font-black text-zinc-900">Equipo y entrenadores ({entrenadores.length})</p>
+                <p className="text-[11px] text-zinc-500 mt-0.5">
+                  Cada entrenador tiene su tarifa opcional (visible para que los alumnos lo elijan) y su propio enlace privado solo para valorar alumnos, sin acceso a Caja ni Configuración.
+                </p>
+              </div>
+              <form onSubmit={crearEntrenador} className="space-y-2 rounded-xl bg-zinc-50 border border-zinc-100 p-3">
+                <div className="flex items-center gap-3">
+                  <input
+                    ref={entFotoRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => subirImagenPerfil(e.target.files?.[0], (url) => setNuevoEntrenador((f) => ({ ...f, foto_url: url })))}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => entFotoRef.current?.click()}
+                    className="w-12 h-12 rounded-xl border border-dashed border-zinc-300 bg-white flex items-center justify-center overflow-hidden flex-shrink-0 cursor-pointer hover:border-zinc-900"
+                    title="Subir foto del entrenador"
+                  >
+                    {nuevoEntrenador.foto_url ? (
+                      <img src={nuevoEntrenador.foto_url} alt="Foto" className="w-full h-full object-cover" />
+                    ) : (
+                      <ImagePlus size={18} className="text-zinc-400" />
+                    )}
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-bold text-zinc-800">Foto del entrenador (opcional)</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <button type="button" onClick={() => entFotoRef.current?.click()} className="text-[11px] font-bold text-zinc-900 hover:underline cursor-pointer">
+                        {nuevoEntrenador.foto_url ? 'Cambiar foto' : 'Subir foto'}
+                      </button>
+                      {nuevoEntrenador.foto_url && (
+                        <button type="button" onClick={() => setNuevoEntrenador((f) => ({ ...f, foto_url: '' }))} className="text-[11px] font-semibold text-red-600 hover:underline cursor-pointer">
+                          Quitar
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input required placeholder="Nombre del entrenador *" value={nuevoEntrenador.nombre} onChange={(e) => setNuevoEntrenador((f) => ({ ...f, nombre: e.target.value }))} className={inputCls} />
+                  <input placeholder="Especialidad (ej. Hipertrofia)" value={nuevoEntrenador.especialidad} onChange={(e) => setNuevoEntrenador((f) => ({ ...f, especialidad: e.target.value }))} className={inputCls} />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="number" min={0} step={5000} placeholder="Tarifa mensual COP (0 si no cobra extra)" value={nuevoEntrenador.tarifa_mensual_cop} onChange={(e) => setNuevoEntrenador((f) => ({ ...f, tarifa_mensual_cop: e.target.value }))} className={inputCls} />
+                  <input placeholder="WhatsApp (opcional)" value={nuevoEntrenador.whatsapp} onChange={(e) => setNuevoEntrenador((f) => ({ ...f, whatsapp: e.target.value }))} className={inputCls} />
+                </div>
+                <button type="submit" className="w-full py-2 rounded-full bg-zinc-900 text-white text-xs font-bold cursor-pointer">
+                  + Agregar entrenador
+                </button>
+              </form>
+
+              {entrenadores.length > 0 && (
+                <div className="space-y-2">
+                  {entrenadores.map((ent) => (
+                    <div key={ent.id} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center overflow-hidden flex-shrink-0 text-xs font-black">
+                            {ent.foto_url ? (
+                              <img src={ent.foto_url} alt={ent.nombre} className="w-full h-full object-cover" />
+                            ) : (
+                              (ent.nombre || 'E').slice(0, 1).toUpperCase()
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-black text-zinc-900 truncate">{ent.nombre}</p>
+                            <p className="text-[11px] text-zinc-500">
+                              {ent.especialidad || 'Entrenamiento personalizado'} ·{' '}
+                              <strong>{Number(ent.tarifa_mensual_cop) > 0 ? `+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes` : 'Sin tarifa extra'}</strong>
+                            </p>
+                          </div>
+                        </div>
+                        <button type="button" onClick={() => eliminarEntrenador(ent.id)} className="text-zinc-400 hover:text-red-600 cursor-pointer p-1" title="Desactivar entrenador">
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Link
+                          to={`/gym/entrenador?token=${encodeURIComponent(ent.token_acceso)}${esDemo ? '&demo=1' : ''}`}
+                          target="_blank"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-900 text-white text-[10.5px] font-bold"
+                        >
+                          Abrir vista del entrenador <ExternalLink size={11} />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(linkEntrenador(ent.token_acceso))
+                            setMsg(`Enlace privado de ${ent.nombre} copiado al portapapeles.`)
+                          }}
+                          className="px-3 py-1.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-700 text-[10.5px] font-bold cursor-pointer"
+                        >
+                          Copiar enlace
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 space-y-4">
               <p className="text-sm font-black text-zinc-900">Planes de mensualidad del gimnasio</p>
               <form onSubmit={crearPlan} className="space-y-2.5 bg-zinc-50 p-3.5 rounded-xl border border-zinc-200">
@@ -1699,9 +2343,97 @@ export default function GymAdminPanelPage() {
                 })}
               </div>
             </div>
+            </div>
           </div>
         )}
+        </>
+        )}
       </main>
+
+      {suscripcionModalPlan && (
+        <div
+          className="fixed inset-0 z-[95] bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => !pagandoSuscripcion && setSuscripcionModalPlan(null)}
+        >
+          <div
+            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                  INKognito Gym System · Suscripción
+                </p>
+                <h3 className="text-lg font-black text-zinc-900 mt-0.5">
+                  {suscripcionModalPlan === 'pro' ? 'Plan Pro · 30 días' : 'Plan Inicial · 30 días'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={pagandoSuscripcion}
+                onClick={() => setSuscripcionModalPlan(null)}
+                className="w-8 h-8 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-500 hover:text-zinc-900 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-zinc-50 border border-zinc-200 p-4 text-xs space-y-1.5">
+              <div className="flex justify-between text-zinc-600">
+                <span>Gimnasio</span>
+                <span className="font-bold text-zinc-900 truncate max-w-[60%]">{gym.nombre}</span>
+              </div>
+              <div className="flex justify-between text-zinc-600">
+                <span>Correo de facturación</span>
+                <span className="font-semibold text-zinc-800 truncate max-w-[60%]">{gym.email}</span>
+              </div>
+              <div className="flex justify-between text-zinc-600">
+                <span>Vigencia</span>
+                <span className="font-bold text-zinc-900">+30 días calendario</span>
+              </div>
+              <div className="flex justify-between text-sm font-black text-zinc-900 pt-2 border-t border-zinc-200">
+                <span>Total a pagar</span>
+                <span>{suscripcionModalPlan === 'pro' ? '$99.000 COP' : '$59.000 COP'}</span>
+              </div>
+            </div>
+
+            <ul className="space-y-1.5 text-xs text-zinc-600">
+              {suscripcionModalPlan === 'pro' ? (
+                <>
+                  <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" /> Alumnos activos ilimitados</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" /> Cámara web, fotos de progreso y comparador Inicial vs. Actual</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" /> Recuperación por WhatsApp en 1 clic + exportación a Excel</li>
+                </>
+              ) : (
+                <>
+                  <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" /> Hasta 80 alumnos activos</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" /> Control QR en vivo, caja diaria, pagos online y tienda Suple</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" /> Antropometría numérica completa</li>
+                </>
+              )}
+            </ul>
+
+            {errorSuscripcion && (
+              <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                {errorSuscripcion}
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={pagandoSuscripcion}
+              onClick={confirmarPagoSuscripcion}
+              className="w-full py-3.5 rounded-full bg-[#3483FA] hover:bg-[#2968C8] text-white text-xs font-black tracking-wide flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <CreditCard size={15} />
+              {pagandoSuscripcion ? 'Abriendo Mercado Pago…' : 'Pagar con Mercado Pago'}
+            </button>
+            <p className="text-[10.5px] text-zinc-400 text-center">
+              Acepta PSE, Nequi, tarjetas débito y crédito. Activación automática al confirmarse el pago.
+            </p>
+          </div>
+        </div>
+      )}
 
       <CamaraProgresoModal
         open={camaraAbierta}

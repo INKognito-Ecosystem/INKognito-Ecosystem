@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useLoaderData, useNavigate } from 'react-router'
-import { Dumbbell, MapPin, Clock, ArrowLeft, QrCode, Activity, CreditCard, Check, Images, ChevronLeft, ChevronRight, X, Store, ShieldCheck } from 'lucide-react'
+import { Dumbbell, MapPin, Clock, ArrowLeft, QrCode, Activity, CreditCard, Check, Images, ChevronLeft, ChevronRight, X, Store, ShieldCheck, UserCheck } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
 import GymMobileNav from '../GymMobileNav'
 import { DEMO_GYMS_DIRECTORIO } from '../../../data/demoGymSystem'
@@ -12,14 +12,14 @@ export async function loader({ params }) {
   const slug = String(params.slug || '').trim().toLowerCase()
   if (import.meta.env.DEV) {
     const demo = DEMO_GYMS_DIRECTORIO.find((g) => g.slug === slug)
-    if (demo) return { gym: demo, planes: demo.planes || [] }
+    if (demo) return { gym: demo, planes: demo.planes || [], entrenadores: demo.entrenadores || [] }
   }
   try {
     const res = await fetch(`${PANEL_URL}/api/gym-publico/${encodeURIComponent(slug)}`)
-    if (!res.ok) return { gym: null, planes: [] }
+    if (!res.ok) return { gym: null, planes: [], entrenadores: [] }
     return await res.json()
   } catch {
-    return { gym: null, planes: [] }
+    return { gym: null, planes: [], entrenadores: [] }
   }
 }
 
@@ -28,14 +28,16 @@ export function meta({ data }) {
 }
 
 export default function GymPublicoDetallePage() {
-  const { gym, planes = [], tarifa_transaccion_cop: tarifaServicio = 2000 } = useLoaderData() || {}
+  const { gym, planes = [], entrenadores = [], tarifa_transaccion_cop: tarifaServicio = 2000 } = useLoaderData() || {}
   const navigate = useNavigate()
   const [lightboxIdx, setLightboxIdx] = useState(null)
   const [planModal, setPlanModal] = useState(null)
-  const [inscripcion, setInscripcion] = useState({ nombre: '', documento: '', telefono: '', email: '', objetivo: 'salud' })
+  const [inscripcion, setInscripcion] = useState({ nombre: '', documento: '', telefono: '', email: '', objetivo: 'salud', entrenador_id: '' })
   const [pagando, setPagando] = useState(false)
   const [errorPago, setErrorPago] = useState(null)
   const esDemo = import.meta.env.DEV && gym && Number(gym.id) >= 9000
+  const entSeleccionado = entrenadores.find((e) => String(e.id) === String(inscripcion.entrenador_id)) || null
+  const montoEntrenador = Number(entSeleccionado?.tarifa_mensual_cop) || 0
 
   const galeria = useMemo(() => {
     if (!gym) return []
@@ -249,6 +251,34 @@ export default function GymPublicoDetallePage() {
             </div>
           )}
         </section>
+
+        {/* Equipo de entrenadores (opcional, el alumno decide si contrata personalizado) */}
+        {entrenadores.length > 0 && (
+          <section className="space-y-3">
+            <div>
+              <h2 className="text-lg font-black text-zinc-900">Nuestros entrenadores</h2>
+              <p className="text-xs text-zinc-500">Opcional: puedes entrenar por tu cuenta o elegir un entrenador personalizado al inscribirte.</p>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {entrenadores.map((ent) => (
+                <div key={ent.id} className="rounded-2xl border border-zinc-200 bg-white p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0 overflow-hidden">
+                      {ent.foto_url ? <img src={ent.foto_url} alt={ent.nombre} className="w-full h-full object-cover" /> : <UserCheck size={18} />}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-black text-zinc-900 truncate">{ent.nombre}</p>
+                      <p className="text-xs text-zinc-500 truncate">{ent.especialidad || 'Entrenamiento personalizado'}</p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-black text-zinc-900 bg-zinc-100 px-2.5 py-1 rounded-full flex-shrink-0">
+                    {Number(ent.tarifa_mensual_cop) > 0 ? `+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes` : 'Incluido'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       {/* MODAL DE INSCRIPCIÓN Y PAGO ONLINE (MERCADO PAGO SPLIT) */}
@@ -268,17 +298,30 @@ export default function GymPublicoDetallePage() {
 
             <div className="rounded-2xl bg-zinc-50 border border-zinc-200 p-3.5 text-xs space-y-1">
               <div className="flex justify-between text-zinc-600">
-                <span>Valor del plan</span>
+                <span>Mensualidad del gimnasio</span>
                 <span className="font-bold">${Number(planModal.precio).toLocaleString('es-CO')}</span>
               </div>
+              {entSeleccionado && montoEntrenador > 0 && (
+                <div className="flex justify-between text-zinc-600">
+                  <span>Personalizado · {entSeleccionado.nombre}</span>
+                  <span className="font-bold">${montoEntrenador.toLocaleString('es-CO')}</span>
+                </div>
+              )}
               <div className="flex justify-between text-zinc-600">
-                <span>Tarifa de servicio plataforma</span>
+                <span>Pase digital y seguimiento físico</span>
                 <span className="font-bold">${Number(tarifaServicio).toLocaleString('es-CO')}</span>
               </div>
               <div className="flex justify-between text-sm font-black text-zinc-900 pt-1.5 border-t border-zinc-200">
                 <span>Total a pagar hoy</span>
-                <span>${(Number(planModal.precio) + Number(tarifaServicio)).toLocaleString('es-CO')} COP</span>
+                <span>${(Number(planModal.precio) + montoEntrenador + Number(tarifaServicio)).toLocaleString('es-CO')} COP</span>
               </div>
+              <ul className="pt-2 space-y-1 text-[11px] text-zinc-600 border-t border-zinc-200/70">
+                <li className="flex items-center gap-1.5"><Check size={12} className="text-emerald-600 flex-shrink-0" /> Activación instantánea 24/7 sin filas</li>
+                <li className="flex items-center gap-1.5"><Check size={12} className="text-emerald-600 flex-shrink-0" /> Historial completo de medidas y asistencias del mes</li>
+                {(gym.gym_es_pro || gym.plan_saas === 'pro') && (
+                  <li className="flex items-center gap-1.5"><Check size={12} className="text-emerald-600 flex-shrink-0" /> Comparador visual de fotos de progreso (Inicial vs. Actual)</li>
+                )}
+              </ul>
             </div>
 
             <form onSubmit={iniciarInscripcion} className="space-y-2.5">
@@ -291,6 +334,16 @@ export default function GymPublicoDetallePage() {
               <select value={inscripcion.objetivo} onChange={(e) => setInscripcion((f) => ({ ...f, objetivo: e.target.value }))} className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-zinc-900">
                 {OBJETIVOS_GYM.map((o) => <option key={o.value} value={o.value}>Objetivo: {o.label}</option>)}
               </select>
+              {entrenadores.length > 0 && (
+                <select value={inscripcion.entrenador_id} onChange={(e) => setInscripcion((f) => ({ ...f, entrenador_id: e.target.value }))} className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-zinc-900">
+                  <option value="">Entrenamiento libre (sin entrenador personalizado)</option>
+                  {entrenadores.map((ent) => (
+                    <option key={ent.id} value={ent.id}>
+                      Entrenador: {ent.nombre}{Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}
+                    </option>
+                  ))}
+                </select>
+              )}
 
               {errorPago && <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorPago}</p>}
 

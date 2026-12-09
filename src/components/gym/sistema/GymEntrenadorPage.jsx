@@ -1,0 +1,357 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { Dumbbell, Activity, Camera, ImagePlus, Eye, Search, UserCheck, Lock } from 'lucide-react'
+import CamaraProgresoModal from './CamaraProgresoModal'
+import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
+
+const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
+
+export function meta() {
+  return [{ title: 'Espacio de Entrenador | INKognito Gym System' }]
+}
+
+export default function GymEntrenadorPage() {
+  const [searchParams] = useSearchParams()
+  const token = searchParams.get('token') || ''
+  const esDemo = import.meta.env.DEV && (searchParams.get('demo') === '1' || token.startsWith('demo-coach-'))
+
+  const [cargando, setCargando] = useState(!esDemo)
+  const [error, setError] = useState(null)
+  const [msg, setMsg] = useState(null)
+
+  const demoCoach = useMemo(() => {
+    const list = DEMO_GYM_DATA.entrenadores || []
+    return list.find((e) => e.token_acceso === token) || list[0]
+  }, [token])
+
+  const [entrenador, setEntrenador] = useState(esDemo ? demoCoach : null)
+  const [gym, setGym] = useState(esDemo ? { nombre: DEMO_GYM_DATA.gym.nombre, ciudad: DEMO_GYM_DATA.gym.ciudad, es_pro: DEMO_GYM_DATA.gym.plan_saas === 'pro' } : null)
+  const demoMisAlumnos = useMemo(() => DEMO_GYM_DATA.alumnos.filter((a) => a.entrenador_id === demoCoach?.id), [demoCoach])
+  const [alumnos, setAlumnos] = useState(esDemo ? demoMisAlumnos : [])
+  const [busq, setBusq] = useState('')
+  const [alumnoId, setAlumnoId] = useState(esDemo ? (demoMisAlumnos[0]?.id || '') : '')
+
+  const [historial, setHistorial] = useState([])
+  const [demoAntroMap, setDemoAntroMap] = useState(DEMO_GYM_DATA.antropometria_por_alumno)
+  const [uploadCfg, setUploadCfg] = useState({ cloud_name: null, upload_preset: null })
+  const [camaraAbierta, setCamaraAbierta] = useState(false)
+  const [subiendoFoto, setSubiendoFoto] = useState(false)
+  const [fotoAmpliada, setFotoAmpliada] = useState(null)
+  const galeriaRef = useRef(null)
+
+  const [form, setForm] = useState({
+    fecha: '', peso_kg: '', estatura_cm: '', grasa_pct: '', musculo_pct: '',
+    pecho_cm: '', cintura_cm: '', abdomen_cm: '', brazo_der_cm: '', muslo_der_cm: '',
+    notas: '', fotos: [], autoriza_fotos: false,
+  })
+
+  useEffect(() => {
+    fetch(`${PANEL_URL}/api/upload-config`)
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => setUploadCfg({ cloud_name: d.cloud_name || null, upload_preset: d.upload_preset || null }))
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (esDemo) return
+    if (!token) {
+      setError('Enlace de entrenador no válido. Pide tu enlace privado al administrador del gimnasio.')
+      setCargando(false)
+      return
+    }
+    fetch(`${PANEL_URL}/api/gym-entrenador-panel?token=${encodeURIComponent(token)}`)
+      .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (!ok) throw new Error(d.error || 'Enlace inválido.')
+        setEntrenador(d.entrenador)
+        setGym(d.gym)
+        setAlumnos(d.alumnos || [])
+        if (d.alumnos?.[0]) setAlumnoId(d.alumnos[0].id)
+      })
+      .catch((e) => setError(e.message))
+      .finally(() => setCargando(false))
+  }, [token, esDemo])
+
+  useEffect(() => {
+    if (!alumnoId) { setHistorial([]); return }
+    if (esDemo) {
+      setHistorial(demoAntroMap[Number(alumnoId)] || [])
+      return
+    }
+    if (!token) return
+    fetch(`${PANEL_URL}/api/gym-entrenador-antropometria?token=${encodeURIComponent(token)}&alumno_id=${alumnoId}`)
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d) => setHistorial(d.items || []))
+      .catch(() => {})
+  }, [alumnoId, esDemo, token, demoAntroMap])
+
+  const imcAuto = useMemo(() => {
+    const p = Number(form.peso_kg)
+    const e = Number(form.estatura_cm)
+    if (p > 0 && e > 50) return (p / Math.pow(e / 100, 2)).toFixed(1)
+    return null
+  }, [form.peso_kg, form.estatura_cm])
+
+  const alumnosVisibles = useMemo(() => {
+    const q = busq.trim().toLowerCase()
+    return alumnos.filter((a) => {
+      if (!q) return true
+      return (a.nombre || '').toLowerCase().includes(q) || (a.documento || '').toLowerCase().includes(q)
+    })
+  }, [alumnos, busq])
+
+  const subirFoto = async (file) => {
+    if (!file) return
+    if (esDemo) {
+      const reader = new FileReader()
+      reader.onload = () => setForm((f) => ({ ...f, fotos: [...(f.fotos || []), String(reader.result)].slice(0, 3) }))
+      reader.readAsDataURL(file)
+      return
+    }
+    if (!uploadCfg.cloud_name || !uploadCfg.upload_preset) return
+    setSubiendoFoto(true)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      fd.append('upload_preset', uploadCfg.upload_preset)
+      fd.append('folder', 'inkognito-gym-progreso')
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${uploadCfg.cloud_name}/image/upload`, { method: 'POST', body: fd })
+      const data = await res.json()
+      if (data.secure_url) setForm((f) => ({ ...f, fotos: [...(f.fotos || []), data.secure_url].slice(0, 3) }))
+    } finally {
+      setSubiendoFoto(false)
+    }
+  }
+
+  const guardarValoracion = async (e) => {
+    e.preventDefault()
+    if (!alumnoId) return
+    const fechaUso = form.fecha || new Date().toISOString().slice(0, 10)
+    if (esDemo) {
+      const nueva = {
+        id: Date.now(),
+        alumno_id: Number(alumnoId),
+        fecha: fechaUso,
+        peso_kg: form.peso_kg ? Number(form.peso_kg) : null,
+        estatura_cm: form.estatura_cm ? Number(form.estatura_cm) : null,
+        imc: imcAuto ? Number(imcAuto) : null,
+        grasa_pct: form.grasa_pct ? Number(form.grasa_pct) : null,
+        musculo_pct: form.musculo_pct ? Number(form.musculo_pct) : null,
+        pecho_cm: form.pecho_cm ? Number(form.pecho_cm) : null,
+        cintura_cm: form.cintura_cm ? Number(form.cintura_cm) : null,
+        abdomen_cm: form.abdomen_cm ? Number(form.abdomen_cm) : null,
+        brazo_der_cm: form.brazo_der_cm ? Number(form.brazo_der_cm) : null,
+        muslo_der_cm: form.muslo_der_cm ? Number(form.muslo_der_cm) : null,
+        fotos: gym?.es_pro ? (form.fotos || []) : [],
+        autoriza_fotos: gym?.es_pro ? !!form.autoriza_fotos : false,
+        entrenador_nombre: entrenador?.nombre || '',
+        notas: form.notas,
+      }
+      setDemoAntroMap((prev) => ({ ...prev, [Number(alumnoId)]: [nueva, ...(prev[Number(alumnoId)] || [])] }))
+      setForm({ fecha: '', peso_kg: '', estatura_cm: '', grasa_pct: '', musculo_pct: '', pecho_cm: '', cintura_cm: '', abdomen_cm: '', brazo_der_cm: '', muslo_der_cm: '', notas: '', fotos: [], autoriza_fotos: false })
+      setMsg('Valoración antropométrica guardada.')
+      return
+    }
+    const res = await fetch(`${PANEL_URL}/api/gym-entrenador-antropometria`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...form, fecha: fechaUso, token, alumno_id: alumnoId }),
+    })
+    const data = await res.json()
+    if (res.ok && data.item) {
+      setHistorial((prev) => [data.item, ...prev])
+      setForm({ fecha: '', peso_kg: '', estatura_cm: '', grasa_pct: '', musculo_pct: '', pecho_cm: '', cintura_cm: '', abdomen_cm: '', brazo_der_cm: '', muslo_der_cm: '', notas: '', fotos: [], autoriza_fotos: false })
+      setMsg('Valoración antropométrica guardada.')
+    } else {
+      setMsg(data.error || 'No se pudo guardar la valoración.')
+    }
+  }
+
+  const inputCls = 'w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900'
+
+  if (cargando) {
+    return <div className="min-h-screen bg-zinc-50 flex items-center justify-center text-sm text-zinc-500">Cargando espacio de entrenador…</div>
+  }
+
+  if (error || !entrenador || !gym) {
+    return (
+      <div className="min-h-screen bg-zinc-50 flex flex-col items-center justify-center p-6 text-center">
+        <Dumbbell size={40} className="text-zinc-300 mb-3" />
+        <h1 className="text-xl font-black text-zinc-900 mb-2">Acceso de Entrenador</h1>
+        <p className="text-xs text-zinc-500 max-w-sm mb-5">{error || 'Enlace no válido.'}</p>
+        <Link to="/gym" className="px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold">
+          Ir a INKognito Gym System
+        </Link>
+      </div>
+    )
+  }
+
+  const alumnoActual = alumnos.find((a) => String(a.id) === String(alumnoId)) || null
+
+  return (
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 pb-12">
+      <header className="sticky top-0 z-30 bg-white border-b border-zinc-200 px-4 py-3">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
+              <UserCheck size={18} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                Espacio de Entrenador · {gym.nombre}
+              </p>
+              <h1 className="text-sm sm:text-base font-black text-zinc-900 truncate">
+                {entrenador.nombre} {entrenador.especialidad ? `· ${entrenador.especialidad}` : ''}
+              </h1>
+            </div>
+          </div>
+          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600 flex-shrink-0">
+            Solo valoración física
+          </span>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-4 pt-5 space-y-4">
+        {msg && (
+          <div className="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold px-4 py-3 flex items-center justify-between">
+            <span>{msg}</span>
+            <button type="button" onClick={() => setMsg(null)} className="font-bold cursor-pointer">✕</button>
+          </div>
+        )}
+
+        <div className="grid md:grid-cols-12 gap-4 items-start">
+          {/* Lista lateral de alumnos asignados */}
+          <div className="md:col-span-4 rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-black text-zinc-900">Mis alumnos asignados ({alumnosVisibles.length})</p>
+            </div>
+            <div className="relative">
+              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+              <input value={busq} onChange={(e) => setBusq(e.target.value)} placeholder="Buscar alumno..." className={`${inputCls} pl-8`} />
+            </div>
+            <div className="space-y-1.5 max-h-[420px] overflow-y-auto">
+              {alumnosVisibles.length === 0 ? (
+                <p className="text-xs text-zinc-500 py-6 text-center">
+                  Aún no tienes alumnos asignados. Cuando un alumno te elija al inscribirse o el administrador te lo asigne, aparecerá aquí.
+                </p>
+              ) : alumnosVisibles.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={() => setAlumnoId(a.id)}
+                  className={`w-full text-left rounded-xl border p-2.5 transition-colors cursor-pointer ${
+                    String(a.id) === String(alumnoId) ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-100 bg-zinc-50 hover:bg-zinc-100 text-zinc-900'
+                  }`}
+                >
+                  <p className="text-xs font-bold truncate">{a.nombre}</p>
+                  <p className={`text-[10.5px] mt-0.5 ${String(a.id) === String(alumnoId) ? 'text-zinc-300' : 'text-zinc-500'}`}>
+                    {a.plan_nombre || 'Sin plan'} · {a.valoraciones_count || 0} valoraciones
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Antropometría del alumno seleccionado */}
+          <div className="md:col-span-8 space-y-4">
+            {alumnoActual ? (
+              <>
+                <form onSubmit={guardarValoracion} className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-black text-zinc-900 flex items-center gap-1.5">
+                      <Activity size={15} /> Valoración de {alumnoActual.nombre}
+                    </p>
+                    {imcAuto && (
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-zinc-900 text-white">
+                        IMC: {imcAuto}
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <div><label className="text-[10px] font-bold text-zinc-500">Fecha</label><input type="date" value={form.fecha} onChange={(e) => setForm((f) => ({ ...f, fecha: e.target.value }))} className={inputCls} /></div>
+                    <div><label className="text-[10px] font-bold text-zinc-500">Peso (kg)</label><input type="number" step="0.1" value={form.peso_kg} onChange={(e) => setForm((f) => ({ ...f, peso_kg: e.target.value }))} className={inputCls} /></div>
+                    <div><label className="text-[10px] font-bold text-zinc-500">Estatura (cm)</label><input type="number" step="0.5" value={form.estatura_cm} onChange={(e) => setForm((f) => ({ ...f, estatura_cm: e.target.value }))} className={inputCls} /></div>
+                    <div><label className="text-[10px] font-bold text-zinc-500">% Grasa</label><input type="number" step="0.1" value={form.grasa_pct} onChange={(e) => setForm((f) => ({ ...f, grasa_pct: e.target.value }))} className={inputCls} /></div>
+                    <div><label className="text-[10px] font-bold text-zinc-500">% Músculo</label><input type="number" step="0.1" value={form.musculo_pct} onChange={(e) => setForm((f) => ({ ...f, musculo_pct: e.target.value }))} className={inputCls} /></div>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <div><label className="text-[10px] font-bold text-zinc-500">Pecho (cm)</label><input type="number" step="0.5" value={form.pecho_cm} onChange={(e) => setForm((f) => ({ ...f, pecho_cm: e.target.value }))} className={inputCls} /></div>
+                    <div><label className="text-[10px] font-bold text-zinc-500">Cintura (cm)</label><input type="number" step="0.5" value={form.cintura_cm} onChange={(e) => setForm((f) => ({ ...f, cintura_cm: e.target.value }))} className={inputCls} /></div>
+                    <div><label className="text-[10px] font-bold text-zinc-500">Abdomen (cm)</label><input type="number" step="0.5" value={form.abdomen_cm} onChange={(e) => setForm((f) => ({ ...f, abdomen_cm: e.target.value }))} className={inputCls} /></div>
+                    <div><label className="text-[10px] font-bold text-zinc-500">Brazo (cm)</label><input type="number" step="0.5" value={form.brazo_der_cm} onChange={(e) => setForm((f) => ({ ...f, brazo_der_cm: e.target.value }))} className={inputCls} /></div>
+                    <div><label className="text-[10px] font-bold text-zinc-500">Muslo (cm)</label><input type="number" step="0.5" value={form.muslo_der_cm} onChange={(e) => setForm((f) => ({ ...f, muslo_der_cm: e.target.value }))} className={inputCls} /></div>
+                  </div>
+                  <input placeholder="Observaciones del entrenador..." value={form.notas} onChange={(e) => setForm((f) => ({ ...f, notas: e.target.value }))} className={inputCls} />
+
+                  {gym.es_pro ? (
+                    <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-3 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-bold text-zinc-900">Fotos de progreso ({form.fotos.length}/3)</p>
+                        <div className="flex items-center gap-1.5">
+                          <button type="button" disabled={subiendoFoto || form.fotos.length >= 3} onClick={() => setCamaraAbierta(true)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-900 text-white text-[11px] font-bold cursor-pointer disabled:opacity-40">
+                            <Camera size={12} /> Cámara
+                          </button>
+                          <input ref={galeriaRef} type="file" accept="image/*" className="hidden" onChange={(e) => subirFoto(e.target.files?.[0])} />
+                          <button type="button" disabled={subiendoFoto || form.fotos.length >= 3} onClick={() => galeriaRef.current?.click()} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-zinc-300 bg-white text-zinc-700 text-[11px] font-bold cursor-pointer disabled:opacity-40">
+                            <ImagePlus size={12} /> Galería
+                          </button>
+                        </div>
+                      </div>
+                      {form.fotos.length > 0 && (
+                        <div className="flex gap-2 flex-wrap">
+                          {form.fotos.map((u, i) => (
+                            <img key={i} src={u} alt="" onClick={() => setFotoAmpliada(u)} className="w-16 h-20 rounded-lg object-cover border border-zinc-200 cursor-pointer" />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-zinc-500 flex items-center gap-1.5">
+                      <Lock size={12} /> Las fotos de progreso están disponibles cuando el gimnasio activa el Plan Pro.
+                    </p>
+                  )}
+
+                  <button type="submit" className="px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold cursor-pointer">
+                    Guardar valoración
+                  </button>
+                </form>
+
+                {/* Historial */}
+                <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-2">
+                  <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
+                    <Eye size={14} /> Historial de {alumnoActual.nombre} ({historial.length})
+                  </p>
+                  {historial.length === 0 ? (
+                    <p className="text-xs text-zinc-500 py-3">Sin valoraciones registradas aún.</p>
+                  ) : historial.map((v) => (
+                    <div key={v.id} className="rounded-xl border border-zinc-100 bg-zinc-50 p-3 text-xs space-y-1">
+                      <div className="flex justify-between font-bold text-zinc-900">
+                        <span>{String(v.fecha).slice(0, 10)} {v.entrenador_nombre ? `· ${v.entrenador_nombre}` : ''}</span>
+                        <span>Peso: {v.peso_kg || '—'} kg · IMC: {v.imc || '—'}</span>
+                      </div>
+                      <p className="text-[11px] text-zinc-600">
+                        Grasa: {v.grasa_pct ?? '—'}% · Músculo: {v.musculo_pct ?? '—'}% · Pecho: {v.pecho_cm ?? '—'} cm · Cintura: {v.cintura_cm ?? '—'} cm
+                      </p>
+                      {v.notas && <p className="text-[11px] text-zinc-500 italic">{v.notas}</p>}
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="rounded-2xl border border-zinc-200 bg-white p-6 text-center text-xs text-zinc-500">
+                Selecciona un alumno para registrar o consultar su valoración antropométrica.
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+
+      <CamaraProgresoModal open={camaraAbierta} onClose={() => setCamaraAbierta(false)} onConfirmFile={subirFoto} subiendo={subiendoFoto} />
+      {fotoAmpliada && (
+        <div className="fixed inset-0 z-[96] bg-black/90 flex items-center justify-center p-4" onClick={() => setFotoAmpliada(null)}>
+          <img src={fotoAmpliada} alt="Evidencia" className="max-h-[85vh] max-w-full rounded-2xl object-contain" />
+        </div>
+      )}
+    </div>
+  )
+}

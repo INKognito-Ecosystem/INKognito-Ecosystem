@@ -195,6 +195,7 @@ export default [
   route('gym/registrar', 'components/gym/sistema/GymRegistroPage.jsx'),
   route('gym/mi-gimnasio', 'components/gym/sistema/GymMiGimnasioPage.jsx'),
   route('gym/panel', 'components/gym/sistema/GymAdminPanelPage.jsx'),
+  route('gym/entrenador', 'components/gym/sistema/GymEntrenadorPage.jsx'),
   route('gym/pantalla-qr/:slug', 'components/gym/sistema/GymPantallaQrPage.jsx'),
   route('gym/entrada/:slug', 'components/gym/sistema/GymEntradaQrPage.jsx'),
   route('gym/carnet/:codigo_qr', 'components/gym/sistema/GymCarnetPage.jsx'),
