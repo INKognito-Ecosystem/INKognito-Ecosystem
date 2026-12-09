@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from 'react'
-import { ShoppingCart, Menu, LayoutGrid, Store, PlusCircle, UserCircle, Globe, FileText, Shield, Package } from 'lucide-react'
+import { ShoppingCart, Menu, LayoutGrid, Store, PlusCircle, UserCircle, Globe, FileText, Shield, Package, Share2, Check } from 'lucide-react'
 import { useStoreCart } from '../../contexts/StoreCartContext'
 import CartDrawerStore from './CartDrawerStore'
 import logoStore from '../../assets/milogo/store.webp'
@@ -31,15 +31,32 @@ import { leerMisCompras } from '../../lib/misCompras'
 // mismo prop/criterio que ya resolvió esto en Supply (NavbarCategory.jsx):
 // default false para no romper ningún consumidor viejo, las páginas que
 // ya suman su propio StoreMobileNav lo pasan explícito.
-export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMobileActions = false }) {
+export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMobileActions = false, logoOnly = false, showShare = false }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [legalOpen, setLegalOpen] = useState(null)
   const [comprasOpen, setComprasOpen] = useState(false)
   const [misComprasCount, setMisComprasCount] = useState(0)
+  const [shareCopiado, setShareCopiado] = useState(false)
   useEffect(() => { setMisComprasCount(leerMisCompras().length) }, [])
   const { count } = useStoreCart()
+
+  const handleShare = async () => {
+    const url = typeof window !== 'undefined' ? window.location.href : ''
+    if (!url) return
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: pageName ? `${pageName} | INKognito` : 'INKognito Store', url })
+      } catch {}
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setShareCopiado(true)
+      setTimeout(() => setShareCopiado(false), 2000)
+    } catch {}
+  }
 
   return (
     <>
@@ -48,19 +65,21 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
           <div className="h-16 md:h-20 flex items-center justify-between">
 
             {/* LOGO */}
-            <Link to="/store" className="flex items-center gap-2">
+            <Link to="/store" aria-label="Volver a INKognito Store" className="flex items-center gap-2">
               <img src={logoStore} alt="INKognito Store" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
-              <span>
-                <AnimatedWordmark
-                  moduleWord="STORE"
-                  accentClassName="text-[#C9A84C]"
-                  inkClassName="text-gray-900"
-                  className="text-xl md:text-2xl font-black uppercase tracking-wide md:tracking-[0.2em] leading-tight text-gray-900"
-                />
-                <span className="block text-[9px] md:text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-500 whitespace-nowrap">
-                  Tienda Online
+              {!logoOnly && (
+                <span>
+                  <AnimatedWordmark
+                    moduleWord="STORE"
+                    accentClassName="text-[#C9A84C]"
+                    inkClassName="text-gray-900"
+                    className="text-xl md:text-2xl font-black uppercase tracking-wide md:tracking-[0.2em] leading-tight text-gray-900"
+                  />
+                  <span className="block text-[9px] md:text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-500 whitespace-nowrap">
+                    Tienda Online
+                  </span>
                 </span>
-              </span>
+              )}
             </Link>
 
             {/* NOMBRE DE PÁGINA */}
@@ -68,9 +87,29 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
               {pageName}
             </span>
 
-            {/* CARRITO + HAMBURGUESA — ocultos en móvil cuando la página ya
-                tiene su propio StoreMobileNav abajo (hideMobileActions). */}
-            <div className={`${hideMobileActions ? 'hidden md:flex' : 'flex'} items-center gap-4`}>
+            {/* ACCIONES DERECHA */}
+            <div className="flex items-center gap-3">
+              {showShare && (
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  aria-label="Compartir página"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer"
+                >
+                  {shareCopiado ? (
+                    <>
+                      <Check size={16} className="text-emerald-600" />
+                      <span className="text-[11px] font-bold text-emerald-700">Copiado</span>
+                    </>
+                  ) : (
+                    <Share2 size={18} />
+                  )}
+                </button>
+              )}
+
+              {/* CARRITO + HAMBURGUESA — ocultos en móvil cuando la página ya
+                  tiene su propio StoreMobileNav abajo (hideMobileActions). */}
+              <div className={`${hideMobileActions ? 'hidden md:flex' : 'flex'} items-center gap-4`}>
 
               {/* MIS COMPRAS (2026-09-27) — mismo criterio que
                   NavbarStore.jsx: solo si este navegador ya guardó alguna. */}
@@ -113,6 +152,7 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
                   </span>
                 </button>
               )}
+              </div>
             </div>
 
           </div>

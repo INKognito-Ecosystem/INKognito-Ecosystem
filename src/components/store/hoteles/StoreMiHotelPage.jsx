@@ -33,11 +33,9 @@ export default function StoreMiHotelPage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
-      <div className="hidden md:block">
-        <NavbarCategoryStore pageName="Mi Hotel" backPath="/store/hoteles" backLabel="Hoteles" />
-      </div>
+      <NavbarCategoryStore pageName="Mi Hotel" hideMobileActions logoOnly showShare />
 
-      <main className="flex-1 pt-10 md:pt-28 pb-24 px-4 max-w-sm mx-auto w-full">
+      <main className="flex-1 pt-22 md:pt-28 pb-24 px-4 max-w-sm mx-auto w-full">
         <Link to="/store/hoteles" className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 mb-6">
           <ArrowLeft size={14} /> Volver a Hoteles
         </Link>

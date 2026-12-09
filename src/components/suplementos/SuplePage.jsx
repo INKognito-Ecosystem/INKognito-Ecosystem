@@ -173,7 +173,7 @@ export default function SuplePage() {
         <CategoriesSuple counts={counts} />
         <AfiliadosSuple afiliados={apiAfiliados} />
         <LogisticaGarantiasSuple />
-        <FooterSuple />
+        <FooterSuple mostrarInfo />
       </div>
     </>
   )

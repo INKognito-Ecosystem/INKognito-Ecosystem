@@ -1,19 +1,46 @@
-import { useEffect, useState } from 'react'
-import { useLoaderData } from 'react-router'
-import { LoaderCircle } from 'lucide-react'
-import NavbarSuple from './NavbarSuple'
-import FooterSuple from './FooterSuple'
+import { useState, useEffect, useRef, useMemo } from 'react'
+import { useLoaderData, Link, useNavigate } from 'react-router'
+import {
+  Search, MapPin, SlidersHorizontal, Share2, ChevronRight,
+  Beef, Zap, Flame, Pill, Dumbbell,
+} from 'lucide-react'
+import { matchSupleProductsToSubcategories } from '../../data/supleSubcategories'
+import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
 import SupleMobileNav from './SupleMobileNav'
-import CategoriesSuple from './CategoriesSuple'
 import { SuplCard } from './SuplCard'
 import { fetchCatalogCounts, fetchCatalogPage } from '../../hooks/useCatalog'
+import logoSuple from '../../assets/milogo/gym.webp'
+
+const ORDEN_OPTIONS = [
+  { value: 'recientes', label: 'Recientes' },
+  { value: 'precio_asc', label: 'Menor precio' },
+]
+
+const ICON_BY_SLUG = {
+  'proteinas': Beef,
+  'creatina': Zap,
+  'pre-entreno': Flame,
+  'vitaminas': Pill,
+  'accesorios': Dumbbell,
+}
+
+const SUPLE_CATEGORIES = SUPLE_CATEGORIES_ORDER.map((c) => ({
+  name: c.name,
+  cat: c.categoria,
+  path: c.link,
+  slug: c.slug,
+  icon: ICON_BY_SLUG[c.slug] || Dumbbell,
+}))
 
 export async function loader() {
-  // Solo conteos por categoría (nunca el catálogo completo) — mismo patrón
-  // que SuplePage.jsx y StoreCategoriasPage.jsx.
-  let counts = {}
-  try { counts = await fetchCatalogCounts('suplementos') } catch { counts = {} }
-  return { counts }
+  const [counts, inicialProductos] = await Promise.all([
+    fetchCatalogCounts('suplementos').catch(() => ({})),
+    fetchCatalogPage('suplementos', { tipo: 'fisico', limit: 120 }).catch(() => ({ items: [] })),
+  ])
+  return {
+    counts: counts || {},
+    productos: inicialProductos?.items || [],
+  }
 }
 
 export function meta() {
@@ -28,68 +55,445 @@ export function meta() {
   ]
 }
 
-// Página propia de categorías (2026-09-19, migración de Suple a fondo
-// blanco) — enlazada desde el botón "Categorías" del tab bar inferior
-// (SupleMobileNav.jsx), mismo patrón que StoreCategoriasPage.jsx y
-// SupplyCategoriasPage.jsx. A diferencia de las páginas de una sola
-// categoría, el buscador acá es GLOBAL: busca en todo el catálogo de Suple.
 export default function SupleCategoriasPage() {
-  const { counts } = useLoaderData()
+  const { counts = {}, productos = [] } = useLoaderData() || {}
+  const navigate = useNavigate()
+
+  const initialCat = useMemo(() => {
+    const conStock = SUPLE_CATEGORIES.find((c) => (counts[c.cat] || 0) > 0)
+    return (conStock || SUPLE_CATEGORIES[0]).cat
+  }, [counts])
+
+  const [activeCat, setActiveCat] = useState(initialCat)
+
   const [busqueda, setBusqueda] = useState('')
   const [buscando, setBuscando] = useState(false)
-  const [resultados, setResultados] = useState(null) // null = sin búsqueda activa
+  const [resultados, setResultados] = useState(null)
+  const [orden, setOrden] = useState('recientes')
+  const [provFiltro, setProvFiltro] = useState('todos')
+  const [provBusqueda, setProvBusqueda] = useState('')
+
+  const [ordenAbierto, setOrdenAbierto] = useState(false)
+  const [provAbierto, setProvAbierto] = useState(false)
+  const [shareMsg, setShareMsg] = useState(null)
+  const ordenRef = useRef(null)
+  const provRef = useRef(null)
+  const yaHizoScroll = useRef(false)
+  const rightPaneRef = useRef(null)
+
+  const shareUrl = `${import.meta.env.VITE_SITE_URL}/suplementos/categorias`
+  const handleShare = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Categorías | INKognito Suple', url: shareUrl }) } catch {}
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setShareMsg('Link copiado')
+      setTimeout(() => setShareMsg(null), 2000)
+    } catch {}
+  }
+
+  useEffect(() => {
+    const onOutside = (e) => {
+      if (ordenRef.current && !ordenRef.current.contains(e.target)) setOrdenAbierto(false)
+      if (provRef.current && !provRef.current.contains(e.target)) setProvAbierto(false)
+    }
+    document.addEventListener('mousedown', onOutside)
+    return () => document.removeEventListener('mousedown', onOutside)
+  }, [])
 
   useEffect(() => {
     const q = busqueda.trim()
-    if (q.length < 2) { setResultados(null); setBuscando(false); return }
+    if (q.length < 2) {
+      setResultados(null)
+      setBuscando(false)
+      setProvFiltro('todos')
+      yaHizoScroll.current = false
+      return
+    }
     setBuscando(true)
     let vigente = true
     const t = setTimeout(async () => {
-      const page = await fetchCatalogPage('suplementos', { tipo: 'fisico', q, limit: 24 })
-      if (!vigente) return
-      setResultados(page.items)
-      setBuscando(false)
+      try {
+        const page = await fetchCatalogPage('suplementos', { tipo: 'fisico', q, limit: 24 })
+        if (!vigente) return
+        setResultados(page.items || [])
+        setBuscando(false)
+        if (!yaHizoScroll.current) {
+          yaHizoScroll.current = true
+          document.getElementById('suple-categorias-resultados')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+      } catch {
+        if (!vigente) return
+        setResultados([])
+        setBuscando(false)
+      }
     }, 300)
     return () => { vigente = false; clearTimeout(t) }
   }, [busqueda])
 
-  return (
-    <main className="min-h-screen bg-white text-zinc-900">
-      <NavbarSuple
-        pageName="Categorías"
-        hideMobileActions
-        hideWordmark
-        searchValue={busqueda}
-        onSearchChange={setBusqueda}
-        searchPlaceholder="Buscar en Suple"
-        shareUrl={`${import.meta.env.VITE_SITE_URL}/suplementos/categorias`}
-      />
+  const hayFiltros = resultados !== null && resultados.length > 0
+  const proveedoresEnResultados = useMemo(() => {
+    if (!resultados) return []
+    const vistos = new Map()
+    for (const p of resultados) {
+      const k = p.estudio_id == null ? 'oficial' : String(p.estudio_id)
+      if (vistos.has(k)) continue
+      vistos.set(k, {
+        key: k,
+        nombre: p.estudio_nombre || 'INKognito Suple',
+        ciudad: p.estudio_ciudad || '',
+      })
+    }
+    return [...vistos.values()]
+  }, [resultados])
 
-      <div className="pt-16 md:pt-20">
-        {resultados !== null ? (
-          <div className="px-4 md:px-6 pt-6 pb-16 max-w-7xl mx-auto">
-            {buscando ? (
-              <div className="flex items-center justify-center gap-2 py-10 text-zinc-400 text-sm">
-                <LoaderCircle size={14} className="animate-spin" /> Buscando…
-              </div>
-            ) : resultados.length === 0 ? (
-              <p className="text-zinc-500 text-sm text-center py-10">Ningún producto coincide con "{busqueda.trim()}".</p>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {resultados.map(item => (
-                  <SuplCard key={item.variantes?.[0]?.id ?? item.name} item={item} />
-                ))}
-              </div>
-            )}
+  const normaliza = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const proveedoresVisibles = useMemo(() => {
+    const q = normaliza(provBusqueda.trim())
+    if (!q) return proveedoresEnResultados
+    return proveedoresEnResultados.filter((p) => normaliza(p.nombre).includes(q) || normaliza(p.ciudad).includes(q))
+  }, [proveedoresEnResultados, provBusqueda])
+
+  const resultadosFiltrados = useMemo(() => {
+    if (!resultados) return []
+    let lista = resultados
+    if (provFiltro !== 'todos') {
+      lista = lista.filter((p) => (p.estudio_id == null ? 'oficial' : String(p.estudio_id)) === provFiltro)
+    }
+    if (orden === 'precio_asc') {
+      return [...lista].sort((a, b) => (a.variantes?.[0]?.price ?? Infinity) - (b.variantes?.[0]?.price ?? Infinity))
+    }
+    return lista
+  }, [resultados, provFiltro, orden])
+
+  const fotoPorCategoria = useMemo(() => {
+    const map = {}
+    for (const p of productos) {
+      const catKey = normaliza(p.categoria)
+      if (!catKey || map[catKey]) continue
+      const foto = p.image_url || p.variantes?.find((v) => v.image_url)?.image_url
+      if (foto) map[catKey] = foto
+    }
+    return map
+  }, [productos])
+
+  const activeCategoryObj = useMemo(
+    () => SUPLE_CATEGORIES.find((c) => c.cat === activeCat) || SUPLE_CATEGORIES[0],
+    [activeCat]
+  )
+
+  const productosDeCategoriaActiva = useMemo(() => {
+    const target = normaliza(activeCat)
+    return productos.filter((p) => normaliza(p.categoria) === target)
+  }, [productos, activeCat])
+
+  const subcategorias = useMemo(
+    () => matchSupleProductsToSubcategories(activeCat, productosDeCategoriaActiva),
+    [activeCat, productosDeCategoriaActiva]
+  )
+
+  const totalCategoria = counts[activeCat] ?? productosDeCategoriaActiva.length
+
+  const handleSelectCategory = (cat) => {
+    setActiveCat(cat)
+    if (rightPaneRef.current) rightPaneRef.current.scrollTop = 0
+  }
+
+  const handleSubcatClick = () => {
+    navigate(activeCategoryObj.path)
+  }
+
+  return (
+    <div className="min-h-screen bg-white text-zinc-900">
+      {/* HEADER FIJO: logo Suple + buscador global + compartir */}
+      <div className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-zinc-200">
+        <div className="h-16 md:h-20 max-w-7xl mx-auto px-3 md:px-6 flex items-center gap-2">
+          <Link to="/suplementos" aria-label="Volver a Suple" className="flex-shrink-0">
+            <img src={logoSuple} alt="INKognito Suple" className="w-11 h-11 md:w-14 md:h-14 object-contain" />
+          </Link>
+
+          <div className="relative flex-1 min-w-0">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+            <input
+              type="text"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
+              placeholder="Buscar proteínas, creatina, pre-entreno..."
+              className="w-full bg-zinc-100 border border-zinc-200 text-zinc-900 text-sm rounded-full pl-9 pr-4 py-2 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900"
+            />
           </div>
-        ) : (
-          <CategoriesSuple counts={counts} />
+
+          <button
+            type="button"
+            onClick={handleShare}
+            aria-label="Compartir"
+            className="flex-shrink-0 flex items-center justify-center w-9 h-9 text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
+          >
+            <Share2 size={18} />
+          </button>
+
+          {hayFiltros && (
+            <>
+              <div className="relative flex-shrink-0" ref={provRef}>
+                <button
+                  type="button"
+                  onClick={() => setProvAbierto((o) => !o)}
+                  aria-label="Filtrar por tienda"
+                  aria-expanded={provAbierto}
+                  className={`flex items-center justify-center w-9 h-9 bg-zinc-100 border rounded-lg transition-colors cursor-pointer ${
+                    provAbierto || provFiltro !== 'todos' ? 'border-zinc-900 text-zinc-900' : 'border-zinc-200 text-zinc-500 hover:text-zinc-900'
+                  }`}
+                >
+                  <MapPin size={14} />
+                </button>
+                {provAbierto && (
+                  <div className="absolute right-0 top-full mt-1.5 z-20 w-64 bg-white border border-zinc-200 rounded-lg shadow-xl overflow-hidden">
+                    <div className="p-2 border-b border-zinc-100">
+                      <div className="relative">
+                        <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={provBusqueda}
+                          onChange={(e) => setProvBusqueda(e.target.value)}
+                          placeholder="Buscar tienda o ciudad"
+                          className="w-full bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs rounded-md pl-7 pr-2 py-1.5 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+                        />
+                      </div>
+                    </div>
+                    <div className="max-h-56 overflow-y-auto">
+                      <button
+                        type="button"
+                        onClick={() => { setProvFiltro('todos'); setProvAbierto(false) }}
+                        className={`w-full text-left px-3 py-2 text-xs transition-colors cursor-pointer ${
+                          provFiltro === 'todos' ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-700 hover:bg-zinc-50'
+                        }`}
+                      >
+                        Todas las tiendas
+                      </button>
+                      {proveedoresVisibles.map((p) => (
+                        <button
+                          key={p.key}
+                          type="button"
+                          onClick={() => { setProvFiltro(p.key); setProvAbierto(false) }}
+                          className={`w-full text-left px-3 py-2 text-xs transition-colors cursor-pointer ${
+                            provFiltro === p.key ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-700 hover:bg-zinc-50'
+                          }`}
+                        >
+                          <span className="block truncate">{p.nombre}</span>
+                          {p.ciudad && <span className={`block text-[10px] truncate ${provFiltro === p.key ? 'text-zinc-300' : 'text-zinc-400'}`}>{p.ciudad}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="relative flex-shrink-0" ref={ordenRef}>
+                <button
+                  type="button"
+                  onClick={() => setOrdenAbierto((o) => !o)}
+                  aria-label="Ordenar productos"
+                  aria-expanded={ordenAbierto}
+                  className={`flex items-center justify-center w-9 h-9 bg-zinc-100 border rounded-lg transition-colors cursor-pointer ${
+                    ordenAbierto || orden !== 'recientes' ? 'border-zinc-900 text-zinc-900' : 'border-zinc-200 text-zinc-500 hover:text-zinc-900'
+                  }`}
+                >
+                  <SlidersHorizontal size={14} />
+                </button>
+                {ordenAbierto && (
+                  <div className="absolute right-0 top-full mt-1.5 z-20 w-44 bg-white border border-zinc-200 rounded-lg shadow-xl overflow-hidden">
+                    {ORDEN_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => { setOrden(opt.value); setOrdenAbierto(false) }}
+                        className={`w-full text-left px-3 py-2 text-xs transition-colors cursor-pointer ${
+                          orden === opt.value ? 'bg-zinc-900 text-white font-semibold' : 'text-zinc-700 hover:bg-zinc-50'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+
+        {shareMsg && (
+          <div className="absolute left-0 right-0 top-full mt-2 flex justify-center pointer-events-none">
+            <p className="bg-zinc-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">{shareMsg}</p>
+          </div>
         )}
       </div>
 
-      <FooterSuple />
-      <div className="h-16 md:hidden" />
+      {/* CONTENIDO PRINCIPAL */}
+      {resultados !== null ? (
+        <div id="suple-categorias-resultados" className="pt-20 md:pt-24 pb-28 md:pb-16 px-4 md:px-6 max-w-7xl mx-auto">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-500 mb-3">
+            {buscando ? 'Buscando…' : `Resultados (${resultadosFiltrados.length})`}
+          </h2>
+          {!buscando && resultadosFiltrados.length === 0 ? (
+            <p className="text-zinc-500 text-sm">Ningún producto coincide con tu búsqueda.</p>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+              {resultadosFiltrados.map((item) => (
+                <SuplCard key={item.variantes?.[0]?.id ?? `${item.name}-${item.estudio_id ?? 'x'}`} item={item} />
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* LAYOUT 2 COLUMNAS ESTILO MERCADO LIBRE (mismo formato que Supply y Store) */
+        <div className="pt-16 md:pt-20 h-[100dvh] flex max-w-7xl mx-auto">
+          {/* COLUMNA IZQUIERDA: CATEGORÍAS PRINCIPALES */}
+          <aside
+            aria-label="Categorías de Suple"
+            className="w-[104px] sm:w-[144px] md:w-[230px] flex-shrink-0 bg-zinc-100/90 border-r border-zinc-200 overflow-y-auto pb-24 md:pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {SUPLE_CATEGORIES.map((cat) => {
+              const Icon = cat.icon
+              const isSelected = cat.cat === activeCat
+              const catPhoto = fotoPorCategoria[normaliza(cat.cat)] || null
+              return (
+                <button
+                  key={cat.cat}
+                  type="button"
+                  onClick={() => handleSelectCategory(cat.cat)}
+                  className={`relative w-full text-left px-2 sm:px-3 md:px-3.5 py-2.5 md:py-3 flex flex-col md:flex-row items-center gap-1.5 md:gap-3 border-b border-zinc-200/70 transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-white text-zinc-900 font-black'
+                      : 'bg-transparent text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 font-semibold'
+                  }`}
+                >
+                  {isSelected && (
+                    <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-zinc-900" />
+                  )}
+                  <span
+                    className={`relative w-12 h-12 md:w-11 md:h-11 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 border ${
+                      isSelected ? 'border-zinc-900 bg-white shadow-xs' : 'border-zinc-200 bg-white'
+                    }`}
+                  >
+                    {catPhoto ? (
+                      <img
+                        src={catPhoto}
+                        alt={cat.name}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <Icon size={18} strokeWidth={1.8} className={isSelected ? 'text-zinc-900' : 'text-zinc-400'} />
+                    )}
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] md:text-xs leading-tight text-center md:text-left uppercase tracking-wide flex-1 min-w-0">
+                    {cat.name}
+                  </span>
+                </button>
+              )
+            })}
+          </aside>
+
+          {/* PANEL DERECHO: SUBCATEGORÍAS Y PRODUCTOS DE LA CATEGORÍA ACTIVA */}
+          <main
+            ref={rightPaneRef}
+            className="flex-1 min-w-0 bg-white overflow-y-auto px-3.5 sm:px-5 md:px-8 pt-4 md:pt-6 pb-28 md:pb-12"
+          >
+            {/* ENCABEZADO DE LA CATEGORÍA ACTIVA */}
+            <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-100">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                  Categoría Suple
+                </p>
+                <h1 className="mt-0.5 text-base sm:text-xl md:text-2xl font-black tracking-tight text-zinc-900 truncate">
+                  {activeCategoryObj.name}
+                </h1>
+              </div>
+
+              <Link
+                to={activeCategoryObj.path}
+                className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-zinc-700 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/70 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full transition-colors"
+              >
+                <span>{totalCategoria > 0 ? `Ver todos (${totalCategoria})` : 'Ver todo'}</span>
+                <ChevronRight size={14} />
+              </Link>
+            </div>
+
+            {/* SUBCATEGORÍAS / TIPOS DE LA CATEGORÍA SELECCIONADA */}
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">
+              Qué encuentras en {activeCategoryObj.name}
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+              {subcategorias.map((sub) => {
+                const hasStock = sub.count > 0
+                const ActiveIcon = activeCategoryObj.icon
+                const cardContent = (
+                  <>
+                    <div className="relative aspect-square w-full bg-zinc-50 rounded-xl overflow-hidden flex items-center justify-center p-2 border border-zinc-100">
+                      {sub.image ? (
+                        <img
+                          src={sub.image}
+                          alt={sub.name}
+                          loading="lazy"
+                          className={`w-full h-full object-cover rounded-lg transition-transform duration-300 ${
+                            hasStock ? 'group-hover:scale-105' : 'opacity-80'
+                          }`}
+                        />
+                      ) : (
+                        <ActiveIcon size={28} strokeWidth={1.5} className={hasStock ? 'text-zinc-700' : 'text-zinc-300'} />
+                      )}
+                      <span
+                        className={`absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                          hasStock
+                            ? 'bg-zinc-900 text-white shadow-sm'
+                            : 'bg-white/90 text-zinc-400 border border-zinc-200'
+                        }`}
+                      >
+                        {hasStock ? `${sub.count} disp.` : 'Sin stock'}
+                      </span>
+                    </div>
+                    <p
+                      className={`mt-2 text-[11px] sm:text-xs font-bold leading-snug text-center px-0.5 line-clamp-2 ${
+                        hasStock ? 'text-zinc-900 group-hover:text-black' : 'text-zinc-500'
+                      }`}
+                    >
+                      {sub.name}
+                    </p>
+                  </>
+                )
+
+                if (hasStock) {
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => handleSubcatClick(sub)}
+                      className="group flex flex-col items-center text-left p-2 rounded-2xl border border-zinc-300 bg-white hover:border-zinc-900 hover:shadow-md transition-all cursor-pointer"
+                    >
+                      {cardContent}
+                    </button>
+                  )
+                }
+
+                return (
+                  <div
+                    key={sub.id}
+                    className="flex flex-col items-center p-2 rounded-2xl border border-zinc-200/70 bg-white/70"
+                  >
+                    {cardContent}
+                  </div>
+                )
+              })}
+            </div>
+          </main>
+        </div>
+      )}
+
       <SupleMobileNav active="categorias" />
-    </main>
+    </div>
   )
 }

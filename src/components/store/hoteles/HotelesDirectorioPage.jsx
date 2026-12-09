@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
-import { BedDouble, MapPin, ShieldCheck, Search, PlusCircle, Calendar, ChevronDown } from 'lucide-react'
+import { BedDouble, MapPin, ShieldCheck, Search, PlusCircle, Calendar, ChevronDown, X } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
 import { AMENIDADES_HOTEL, TEXTO_ESCNNA } from '../../../lib/storeHotel'
@@ -180,23 +180,27 @@ export default function HotelesDirectorioPage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
-      <div className="hidden md:block">
-        <NavbarCategoryStore pageName="Hoteles y Hospedaje" backPath="/store" backLabel="Store" />
-      </div>
+      <NavbarCategoryStore pageName="Hoteles y Hospedaje" hideMobileActions logoOnly showShare />
 
-      <main className="flex-1 pt-5 md:pt-24 pb-28 md:pb-16 px-4 max-w-6xl mx-auto w-full">
+      <main className="flex-1 pt-20 md:pt-24 pb-28 md:pb-16 px-4 max-w-6xl mx-auto w-full">
         {/* Cabecera pensada 100% para el huésped */}
-        <div className="mb-5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#9A7B2C]">
-            INKognito Store · Hospedaje con RNT
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 flex items-center gap-2 mt-0.5">
-            <BedDouble size={24} className="text-[#9A7B2C]" />
-            Hoteles y Hospedaje
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-600 mt-1.5 leading-relaxed max-w-2xl">
-            Elige el municipio, tus fechas de entrada y salida y el número de personas para ver las habitaciones disponibles. Separa tu estadía en minutos con anticipo online o pago total directo al hotel.
-          </p>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 flex items-center gap-2">
+              <BedDouble size={24} className="text-[#9A7B2C] flex-shrink-0" />
+              Hoteles y Hospedaje
+            </h1>
+            <p className="text-xs sm:text-sm text-zinc-600 mt-1.5 leading-relaxed max-w-2xl">
+              Elige el municipio, tus fechas de entrada y salida y el número de personas para ver las habitaciones disponibles. Separa tu estadía en minutos con anticipo online o pago total directo al hotel.
+            </p>
+          </div>
+          <Link
+            to="/store"
+            aria-label="Cerrar y volver a Store"
+            className="w-9 h-9 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
+          >
+            <X size={17} />
+          </Link>
         </div>
 
         {/* Buscador por destino y fechas */}

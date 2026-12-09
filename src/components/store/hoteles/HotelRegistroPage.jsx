@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
-import { BedDouble, Camera, CheckCircle2, LoaderCircle, ShieldCheck, ArrowLeft } from 'lucide-react'
+import { BedDouble, Camera, CheckCircle2, LoaderCircle, ShieldCheck, ArrowLeft, ImagePlus, X } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
@@ -52,11 +52,12 @@ export default function HotelRegistroPage() {
     sitio_web: '',
   })
   const [aceptaDeclaracion, setAceptaDeclaracion] = useState(false)
-  const [subiendo, setSubiendo] = useState(false)
+  const [subiendoCampo, setSubiendoCampo] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
   const [error, setError] = useState(null)
   const portadaRef = useRef(null)
+  const logoRef = useRef(null)
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const municipiosDisponibles = form.departamento ? (MUNICIPIOS_POR_DEPARTAMENTO[form.departamento] || []) : []
@@ -70,9 +71,9 @@ export default function HotelRegistroPage() {
     }))
   }
 
-  const subirFoto = async (file) => {
+  const subirFoto = async (file, campo = 'foto_portada') => {
     if (!file || !cloud_name || !upload_preset) return
-    setSubiendo(true)
+    setSubiendoCampo(campo)
     setError(null)
     try {
       const fd = new FormData()
@@ -82,11 +83,11 @@ export default function HotelRegistroPage() {
       const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, { method: 'POST', body: fd })
       const data = await res.json()
       if (!data.secure_url) throw new Error()
-      setForm((f) => ({ ...f, foto_portada: data.secure_url }))
+      setForm((f) => ({ ...f, [campo]: data.secure_url }))
     } catch {
-      setError('No pudimos subir la foto — intenta de nuevo.')
+      setError('No pudimos subir la imagen — intenta de nuevo.')
     } finally {
-      setSubiendo(false)
+      setSubiendoCampo(null)
     }
   }
 
@@ -134,11 +135,9 @@ export default function HotelRegistroPage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
-      <div className="hidden md:block">
-        <NavbarCategoryStore pageName="Registrar mi hotel" backPath="/store/hoteles" backLabel="Hoteles" />
-      </div>
+      <NavbarCategoryStore pageName="Registrar mi hotel" hideMobileActions logoOnly showShare />
 
-      <main className="flex-1 pt-6 md:pt-24 pb-24 md:pb-14 px-4 max-w-2xl mx-auto w-full">
+      <main className="flex-1 pt-20 md:pt-24 pb-24 md:pb-14 px-4 max-w-2xl mx-auto w-full">
         <Link
           to="/store/hoteles"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 mb-4"
@@ -254,10 +253,71 @@ export default function HotelRegistroPage() {
                   <textarea rows={3} value={form.bio} onChange={set('bio')} placeholder="Ubicación, ambiente, servicios incluidos y qué hace especial tu alojamiento..." className={`${inputClass} resize-none`} />
                 </div>
 
+                {/* Logo del hotel (opcional) */}
+                <div>
+                  <label className={labelClass}>Logo del hotel (opcional)</label>
+                  <input
+                    ref={logoRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => subirFoto(e.target.files?.[0], 'logo_url')}
+                  />
+                  <div className="flex items-center gap-3.5 rounded-xl border border-zinc-200 bg-white p-3">
+                    {form.logo_url ? (
+                      <div className="relative flex-shrink-0">
+                        <img
+                          src={form.logo_url}
+                          alt="Logo del hotel"
+                          className="w-16 h-16 rounded-xl object-cover border border-zinc-200 bg-zinc-50"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setForm((f) => ({ ...f, logo_url: '' }))}
+                          aria-label="Quitar logo"
+                          className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-zinc-900 text-white flex items-center justify-center cursor-pointer"
+                        >
+                          <X size={11} />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={subiendoCampo === 'logo_url'}
+                        onClick={() => logoRef.current?.click()}
+                        className="w-16 h-16 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 hover:border-[#C9A84C] flex flex-col items-center justify-center gap-1 text-zinc-500 flex-shrink-0 cursor-pointer"
+                      >
+                        {subiendoCampo === 'logo_url' ? (
+                          <LoaderCircle size={16} className="animate-spin text-[#9A7B2C]" />
+                        ) : (
+                          <ImagePlus size={18} className="text-[#9A7B2C]" />
+                        )}
+                      </button>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <button
+                        type="button"
+                        disabled={subiendoCampo === 'logo_url'}
+                        onClick={() => logoRef.current?.click()}
+                        className="text-xs font-bold text-zinc-900 hover:text-[#9A7B2C] cursor-pointer"
+                      >
+                        {subiendoCampo === 'logo_url'
+                          ? 'Subiendo logo...'
+                          : form.logo_url
+                            ? 'Cambiar logo del hotel'
+                            : 'Subir logo del hotel'}
+                      </button>
+                      <p className="text-[11px] text-zinc-500 mt-0.5 leading-snug">
+                        Identifica tu alojamiento en tu panel administrativo y en tu ficha pública. Recomendado formato cuadrado.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Foto portada */}
                 <div>
                   <label className={labelClass}>Foto principal (fachada o zona destacada)</label>
-                  <input ref={portadaRef} type="file" accept="image/*" className="hidden" onChange={(e) => subirFoto(e.target.files?.[0])} />
+                  <input ref={portadaRef} type="file" accept="image/*" className="hidden" onChange={(e) => subirFoto(e.target.files?.[0], 'foto_portada')} />
                   {form.foto_portada ? (
                     <div className="relative rounded-xl overflow-hidden border border-zinc-200 max-h-44">
                       <img src={form.foto_portada} alt="Portada" className="w-full h-40 object-cover" />
@@ -266,9 +326,9 @@ export default function HotelRegistroPage() {
                       </button>
                     </div>
                   ) : (
-                    <button type="button" disabled={subiendo} onClick={() => portadaRef.current?.click()} className="w-full py-3 rounded-xl border border-dashed border-zinc-300 bg-white text-xs font-semibold text-zinc-600 flex items-center justify-center gap-2 hover:border-[#C9A84C] cursor-pointer">
-                      {subiendo ? <LoaderCircle size={15} className="animate-spin" /> : <Camera size={15} />}
-                      {subiendo ? 'Subiendo foto...' : 'Subir foto principal'}
+                    <button type="button" disabled={subiendoCampo === 'foto_portada'} onClick={() => portadaRef.current?.click()} className="w-full py-3 rounded-xl border border-dashed border-zinc-300 bg-white text-xs font-semibold text-zinc-600 flex items-center justify-center gap-2 hover:border-[#C9A84C] cursor-pointer">
+                      {subiendoCampo === 'foto_portada' ? <LoaderCircle size={15} className="animate-spin" /> : <Camera size={15} />}
+                      {subiendoCampo === 'foto_portada' ? 'Subiendo foto...' : 'Subir foto principal'}
                     </button>
                   )}
                   <p className="text-[11px] text-zinc-400 mt-1.5">
@@ -378,7 +438,7 @@ export default function HotelRegistroPage() {
 
               <button
                 type="submit"
-                disabled={enviando || subiendo}
+                disabled={enviando || !!subiendoCampo}
                 className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-xs font-black uppercase tracking-widest transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {enviando ? 'Registrando alojamiento...' : 'Registrar mi hotel en INKognito Store'}

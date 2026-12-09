@@ -17,13 +17,19 @@ import { DEMO_HOTELES } from '../../../data/demoHoteles'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
 export async function loader({ params, request }) {
+  const url = new URL(request.url)
   if (import.meta.env.DEV) {
     const demo = DEMO_HOTELES.find((h) => h.slug === params.slug || String(h.id) === String(params.slug))
     if (demo) {
-      return { hotel: demo, habitaciones: demo.habitaciones || [], es_dueno: false, tarifa_servicio: 3000 }
+      const esDemoDueno = url.searchParams.get('demo_dueno') === '1'
+      return {
+        hotel: demo,
+        habitaciones: demo.habitaciones || [],
+        es_dueno: esDemoDueno,
+        tarifa_servicio: 3000,
+      }
     }
   }
-  const url = new URL(request.url)
   const token = url.searchParams.get('token') || ''
   const checkin = url.searchParams.get('checkin') || ''
   const checkout = url.searchParams.get('checkout') || ''
@@ -60,8 +66,12 @@ export default function HotelDetallePage() {
   const [hotel, setHotel] = useState(loaderData.hotel)
   const [habitaciones, setHabitaciones] = useState(loaderData.habitaciones || [])
   const [esDueno, setEsDueno] = useState(!!loaderData.es_dueno)
-  const [tokenActivo, setTokenActivo] = useState(searchParams.get('token') || '')
-  const [panelAbierto, setPanelAbierto] = useState(false)
+  const [tokenActivo, setTokenActivo] = useState(
+    searchParams.get('token') || (import.meta.env.DEV && searchParams.get('demo_dueno') === '1' ? 'demo-token' : '')
+  )
+  const [panelAbierto, setPanelAbierto] = useState(
+    import.meta.env.DEV && searchParams.get('demo_dueno') === '1'
+  )
   const tarifaServicio = loaderData.tarifa_servicio || 3000
 
   const hoy = useMemo(() => new Date().toISOString().slice(0, 10), [])
@@ -87,7 +97,7 @@ export default function HotelDetallePage() {
 
   // Recordar sesión del hotelero en localStorage
   useEffect(() => {
-    if (!hotel) return
+    if (!hotel || (import.meta.env.DEV && tokenActivo === 'demo-token')) return
     const key = hotel.slug || String(hotel.id)
     if (esDueno && tokenActivo) {
       guardarSesionHotel(key, tokenActivo)
@@ -209,11 +219,9 @@ export default function HotelDetallePage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
-      <div className="hidden md:block">
-        <NavbarCategoryStore pageName={hotel.nombre} backPath="/store/hoteles" backLabel="Hoteles" />
-      </div>
+      <NavbarCategoryStore pageName={hotel.nombre} hideMenu={esDueno} hideMobileActions logoOnly showShare />
 
-      <main className="flex-1 pt-4 md:pt-24 pb-28 md:pb-16 px-4 max-w-4xl mx-auto w-full">
+      <main className="flex-1 pt-20 md:pt-24 pb-28 md:pb-16 px-4 max-w-4xl mx-auto w-full">
         <div className="flex items-center justify-between gap-2 mb-4">
           <Link to="/store/hoteles" className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900">
             <ArrowLeft size={14} /> Hoteles
@@ -317,7 +325,16 @@ export default function HotelDetallePage() {
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9A7B2C]">
             {hotel.tipo_alojamiento || 'Hotel'} · {hotel.municipio}{hotel.departamento ? `, ${hotel.departamento}` : ''}
           </p>
-          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 mt-0.5">{hotel.nombre}</h1>
+          <div className="flex items-center gap-3 mt-1">
+            {hotel.logo_url && (
+              <img
+                src={hotel.logo_url}
+                alt={`Logo ${hotel.nombre}`}
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border border-zinc-200 bg-white flex-shrink-0"
+              />
+            )}
+            <h1 className="text-2xl sm:text-3xl font-black text-zinc-900">{hotel.nombre}</h1>
+          </div>
           {hotel.direccion && (
             <p className="text-xs sm:text-sm text-zinc-600 flex items-center gap-1.5 mt-1.5">
               <MapPin size={14} className="text-[#9A7B2C] flex-shrink-0" />
