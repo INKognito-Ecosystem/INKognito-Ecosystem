@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import { Search } from 'lucide-react'
+import { Search, BedDouble } from 'lucide-react'
 import { categories } from '../../data/storeCategories.jsx'
 import StoreProductCard from './StoreProductCard'
 import StoreMobileNav from './StoreMobileNav'
 import { fetchCatalogPage, useLoadMore, toProdCard } from '../../hooks/useCatalog'
 import logoStore from '../../assets/milogo/store.webp'
-import bannerRopaCalzado from '../../assets/store/banner-ropa-calzado-uraba.png'
+import bannerRopaCalzado from '../../assets/store/banner-ropa-calzado-uraba.webp'
+import bannerHotelesUraba from '../../assets/store/banner-hoteles-hospedaje-uraba.webp'
 
 // Banners promocionales (2026-09-16) — Jose terminó pidiendo la pieza ya
 // armada completa (foto+titular+insignias+CTA, todo horneado en una sola
@@ -23,6 +24,12 @@ const BANNERS = [
     image: bannerRopaCalzado,
     alt: 'Ropa & Calzado para Urabá — 100% réplica premium, pago contraentrega, envío local rápido',
     ctaTo: '/store/categorias',
+  },
+  {
+    id: 'hoteles-hospedaje-uraba',
+    image: bannerHotelesUraba,
+    alt: 'Hoteles & Hospedaje en Urabá — Reserva directa en alojamientos verificados con RNT',
+    ctaTo: '/store/hoteles',
   },
 ]
 
@@ -53,7 +60,27 @@ export default function MobileHomeStore({ initialProducts }) {
   const { items: storeItems, hasMore, loading, loadMore } = useLoadMore('store', { limit: 24 }, initialPage)
   const [busqueda, setBusqueda] = useState('')
   const [buscando, setBuscando] = useState(false)
-  const [resultados, setResultados] = useState(null) // null = sin búsqueda activa
+  const [resultados, setResultados] = useState(null)
+  const [bannerIdx, setBannerIdx] = useState(0)
+  const timersBannerRef = useRef([])
+
+  // Un solo ciclo automático al entrar:
+  // 0s: Principal (Ropa & Calzado) -> 5s: Hoteles & Hospedaje -> 10s: vuelve a Principal y se queda ahí.
+  useEffect(() => {
+    const t1 = setTimeout(() => setBannerIdx(1), 5000)
+    const t2 = setTimeout(() => setBannerIdx(0), 10000)
+    timersBannerRef.current = [t1, t2]
+    return () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+    }
+  }, [])
+
+  const seleccionarBannerManual = (idx) => {
+    timersBannerRef.current.forEach(clearTimeout)
+    timersBannerRef.current = []
+    setBannerIdx(idx)
+  } // null = sin búsqueda activa
   const yaHizoScroll = useRef(false)
 
   const normaliza = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -127,6 +154,13 @@ export default function MobileHomeStore({ initialProducts }) {
         <span className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${!resultados ? 'text-black border-black' : 'text-black/50 border-transparent'}`}>
           Todos
         </span>
+        <Link
+          to="/store/hoteles"
+          prefetch="viewport"
+          className="flex-shrink-0 inline-flex items-center gap-1 text-[13px] font-extrabold text-black/80 pb-1.5 border-b-2 border-transparent whitespace-nowrap"
+        >
+          <BedDouble size={14} /> Hoteles
+        </Link>
         {categories.map(cat => (
           <Link
             key={cat.id}
@@ -144,15 +178,40 @@ export default function MobileHomeStore({ initialProducts }) {
           overlay de texto/insignias propio, todo eso ya viene horneado en
           la imagen. Todo el banner es un solo link al catálogo, mismo
           criterio que cualquier banner promocional clickeable. */}
-      {BANNERS.map(banner => (
-        <Link
-          key={banner.id}
-          to={banner.ctaTo}
-          className="block mx-2 mt-3 rounded-2xl overflow-hidden border border-[#C9A84C]/30"
-        >
-          <img src={banner.image} alt={banner.alt} className="w-full h-auto block" />
-        </Link>
-      ))}
+      {/* BANNER — 1 solo ciclo automático (5s Principal → 5s Hoteles → vuelve a Principal y se queda ahí) */}
+      <div className="mx-2 mt-3">
+        <div className="relative rounded-2xl overflow-hidden border border-[#C9A84C]/30 aspect-[480/269] bg-[#1A2024]">
+          <div
+            className="flex w-full h-full transition-transform duration-700 ease-in-out"
+            style={{ transform: `translateX(-${bannerIdx * 100}%)` }}
+          >
+            {BANNERS.map((banner) => (
+              <Link
+                key={banner.id}
+                to={banner.ctaTo}
+                className="w-full h-full flex-shrink-0 block"
+              >
+                <img src={banner.image} alt={banner.alt} className="w-full h-full object-cover block" />
+              </Link>
+            ))}
+          </div>
+
+          {/* Indicadores discretos para cambiar manualmente si el usuario lo desea */}
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/35 backdrop-blur-xs px-2 py-1 rounded-full">
+            {BANNERS.map((b, idx) => (
+              <button
+                key={b.id}
+                type="button"
+                aria-label={`Ver banner ${idx + 1}`}
+                onClick={() => seleccionarBannerManual(idx)}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  bannerIdx === idx ? 'w-4 bg-[#E6C767]' : 'w-1.5 bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* GRID DE PRODUCTOS DE TIENDAS ALIADAS — igual que Supply; se reemplaza
           por resultados de búsqueda cuando hay una activa. */}

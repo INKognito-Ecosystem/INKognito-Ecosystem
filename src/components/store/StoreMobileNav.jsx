@@ -8,6 +8,7 @@ import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import logoStore from '../../assets/milogo/store.webp'
 import { irAMiTienda } from '../../lib/storeTienda'
+import { irAMiHotel } from '../../lib/storeHotel'
 import { leerMisCompras } from '../../lib/misCompras'
 
 const GOLD = '#C9A84C'
@@ -145,6 +146,21 @@ export default function StoreMobileNav({ active = null }) {
             <button type="button" onClick={() => { setMenuOpen(false); irAMiTienda(navigate) }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium text-zinc-800">
               <UserCircle size={18} className="flex-shrink-0" />
               Mi Tienda
+            </button>
+
+            <div className="border-t border-zinc-100" />
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Hoteles y hospedaje</p>
+            <Link to="/store/hoteles" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-[15px] font-medium text-zinc-800">
+              <Store size={18} className="flex-shrink-0" />
+              Ver hoteles
+            </Link>
+            <Link to="/store/hoteles/unete" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-[15px] font-medium text-zinc-800">
+              <PlusCircle size={18} className="flex-shrink-0" />
+              Registrar mi hotel
+            </Link>
+            <button type="button" onClick={() => { setMenuOpen(false); irAMiHotel(navigate) }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium text-zinc-800">
+              <UserCircle size={18} className="flex-shrink-0" />
+              Mi Hotel
             </button>
 
             <div className="border-t border-zinc-100" />

@@ -29,7 +29,9 @@ export async function loader({ request }) {
       // el else de abajo y terminaba en /tattoo-artist-colombia/estudio/
       // mi-perfil (navbar/colores de INK), sin ver nunca su catálogo de
       // Supply real ni el botón de gestión de EstudioSupplyPage.jsx.
-      const destino = data.tipo === 'tienda'
+      const destino = data.tipo === 'hotel'
+        ? `/store/hoteles/${data.slug || data.id}?token=${encodeURIComponent(data.tokenEdicion)}&bienvenida=1`
+        : data.tipo === 'tienda'
         ? `/store/${data.slug || `estudio/${data.id}`}?token=${encodeURIComponent(data.tokenEdicion)}&bienvenida=1`
         : data.tipo === 'proveedor'
         ? `/supply/${data.slug || `estudio/${data.id}`}?token=${encodeURIComponent(data.tokenEdicion)}&bienvenida=1`

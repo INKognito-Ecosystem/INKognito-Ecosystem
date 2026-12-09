@@ -8,6 +8,7 @@ import AnimatedWordmark from '../AnimatedWordmark'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import { irAMiTienda } from '../../lib/storeTienda'
+import { irAMiHotel } from '../../lib/storeHotel'
 import { leerMisCompras } from '../../lib/misCompras'
 
 // Blanco (2026-09-16, Jose: "como la estructura de store está fácil pues
@@ -164,6 +165,21 @@ export default function NavbarStore() {
                 <button type="button" onClick={() => { setMenuOpen(false); irAMiTienda(navigate) }}
                   className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
                   <UserCircle size={16} className="flex-shrink-0" /> Mi Tienda
+                </button>
+
+                <div className="border-t border-zinc-100" />
+                <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400">Hoteles y hospedaje</p>
+                <Link to="/store/hoteles" onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+                  <Store size={16} className="flex-shrink-0" /> Ver hoteles
+                </Link>
+                <Link to="/store/hoteles/unete" onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+                  <PlusCircle size={16} className="flex-shrink-0" /> Registrar mi hotel
+                </Link>
+                <button type="button" onClick={() => { setMenuOpen(false); irAMiHotel(navigate) }}
+                  className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+                  <UserCircle size={16} className="flex-shrink-0" /> Mi Hotel
                 </button>
 
                 <div className="border-t border-zinc-100" />

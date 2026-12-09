@@ -2,7 +2,7 @@ import { Link, useLoaderData } from 'react-router'
 import { motion } from 'motion/react'
 import { STORE_HOURS } from '../../config/business'
 import { FaWhatsapp } from 'react-icons/fa'
-import { Truck, Shield, Clock, Star, Award, ExternalLink } from 'lucide-react'
+import { Truck, Shield, Clock, Star, Award, ExternalLink, BedDouble, ChevronRight } from 'lucide-react'
 import NavbarStore from './NavbarStore'
 import MobileHomeStore from './MobileHomeStore'
 import FooterStore from './FooterStore'
@@ -231,6 +231,30 @@ export default function StorePage() {
           </div>
         </div>
       </section>
+      </div>
+
+      {/* ── BANNER HOTELES Y HOSPEDAJE (solo desktop; en móvil vive en MobileHomeStore) ── */}
+      <div className="hidden md:block bg-white pt-6 pb-2 px-6">
+        <div className="max-w-7xl mx-auto">
+          <Link
+            to="/store/hoteles"
+            className="group rounded-2xl border border-[#C9A84C]/40 bg-gradient-to-r from-zinc-900 via-zinc-900 to-stone-800 px-6 py-5 flex items-center justify-between gap-4 text-white hover:border-[#C9A84C] transition-all"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-[#C9A84C]/20 border border-[#C9A84C]/40 text-[#E6C767] flex items-center justify-center flex-shrink-0">
+                <BedDouble size={24} />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E6C767]">Hospedaje formal con RNT · Urabá y Colombia</p>
+                <p className="text-xl font-black leading-tight mt-0.5">Hoteles y Hospedaje en INKognito Store</p>
+                <p className="text-xs text-zinc-300 mt-0.5">Separa tu habitación con anticipo online o pago total directo al hotel.</p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#C9A84C] text-black text-xs font-black uppercase tracking-wider flex-shrink-0 group-hover:brightness-105 transition-all">
+              Explorar hoteles <ChevronRight size={15} />
+            </span>
+          </Link>
+        </div>
       </div>
 
       {/* ── PRODUCTOS DE TIENDAS ALIADAS ── solo desktop (en móvil ya lo muestra

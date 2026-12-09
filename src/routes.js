@@ -152,6 +152,13 @@ export default [
   // A donde lleva "Mi Tienda" si este navegador no tiene ninguna tienda
   // guardada — formulario de correo propio de Store, ver StoreMiTiendaPage.jsx.
   route('store/mi-tienda', 'components/store/StoreMiTiendaPage.jsx'),
+
+  // Hoteles & Hospedaje dentro de Store (siempre ANTES de store/:slug)
+  route('store/hoteles', 'components/store/hoteles/HotelesDirectorioPage.jsx'),
+  route('store/hoteles/unete', 'components/store/hoteles/HotelRegistroPage.jsx'),
+  route('store/hoteles/mi-hotel', 'components/store/hoteles/StoreMiHotelPage.jsx'),
+  route('store/hoteles/reserva/resultado', 'components/store/hoteles/HotelReservaResultadoPage.jsx'),
+  route('store/hoteles/:slug', 'components/store/hoteles/HotelDetallePage.jsx'),
   // id explícito — dos route() no pueden compartir el mismo archivo sin
   // un id propio (React Router lo deriva del path del archivo por
   // defecto, y ya está tomado por store/estudio/:id de arriba).
