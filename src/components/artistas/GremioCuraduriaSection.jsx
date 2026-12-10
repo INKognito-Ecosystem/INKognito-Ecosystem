@@ -145,7 +145,9 @@ export function GremioAvalesSection({ token }) {
           </div>
         ) : (
           <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
-            Los avales están disponibles únicamente para perfiles aprobados y habilitados por el gremio.
+            {data.nivel_experiencia === 'aprendiz'
+              ? 'Los avales para invitar colegas están reservados exclusivamente para tatuadores profesionales aprobados. Cuando asciendas a Profesional podrás generar avales.'
+              : 'Los avales están disponibles únicamente para perfiles profesionales aprobados y habilitados por el gremio.'}
           </p>
         )}
       </div>
