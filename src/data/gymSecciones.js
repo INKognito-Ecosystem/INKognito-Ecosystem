@@ -17,7 +17,7 @@ export const GYM_SECCIONES = [
     icon: FileText,
     titulo: 'Planos PDF',
     texto: 'Planos técnicos con medidas exactas y lista de materiales. Descárgalos y fabrica tú mismo tus máquinas, sin depender de nadie más.',
-    scrollTo: 'planos',
+    link: '/gym/maquinas-pedido#planos',
   },
   {
     icon: FlaskConical,

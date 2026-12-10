@@ -1,7 +1,7 @@
 import LegalPage from './LegalPage'
 
 const TITLE = 'Envíos, Cambios y Devoluciones'
-const UPDATED = '23 de noviembre de 2026'
+const UPDATED = '9 de diciembre de 2026'
 const DESCRIPTION =
   'Política de envíos, cambios, garantías, derecho de retracto (Ley 2439 de 2024) y reversión del pago (Decreto 587 de 2016) para Supply, Store, Suple, Gym y Ruta del Golfo.'
 
@@ -34,9 +34,10 @@ export default function EnviosPage() {
             <strong>Mercado Pago</strong> (tarjeta de crédito/débito, PSE o medios habilitados).
           </li>
           <li>
-            <strong>Pedidos directos de INKognito (incluyendo Gym):</strong> se confirman por WhatsApp y se pagan por{' '}
-            <strong>Nequi</strong> (con comprobante verificado antes de despachar) o contraentrega en rutas
-            habilitadas. Las máquinas de Gym fabricadas a pedido pueden requerir un anticipo acordado previamente.
+            <strong>Máquinas bajo pedido (INKognito Gym Equipment):</strong> se cotizan y pagan directamente en línea
+            mediante <strong>Mercado Pago</strong> (PSE, Nequi, tarjeta débito o crédito), eligiendo abono inicial del
+            50% para iniciar fabricación en taller (~30 días calendario) o pago total del 100%. El saldo restante y el
+            flete nacional, cuando apliquen, se coordinan antes del despacho.
           </li>
         </ul>
       </div>

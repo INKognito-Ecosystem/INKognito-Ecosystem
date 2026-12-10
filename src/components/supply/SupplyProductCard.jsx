@@ -92,6 +92,7 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
   }
   const [selIdx, setSelIdx] = useState(0)
   const [showDesc, setShowDesc] = useState(false)
+  const [descExpanded, setDescExpanded] = useState(false)
   const [bloqueoMsg, setBloqueoMsg] = useState(null)
 
   // Antes se filtraba a solo las variantes CON nombre — pensado para el
@@ -320,8 +321,23 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
         )}
         {description && (
           <>
-            {/* Escritorio — texto completo, debajo de nombre/precio */}
-            <p className={`hidden md:block ${t.textMuted} text-[9.5px] leading-snug`}>{description}</p>
+            {/* Escritorio — compacta a 2 líneas con botón Ver más / Ver menos */}
+            <div className="hidden md:block">
+              <p className={`${t.textMuted} text-[10px] leading-snug ${descExpanded ? '' : 'line-clamp-2'}`}>
+                {description}
+              </p>
+              {description.length > 68 && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setDescExpanded((v) => !v) }}
+                  className={`mt-0.5 text-[10px] font-bold underline underline-offset-2 cursor-pointer ${
+                    light ? 'text-blue-600 hover:text-blue-800' : 'text-blue-400 hover:text-blue-300'
+                  }`}
+                >
+                  {descExpanded ? 'Ver menos' : 'Ver más'}
+                </button>
+              )}
+            </div>
             {/* Móvil — botón que abre modal, en vez de estirar la card
                 (descripción de mobiliario es un párrafo largo, no la
                 etiqueta corta de una palabra que este campo tenía antes;

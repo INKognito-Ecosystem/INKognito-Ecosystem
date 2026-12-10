@@ -2,9 +2,9 @@ import { Link } from 'react-router'
 import LegalPage from './LegalPage'
 
 export const TERMINOS_TITLE = 'Términos y Condiciones de Uso'
-export const TERMINOS_UPDATED = '23 de noviembre de 2026'
+export const TERMINOS_UPDATED = '9 de diciembre de 2026'
 const DESCRIPTION =
-  'Términos y condiciones de INKognito Ecosystem (Colombia): rol de marketplace y vendedor directo, pagos con Mercado Pago, reglas de INK, Supply, Store, Suple, Gym y Ruta del Golfo, retracto (Ley 2439 de 2024) y reversión del pago.'
+  'Términos y condiciones de INKognito Ecosystem (Colombia): marketplace, hoteles y hospedaje (RNT), software SaaS para gimnasios (Gym System), máquinas bajo pedido, Mercado Pago, retracto (Ley 2439 de 2024) y reversión del pago.'
 
 export function meta() {
   return [
@@ -23,13 +23,16 @@ export function TerminosContent() {
         <ul>
           <li>
             <strong>Ecosistema modular:</strong> INKognito integra el buscador de tatuadores <strong>INK</strong>,{' '}
-            <strong>Supply</strong>, <strong>Store</strong>, <strong>Suple</strong>, <strong>Gym</strong>, la red
+            <strong>Supply</strong>, <strong>Store</strong> (tiendas, oficios y <strong>Hoteles &amp; Hospedaje</strong>),{' '}
+            <strong>Suple</strong>, <strong>Gym System</strong> (software para gimnasios y máquinas bajo pedido), la red
             logística <strong>Ruta del Golfo</strong> y servicios de desarrollo de software.
           </li>
           <li>
-            <strong>Rol claro:</strong> En ventas de terceros (proveedores, tiendas, artistas, estudios y
-            transportadoras) actuamos como plataforma tecnológica de intermediación (Art. 53, Ley 1480 de 2011).
-            Solo somos vendedores directos en productos identificados como propios de INKognito.
+            <strong>Rol claro:</strong> En ventas, reservas de hospedaje y membresías de gimnasios de terceros
+            (proveedores, tiendas, hoteles, gimnasios, artistas, estudios y transportadoras) actuamos como plataforma
+            tecnológica de intermediación (Art. 53, Ley 1480 de 2011). Solo somos vendedores directos en productos y
+            suscripciones propios de INKognito (como <em>INKognito Gym Equipment</em> y las licencias SaaS de{' '}
+            <em>Gym System</em>).
           </li>
           <li>
             <strong>Pagos transparentes:</strong> Las compras a terceros se procesan vía <strong>Mercado Pago</strong>{' '}
@@ -115,19 +118,19 @@ export function TerminosContent() {
                 <td>Insumos profesionales y estériles; sin retracto si se abre el empaque sellado.</td>
               </tr>
               <tr>
-                <td><strong>Store</strong></td>
-                <td>Marketplace de tiendas y oficios</td>
-                <td>Moda, calzado, carpintería y herrería; piezas a medida excluidas de retracto.</td>
+                <td><strong>Store (Tiendas y Hoteles)</strong></td>
+                <td>Marketplace de tiendas, oficios y hospedaje</td>
+                <td>Moda, calzado, oficios a medida y reservas hoteleras con RNT vigente; piezas a medida y estadías iniciadas excluidas de retracto.</td>
               </tr>
               <tr>
                 <td><strong>Suple</strong></td>
                 <td>Marketplace de nutrición deportiva</td>
-                <td>Registro Sanitario INVIMA a cargo de cada tienda; sin retracto si se rompe el sello.</td>
+                <td>Registro Sanitario INVIMA a cargo de cada tienda o gimnasio conectado; sin retracto si se rompe el sello.</td>
               </tr>
               <tr>
-                <td><strong>Gym</strong></td>
-                <td>Vendedor directo / afiliados</td>
-                <td>Máquinas fabricadas bajo pedido (excluidas de retracto) y cursos/recursos digitales.</td>
+                <td><strong>Gym System</strong></td>
+                <td>Software SaaS / vendedor directo / intermediario</td>
+                <td>Software para gimnasios (QR, antropometría y cobros online), mensualidades de gimnasios aliados y máquinas bajo pedido (excluidas de retracto).</td>
               </tr>
               <tr>
                 <td><strong>Ruta del Golfo</strong></td>
@@ -154,9 +157,24 @@ export function TerminosContent() {
             con dispersión directa al artista y comisión fija por transacción.
           </li>
           <li>
-            <strong>Pedidos directos de INKognito:</strong> Se pagan por <strong>Nequi</strong> (con verificación de
-            comprobante antes del despacho) o <strong>contraentrega</strong> en rutas habilitadas. Las máquinas de Gym
-            bajo pedido pueden requerir un anticipo acordado antes de iniciar fabricación.
+            <strong>Hoteles y Hospedaje (Store):</strong> Las reservas se procesan mediante{' '}
+            <strong>Mercado Pago</strong> (dispersión directa al hotel). Cada establecimiento define su porcentaje de
+            anticipo (o pago total 100%) y saldo en recepción; INKognito cobra una tarifa fija de servicio por reserva
+            (informada transparentemente antes de pagar).
+          </li>
+          <li>
+            <strong>Gym System (Mensualidades de Gimnasios y Suscripciones SaaS):</strong> Las inscripciones y
+            renovaciones online de alumnos se procesan por <strong>Mercado Pago Split</strong> directo al gimnasio,
+            sumando el valor transparente de <em>Pase digital y seguimiento físico</em> ($2.000 COP) y, cuando el
+            alumno lo elige, la tarifa mensual del entrenador asignado (cuya liquidación interna es responsabilidad
+            exclusiva del gimnasio). Las suscripciones mensuales del software para dueños de gimnasio (Plan Inicial y
+            Plan Pro, tras 14 días de prueba gratis) se pagan directamente a INKognito por Mercado Pago, sin cláusulas
+            de permanencia.
+          </li>
+          <li>
+            <strong>Máquinas bajo pedido (INKognito Gym Equipment):</strong> Se pagan en línea mediante{' '}
+            <strong>Mercado Pago</strong> eligiendo abono inicial del 50% (para iniciar fabricación) o pago total del
+            100%. El saldo restante y el flete nacional, cuando apliquen, se coordinan antes del despacho.
           </li>
           <li>
             <strong>Transparencia de precios:</strong> Antes de confirmar el pago se muestra el vendedor, el precio
@@ -197,9 +215,25 @@ export function TerminosContent() {
             tiene prohibido atribuir propiedades curativas o terapéuticas.
           </li>
           <li>
-            <strong>Store y Gym (Stock vs. Fabricación a Pedido):</strong> En productos fabricados sobre medidas o
-            especificaciones del cliente (máquinas de gimnasio a pedido, carpintería o herrería), el vendedor
-            informará el tiempo estimado de producción antes del pago.
+            <strong>Store — Hoteles y Hospedaje:</strong> Todo establecimiento de alojamiento publicado declara contar
+            con <strong>Registro Nacional de Turismo (RNT) vigente</strong> conforme a la{' '}
+            <strong>Ley 2068 de 2020</strong> y el <strong>Decreto 1836 de 2021</strong>, así como cumplir las normas
+            de protección a menores contra la ESCNNA (Ley 679 de 2001) y el registro de huéspedes (TRA). La
+            disponibilidad, el check-in, las condiciones de cancelación, no-show, aseo y prestación del alojamiento son
+            responsabilidad exclusiva del hotel.
+          </li>
+          <li>
+            <strong>Gym System (Software para Gimnasios y Máquinas bajo Pedido):</strong> Cada gimnasio registrado es
+            responsable de la prestación del servicio deportivo, la seguridad de sus instalaciones, la idoneidad de sus
+            entrenadores, el recaudo y liquidación interna de tarifas de entrenamiento personalizado y la obtención del
+            consentimiento del alumno para valoraciones antropométricas o fotografías de progreso. En máquinas
+            fabricadas bajo pedido (<em>INKognito Gym Equipment</em>), el tiempo estimado de producción en taller es de
+            aproximadamente 30 días calendario desde la confirmación del abono.
+          </li>
+          <li>
+            <strong>Store (Stock vs. Oficios a Medida):</strong> En trabajos fabricados sobre medidas o
+            especificaciones del cliente (carpintería o herrería), el taller informará el tiempo estimado de producción
+            antes del pago.
           </li>
           <li>
             <strong>Ruta del Golfo (Transportadoras Multitenant y Envíos Directos):</strong> Las transportadoras
@@ -249,8 +283,9 @@ export function TerminosContent() {
             cursos o recursos digitales una vez entregados o habilitado el acceso.
           </li>
           <li>
-            <strong>Servicios ya iniciados con tu acuerdo:</strong> sesiones de tatuaje iniciadas o ejecutadas y
-            servicios de transporte ya prestados.
+            <strong>Servicios ya iniciados o con fecha específica:</strong> sesiones de tatuaje iniciadas o ejecutadas,
+            reservas de hospedaje en fechas determinadas o ya iniciadas (sujetas a la política de cancelación del
+            hotel), mensualidades de gimnasio ya activadas y servicios de transporte ya prestados.
           </li>
         </ul>
         <p>

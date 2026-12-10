@@ -369,11 +369,17 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
           EcosystemNavbar: abierto `translate-x-0`, cerrado
           `translate-x-full pointer-events-none` para que el panel fuera de
           pantalla no capture clics. */}
+      {menuOpen && (
+        <div
+          onClick={close}
+          className="hidden md:block fixed inset-0 top-20 bg-black/30 z-40"
+        />
+      )}
       <div
         role="dialog"
         aria-modal={menuOpen ? 'true' : undefined}
         aria-label="Menú de navegación"
-        className={`fixed inset-0 top-16 md:top-20 bg-white z-50 overflow-y-auto pb-[76px] md:pb-8 transition-transform duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${menuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'}`}
+        className={`fixed inset-y-0 right-0 left-0 md:left-auto md:w-[380px] top-16 md:top-20 bg-white md:border-l md:border-zinc-200 md:shadow-2xl z-50 overflow-y-auto pb-[76px] md:pb-8 transition-transform duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${menuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'}`}
       >
           {/* Jerarquía por secciones (2026-09-15) — antes era una lista
               plana sin agrupar; ahora sigue el mismo criterio que

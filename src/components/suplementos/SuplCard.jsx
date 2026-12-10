@@ -91,6 +91,7 @@ export function SuplCard({ item }) {
   const { items: cartItems, addItem, removeItem } = useSupleCart()
   const [selIdx, setSelIdx] = useState(0)
   const [showDesc, setShowDesc] = useState(false)
+  const [descExpanded, setDescExpanded] = useState(false)
   const [bloqueoMsg, setBloqueoMsg] = useState(null)
 
   const nombre = item.name
@@ -204,7 +205,20 @@ export function SuplCard({ item }) {
         )}
         {description && (
           <>
-            <p className="hidden md:block text-zinc-500 text-[9.5px] leading-snug">{description}</p>
+            <div className="hidden md:block">
+              <p className={`text-zinc-500 text-[10px] leading-snug ${descExpanded ? '' : 'line-clamp-2'}`}>
+                {description}
+              </p>
+              {description.length > 68 && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setDescExpanded((v) => !v) }}
+                  className="mt-0.5 text-[10px] font-bold text-zinc-700 hover:text-zinc-950 underline underline-offset-2 cursor-pointer"
+                >
+                  {descExpanded ? 'Ver menos' : 'Ver más'}
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setShowDesc(true)}

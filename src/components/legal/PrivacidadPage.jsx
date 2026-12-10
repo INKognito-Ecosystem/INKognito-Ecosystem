@@ -1,9 +1,9 @@
 import LegalPage from './LegalPage'
 
 export const PRIVACIDAD_TITLE = 'Política de Privacidad, Datos Personales y Cookies'
-export const PRIVACIDAD_UPDATED = '23 de noviembre de 2026'
+export const PRIVACIDAD_UPDATED = '9 de diciembre de 2026'
 const DESCRIPTION =
-  'Política de tratamiento de datos personales y cookies de INKognito Ecosystem (Ley 1581 de 2012, Decreto 1377 de 2013): datos por rol, Mercado Pago, infraestructura cloud, derechos ARCO y plazos legales.'
+  'Política de tratamiento de datos personales y cookies de INKognito Ecosystem (Ley 1581 de 2012, Decreto 1377 de 2013): datos por rol, hoteles, Gym System (datos sensibles de antropometría e imagen), Mercado Pago, derechos ARCO y plazos legales.'
 
 export function meta() {
   return [
@@ -89,6 +89,16 @@ export function PrivacidadContent() {
                 <td>Operar el catálogo multitenant, cumplir el registro de oferentes (Art. 53 Ley 1480) y dispersar pagos.</td>
               </tr>
               <tr>
+                <td><strong>Huéspedes y Hoteles (Store · Hospedaje)</strong></td>
+                <td>Huéspedes: nombre, documento, correo, WhatsApp, fechas de entrada/salida y número de personas. Hoteles: nombre, RNT, ubicación, logo, fotos, habitaciones, tarifas y credenciales OAuth de Mercado Pago.</td>
+                <td>Gestionar reservas, validar disponibilidad, dispersar pagos al hotel y cumplir deberes del sector turístico.</td>
+              </tr>
+              <tr>
+                <td><strong>Gimnasios, Entrenadores y Alumnos (Gym System)</strong></td>
+                <td>Gimnasios y entrenadores: datos del establecimiento, logo, fotos, planes, tarifas y tokens de acceso. Alumnos: nombre, cédula, WhatsApp, correo, objetivo físico, historial de entradas QR, pagos y —de forma facultativa— valoraciones antropométricas y fotografías de progreso.</td>
+                <td>Operar el control de acceso QR, administrar mensualidades y liquidaciones de entrenadores, y mostrar al alumno su evolución física en su portal privado.</td>
+              </tr>
+              <tr>
                 <td><strong>Transportadoras y Envíos Directos (Ruta del Golfo)</strong></td>
                 <td>Nombre, NIT, dirección, municipio, logo, WhatsApp, correo, zonas de cobertura, vehículos/tarifas; en envíos directos: datos de remitente, destinatario y recaudo.</td>
                 <td>Coordinar recogidas, entregas, trazabilidad de envíos y liquidaciones de flete.</td>
@@ -104,6 +114,37 @@ export function PrivacidadContent() {
       </div>
 
       <div>
+        <h2>2B. Datos Sensibles de Salud e Imagen en Gym System (Arts. 5 y 6, Ley 1581 de 2012)</h2>
+        <p>
+          Las mediciones antropométricas (peso, estatura, IMC, porcentaje de grasa/músculo, perímetros) y las{' '}
+          <strong>fotografías de progreso físico</strong> registradas dentro de <strong>INKognito Gym System</strong>{' '}
+          constituyen datos sensibles. Su tratamiento se rige por estas garantías estrictas:
+        </p>
+        <ul>
+          <li>
+            <strong>Carácter facultativo:</strong> El alumno no está obligado a autorizar la toma de medidas ni
+            fotografías de progreso para poder entrenar en el gimnasio.
+          </li>
+          <li>
+            <strong>Acceso estrictamente privado:</strong> Las fotografías y valoraciones únicamente son visibles para
+            el administrador del gimnasio, el <strong>entrenador asignado específicamente a ese alumno</strong> y el
+            propio alumno desde su Portal personal (con visualización oculta por defecto para proteger su privacidad en
+            lugares públicos). Ningún otro entrenador ni usuario externo puede acceder a ellas.
+          </li>
+          <li>
+            <strong>Cámara web directa:</strong> Cuando el gimnasio usa la cámara integrada en el navegador (Plan Pro),
+            la fotografía se envía directamente a la ficha privada del alumno sin guardarse en la galería personal del
+            teléfono del entrenador.
+          </li>
+          <li>
+            <strong>Eliminación inmediata:</strong> El alumno puede solicitar en cualquier momento al gimnasio o a{' '}
+            <a href="mailto:soporte@inkognito-ecosystem.com">soporte@inkognito-ecosystem.com</a> la supresión definitiva
+            de sus fotografías o historial antropométrico.
+          </li>
+        </ul>
+      </div>
+
+      <div>
         <h2>3. Procesamiento de Pagos (Mercado Pago)</h2>
         <p>
           Los pagos en línea se procesan a través de <strong>Mercado Pago</strong>:
@@ -116,7 +157,10 @@ export function PrivacidadContent() {
             exigidos por PSE cuando eliges esa opción) para crear la transacción en la API de Mercado Pago.
           </li>
           <li>
-            En <strong>INK</strong> (diseños y reservas) el pago se realiza en <strong>Mercado Pago Checkout Pro</strong>.
+            En <strong>INK</strong> (diseños y reservas), <strong>Store · Hoteles</strong>,{' '}
+            <strong>Gym System</strong> (mensualidades de alumnos y suscripciones SaaS) e{' '}
+            <strong>INKognito Gym Equipment</strong> (máquinas bajo pedido), el pago se realiza en{' '}
+            <strong>Mercado Pago Checkout Pro</strong>.
           </li>
           <li>
             INKognito <strong>nunca almacena números de tarjeta, fechas de vencimiento ni códigos CVV</strong>. Solo
@@ -134,7 +178,8 @@ export function PrivacidadContent() {
         <ul>
           <li><strong>Carrito y compras:</strong> carrito por módulo, historial local de &quot;Mis compras&quot; (ID y código de seguimiento) y tu dirección guardada para agilizar futuras compras.</li>
           <li><strong>Cercanía y preferencias UI:</strong> coordenadas aproximadas de &quot;Cerca de ti&quot; (si diste permiso), avisos ya vistos y control de animación de inicio.</li>
-          <li><strong>Gestión de aliados:</strong> tokens de acceso para editar tu perfil de artista, estudio, tienda o catálogo desde tu dispositivo.</li>
+          <li><strong>Control de entrada QR (Gym System):</strong> cuando un alumno escanea el QR de entrada de su gimnasio, su número de cédula se guarda únicamente en el <code>localStorage</code> de su propio celular para agilizar ingresos futuros sin volver a digitarla.</li>
+          <li><strong>Gestión de aliados:</strong> tokens de acceso para editar tu perfil de artista, estudio, tienda, hotel, gimnasio, entrenador o catálogo desde tu dispositivo.</li>
         </ul>
         <p>
           <strong>Cuidado con tus enlaces personales:</strong> quien tenga el enlace de seguimiento de una compra o tu
@@ -207,7 +252,7 @@ export function PrivacidadContent() {
           <strong>Artículos 2.2.2.25.5.1 y 2.2.2.25.5.2 del Decreto 1074 de 2015</strong>:
         </p>
         <ul>
-          <li><strong>Vendedores, proveedores, artistas y estudios:</strong> reciben los datos de tu pedido o reserva para cumplir la entrega o cita.</li>
+          <li><strong>Vendedores, proveedores, hoteles, gimnasios, entrenadores asignados, artistas y estudios:</strong> reciben únicamente los datos indispensables para ejecutar tu pedido, reserva, membresía o valoración física.</li>
           <li><strong>Transportadoras de Ruta del Golfo:</strong> reciben nombre, teléfono, dirección y valor de flete/recaudo para realizar la entrega.</li>
           <li><strong>Mercado Pago (Transferencia internacional / Responsable independiente):</strong> procesa pagos, tokenización, prevención de fraude y dispersión OAuth.</li>
           <li><strong>Proveedores tecnológicos (Transmisión internacional / Encargados):</strong> <strong>Vercel</strong> (alojamiento web), <strong>Railway</strong> (servidor y base de datos PostgreSQL), <strong>Cloudinary</strong> (almacenamiento de fotos, portafolios, diseños y comprobantes), <strong>Resend</strong> (correos transaccionales y verificación) y <strong>Google Sheets API</strong> (control interno de liquidaciones).</li>

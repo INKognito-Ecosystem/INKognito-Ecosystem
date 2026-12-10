@@ -180,7 +180,12 @@ export default function NavbarSuple({
             cuenta/perfil / módulos / Ecosistema y legal. "Proveedores" y "Mi
             cuenta/perfil" se suman acá (Suple multitenant, 2026-09-20). */}
         {!hideMenu && menuOpen && (
-          <div className="fixed left-0 right-0 top-16 md:top-20 bg-white border-t border-zinc-200 z-50 max-h-[calc(100vh-4rem)] overflow-y-auto">
+          <>
+            <div
+              onClick={close}
+              className="hidden md:block fixed inset-0 top-20 bg-black/25 z-40"
+            />
+            <div className="fixed left-0 right-0 md:left-auto md:right-4 top-16 md:top-[84px] md:w-80 bg-white border-t md:border border-zinc-200 md:rounded-2xl md:shadow-2xl z-50 max-h-[calc(100vh-4rem)] md:max-h-[calc(100vh-6rem)] overflow-y-auto">
             <Link to="/suplementos" onClick={close} className={itemClass}>
               <Home size={16} className="flex-shrink-0" /> Inicio Suple
             </Link>
@@ -223,6 +228,7 @@ export default function NavbarSuple({
               <Shield size={16} className="flex-shrink-0" /> Privacidad
             </button>
           </div>
+          </>
         )}
       </nav>
 

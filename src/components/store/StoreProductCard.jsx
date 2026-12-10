@@ -82,6 +82,7 @@ export default function StoreProductCard({ product, category, sizes }) {
   const { items, addItem, removeItem } = useStoreCart()
   const [selIdx, setSelIdx] = useState(0)
   const [showDesc, setShowDesc] = useState(false)
+  const [descExpanded, setDescExpanded] = useState(false)
   const [bloqueoMsg, setBloqueoMsg] = useState(null)
 
   const selectedSize = sizes?.[selIdx] || ''
@@ -227,9 +228,21 @@ export default function StoreProductCard({ product, category, sizes }) {
         <span className="text-gray-900 font-bold text-sm">{product.price}</span>
         {description && (
           <>
-            {/* Escritorio — texto completo, debajo de nombre/precio (antes
-                iba arriba del nombre, reportado 2026-08-02) */}
-            <p className="hidden md:block text-gray-500 text-[9.5px] leading-snug">{description}</p>
+            {/* Escritorio — compacta a 2 líneas con botón Ver más / Ver menos */}
+            <div className="hidden md:block">
+              <p className={`text-gray-500 text-[10px] leading-snug ${descExpanded ? '' : 'line-clamp-2'}`}>
+                {description}
+              </p>
+              {description.length > 68 && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); setDescExpanded((v) => !v) }}
+                  className="mt-0.5 text-[10px] font-bold text-[#9A7B2C] hover:text-zinc-900 underline underline-offset-2 cursor-pointer"
+                >
+                  {descExpanded ? 'Ver menos' : 'Ver más'}
+                </button>
+              )}
+            </div>
             {/* Móvil — botón que abre modal, mismo patrón que
                 SupplyProductCard.jsx (2026-08-02) */}
             <button

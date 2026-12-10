@@ -190,10 +190,10 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
           <div className="flex items-end justify-between gap-2 mb-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
-                Tiendas verificadas
+                Catálogo verificado
               </p>
               <h2 className="text-lg font-black leading-tight text-zinc-900">
-                Descubre nuestras tiendas
+                Productos disponibles
               </h2>
             </div>
             <Link

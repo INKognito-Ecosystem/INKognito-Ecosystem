@@ -16,7 +16,7 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL
 const GYM_CATEGORIES = [
   { id: 'gimnasios', name: 'Gimnasios', path: '/gym/gimnasios', icon: Dumbbell },
   { id: 'maquinas', name: 'Máquinas', path: '/gym/maquinas-pedido', icon: Wrench },
-  { id: 'planos', name: 'Planos PDF', path: '/gym#planos', icon: FileText },
+  { id: 'planos', name: 'Planos PDF', path: '/gym/maquinas-pedido#planos', icon: FileText },
   { id: 'tutoriales', name: 'Tutoriales', path: '/gym/tutoriales', icon: PlayCircle },
   { id: 'cursos', name: 'Cursos', path: '/gym/cursos', icon: GraduationCap },
   { id: 'recursos', name: 'Recursos', path: '/gym/recursos', icon: BookOpen },
@@ -24,10 +24,10 @@ const GYM_CATEGORIES = [
 ]
 
 const PLANOS_ITEMS = [
-  { id: 'plano-1', name: 'Prensa Hack 45° — Armado general', badge: 'PDF', image: '/gym-assets/planos/muestra-1.webp', to: '/gym#planos' },
-  { id: 'plano-2', name: 'Jalón Dorsal de Discos — Vistas y 3D', badge: 'PDF', image: '/gym-assets/planos/muestra-2.webp', to: '/gym#planos' },
-  { id: 'plano-3', name: 'Máquina Smith Inclinada — Ensamble', badge: 'PDF', image: '/gym-assets/planos/muestra-3.webp', to: '/gym#planos' },
-  { id: 'plano-all', name: 'Membresía de por vida (biblioteca completa)', badge: 'Acceso total', image: null, to: '/gym#planos' },
+  { id: 'plano-1', name: 'Prensa Hack 45° — Armado general', badge: 'PDF', image: '/gym-assets/planos/muestra-1.webp', to: '/gym/maquinas-pedido#planos' },
+  { id: 'plano-2', name: 'Jalón Dorsal de Discos — Vistas y 3D', badge: 'PDF', image: '/gym-assets/planos/muestra-2.webp', to: '/gym/maquinas-pedido#planos' },
+  { id: 'plano-3', name: 'Máquina Smith Inclinada — Ensamble', badge: 'PDF', image: '/gym-assets/planos/muestra-3.webp', to: '/gym/maquinas-pedido#planos' },
+  { id: 'plano-all', name: 'Membresía de por vida (biblioteca completa)', badge: 'Acceso total', image: null, to: '/gym/maquinas-pedido#planos' },
 ]
 
 const TUTORIALES_ITEMS = [

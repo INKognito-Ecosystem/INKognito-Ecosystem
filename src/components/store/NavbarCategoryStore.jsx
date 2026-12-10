@@ -162,7 +162,12 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
             que NavbarStore.jsx: Tiendas / Mi cuenta/perfil / módulos /
             Ecosistema y legal. */}
         {!hideMenu && menuOpen && (
-          <div className="fixed left-0 right-0 top-16 md:top-20 bg-white border-t border-zinc-200 z-50 max-h-[calc(100vh-4rem)] overflow-y-auto">
+          <>
+            <div
+              onClick={() => setMenuOpen(false)}
+              className="hidden md:block fixed inset-0 top-20 bg-black/25 z-40"
+            />
+            <div className="fixed left-0 right-0 md:left-auto md:right-4 top-16 md:top-[84px] md:w-80 bg-white border-t md:border border-zinc-200 md:rounded-2xl md:shadow-2xl z-50 max-h-[calc(100vh-4rem)] md:max-h-[calc(100vh-6rem)] overflow-y-auto">
             <Link to="/store" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <Store size={16} className="flex-shrink-0" /> Inicio Store
             </Link>
@@ -197,6 +202,7 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
               <Shield size={16} className="flex-shrink-0" /> Privacidad
             </button>
           </div>
+          </>
         )}
       </nav>
 

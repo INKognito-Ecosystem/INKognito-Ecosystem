@@ -694,39 +694,107 @@ export default function SupplyProductDetailPage() {
         <SupplyMobileNav active="categorias" light />
       </div>
 
-      {/* ===== ESCRITORIO — layout simple de 2 columnas ===== */}
-      <div className="hidden md:block">
+      {/* ===== ESCRITORIO — Ficha de producto estilo Mercado Libre PC ===== */}
+      <div className="hidden md:block min-h-screen bg-zinc-100">
         <NavbarCategory pageName={product.categoria || 'Producto'} hideMenu light />
-        <div className="pt-24 pb-16 max-w-5xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-12 items-start">
-            <div className="flex flex-col gap-3">
-            <div className="aspect-square w-full bg-zinc-50 rounded-2xl overflow-hidden border border-zinc-200">
-              {images.length > 0 ? (
-                <ProductImageGallery hoverScrub={false}
-                  images={images}
-                  alt={`${product.name}${sel.variant ? ' ' + sel.variant : ''}`}
-                  containerClassName="w-full h-full"
-                  imgClassName="w-full h-full object-contain"
-                  activeIndex={imgIdx}
-                  onIndexChange={setImgIdx}
-                  eager
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <p className="text-zinc-400 uppercase tracking-[0.3em] text-xs text-center px-6">{product.name}</p>
-                </div>
+        <div className="pt-24 pb-16 max-w-6xl mx-auto px-6 space-y-5">
+          {/* Breadcrumb + Compartir */}
+          <div className="flex items-center justify-between gap-4 text-xs text-zinc-500">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="inline-flex items-center gap-1 font-semibold text-zinc-700 hover:text-blue-600 cursor-pointer"
+              >
+                <ArrowLeft size={14} /> Volver
+              </button>
+              <span className="text-zinc-300">|</span>
+              <Link to="/supply" className="hover:text-blue-600">Inicio</Link>
+              <span className="text-zinc-300">/</span>
+              <Link to="/supply/categorias" className="hover:text-blue-600">Categorías</Link>
+              {product.categoria && (
+                <>
+                  <span className="text-zinc-300">/</span>
+                  <span className="text-zinc-700 font-semibold truncate">{product.categoria}</span>
+                </>
               )}
             </div>
-              <ProductImageThumbs images={images} activeIndex={imgIdx} onSelect={setImgIdx} />
-            </div>
-            <div className="flex flex-col gap-6">
-              {infoBlock}
-              {ctaButtons}
-              {cantidadBlock}
-              {proveedorBlock}
+            <div className="relative flex-shrink-0">
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-zinc-200 hover:border-blue-400 text-zinc-700 hover:text-blue-600 font-semibold transition-colors cursor-pointer"
+              >
+                <Share2 size={13} /> Compartir
+              </button>
+              {shareMsg && (
+                <span className="absolute right-0 top-full mt-1.5 bg-zinc-900 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md whitespace-nowrap">
+                  {shareMsg}
+                </span>
+              )}
             </div>
           </div>
-          {relacionadosBlock && <div className="mt-12">{relacionadosBlock}</div>}
+
+          {/* Tarjeta principal estilo Mercado Libre: galería izquierda + caja de compra fija derecha */}
+          <div className="bg-white rounded-2xl border border-zinc-200/80 shadow-xs p-6 lg:p-8">
+            <div className="grid grid-cols-12 gap-8 items-start">
+              {/* Galería izquierda (7 cols) */}
+              <div className="col-span-7 space-y-4">
+                <div className="flex gap-4 items-start">
+                  {images.length > 1 && (
+                    <div className="flex flex-col gap-2 w-16 flex-shrink-0">
+                      {images.map((src, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setImgIdx(i)}
+                          className={`w-16 h-16 rounded-xl overflow-hidden border-2 bg-zinc-50 p-1 cursor-pointer transition-all ${
+                            i === imgIdx ? 'border-blue-600 ring-2 ring-blue-500/15' : 'border-zinc-200 hover:border-zinc-400'
+                          }`}
+                        >
+                          <img src={src} alt="" className="w-full h-full object-contain" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex-1 aspect-square bg-zinc-50 rounded-2xl overflow-hidden border border-zinc-200/80">
+                    {images.length > 0 ? (
+                      <ProductImageGallery
+                        hoverScrub={false}
+                        images={images}
+                        alt={`${product.name}${sel.variant ? ' ' + sel.variant : ''}`}
+                        containerClassName="w-full h-full"
+                        imgClassName="w-full h-full object-contain"
+                        activeIndex={imgIdx}
+                        onIndexChange={setImgIdx}
+                        eager
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <p className="text-zinc-400 uppercase tracking-[0.25em] text-xs text-center px-6">{product.name}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Caja de compra enmarcada derecha (5 cols, sticky) */}
+              <div className="col-span-5 sticky top-24 space-y-4">
+                <div className="rounded-2xl border border-zinc-200 bg-white p-5 lg:p-6 flex flex-col gap-5">
+                  {infoBlock}
+                  {cantidadBlock}
+                  {ctaButtons}
+                </div>
+                {proveedorBlock}
+              </div>
+            </div>
+          </div>
+
+          {relacionadosBlock && (
+            <div className="bg-white rounded-2xl border border-zinc-200/80 shadow-xs p-6">
+              {relacionadosBlock}
+            </div>
+          )}
         </div>
       </div>
 

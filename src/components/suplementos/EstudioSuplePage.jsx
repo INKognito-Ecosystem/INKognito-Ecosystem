@@ -236,7 +236,12 @@ export default function EstudioSuplePage() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
-      <NavbarSuple pageName={nombreSuple} hideMenu={esDueno} hideMobileActions />
+      <NavbarSuple
+        pageName={nombreSuple}
+        hideMenu={esDueno}
+        hideMobileActions
+        shareUrl={`${import.meta.env.VITE_SITE_URL}/suplementos/${estudio.slug || `estudio/${estudio.id}`}`}
+      />
 
       <div className="bg-zinc-50 pt-20 md:pt-24 pb-9 px-4 md:px-6">
         <div className="max-w-3xl mx-auto flex items-start gap-3 sm:gap-6">

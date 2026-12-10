@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useSearchParams, useNavigate } from 'react-router'
-import { Camera, LoaderCircle, Navigation, Check, Mail, Plus, Trash2, Wallet, ExternalLink, Pencil, X, CheckCircle2, MapPin, Palette, Clock, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Banknote, ChevronDown, Upload, UserCircle, UserPlus, SlidersHorizontal, Flame, MessageSquareText, FileText, QrCode, FileSignature, Sparkles } from 'lucide-react'
+import { Camera, LoaderCircle, Navigation, Check, Mail, Plus, Trash2, Wallet, ExternalLink, Pencil, X, CheckCircle2, MapPin, Palette, Clock, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Banknote, ChevronDown, Upload, UserCircle, UserPlus, SlidersHorizontal, Flame, MessageSquareText, FileText, QrCode, FileSignature, Sparkles, ShieldCheck, UserCheck } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import AvatarLightbox from './AvatarLightbox'
@@ -10,6 +10,7 @@ import MisRecursosPdfSection from './MisRecursosPdfSection'
 import FidelidadSellosSection from './FidelidadSellosSection'
 import ConsentimientosSection from './ConsentimientosSection'
 import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
+import { GremioAvalesSection, CuraduriaGremioSection } from './GremioCuraduriaSection'
 import { MESES_CALENDARIO, celdasDelMes, fechaISO } from './calendarioUtil'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 import { OPCIONES_DISPONIBILIDAD, DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
@@ -1352,7 +1353,12 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       ))}
 
       <EditarPerfilTabs
-        tabs={TABS_ARTISTA}
+        tabs={[
+          ...TABS_ARTISTA.slice(0, -1),
+          { key: 'gremio', label: 'Gremio y avales', icon: ShieldCheck },
+          ...(artista.es_curador ? [{ key: 'curaduria', label: 'Curaduría del gremio', icon: UserCheck }] : []),
+          TABS_ARTISTA[TABS_ARTISTA.length - 1],
+        ]}
         activeTab={activeTab}
         onChange={cambiarTab}
         cuentaHeader={{
@@ -1364,6 +1370,24 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           gpsActivo: !!form.lat,
         }}
       >
+
+      {artista.estado_revision === 'pendiente' && (
+        <div className="mx-4 lg:mx-0 mb-5 max-w-3xl rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3.5 text-xs text-amber-900 leading-relaxed">
+          <p className="font-black uppercase tracking-wider text-[10px] text-amber-700 mb-0.5">Perfil en revisión del gremio</p>
+          <p>
+            Tu perfil está en la cola de la <strong>Mesa de Curadores del Gremio INK</strong>. Aún no aparece en el buscador público; puedes seguir editando tus fotos y datos mientras recibe los <strong>2 votos de aprobación</strong>. Te avisaremos por correo apenas quede publicado.
+          </p>
+        </div>
+      )}
+
+      {artista.estado_revision === 'rechazado' && (
+        <div className="mx-4 lg:mx-0 mb-5 max-w-3xl rounded-2xl bg-red-50 border border-red-200 px-4 py-3.5 text-xs text-red-900 leading-relaxed">
+          <p className="font-black uppercase tracking-wider text-[10px] text-red-700 mb-0.5">Solicitud no aprobada</p>
+          <p>
+            Motivo indicado por la Mesa del Gremio: <strong>{artista.motivo_rechazo || 'No cumple los requisitos mínimos'}</strong>. Puedes mejorar tus fotos o reforzar bases con los recursos gratuitos de Supply.
+          </p>
+        </div>
+      )}
 
       {/* EDICIÓN IN SITU (2026-08-06, Jose: "esta previsualización...
           debería aparecer de primero en el hero, y no debería estar
@@ -2093,6 +2117,30 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           <MisRecursosPdfSection token={token} cloud_name={cloud_name} upload_preset={upload_preset} />
         </div>
       </div>
+
+      {/* Pestaña Gremio y Avales */}
+      <div className={activeTab === 'gremio' ? 'block' : 'hidden'}>
+        <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
+          <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
+            <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
+            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Gremio y avales</p>
+          </div>
+          <GremioAvalesSection token={token} />
+        </div>
+      </div>
+
+      {/* Pestaña Curaduría del Gremio (solo visible para Curadores habilitados) */}
+      {artista.es_curador && (
+        <div className={activeTab === 'curaduria' ? 'block' : 'hidden'}>
+          <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
+            <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
+              <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
+              <p className="text-xs font-black uppercase tracking-widest text-gray-700">Curaduría del gremio</p>
+            </div>
+            <CuraduriaGremioSection token={token} />
+          </div>
+        </div>
+      )}
 
       </EditarPerfilTabs>
       <AvatarLightbox src={avatarOpen ? form.foto_url : null} alt={form.nombre} onClose={() => setAvatarOpen(false)} />

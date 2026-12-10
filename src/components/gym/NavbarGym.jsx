@@ -131,9 +131,14 @@ export default function NavbarGym({ shareTitle = 'INKognito Gym System' }) {
           </div>
         </div>
 
-        {/* DROPDOWN MÓVIL */}
+        {/* DROPDOWN — pantalla completa en móvil, panel derecho compacto en PC */}
         {menuOpen && (
-          <div className="fixed left-0 right-0 top-16 md:top-20 bg-black border-t border-zinc-800 z-50 max-h-[calc(100vh-4rem)] overflow-y-auto">
+          <>
+            <div
+              onClick={close}
+              className="hidden md:block fixed inset-0 top-20 bg-black/30 z-40"
+            />
+            <div className="fixed left-0 right-0 md:left-auto md:right-4 top-16 md:top-[84px] md:w-80 bg-black border-t md:border border-zinc-800 md:rounded-2xl md:shadow-2xl z-50 max-h-[calc(100vh-4rem)] md:max-h-[calc(100vh-6rem)] overflow-y-auto">
             <Link to="/gym"                 onClick={close} className={MOBILE_LINK}>Inicio</Link>
             <Link to="/gym/gimnasios"       onClick={close} className={MOBILE_LINK}>Ver gimnasios</Link>
             <Link to="/gym/para-gimnasios"  onClick={close} className={MOBILE_LINK}>Planes para gimnasios</Link>
@@ -151,6 +156,7 @@ export default function NavbarGym({ shareTitle = 'INKognito Gym System' }) {
               <Link to="/"               onClick={close} className={MOBILE_LINK}>Ecosistema</Link>
             </div>
           </div>
+          </>
         )}
       </nav>
 

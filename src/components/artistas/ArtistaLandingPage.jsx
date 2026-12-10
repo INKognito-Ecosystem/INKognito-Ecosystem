@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
-import { MapPin, Palette, Search, X, ChevronLeft, ChevronRight, ShoppingBag, Image as ImageIcon, LoaderCircle, Building2, Award, ClipboardList, Share2, MessageSquareText, ArrowLeft } from 'lucide-react'
+import { MapPin, Palette, Search, X, ChevronLeft, ChevronRight, ShoppingBag, Image as ImageIcon, LoaderCircle, Building2, Award, ClipboardList, Share2, MessageSquareText, ArrowLeft, CalendarCheck } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
@@ -680,6 +680,16 @@ export default function ArtistaLandingPage() {
                     ArtistaEditarPerfilPage.jsx (nunca se movió ahí), ver el
                     `<span>` fuera de este div, hermano de él. */}
                 <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest text-gray-500">
+                  {artista.nivel_experiencia === 'aprendiz' && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[9px] font-black tracking-wider">
+                      Aprendiz en formación
+                    </span>
+                  )}
+                  {artista.bioseguridad_verificada && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[9px] font-black tracking-wider">
+                      Bioseguridad verificada ✓
+                    </span>
+                  )}
                   <a
                     href={urlGoogleMaps(artista)}
                     target="_blank"
@@ -882,20 +892,56 @@ export default function ArtistaLandingPage() {
               // limpios), la insignia vive afuera de esa capa, como
               // hermana, posicionada respecto a ESTE wrapper exterior — así
               // puede sobresalir sin que se le corte nada.
-              <div className="relative mt-2 max-w-xl">
-                <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-gray-600 via-gray-700 to-gray-800 border border-gray-500/30 shadow-2xl shadow-gray-900/40">
-                  {/* Franja superior oscura tipo tarjeta bancaria (2026-09-13,
-                      Jose: referencia visual de una Visa/tarjeta de crédito
-                      — "RESERVA OFICIAL" en franja oscura + logo de Mercado
-                      Pago al frente) — el título pasa de texto suelto sobre
-                      el degradado a su propia franja sólida, y el logo de MP
-                      se muda acá desde la insignia flotante que vivía abajo
-                      del todo (ver nota vieja más abajo, ya retirada). Sin
-                      tocar la forma/posición del resto de la información. */}
-                  <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-gray-900">
-                    <p className="text-[11px] font-black uppercase tracking-widest text-white">Agenda en línea</p>
+              <div className="relative mt-2 -mx-3 sm:mx-0 sm:max-w-xl">
+                <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950 border border-white/15 shadow-2xl shadow-zinc-950/45 text-white">
+                  {/* Brillo diagonal sutil estilo tarjeta metálica Black Card */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-30"
+                    style={{
+                      background:
+                        'linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, transparent 55%, rgba(255,255,255,0.08) 100%)',
+                    }}
+                  />
+
+                  {/* Cabecera tipo tarjeta bancaria: Chip metálico + título + logo Mercado Pago */}
+                  <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 bg-black/45 border-b border-white/10">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {/* Chip EMV minimalista */}
+                      <svg
+                        width="28"
+                        height="20"
+                        viewBox="0 0 28 20"
+                        fill="none"
+                        aria-hidden="true"
+                        className="flex-shrink-0 rounded-[4px] shadow-xs"
+                      >
+                        <rect width="28" height="20" rx="3.5" fill="url(#emvGold)" />
+                        <path d="M0 7h9M0 13h9M19 7h9M19 13h9M9 0v20M19 0v20" stroke="#78602B" strokeWidth="0.9" strokeOpacity="0.65" />
+                        <rect x="9.5" y="6.5" width="9" height="7" rx="1.2" stroke="#78602B" strokeWidth="0.9" strokeOpacity="0.65" />
+                        <defs>
+                          <linearGradient id="emvGold" x1="0" y1="0" x2="28" y2="20" gradientUnits="userSpaceOnUse">
+                            <stop stopColor="#E6D29C" />
+                            <stop offset="0.5" stopColor="#C9A84C" />
+                            <stop offset="1" stopColor="#A68532" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-white leading-none">
+                          Agenda en línea
+                        </p>
+                        <p className="text-[9.5px] font-semibold mt-1 flex items-center gap-1.5 text-zinc-300">
+                          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${artista.tiene_horario ? 'bg-emerald-400' : 'bg-zinc-400'}`} />
+                          <span className="truncate">
+                            {artista.tiene_horario ? 'Elige día y hora en vivo' : 'Fecha a coordinar tras abono'}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
                     {artista.mp_conectado && (
-                      <span className="flex-shrink-0 flex items-center px-2.5 py-1 rounded-full bg-white">
+                      <span className="flex-shrink-0 flex items-center px-2.5 py-1 rounded-full bg-white shadow-xs">
                         <img
                           src={MP_LOGO_URL}
                           alt="Mercado Pago"
@@ -905,35 +951,30 @@ export default function ArtistaLandingPage() {
                       </span>
                     )}
                   </div>
-                  <div className="h-px bg-gradient-to-r from-transparent via-gray-300/50 to-transparent" />
-                  <div className="pt-3 px-4 pb-7">
-                    {/* v6 (2026-08-06, Jose: quitar "Reserva tu cita" + su
-                        frase, título nuevo "Agenda en línea" — card más
-                        angosta verticalmente; números más chicos; botón AL
-                        FRENTE de los precios, no debajo).
-                        v7 (Jose: "deja mucho espacio" — menos padding).
-                        v14 (2026-09-13, Jose: "en lugar de dos recuadros
-                        idénticos y flotantes, encuádralos dentro de una
-                        sola tarjeta de contratación... ancla el botón
-                        directamente a esa tarjeta") — de dos bloques lado
-                        a lado + botón aparte (v9-v13) a una sola columna:
-                        valor base arriba, anticipo abajo con su
-                        micro-texto, botón de ancho completo al final.
-                        v15 (2026-09-13): el título "Agenda en línea" se
-                        movió a la franja oscura de arriba. */}
+
+                  {/* Cuerpo de precios y botón */}
+                  <div className="relative z-10 px-4 pt-4 pb-3.5">
                     <div className="space-y-2.5">
                       {artista.precio_sesion_texto && (
                         <div className="flex items-center justify-between gap-3">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Valor base por sesión</p>
-                          <p className="text-base font-black text-white whitespace-nowrap">{formatearValorSesion(artista.precio_sesion_texto)}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                            Valor base por sesión
+                          </p>
+                          <p className="text-base font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
+                            {formatearValorSesion(artista.precio_sesion_texto)}
+                          </p>
                         </div>
                       )}
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Anticipo de reserva</p>
-                          <p className="text-[9px] text-gray-500 leading-tight">Se descuenta del valor total en el estudio</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
+                            Anticipo de reserva
+                          </p>
+                          <p className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                            Se descuenta del valor total en el estudio
+                          </p>
                         </div>
-                        <p className="text-base font-black text-white whitespace-nowrap">
+                        <p className="text-lg font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
                           ${Number(artista.precio_agendar).toLocaleString('es-CO')}
                         </p>
                       </div>
@@ -942,40 +983,28 @@ export default function ArtistaLandingPage() {
                     <button
                       type="button"
                       onClick={abrirReserva}
-                      className="w-full mt-4 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white text-gray-900 font-black uppercase tracking-widest text-[11px] hover:opacity-90 transition-opacity"
+                      className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black uppercase tracking-[0.16em] text-[11px] hover:bg-zinc-100 active:scale-[0.99] transition-all shadow-sm cursor-pointer"
                     >
+                      <CalendarCheck size={14} />
                       Agendar sesión
                     </button>
+
+                    {/* Pie de tarjeta bancaria: titular en relieve + condiciones legibles */}
+                    <div className="mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between gap-3">
+                      <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-zinc-400 truncate">
+                        {artista.nombre}{artista.municipio ? ` · ${artista.municipio}` : ''}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setMostrarTerminos(true)}
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-300 hover:text-white transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer"
+                      >
+                        <ClipboardList size={11} className="flex-shrink-0" />
+                        Ver condiciones
+                      </button>
+                    </div>
                   </div>
                 </div>
-
-                {/* Insignia de Mercado Pago — vivía flotante en la esquina
-                    inferior derecha (2026-08-06 a v14); v15 (2026-09-13,
-                    Jose: "que el logo de mercado pago pase al frente,
-                    algo parecido a una tarjeta Visa/crédito") la mudó a la
-                    franja oscura de arriba, junto al título. */}
-
-                {/* Términos y condiciones (2026-08-06, Jose) — explica por
-                    qué conviene agendar en línea en vez de solo WhatsApp,
-                    sin ser un candado (WhatsApp sigue gratis). v11 (Jose:
-                    "estiró la card, no la estires, solo ubícalo abajo a la
-                    izquierda") — posición absoluta como la insignia de MP,
-                    ya no ocupa su propio renglón en el flujo normal.
-                    v16 (2026-09-13, Jose: renombrar + insignia con ícono,
-                    misma referencia visual de "tarjeta" que la franja de
-                    arriba) — de link subrayado suelto a badge/pill propio.
-                    v17 (2026-09-13, Jose: "centrado justo debajo del botón
-                    Agendar sesión, texto un poco más chico") — de
-                    left-4 a centrado (left-1/2 -translate-x-1/2), texto
-                    de 9px a 8px. */}
-                <button
-                  type="button"
-                  onClick={() => setMostrarTerminos(true)}
-                  className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/30 text-[8px] font-bold uppercase tracking-wide text-gray-300 hover:text-white hover:bg-black/50 transition-colors whitespace-nowrap"
-                >
-                  <ClipboardList size={10} className="flex-shrink-0" />
-                  Ver condiciones y flujo de reserva
-                </button>
 
                 {/* Tooltip de onboarding sobre "Para agendar" (2026-08-11)
                     — aclara que ese número es un ABONO parcial, no el

@@ -243,7 +243,7 @@ export const DEMO_GYMS_DIRECTORIO = [
       'https://images.unsplash.com/photo-1593079831268-3381b0db4a77?auto=format&fit=crop&w=900&q=80',
       'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=900&q=80',
     ],
-    mp_conectado: false,
+    mp_conectado: true,
     precio_desde: 50000,
     planes_count: 2,
     planes: [

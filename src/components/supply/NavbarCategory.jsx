@@ -217,7 +217,12 @@ export default function NavbarCategory({
             así que apuntan a las mismas /terminos y /privacidad de
             siempre. */}
         {!hideMenu && menuOpen && (
-          <div className={`fixed left-0 right-0 top-16 md:top-20 ${t.menuBg} border-t ${t.menuBorder} z-50 max-h-[calc(100vh-4rem)] overflow-y-auto`}>
+          <>
+            <div
+              onClick={() => setMenuOpen(false)}
+              className="hidden md:block fixed inset-0 top-20 bg-black/25 z-40"
+            />
+            <div className={`fixed left-0 right-0 md:left-auto md:right-4 top-16 md:top-[84px] md:w-80 ${t.menuBg} border-t md:border ${t.menuBorder} md:rounded-2xl md:shadow-2xl z-50 max-h-[calc(100vh-4rem)] md:max-h-[calc(100vh-6rem)] overflow-y-auto`}>
             <p className={`px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] ${t.menuLabel}`}>Explorar</p>
             <Link to="/supply" onClick={() => setMenuOpen(false)}
               className={`flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] transition-all duration-300 ${t.menuText}`}>
@@ -275,6 +280,7 @@ export default function NavbarCategory({
               <Shield size={16} className="flex-shrink-0" /> Privacidad
             </button>
           </div>
+          </>
         )}
       </nav>
 

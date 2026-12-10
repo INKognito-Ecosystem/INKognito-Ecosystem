@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react'
 import {
-  Search, ShoppingCart, Package, GraduationCap,
-  Store, Globe, UserCircle, Truck,
-  ShieldCheck, Check, ArrowRight, X, Sparkles
+  Search, ShoppingCart, Package, GraduationCap, Store, Globe,
+  Truck, ShieldCheck, ArrowRight, X, ChevronDown, ChevronLeft,
+  ChevronRight, BookOpen, CreditCard, BadgeCheck,
 } from 'lucide-react'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
 import CartDrawerSupply from './CartDrawerSupply'
@@ -16,16 +15,111 @@ import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import AnimatedWordmark from '../AnimatedWordmark'
-import { categories, catKey } from './CategoriesSupply'
-import { brands, brandKey } from './BrandsSupply'
+import { categories } from './CategoriesSupply'
 import { fetchCatalogPage, useLoadMore } from '../../hooks/useCatalog'
 import { irAMiSupply } from '../../lib/supplyTienda'
 import { leerMisCompras } from '../../lib/misCompras'
 import logoSupply from '../../assets/milogo/supply.webp'
 
-const DOT_PATTERN_LIGHT = {
-  backgroundImage: 'radial-gradient(rgba(0,0,0,0.06) 1px, transparent 1px)',
-  backgroundSize: '20px 20px',
+// Carril horizontal estilo Mercado Libre PC: 5 tarjetas compactas por vista + flechas ‹ ›
+function ProductCarouselRow({ title, subtitle, linkTo, linkLabel, items, categoria, emptyText, extraAction = null }) {
+  const scrollRef = useRef(null)
+  const [canLeft, setCanLeft] = useState(false)
+  const [canRight, setCanRight] = useState(true)
+
+  const syncArrows = () => {
+    const el = scrollRef.current
+    if (!el) return
+    setCanLeft(el.scrollLeft > 8)
+    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8)
+  }
+
+  useEffect(() => {
+    syncArrows()
+    window.addEventListener('resize', syncArrows)
+    return () => window.removeEventListener('resize', syncArrows)
+  }, [items.length])
+
+  const scrollByPage = (dir) => {
+    const el = scrollRef.current
+    if (!el) return
+    el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.82, 420), behavior: 'smooth' })
+  }
+
+  return (
+    <section className="max-w-7xl mx-auto px-6">
+      <div className="bg-white rounded-2xl border border-zinc-200/80 shadow-xs p-5 lg:p-6">
+        <div className="flex items-end justify-between gap-4 mb-4">
+          <div className="min-w-0">
+            {subtitle && (
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600 mb-0.5">
+                {subtitle}
+              </p>
+            )}
+            <h2 className="text-xl font-black tracking-tight text-zinc-900">
+              {title}
+            </h2>
+          </div>
+          <div className="flex items-center gap-4 flex-shrink-0">
+            {extraAction}
+            {linkTo && (
+              <Link
+                to={linkTo}
+                className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 hover:underline"
+              >
+                {linkLabel} <ArrowRight size={13} />
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {items.length === 0 ? (
+          <p className="text-xs text-zinc-500 py-8 text-center bg-zinc-50 rounded-xl border border-zinc-100">
+            {emptyText}
+          </p>
+        ) : (
+          <div className="relative group/rail">
+            {canLeft && (
+              <button
+                type="button"
+                onClick={() => scrollByPage(-1)}
+                aria-label="Anterior"
+                className="absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-zinc-200 shadow-lg text-zinc-700 hover:text-blue-600 hover:border-blue-300 flex items-center justify-center transition-all cursor-pointer"
+              >
+                <ChevronLeft size={20} />
+              </button>
+            )}
+
+            <div
+              ref={scrollRef}
+              onScroll={syncArrows}
+              className="flex gap-3.5 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {items.map((item) => (
+                <div
+                  key={item.variantes?.[0]?.id ?? `${item.name}-${item.estudio_id ?? 'x'}`}
+                  className="flex-shrink-0 w-[168px] lg:w-[182px]"
+                >
+                  <SupplyProductCard item={item} categoria={categoria} light />
+                </div>
+              ))}
+            </div>
+
+            {canRight && (
+              <button
+                type="button"
+                onClick={() => scrollByPage(1)}
+                aria-label="Siguiente"
+                className="absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-zinc-200 shadow-lg text-zinc-700 hover:text-blue-600 hover:border-blue-300 flex items-center justify-center transition-all cursor-pointer"
+              >
+                <ChevronRight size={20} />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  )
 }
 
 export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProducts }) {
@@ -35,32 +129,34 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
   const [comprasOpen, setComprasOpen] = useState(false)
   const [legalOpen, setLegalOpen] = useState(null)
   const [misComprasCount, setMisComprasCount] = useState(0)
-
-  // Scroll reactivo para efectos de profundidad y stagger estilo Fractaill
-  const { scrollY } = useScroll()
-  const heroCopyY = useTransform(scrollY, [0, 450], [0, 24])
-  const heroShowcaseY = useTransform(scrollY, [0, 450], [0, -24])
-  const heroOpacity = useTransform(scrollY, [0, 500], [1, 0.88])
-  const scrollPillOpacity = useTransform(scrollY, [0, 90], [1, 0])
+  const [catMenuOpen, setCatMenuOpen] = useState(false)
+  const catMenuRef = useRef(null)
 
   useEffect(() => {
     setMisComprasCount(leerMisCompras().length)
   }, [])
 
-  // Búsqueda inteligente interactiva en Desktop
+  useEffect(() => {
+    function onOutside(e) {
+      if (catMenuRef.current && !catMenuRef.current.contains(e.target)) setCatMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onOutside)
+    return () => document.removeEventListener('mousedown', onOutside)
+  }, [])
+
+  // Búsqueda inteligente en tiempo real
   const [busqueda, setBusqueda] = useState('')
   const [buscando, setBuscando] = useState(false)
   const [resultados, setResultados] = useState(null)
   const searchInputRef = useRef(null)
 
-  // Cátalogo y paginación por cursor ("Cargar más" en desktop)
   const { items: products, hasMore, loading: loadingMore, loadMore } = useLoadMore(
     'supply',
     {},
     initialProducts
   )
 
-  const normaliza = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  const normaliza = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
   useEffect(() => {
     const q = busqueda.trim()
@@ -72,11 +168,11 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
     setBuscando(true)
     const t = setTimeout(async () => {
       const qNorm = normaliza(q)
-      const categoriaCoincide = categories.find(c => normaliza(c.cat).includes(qNorm))
+      const categoriaCoincide = categories.find((c) => normaliza(c.cat).includes(qNorm) || normaliza(c.name).includes(qNorm))
       const [porNombre, porCategoria] = await Promise.all([
-        fetchCatalogPage('supply', { q, limit: 16 }),
+        fetchCatalogPage('supply', { q, limit: 20 }),
         categoriaCoincide
-          ? fetchCatalogPage('supply', { categoria: categoriaCoincide.cat, tipo: 'fisico', limit: 16 })
+          ? fetchCatalogPage('supply', { categoria: categoriaCoincide.cat, tipo: 'fisico', limit: 20 })
           : Promise.resolve({ items: [] }),
       ])
       const mapa = new Map()
@@ -89,134 +185,111 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
     return () => clearTimeout(t)
   }, [busqueda])
 
-  const scrollToSection = (id) => {
-    const el = document.getElementById(id)
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
-  }
-
-  const displayedProducts = resultados !== null ? resultados : products
+  // Separación limpia por tipo de oferta (igual que MobileHomeSupply, cero mezclas)
+  const { productosFisicos, productosInternacionales, cursosAfiliados } = useMemo(() => {
+    const fisicos = []
+    const internacionales = []
+    const cursos = []
+    for (const p of products) {
+      if (p.categoria === 'Cursos') cursos.push(p)
+      else if (p.tipo === 'afiliado' && p.categoria !== 'Recursos') internacionales.push(p)
+      else if (p.tipo !== 'afiliado') fisicos.push(p)
+    }
+    return {
+      productosFisicos: fisicos,
+      productosInternacionales: internacionales,
+      cursosAfiliados: cursos,
+    }
+  }, [products])
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 font-sans antialiased selection:bg-blue-600 selection:text-white">
-      {/* ── TOP HEADER / NAVBAR EMPRESARIAL BLANCO ── */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200 shadow-[0_2px_15px_rgba(0,0,0,0.03)] transition-all">
-        {/* Barra superior fina de contexto */}
-        <div className="bg-zinc-900 text-white text-[11px] font-medium py-1.5 px-8">
-          <div className="max-w-7xl mx-auto flex items-center justify-between tracking-wide">
-            <div className="flex items-center gap-6">
-              <span className="flex items-center gap-1.5 text-zinc-300">
-                <Truck size={13} className="text-blue-400" /> Despachos a toda Colombia · Urabá y cobertura nacional
-              </span>
-              <span className="text-zinc-500">|</span>
-              <span className="flex items-center gap-1.5 text-zinc-300">
-                <ShieldCheck size={13} className="text-emerald-400" /> Proveedores y marcas 100% verificados
-              </span>
-            </div>
-            <div className="flex items-center gap-5">
-              <button
-                type="button"
-                onClick={() => irAMiSupply(navigate)}
-                className="hover:text-blue-300 transition-colors flex items-center gap-1"
-              >
-                <Store size={12} /> Acceso para Proveedores (Mi Supply)
-              </button>
-              <span className="text-zinc-500">|</span>
-              <Link to="/" className="hover:text-zinc-300 transition-colors flex items-center gap-1">
-                <Globe size={12} /> Ecosistema INKognito
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Fila principal de navegación */}
-        <div className="max-w-7xl mx-auto px-8 py-3.5 flex items-center justify-between gap-8">
-          {/* LOGO OFICIAL */}
-          <Link to="/supply" className="flex items-center gap-3 shrink-0 group">
+    <div className="min-h-screen bg-zinc-100 text-zinc-900 font-sans antialiased selection:bg-blue-600 selection:text-white">
+      {/* ── HEADER ESTILO MERCADO LIBRE PC (2 NIVELES) ── */}
+      <header className="sticky top-0 z-40 bg-white border-b border-zinc-200 shadow-xs">
+        {/* Nivel 1: Logo + Buscador central ancho + Acciones */}
+        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-6">
+          <Link to="/supply" className="flex items-center gap-2.5 shrink-0 group">
             <img
               src={logoSupply}
               alt="INKognito Supply"
-              className="w-11 h-11 object-contain transition-transform group-hover:scale-105"
+              className="w-10 h-10 object-contain transition-transform group-hover:scale-105"
             />
             <div>
-              <div className="text-xl font-black uppercase tracking-[0.12em] leading-tight text-zinc-900">
+              <div className="text-lg font-black uppercase tracking-[0.12em] leading-tight text-zinc-900">
                 <AnimatedWordmark moduleWord="SUPPLY" accentClassName="text-blue-600" />
               </div>
-              <span className="block text-[9.5px] font-bold uppercase tracking-[0.25em] text-zinc-400">
-                Insumos para Tatuadores
+              <span className="block text-[9px] font-bold uppercase tracking-[0.22em] text-zinc-400">
+                Insumos para tatuadores
               </span>
             </div>
           </Link>
 
-          {/* BUSCADOR EXPANDIDO CENTRAL */}
-          <div className="relative flex-1 max-w-xl">
-            <div className="relative flex items-center">
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar máquinas, tintas, agujas, cartuchos, marcas..."
-                className="w-full pl-11 pr-10 py-2.5 bg-zinc-100 hover:bg-zinc-100/80 focus:bg-white text-zinc-900 text-sm rounded-xl border border-zinc-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all placeholder:text-zinc-400"
-              />
-              <Search
-                size={18}
-                className="absolute left-3.5 text-zinc-400 pointer-events-none"
-              />
-              {busqueda && (
-                <button
-                  type="button"
-                  onClick={() => { setBusqueda(''); searchInputRef.current?.focus() }}
-                  className="absolute right-3 p-1 rounded-full text-zinc-400 hover:text-zinc-600 hover:bg-zinc-200 transition-all"
-                  aria-label="Limpiar búsqueda"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
+          {/* Buscador central prominente */}
+          <div className="relative flex-1 max-w-2xl">
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder="Buscar máquinas, cartuchos, tintas, agujas, marcas..."
+              className="w-full pl-11 pr-10 py-2.5 bg-zinc-100 hover:bg-zinc-100/80 focus:bg-white text-zinc-900 text-sm rounded-xl border border-zinc-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all placeholder:text-zinc-400"
+            />
+            <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+            {busqueda && (
+              <button
+                type="button"
+                onClick={() => { setBusqueda(''); searchInputRef.current?.focus() }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200 cursor-pointer"
+                aria-label="Limpiar búsqueda"
+              >
+                <X size={14} />
+              </button>
+            )}
             {buscando && (
-              <span className="absolute right-10 top-3 text-[11px] font-semibold text-blue-600 animate-pulse">
+              <span className="absolute right-10 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-blue-600 animate-pulse">
                 Buscando…
               </span>
             )}
           </div>
 
-          {/* ACCIONES Y BOTONES DERECHA */}
-          <div className="flex items-center gap-5 shrink-0">
-            {/* Mis compras */}
+          {/* Acciones derecha */}
+          <div className="flex items-center gap-4 shrink-0">
             {misComprasCount > 0 && (
               <button
                 type="button"
                 onClick={() => setComprasOpen(true)}
-                className="flex items-center gap-2 px-3 py-2 text-zinc-700 hover:text-blue-600 text-xs font-bold uppercase tracking-wider rounded-lg hover:bg-blue-50 transition-all"
+                className="flex items-center gap-1.5 px-2.5 py-2 text-zinc-700 hover:text-blue-600 text-xs font-semibold rounded-lg hover:bg-blue-50 transition-colors cursor-pointer"
               >
-                <Package size={17} className="text-zinc-500" />
+                <Package size={16} className="text-zinc-500" />
                 <span>Mis compras ({misComprasCount})</span>
               </button>
             )}
 
-            {/* Selector de módulos rápido */}
-            <div className="border-l border-zinc-200 pl-4">
+            <div className="border-l border-zinc-200 pl-3.5">
               <InkognitoModuleMenu
                 current="supply"
                 only={['store']}
-                extraLinks={[{ label: 'INK — Directorio de Artistas', to: '/tattoo-artist-colombia' }]}
-                textClassName="text-zinc-700 hover:text-blue-600 font-bold"
+                extraLinks={[
+                  { label: 'INK — Directorio de Artistas', to: '/tattoo-artist-colombia' },
+                  { label: 'Suple — Suplementación', to: '/suplementos' },
+                  { label: 'Gym System', to: '/gym' },
+                ]}
+                textClassName="text-zinc-700 hover:text-blue-600 font-semibold"
                 label="Módulos"
                 uppercase={false}
                 textSize="text-xs"
               />
             </div>
 
-            {/* CARRITO PRINCIPAL CON CONTADOR */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="relative flex items-center gap-2.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md hover:shadow-blue-500/25 transition-all font-bold text-xs uppercase tracking-wider group"
+              className="relative flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs transition-all font-bold text-xs cursor-pointer"
             >
-              <ShoppingCart size={17} className="transition-transform group-hover:scale-110" />
+              <ShoppingCart size={16} />
               <span>Carrito</span>
               {count > 0 && (
-                <span className="ml-1 min-w-[20px] h-5 rounded-full bg-white text-blue-600 text-[10px] font-black flex items-center justify-center px-1">
+                <span className="min-w-[18px] h-[18px] rounded-full bg-white text-blue-600 text-[10px] font-black flex items-center justify-center px-1">
                   {count > 99 ? '99+' : count}
                 </span>
               )}
@@ -224,507 +297,314 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
           </div>
         </div>
 
-        {/* Barra de navegación secundaria (Categorías rápidas y anclas) */}
-        <div className="bg-zinc-50/80 border-t border-zinc-200/80 px-8 py-2">
-          <div className="max-w-7xl mx-auto flex items-center justify-between text-xs font-semibold text-zinc-600">
-            <div className="flex items-center gap-7 overflow-x-auto py-1">
-              <button
-                onClick={() => scrollToSection('destacados')}
-                className="hover:text-blue-600 transition-colors uppercase tracking-wider flex items-center gap-1.5"
-              >
-                <Sparkles size={13} className="text-blue-500" /> Productos Destacados
-              </button>
-              <button
-                onClick={() => scrollToSection('categorias')}
-                className="hover:text-blue-600 transition-colors uppercase tracking-wider"
-              >
-                Categorías de Insumos
-              </button>
-              <button
-                onClick={() => scrollToSection('marcas')}
-                className="hover:text-blue-600 transition-colors uppercase tracking-wider"
-              >
-                Marcas Oficiales
-              </button>
-              <Link
-                to="/supply/proveedores"
-                className="hover:text-blue-600 transition-colors uppercase tracking-wider"
-              >
-                Tiendas Verificadas
+        {/* Nivel 2: Sub-barra con menú desplegable Categorías ▾ (exacto patrón Mercado Libre) */}
+        <div className="bg-zinc-50/90 border-t border-zinc-200/70">
+          <div className="max-w-7xl mx-auto px-6 h-10 flex items-center justify-between text-xs text-zinc-600">
+            <div className="flex items-center gap-6">
+              {/* Desplegable Categorías */}
+              <div className="relative" ref={catMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setCatMenuOpen((o) => !o)}
+                  aria-expanded={catMenuOpen}
+                  className={`inline-flex items-center gap-1 font-bold py-1.5 transition-colors cursor-pointer ${
+                    catMenuOpen ? 'text-blue-600' : 'text-zinc-800 hover:text-blue-600'
+                  }`}
+                >
+                  <span>Categorías</span>
+                  <ChevronDown size={14} className={`transition-transform duration-200 ${catMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {catMenuOpen && (
+                  <div className="absolute left-0 top-full mt-1.5 w-[520px] bg-white border border-zinc-200 rounded-2xl shadow-xl p-4 z-50">
+                    <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-100">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                        Categorías de insumos
+                      </span>
+                      <Link
+                        to="/supply/categorias"
+                        onClick={() => setCatMenuOpen(false)}
+                        className="text-xs font-bold text-blue-600 hover:underline"
+                      >
+                        Ver explorador completo →
+                      </Link>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      {categories.map((cat) => {
+                        const Icon = cat.icon
+                        const c = counts[cat.cat] || 0
+                        return (
+                          <Link
+                            key={cat.name}
+                            to={cat.path}
+                            onClick={() => setCatMenuOpen(false)}
+                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-blue-50/70 text-zinc-700 hover:text-blue-700 transition-colors"
+                          >
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <Icon size={15} className="text-zinc-400 flex-shrink-0" />
+                              <span className="text-xs font-semibold truncate">{cat.name}</span>
+                            </span>
+                            {c > 0 && (
+                              <span className="text-[10px] font-bold text-zinc-400">{c}</span>
+                            )}
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <Link to="/supply/proveedores" className="font-medium hover:text-blue-600 transition-colors">
+                Proveedores
               </Link>
-              <button
-                onClick={() => scrollToSection('educacion')}
-                className="hover:text-blue-600 transition-colors uppercase tracking-wider flex items-center gap-1.5"
-              >
-                <GraduationCap size={14} className="text-amber-500" /> Formación & Recursos
-              </button>
-              <button
-                onClick={() => scrollToSection('cobertura')}
-                className="hover:text-blue-600 transition-colors uppercase tracking-wider"
-              >
-                Logística y Cobertura
-              </button>
+              <Link to="/supply/aprende/kit" className="font-medium hover:text-blue-600 transition-colors">
+                Equípate bien
+              </Link>
+              <Link to="/supply/aprende/cursos" className="font-medium hover:text-blue-600 transition-colors inline-flex items-center gap-1">
+                <GraduationCap size={14} className="text-amber-500" /> Cursos
+              </Link>
+              <Link to="/supply/aprende/recursos" className="font-medium hover:text-blue-600 transition-colors inline-flex items-center gap-1">
+                <BookOpen size={13} className="text-blue-500" /> Recursos gratis
+              </Link>
             </div>
 
-            <Link
-              to="/supply/proveedores/unete"
-              className="text-[11px] font-bold text-blue-600 hover:text-blue-700 tracking-wide uppercase flex items-center gap-1 hover:underline"
-            >
-              ¿Tienes una tienda de supply? Vende aquí →
-            </Link>
+            <div className="flex items-center gap-4 text-[11px]">
+              <button
+                type="button"
+                onClick={() => irAMiSupply(navigate)}
+                className="font-semibold text-zinc-600 hover:text-blue-600 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Store size={12} /> Mi Supply
+              </button>
+              <Link
+                to="/supply/proveedores/unete"
+                className="font-bold text-blue-600 hover:text-blue-700 hover:underline"
+              >
+                Vender en Supply →
+              </Link>
+              <Link to="/" className="font-medium text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-1">
+                <Globe size={12} /> Ecosistema
+              </Link>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* ── HERO BANNER EMPRESARIAL DESKTOP (BLANCO CON EFECTO FRACTAILL) ── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/50 via-white to-white py-14 px-8 border-b border-zinc-100">
-        <div className="absolute inset-0 pointer-events-none" style={DOT_PATTERN_LIGHT} />
-        {/* Glow ambiental sutil */}
-        <div className="absolute top-0 right-1/4 w-[500px] h-[350px] bg-gradient-to-bl from-blue-400/10 via-sky-300/5 to-transparent rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-12 gap-8 items-center">
-          {/* Izquierda: Copy institucional con stagger y parallax suave */}
-          <motion.div
-            style={{ y: heroCopyY, opacity: heroOpacity }}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="col-span-7"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-100/70 border border-blue-200 text-blue-700 rounded-full text-xs font-bold uppercase tracking-widest mb-4 shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
-              Plataforma B2B de Suministros
-            </div>
-            <h1 className="text-4xl lg:text-5xl font-black uppercase tracking-tight leading-[1.05] text-zinc-950 mb-4">
-              Equipamiento e insumos <span className="text-blue-600">profesionales</span> para tatuadores.
-            </h1>
-            <p className="text-zinc-600 text-base lg:text-lg leading-relaxed max-w-2xl mb-8">
-              Conectamos a tatuadores y estudios de Colombia con las marcas más reconocidas y distribuidores verificados. Máquinas, tintas, cartuchos y accesorios con stock real y despacho inmediato.
-            </p>
-
-            {/* Badges de confianza */}
-            <div className="grid grid-cols-3 gap-4 pt-2 border-t border-zinc-200/80 max-w-xl">
-              <div className="hover:-translate-y-0.5 transition-transform">
-                <p className="text-2xl font-black text-zinc-900">100%</p>
-                <p className="text-zinc-500 text-xs font-medium">Marcas originales y verificadas</p>
+      {/* ── RESULTADOS DE BÚSQUEDA EN VIVO ── */}
+      {resultados !== null ? (
+        <main className="max-w-7xl mx-auto px-6 py-8">
+          <div className="bg-white rounded-2xl border border-zinc-200 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h1 className="text-xl font-black text-zinc-900">
+                  Resultados para &ldquo;{busqueda}&rdquo;
+                </h1>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  {resultados.length} producto{resultados.length !== 1 ? 's' : ''} encontrados
+                </p>
               </div>
-              <div className="border-l border-zinc-200 pl-4 hover:-translate-y-0.5 transition-transform">
-                <p className="text-2xl font-black text-blue-600">Nacional</p>
-                <p className="text-zinc-500 text-xs font-medium">Envíos directos a toda Colombia</p>
-              </div>
-              <div className="border-l border-zinc-200 pl-4 hover:-translate-y-0.5 transition-transform">
-                <p className="text-2xl font-black text-zinc-900">Mercado Pago</p>
-                <p className="text-zinc-500 text-xs font-medium">Pagos y compras protegidas</p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Derecha: Vitrina destacada con offset opuesto de parallax */}
-          <motion.div
-            style={{ y: heroShowcaseY }}
-            initial={{ opacity: 0, scale: 0.96, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="col-span-5 bg-white/90 backdrop-blur-md border border-zinc-200 rounded-2xl p-6 shadow-lg shadow-zinc-200/50"
-          >
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-zinc-100">
-              <span className="text-xs font-black uppercase tracking-wider text-zinc-800 flex items-center gap-1.5">
-                <Sparkles size={13} className="text-blue-600" /> Marcas Oficiales Verificadas
-              </span>
-              <span className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
-                Catálogo en línea
-              </span>
-            </div>
-            <p className="text-xs text-zinc-500 mb-4">
-              Accede a los suministros de los fabricantes y distribuidores referentes de la industria del tatuaje:
-            </p>
-            <div className="py-2 overflow-hidden">
-              <BrandsMarquee imgs={imgs} light={true} />
-            </div>
-            <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between">
-              <span className="text-xs text-zinc-500 italic">“De un tatuador, para tatuadores.”</span>
               <button
-                onClick={() => scrollToSection('categorias')}
-                className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group/btn"
+                type="button"
+                onClick={() => setBusqueda('')}
+                className="text-xs font-bold px-3.5 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-lg text-zinc-700 cursor-pointer"
               >
-                Explorar catálogo <ArrowRight size={13} className="transition-transform group-hover/btn:translate-x-1" />
+                Limpiar búsqueda
               </button>
             </div>
-          </motion.div>
-        </div>
 
-        {/* Indicador de scroll flotante estilo Fractaill */}
-        <motion.div
-          style={{ opacity: scrollPillOpacity }}
-          className="max-w-7xl mx-auto mt-8 flex justify-center"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 shadow-sm text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-bounce" />
-            Desliza para explorar el ecosistema de insumos ↓
+            {resultados.length === 0 ? (
+              <div className="text-center py-12 bg-zinc-50 rounded-xl border border-zinc-100">
+                <p className="text-zinc-600 text-sm font-bold mb-1">No encontramos coincidencias</p>
+                <p className="text-zinc-500 text-xs">Prueba con otro término como &ldquo;cartuchos&rdquo;, &ldquo;dynamic&rdquo;, &ldquo;máquinas&rdquo; o &ldquo;spirit&rdquo;.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 lg:grid-cols-6 gap-3.5">
+                {resultados.map((item) => (
+                  <SupplyProductCard
+                    key={item.variantes?.[0]?.id ?? `${item.name}-${item.estudio_id ?? 'x'}`}
+                    item={item}
+                    categoria={item.categoria || 'general'}
+                    light
+                  />
+                ))}
+              </div>
+            )}
           </div>
-        </motion.div>
-      </section>
+        </main>
+      ) : (
+        <main className="pb-14 space-y-6">
+          {/* ── HERO + MARCAS HACIENDO SCROLL A LA DERECHA (SIN DUPLICAR ABAJO) ── */}
+          <section className="bg-gradient-to-b from-blue-50/70 via-white to-zinc-100 pt-7 pb-2 border-b border-zinc-200/60">
+            <div className="max-w-7xl mx-auto px-6 space-y-5">
+              <div className="grid grid-cols-12 gap-8 items-center">
+                {/* Izquierda: titular y acciones */}
+                <div className="col-span-7">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/80 border border-blue-200 text-blue-700 text-[10px] font-bold uppercase tracking-[0.2em] mb-3">
+                    INKognito Supply · Colombia
+                  </span>
+                  <h1 className="text-3xl lg:text-4xl font-black tracking-tight leading-[1.08] text-zinc-950">
+                    Equipamiento e insumos <span className="text-blue-600">profesionales</span> para tatuadores
+                  </h1>
+                  <p className="text-zinc-600 text-sm lg:text-base leading-relaxed mt-2.5 max-w-xl">
+                    Conectamos a tatuadores y estudios de Colombia con proveedores verificados, marcas originales, importación internacional y formación técnica.
+                  </p>
+                  <div className="flex items-center gap-3 mt-5">
+                    <Link
+                      to="/supply/categorias"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
+                    >
+                      Explorar categorías <ArrowRight size={14} />
+                    </Link>
+                    <Link
+                      to="/supply/proveedores"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs font-semibold transition-colors"
+                    >
+                      Ver proveedores verificados
+                    </Link>
+                  </div>
+                </div>
 
-      {/* ── RESULTADOS DE BÚSQUEDA ACTIVOS (SI EL USUARIO ESCRIBIÓ ALGO) ── */}
-      {resultados !== null && (
-        <section className="max-w-7xl mx-auto px-8 py-8 border-b border-zinc-200 bg-blue-50/20">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-2xl font-black uppercase tracking-tight text-zinc-900">
-                Resultados para &ldquo;{busqueda}&rdquo;
-              </h2>
-              <p className="text-sm text-zinc-500 mt-1">
-                Se encontraron {resultados.length} producto{resultados.length !== 1 ? 's' : ''} coincidentes
-              </p>
-            </div>
-            <button
-              onClick={() => setBusqueda('')}
-              className="text-xs font-bold uppercase tracking-wider px-3 py-1.5 bg-zinc-200 hover:bg-zinc-300 rounded-lg text-zinc-700 transition-all"
-            >
-              Limpiar búsqueda
-            </button>
-          </div>
+                {/* Derecha: Marcas oficiales haciendo scroll (único lugar de marcas) */}
+                <div className="col-span-5 bg-white border border-zinc-200/90 rounded-2xl p-5 shadow-sm">
+                  <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-zinc-100">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-zinc-800">
+                      Marcas oficiales verificadas
+                    </span>
+                    <span className="text-[10px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                      Catálogo en línea
+                    </span>
+                  </div>
+                  <p className="text-xs text-zinc-500 mb-3">
+                    Fabricantes y distribuidores referentes de la industria del tatuaje:
+                  </p>
+                  <div className="py-1.5 overflow-hidden">
+                    <BrandsMarquee imgs={imgs} light />
+                  </div>
+                  <div className="mt-3 pt-2.5 border-t border-zinc-100 flex items-center justify-between">
+                    <span className="text-[11px] text-zinc-500 italic">&ldquo;De un tatuador, para tatuadores.&rdquo;</span>
+                    <Link
+                      to="/supply/proveedores"
+                      className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
+                    >
+                      Ver proveedores <ArrowRight size={12} />
+                    </Link>
+                  </div>
+                </div>
+              </div>
 
-          {resultados.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border border-zinc-200">
-              <p className="text-zinc-400 text-base font-semibold mb-1">No se encontraron productos coincidentes</p>
-              <p className="text-zinc-500 text-xs">Intenta con otro término (ej. &ldquo;cartuchos&rdquo;, &ldquo;dynamic&rdquo;, &ldquo;máquinas&rdquo;)</p>
+              {/* Tira de 4 beneficios estilo Mercado Libre (compacta) */}
+              <div className="grid grid-cols-4 gap-3">
+                {[
+                  { icon: CreditCard, title: 'Pago seguro', desc: 'Tarjeta, PSE y Mercado Pago' },
+                  { icon: BadgeCheck, title: 'Proveedores verificados', desc: 'Stock real y marcas originales' },
+                  { icon: Truck, title: 'Envíos a Colombia', desc: 'Urabá y despacho nacional' },
+                  { icon: ShieldCheck, title: 'Compra protegida', desc: 'Seguimiento directo sin contraseña' },
+                ].map((b) => {
+                  const Icon = b.icon
+                  return (
+                    <div key={b.title} className="bg-white rounded-xl border border-zinc-200/80 px-4 py-3 flex items-center gap-3 shadow-xs">
+                      <div className="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                        <Icon size={17} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-zinc-900 truncate">{b.title}</p>
+                        <p className="text-[11px] text-zinc-500 truncate">{b.desc}</p>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-              {resultados.map((item) => (
-                <SupplyProductCard
-                  key={`${item.name}-${item.estudio_id ?? 'x'}`}
-                  item={item}
-                  categoria="general"
-                  light={true}
-                />
-              ))}
-            </div>
+          </section>
+
+          {/* ── CARRIL 1: PRODUCTOS DISPONIBLES (INVENTARIO FÍSICO REAL DE TIENDAS) ── */}
+          <ProductCarouselRow
+            subtitle="Catálogo verificado"
+            title="Productos disponibles"
+            linkTo="/supply/proveedores"
+            linkLabel="Ver proveedores"
+            items={productosFisicos}
+            categoria="supply"
+            emptyText="Aún no hay productos físicos cargados en esta vista. Explora las categorías arriba."
+            extraAction={hasMore ? (
+              <button
+                type="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="text-xs font-semibold text-zinc-600 hover:text-blue-600 cursor-pointer disabled:opacity-50"
+              >
+                {loadingMore ? 'Cargando…' : 'Cargar más'}
+              </button>
+            ) : null}
+          />
+
+          {/* ── CARRIL 2: IMPORTACIÓN INTERNACIONAL / EQUÍPATE BIEN ── */}
+          {productosInternacionales.length > 0 && (
+            <ProductCarouselRow
+              subtitle="Importación internacional"
+              title="Equípate bien"
+              linkTo="/supply/aprende/kit"
+              linkLabel="Ver selección completa"
+              items={productosInternacionales}
+              categoria="Equípate bien"
+              emptyText="Sin productos internacionales en esta vista."
+            />
           )}
-        </section>
+
+          {/* ── CARRIL 3: CURSOS Y RECURSOS PARA TATUADORES ── */}
+          {cursosAfiliados.length > 0 && (
+            <ProductCarouselRow
+              subtitle="Formación para tatuadores"
+              title="Cursos recomendados"
+              linkTo="/supply/aprende/cursos"
+              linkLabel="Ver todos los cursos"
+              items={cursosAfiliados}
+              categoria="Cursos"
+              emptyText="Sin cursos disponibles."
+              extraAction={(
+                <Link to="/supply/aprende/recursos" className="text-xs font-semibold text-zinc-600 hover:text-blue-600">
+                  Recursos gratis
+                </Link>
+              )}
+            />
+          )}
+
+          {/* ── BANNER COMPACTO PARA PROVEEDORES ── */}
+          <section className="max-w-7xl mx-auto px-6">
+            <div className="rounded-2xl bg-zinc-900 text-white px-7 py-5 flex items-center justify-between gap-6">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400">
+                  Para tiendas y distribuidores de insumos
+                </p>
+                <h2 className="text-lg font-black mt-0.5">
+                  Publica tu catálogo en INKognito Supply y recibe pagos directos con Mercado Pago
+                </h2>
+              </div>
+              <div className="flex items-center gap-2.5 flex-shrink-0">
+                <Link
+                  to="/supply/proveedores/unete"
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors whitespace-nowrap"
+                >
+                  Unirme como proveedor
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => irAMiSupply(navigate)}
+                  className="px-4 py-2.5 rounded-xl border border-white/25 hover:border-white/50 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Mi Supply
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
       )}
 
-      {/* ── EXPLORADOR VISUAL DE CATEGORÍAS (GRID 5x2 EN BLANCO) ── */}
-      <section id="categorias" className="max-w-7xl mx-auto px-8 py-14 border-b border-zinc-200">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600 block mb-1">
-              Líneas de Producto
-            </span>
-            <h2 className="text-3xl font-black uppercase tracking-tight text-zinc-950">
-              Categorías de Insumos
-            </h2>
-          </div>
-          <p className="text-sm text-zinc-500 max-w-md text-right">
-            Selecciona la categoría para consultar stock disponible, calibres y variantes de nuestros proveedores.
-          </p>
-        </div>
+      <TechMarquee light />
+      <FooterSupply light />
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          {categories.map((cat, idx) => {
-            const count = counts[cat.cat] || 0
-            const hasStock = count > 0
-            const imgKey = cat.imgKey || catKey(cat.cat)
-            const imgUrl = imgs[imgKey]
-
-            return (
-              <motion.div
-                key={cat.name}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-20px' }}
-                transition={{ duration: 0.45, delay: (idx % 5) * 0.05 }}
-              >
-                <Link
-                  to={cat.path}
-                  className="group relative h-40 bg-zinc-50 hover:bg-white rounded-2xl border border-zinc-200 hover:border-blue-500 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-4 flex flex-col justify-between overflow-hidden"
-                >
-                  {imgUrl ? (
-                    <>
-                      <img
-                        src={imgUrl}
-                        alt={cat.name}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                      <div className="relative z-10 flex justify-end">
-                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${hasStock ? 'bg-blue-600 text-white' : 'bg-black/60 text-zinc-300'}`}>
-                          {hasStock ? `${count} ${count > 1 ? 'prods' : 'prod'}` : 'Consultar'}
-                        </span>
-                      </div>
-                      <div className="relative z-10">
-                        <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                          {cat.name}
-                        </h3>
-                        <span className="text-[10px] font-semibold text-blue-300 uppercase tracking-widest flex items-center gap-1 mt-0.5">
-                          Ver catálogo →
-                        </span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex items-center justify-between">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                          <cat.icon size={20} />
-                        </div>
-                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${hasStock ? 'bg-blue-50 text-blue-600 border border-blue-200' : 'bg-zinc-200 text-zinc-500'}`}>
-                          {hasStock ? `${count} disponibles` : 'Consultar'}
-                        </span>
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-black uppercase tracking-wider text-zinc-900 group-hover:text-blue-600 transition-colors">
-                          {cat.name}
-                        </h3>
-                        <span className="text-[10px] font-bold text-zinc-400 group-hover:text-blue-500 transition-colors uppercase tracking-wider flex items-center gap-1 mt-0.5">
-                          Explorar →
-                        </span>
-                      </div>
-                    </>
-                  )}
-                </Link>
-              </motion.div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* ── PRODUCTOS DESTACADOS DEL CATÁLOGO (CATÁLOGO VIVO) ── */}
-      <section id="destacados" className="max-w-7xl mx-auto px-8 py-14 border-b border-zinc-200">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600 block mb-1">
-              Inventario en Tiempo Real
-            </span>
-            <h2 className="text-3xl font-black uppercase tracking-tight text-zinc-950">
-              Productos Destacados
-            </h2>
-          </div>
-          <Link
-            to="/supply/categorias"
-            className="text-xs font-bold uppercase tracking-wider text-blue-600 hover:text-blue-700 flex items-center gap-1.5 hover:underline"
-          >
-            Ver todas las categorías completas <ArrowRight size={14} />
-          </Link>
-        </div>
-
-        {displayedProducts.length === 0 ? (
-          <div className="text-center py-16 bg-zinc-50 rounded-2xl border border-zinc-200">
-            <p className="text-zinc-400 text-sm font-semibold mb-1">No hay productos destacados cargados en este momento</p>
-            <p className="text-zinc-500 text-xs">Consulta las categorías individuales en la barra superior</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-            {displayedProducts.map((item) => (
-              <SupplyProductCard
-                key={`${item.name}-${item.estudio_id ?? 'x'}`}
-                item={item}
-                categoria="destacados"
-                light={true}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Botón de cargar más productos si hay más disponibles en el catálogo */}
-        {resultados === null && hasMore && (
-          <div className="mt-10 text-center">
-            <button
-              type="button"
-              onClick={loadMore}
-              disabled={loadingMore}
-              className="px-8 py-3 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-black uppercase tracking-widest border border-zinc-300 rounded-xl shadow-sm hover:border-blue-500 hover:text-blue-600 transition-all disabled:opacity-50"
-            >
-              {loadingMore ? 'Cargando más productos…' : 'Cargar más insumos ↓'}
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* ── SECCIÓN MARCAS PROFESIONALES OFICIALES ── */}
-      <section id="marcas" className="bg-zinc-50 py-14 px-8 border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600 block mb-1">
-                Distribuidores y Fabricantes
-              </span>
-              <h2 className="text-3xl font-black uppercase tracking-tight text-zinc-950">
-                Marcas Referentes
-              </h2>
-            </div>
-            <p className="text-xs text-zinc-500 max-w-sm text-right">
-              Garantía de procedencia y control de calidad directo con distribuidores autorizados.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
-            {brands.map((brand) => {
-              const key = brand.imgKey || brandKey(brand.name)
-              const imgUrl = imgs[key] || brand.img
-              const CardContent = (
-                <div className="h-28 bg-white border border-zinc-200 hover:border-blue-500 rounded-xl p-3 flex flex-col items-center justify-center gap-2 hover:shadow-md transition-all group">
-                  {imgUrl ? (
-                    <img
-                      src={imgUrl}
-                      alt={brand.name}
-                      className="max-h-12 w-auto object-contain transition-transform group-hover:scale-105"
-                    />
-                  ) : (
-                    <span className="text-xs font-black uppercase tracking-wider text-zinc-700 text-center">
-                      {brand.name}
-                    </span>
-                  )}
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-400 group-hover:text-blue-600 transition-colors">
-                    {brand.name}
-                  </span>
-                </div>
-              )
-
-              return brand.to ? (
-                <Link key={brand.name} to={brand.to} className="block">
-                  {CardContent}
-                </Link>
-              ) : (
-                <div key={brand.name} className="opacity-90">
-                  {CardContent}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECCIÓN FORMACIÓN Y EDUCACIÓN PARA EL ARTISTA (TEMA CLARO) ── */}
-      <section id="educacion" className="max-w-7xl mx-auto px-8 py-14 border-b border-zinc-200">
-        <div className="mb-8">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600 block mb-1">
-            Crecimiento Profesional
-          </span>
-          <h2 className="text-3xl font-black uppercase tracking-tight text-zinc-950 mb-2">
-            Educación y Recursos para el Artista
-          </h2>
-          <p className="text-sm text-zinc-500 max-w-2xl leading-relaxed">
-            Formación práctica en técnica, bioseguridad, armado de kits de trabajo y guías descargables creadas para optimizar tu estudio.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-6">
-          {/* Card Cursos */}
-          <div className="border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/10 rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-5 shadow-sm">
-                <GraduationCap size={24} />
-              </div>
-              <h3 className="text-xl font-black uppercase text-zinc-950 mb-2">
-                Domina tu oficio.<br />
-                <span className="text-amber-600">No lo improvises.</span>
-              </h3>
-              <p className="text-sm text-zinc-600 leading-relaxed mb-6">
-                Formación integral en técnica, bioseguridad, calibración de máquinas y administración de estudio. Acceso flexible para aprender a tu propio ritmo.
-              </p>
-            </div>
-            <Link
-              to="/supply/aprende/cursos"
-              className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-black uppercase text-xs tracking-wider bg-amber-500 hover:bg-amber-600 text-white transition-colors"
-            >
-              Explorar Cursos →
-            </Link>
-          </div>
-
-          {/* Card Kit */}
-          <div className="border border-blue-500/30 bg-blue-500/5 hover:bg-blue-500/10 rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-5 shadow-sm">
-                <Package size={24} />
-              </div>
-              <h3 className="text-xl font-black uppercase text-zinc-950 mb-2">
-                Equípate bien<br />
-                <span className="text-blue-600">desde el primer día.</span>
-              </h3>
-              <p className="text-sm text-zinc-600 leading-relaxed mb-6">
-                Guía de equipamiento básico y configuraciones recomendadas para armar tu mesa de trabajo con criterio profesional y sin sobrecostos.
-              </p>
-            </div>
-            <Link
-              to="/supply/aprende/kit"
-              className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-black uppercase text-xs tracking-wider bg-blue-600 hover:bg-blue-700 text-white transition-colors"
-            >
-              Ver Kit Recomendado →
-            </Link>
-          </div>
-
-          {/* Card Recursos */}
-          <div className="border border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-5 shadow-sm">
-                <Check size={24} />
-              </div>
-              <h3 className="text-xl font-black uppercase text-zinc-950 mb-2">
-                Conocimiento<br />
-                <span className="text-emerald-600">gratuito y directo.</span>
-              </h3>
-              <p className="text-sm text-zinc-600 leading-relaxed mb-6">
-                Plantillas técnicas, guías de cuidados posteriores y herramientas descargables creadas para potenciar tu rendimiento diario.
-              </p>
-            </div>
-            <Link
-              to="/supply/aprende/recursos"
-              className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-black uppercase text-xs tracking-wider bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
-            >
-              Ver Recursos Gratuitos →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── COBERTURA Y LOGÍSTICA DE DISTRIBUCIÓN ── */}
-      <section id="cobertura" className="bg-zinc-50 py-14 px-8 border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto grid grid-cols-12 gap-8 items-center">
-          <div className="col-span-8">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-blue-600 block mb-1">
-              Logística Integrada
-            </span>
-            <h2 className="text-3xl font-black uppercase tracking-tight text-zinc-950 mb-4">
-              Cobertura de Entrega en Toda Colombia
-            </h2>
-            <p className="text-zinc-600 text-sm leading-relaxed mb-6">
-              Nuestra plataforma digital conecta a los proveedores de insumos con los artistas de todo el país. Al confirmar tu compra, el despacho se asigna directamente al proveedor correspondiente, garantizando disponibilidad inmediata, embalaje seguro y trazabilidad del envío.
-            </p>
-            <div className="flex items-center gap-6 text-xs font-semibold text-zinc-700">
-              <span className="flex items-center gap-2">
-                <Check size={16} className="text-blue-600" /> Cobertura directa Urabá (Apartadó, Turbo, Carepa, Chigorodó)
-              </span>
-              <span className="flex items-center gap-2">
-                <Check size={16} className="text-blue-600" /> Envíos nacionales certificados a ciudades principales
-              </span>
-            </div>
-          </div>
-
-          <div className="col-span-4 bg-white border border-zinc-200 p-6 rounded-2xl shadow-sm text-center">
-            <Store size={32} className="mx-auto text-blue-600 mb-3" />
-            <h3 className="text-base font-black uppercase tracking-wider text-zinc-900 mb-1">
-              ¿Eres distribuidor de supply?
-            </h3>
-            <p className="text-xs text-zinc-500 mb-4">
-              Publica tu catálogo, recibe cobros directos por Mercado Pago y accede a miles de artistas en todo el país.
-            </p>
-            <Link
-              to="/supply/proveedores/unete"
-              className="inline-block w-full py-2.5 px-4 bg-zinc-900 hover:bg-black text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all"
-            >
-              Registrar Tienda Supply
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── TECNOLOGÍAS USADAS Y PIE DE PÁGINA (LIGHT) ── */}
-      <TechMarquee light={true} />
-      <FooterSupply light={true} />
-
-      {/* Modales y drawers */}
-      <CartDrawerSupply open={drawerOpen} onClose={() => setDrawerOpen(false)} light={true} />
+      <CartDrawerSupply open={drawerOpen} onClose={() => setDrawerOpen(false)} light />
       <MisComprasPanel open={comprasOpen} onClose={() => setComprasOpen(false)} />
       <LegalModal type={legalOpen} variant="ecosystem" onClose={() => setLegalOpen(null)} />
     </div>

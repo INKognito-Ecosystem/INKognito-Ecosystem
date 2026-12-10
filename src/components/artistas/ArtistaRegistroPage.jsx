@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
-import { CheckCircle2, Camera, MapPin, Palette, LoaderCircle, Navigation, Check } from 'lucide-react'
+import { CheckCircle2, Camera, MapPin, Palette, LoaderCircle, Navigation, Check, ShieldCheck, Award, Upload, AlertCircle } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import ComboboxBuscable from './ComboboxBuscable'
@@ -12,12 +12,61 @@ const ACCENT = '#B3202F'
 // Los mismos 5 slots que ya maneja el admin en el panel (perfil, portada,
 // 3 trabajos) — acá el artista los sube él mismo, directo a Cloudinary
 // desde el navegador (unsigned upload, mismo patrón que ya usa el panel).
+const PREGUNTAS_BIOSEGURIDAD = [
+  {
+    id: 'agujas',
+    pregunta: '¿Se puede reutilizar un cartucho o aguja en el mismo cliente en una segunda sesión si se limpia con alcohol?',
+    opciones: [
+      'Sí, siempre que sea el mismo cliente y se sumerja en alcohol.',
+      'No, jamás. Toda aguja o cartucho es de un solo uso y se descarta en guardián.',
+    ],
+    correcta: 1,
+  },
+  {
+    id: 'cruzada',
+    pregunta: 'Si durante el tatuaje tocas tu celular o una superficie sin barrera con los guantes puestos, ¿qué debes hacer?',
+    opciones: [
+      'Limpiar los guantes con alcohol y seguir tatuando.',
+      'Quitar los guantes, higienizar manos y ponerte un par nuevo antes de tocar al cliente.',
+    ],
+    correcta: 1,
+  },
+  {
+    id: 'guardian',
+    pregunta: '¿Dónde deben desecharse las agujas, cartuchos y cuchillas usadas?',
+    opciones: [
+      'En una bolsa roja común bien cerrada.',
+      'En un contenedor rígido para cortopunzantes (guardián) rotulado y gestionado como residuo biosanitario.',
+    ],
+    correcta: 1,
+  },
+  {
+    id: 'menores',
+    pregunta: '¿Qué se requiere antes de tatuar a un cliente según buenas prácticas sanitarias y legales en Colombia?',
+    opciones: [
+      'Solo el acuerdo verbal y el abono de la cita.',
+      'Consentimiento informado firmado, documento de identidad (mayoría de edad) y verificación de contraindicaciones.',
+    ],
+    correcta: 1,
+  },
+  {
+    id: 'tinta',
+    pregunta: '¿Cómo se debe servir la tinta para una sesión?',
+    opciones: [
+      'En caps desechables individuales, sin que la boquilla del frasco toque el cap ni los guantes contaminados.',
+      'Directamente desde la tapa del frasco para no desperdiciar tinta.',
+    ],
+    correcta: 0,
+  },
+]
+
 const SLOTS = [
   { key: 'foto_url', label: 'Perfil' },
   { key: 'foto_url_2', label: 'Portada' },
   { key: 'foto_trabajo_1', label: 'Trabajo 1' },
   { key: 'foto_trabajo_2', label: 'Trabajo 2' },
   { key: 'foto_trabajo_3', label: 'Trabajo 3' },
+  { key: 'certificado_bioseguridad_url', label: 'Certificado de bioseguridad' },
 ]
 
 // captchaA/captchaB (2026-08-06) — generados acá en el loader (server-side,
@@ -39,16 +88,18 @@ export async function loader({ request }) {
   // InvitacionEstudioPage.jsx ("todavía no tienes perfil"), este token
   // viaja en el POST final para que el vínculo con el estudio se
   // complete en el mismo registro (ver POST /api/artistas-solicitud).
-  const invitacion = new URL(request.url).searchParams.get('invitacion')
+  const urlParams = new URL(request.url).searchParams
+  const invitacion = urlParams.get('invitacion')
+  const avalCodigo = (urlParams.get('aval') || '').trim().toUpperCase()
   const captchaA = Math.floor(Math.random() * 8) + 1
   const captchaB = Math.floor(Math.random() * 8) + 1
   try {
     const res = await fetch(`${PANEL_URL}/api/upload-config`)
-    if (res.ok) return { ...(await res.json()), ciudadDetectada, captchaA, captchaB, invitacion }
+    if (res.ok) return { ...(await res.json()), ciudadDetectada, captchaA, captchaB, invitacion, avalCodigo }
   } catch {
     // sigue abajo con el fallback
   }
-  return { cloud_name: null, upload_preset: null, ciudadDetectada, captchaA, captchaB, invitacion }
+  return { cloud_name: null, upload_preset: null, ciudadDetectada, captchaA, captchaB, invitacion, avalCodigo }
 }
 
 export function meta() {
@@ -76,15 +127,19 @@ const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-9
 // confirma el link que le llega al correo (ver ArtistaVerificarPage.jsx)
 // — ahí se activa solo, nadie del equipo tiene que revisarlo.
 export default function ArtistaRegistroPage() {
-  const { cloud_name, upload_preset, ciudadDetectada, captchaA, captchaB, invitacion } = useLoaderData()
+  const { cloud_name, upload_preset, ciudadDetectada, captchaA, captchaB, invitacion, avalCodigo } = useLoaderData()
   const [form, setForm] = useState({
     nombre: '', departamento: '', municipio: '', lat: null, lng: null, estilo: '', bio: '', instagram: '', facebook: '', whatsapp: '', email: '', no_tatua: '',
     foto_url: '', foto_url_2: '', foto_trabajo_1: '', foto_trabajo_2: '', foto_trabajo_3: '',
-    // Honeypot (2026-08-06) — campo invisible para humanos; los bots que
-    // llenan formularios a ciegas suelen completar cualquier input que
-    // encuentren. Si viene con contenido, el backend rechaza en silencio.
+    nivel_experiencia: 'profesional',
+    certificado_bioseguridad_url: '',
+    codigo_aval: avalCodigo || '',
     sitio_web: '',
   })
+  const [avalInfo, setAvalInfo] = useState(null) // { valido, padrino_nombre, codigo } | null
+  const [validandoAval, setValidandoAval] = useState(false)
+  const [respuestasBio, setRespuestasBio] = useState({})
+  const [enviadoConAval, setEnviadoConAval] = useState(false)
   const [subiendo, setSubiendo] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
@@ -92,6 +147,37 @@ export default function ArtistaRegistroPage() {
   const [ubicando, setUbicando] = useState(false)
   const [ubicacionError, setUbicacionError] = useState(null)
   const fileInputs = useRef({})
+
+  useEffect(() => {
+    const cod = (form.codigo_aval || '').trim().toUpperCase()
+    if (cod.length < 4) {
+      setAvalInfo(null)
+      setValidandoAval(false)
+      return
+    }
+    setValidandoAval(true)
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`${PANEL_URL}/api/artistas-aval-validar?codigo=${encodeURIComponent(cod)}`)
+        const data = await res.json()
+        setAvalInfo(data)
+      } catch {
+        setAvalInfo(null)
+      } finally {
+        setValidandoAval(false)
+      }
+    }, 350)
+    return () => clearTimeout(t)
+  }, [form.codigo_aval])
+
+  const tieneAvalActivo = !!(invitacion || avalInfo?.valido)
+  const requiereTestBio = form.nivel_experiencia === 'aprendiz' && !tieneAvalActivo
+  const puntajeBio = PREGUNTAS_BIOSEGURIDAD.reduce(
+    (acc, q) => acc + (respuestasBio[q.id] === q.correcta ? 1 : 0),
+    0
+  )
+  const respondioTodasBio = Object.keys(respuestasBio).length === PREGUNTAS_BIOSEGURIDAD.length
+  const testBioAprobado = respondioTodasBio && puntajeBio === PREGUNTAS_BIOSEGURIDAD.length
 
   // Verificación anti-bot casera (2026-08-06, Jose: "constrúyelo para ver
   // cómo se ve" — sin depender de una cuenta de reCAPTCHA/hCaptcha que
@@ -177,6 +263,18 @@ export default function ArtistaRegistroPage() {
       setError('Agrega al menos una red social — Instagram o Facebook.')
       return
     }
+    if (!form.foto_trabajo_1 || !form.foto_trabajo_2 || !form.foto_trabajo_3) {
+      setError('Sube mínimo 3 fotos reales de tus trabajos (Trabajo 1, 2 y 3) en la vista previa.')
+      return
+    }
+    if (form.codigo_aval.trim() && !avalInfo?.valido) {
+      setError('El código de aval ingresado no es válido o ya fue usado. Corrígelo o déjalo vacío.')
+      return
+    }
+    if (requiereTestBio && !testBioAprobado) {
+      setError('Para registrarte como aprendiz sin aval debes responder correctamente las 5 preguntas básicas de bioseguridad.')
+      return
+    }
     if (Number(captchaRespuesta) !== captchaA + captchaB) {
       setError('La respuesta de la verificación no es correcta.')
       return
@@ -187,10 +285,19 @@ export default function ArtistaRegistroPage() {
       const res = await fetch(`${PANEL_URL}/api/artistas-solicitud`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, captcha_a: captchaA, captcha_b: captchaB, captcha_respuesta: captchaRespuesta, invitacion_token: invitacion || undefined }),
+        body: JSON.stringify({
+          ...form,
+          codigo_aval: avalInfo?.valido ? avalInfo.codigo : undefined,
+          test_bioseguridad_ok: requiereTestBio ? testBioAprobado : true,
+          captcha_a: captchaA,
+          captcha_b: captchaB,
+          captcha_respuesta: captchaRespuesta,
+          invitacion_token: invitacion || undefined,
+        }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || '')
+      setEnviadoConAval(!!data.con_aval)
       setEnviado(true)
     } catch (err) {
       setError(err.message || 'No pudimos enviar tu registro — intenta de nuevo en un momento.')
@@ -219,8 +326,12 @@ export default function ArtistaRegistroPage() {
                 qué hacer si el correo no llega rápido). */}
             <ol className="text-left text-gray-600 text-sm leading-relaxed mt-5 space-y-2.5 list-decimal list-inside">
               <li>Revisa la bandeja de <strong>{form.email}</strong> (y la de spam/promociones, por si acaso).</li>
-              <li>Abre el correo de "Tattoo Artist Colombia" y haz clic en el link de confirmación.</li>
-              <li>Listo — tu perfil se activa al instante, sin que nadie más lo revise.</li>
+              <li>Abre el correo de &ldquo;Tattoo Artist Colombia&rdquo; y haz clic en el link de confirmación.</li>
+              {enviadoConAval ? (
+                <li>Listo — gracias a tu aval, tu perfil se activa y publica de inmediato al confirmar.</li>
+              ) : (
+                <li>Tu perfil entra a la <strong>Mesa de Curadores del Gremio INK</strong>. Apenas reciba los 2 votos de aprobación quedará público y te avisaremos por correo.</li>
+              )}
             </ol>
             <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold uppercase tracking-widest hover:opacity-80 transition-opacity text-gray-600">
               ← Volver al buscador
@@ -390,7 +501,9 @@ export default function ArtistaRegistroPage() {
                     </div>
                   )}
                 </div>
-                <p className="text-gray-500 text-[11px] mt-2 text-center font-medium">Sube tus fotos y completa tu información ahora — un perfil completo y presentable capta más clientes.</p>
+                <p className="text-gray-500 text-[11px] mt-2 text-center font-medium">
+                  Sube tu foto de perfil, portada y <strong>mínimo 3 fotos reales de tus trabajos</strong> (Trabajo 1, 2 y 3 son obligatorios para la validación del gremio).
+                </p>
               </div>
 
               {/* FORMULARIO — jerarquía en tarjetas (2026-09-17, Jose:
@@ -405,6 +518,83 @@ export default function ArtistaRegistroPage() {
                   visual entre temas. La vista previa en vivo de la
                   izquierda no cambia. */}
               <form id="registro-form" onSubmit={enviar} className="order-1 md:order-2">
+                {/* CARD 0 — Nivel y Aval del Gremio */}
+                <div className={`${cardClass} mb-5`}>
+                  <h2 className={cardTitleClass}>Tipo de perfil y aval del gremio</h2>
+
+                  {invitacion && (
+                    <div className="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center gap-2 text-emerald-800 text-xs font-semibold">
+                      <CheckCircle2 size={15} className="flex-shrink-0" />
+                      <span>Llegas invitado por un estudio verificado — ingreso prioritario activado.</span>
+                    </div>
+                  )}
+
+                  <label className={labelClass}>¿Cómo te registras? *</label>
+                  <div className="grid grid-cols-2 gap-2.5 mb-4">
+                    {[
+                      {
+                        value: 'profesional',
+                        title: 'Tatuador profesional',
+                        desc: 'Registro rápido sin cuestionario. Tu portafolio e Instagram hablan por ti.',
+                      },
+                      {
+                        value: 'aprendiz',
+                        title: 'Aprendiz en formación',
+                        desc: 'Etiqueta honesta de Aprendiz + 5 preguntas básicas de bioseguridad (o aval).',
+                      },
+                    ].map((opt) => {
+                      const active = form.nivel_experiencia === opt.value
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setForm((f) => ({ ...f, nivel_experiencia: opt.value }))}
+                          className={`text-left p-3 rounded-xl border-2 transition-all cursor-pointer ${
+                            active
+                              ? 'border-zinc-900 bg-white shadow-xs'
+                              : 'border-gray-200 bg-white/60 hover:border-gray-400'
+                          }`}
+                        >
+                          <p className="text-xs font-black text-gray-900">{opt.title}</p>
+                          <p className="text-[10.5px] text-gray-500 leading-snug mt-1">{opt.desc}</p>
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  {!invitacion && (
+                    <div>
+                      <label className={labelClass}>¿Te avala un artista o estudio? Código de aval (opcional)</label>
+                      <input
+                        className={`${inputClass} uppercase font-mono tracking-wider`}
+                        value={form.codigo_aval}
+                        onChange={(e) => setForm((f) => ({ ...f, codigo_aval: e.target.value.toUpperCase() }))}
+                        placeholder="Ej: INK-7X4K"
+                        maxLength={16}
+                      />
+                      {validandoAval && (
+                        <p className="text-[11px] text-gray-500 mt-1.5">Verificando código de aval…</p>
+                      )}
+                      {!validandoAval && form.codigo_aval.trim().length >= 4 && avalInfo && (
+                        avalInfo.valido ? (
+                          <p className="text-[11px] text-emerald-700 font-semibold mt-1.5 flex items-center gap-1.5">
+                            <CheckCircle2 size={13} /> Avalado por {avalInfo.padrino_nombre} — ingreso prioritario activado.
+                          </p>
+                        ) : (
+                          <p className="text-[11px] text-red-600 font-semibold mt-1.5 flex items-center gap-1.5">
+                            <AlertCircle size={13} /> Código no válido o ya utilizado.
+                          </p>
+                        )
+                      )}
+                      {!form.codigo_aval.trim() && (
+                        <p className="text-gray-400 text-[10px] mt-1">
+                          Si no tienes código, tu perfil pasa a validación de la Mesa de Curadores del Gremio INK (2 votos).
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 {/* CARD 1 — Datos del artista */}
                 <div className={cardClass}>
                   <h2 className={cardTitleClass}>Datos del artista</h2>
@@ -506,6 +696,99 @@ export default function ArtistaRegistroPage() {
                       <input className={inputClass} value={form.facebook} onChange={set('facebook')} placeholder="https://facebook.com/..." />
                       <p className="text-gray-400 text-[10px] mt-1">Necesitamos al menos una de las dos — es donde la gente ve que de verdad tatúas.</p>
                     </div>
+                  </div>
+                </div>
+
+                {/* CARD 3 — Bioseguridad (certificado opcional + test solo para aprendiz sin aval) */}
+                <div className={`${cardClass} mt-5`}>
+                  <h2 className={cardTitleClass}>Bioseguridad y respaldo</h2>
+
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3 bg-white border border-gray-200 rounded-xl p-3.5">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
+                          <ShieldCheck size={14} className="text-emerald-600 flex-shrink-0" />
+                          Certificado de bioseguridad (opcional)
+                        </p>
+                        <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">
+                          Si tienes curso de bioseguridad vigente (SENA u otra entidad), súbelo para optar al sello <strong>Bioseguridad Verificada</strong>.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => fileInputs.current.certificado_bioseguridad_url?.click()}
+                        disabled={subiendo === 'certificado_bioseguridad_url'}
+                        className="px-3 py-2 rounded-lg border border-gray-300 bg-gray-50 hover:border-gray-600 text-xs font-bold text-gray-800 flex items-center gap-1.5 flex-shrink-0 cursor-pointer"
+                      >
+                        {subiendo === 'certificado_bioseguridad_url' ? (
+                          <LoaderCircle size={13} className="animate-spin" />
+                        ) : form.certificado_bioseguridad_url ? (
+                          <Check size={13} className="text-emerald-600" />
+                        ) : (
+                          <Upload size={13} />
+                        )}
+                        {form.certificado_bioseguridad_url ? 'Subido' : 'Subir foto'}
+                      </button>
+                    </div>
+
+                    {requiereTestBio && (
+                      <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-4">
+                        <div className="border-b border-gray-100 pb-2.5">
+                          <p className="text-xs font-black text-gray-900 flex items-center gap-1.5">
+                            <Award size={14} style={{ color: ACCENT }} />
+                            Verificación básica de bioseguridad (Aprendiz sin aval)
+                          </p>
+                          <p className="text-[11px] text-gray-500 mt-0.5">
+                            Responde estas 5 preguntas rápidas para demostrar que manejas las bases sanitarias del oficio.
+                          </p>
+                        </div>
+
+                        {PREGUNTAS_BIOSEGURIDAD.map((q, idx) => (
+                          <div key={q.id} className="space-y-1.5">
+                            <p className="text-xs font-bold text-gray-800">
+                              {idx + 1}. {q.pregunta}
+                            </p>
+                            <div className="space-y-1.5">
+                              {q.opciones.map((op, opIdx) => {
+                                const selected = respuestasBio[q.id] === opIdx
+                                return (
+                                  <button
+                                    key={opIdx}
+                                    type="button"
+                                    onClick={() => setRespuestasBio((r) => ({ ...r, [q.id]: opIdx }))}
+                                    className={`w-full text-left px-3 py-2 rounded-lg border text-[11.5px] leading-snug transition-all cursor-pointer ${
+                                      selected
+                                        ? 'border-zinc-900 bg-zinc-900 text-white font-semibold'
+                                        : 'border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-400'
+                                    }`}
+                                  >
+                                    {op}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        ))}
+
+                        {respondioTodasBio && (
+                          testBioAprobado ? (
+                            <p className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 flex items-center gap-1.5">
+                              <CheckCircle2 size={14} /> ¡Perfecto! 5/5 respuestas correctas de bioseguridad.
+                            </p>
+                          ) : (
+                            <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5 space-y-1">
+                              <p className="font-bold">Tienes {puntajeBio}/5 correctas. Revisa las respuestas antes de enviar.</p>
+                              <p className="text-[11px]">
+                                Si necesitas repasar bioseguridad, puedes consultar los{' '}
+                                <Link to="/supply/aprende/recursos" className="underline font-bold">
+                                  recursos gratuitos de Supply
+                                </Link>.
+                              </p>
+                            </div>
+                          )
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 

@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Info, Store, Truck, UserCircle, FileText, Shield } from 'lucide-react'
+import { Info, Store, Truck, UserCircle, FileText, Shield, Sparkles, Layers, Compass, X } from 'lucide-react'
 import inkognitoLogo from '../../assets/ecosystem/logo.png'
 import LegalModal from '../legal/LegalModal'
 import { irAMiSuple } from '../../lib/supleTienda'
+import { irAMiGimnasio } from '../../lib/gymSystem'
 
 // Menú hamburguesa reestructurado (2026-09-16, Jose) — antes era una lista
 // plana (About + Tattoo Studio con sus redes anidadas). Ahora es un centro
@@ -105,7 +106,7 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
           botón siga visible y clicable con el menú abierto, en vez del "✕"
           que vivía dentro del drawer. Sigue debajo del modal "Sobre
           INKognito" (z-80) y de LegalModal (z-95). */}
-      <nav className={`fixed top-0 left-0 right-0 z-[75] flex items-center justify-between pl-2 pr-6 py-4 transition-colors duration-300 ${menuOpen ? 'bg-white' : 'bg-transparent'}`}>
+      <nav className={`fixed top-0 left-0 right-0 z-[75] flex items-center justify-between pl-2 pr-6 py-4 transition-colors duration-300 ${menuOpen ? 'bg-white md:bg-transparent' : 'bg-transparent'}`}>
         {/* Logo blanco siempre (2026-09-15, Jose: "que el logo sea blanco y
             no negro") — mobileLight ya no lo toca; con la opacidad/overlay
             de InkognitoHome.jsx restaurada, el blanco vuelve a leerse bien
@@ -120,11 +121,10 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
           id="ecosystem-nav-logo"
           src={inkognitoLogo}
           alt="INKognito"
-          className="h-[52px] w-auto object-contain mr-8"
+          className={`h-[52px] w-auto object-contain mr-8 transition-all duration-300 ${menuOpen ? 'brightness-0 md:brightness-100' : ''}`}
           style={{
             opacity: hideLogo ? 0 : 1,
-            filter: menuOpen ? 'brightness(0)' : (logoFilter || undefined),
-            transition: 'filter 300ms ease',
+            filter: menuOpen ? undefined : (logoFilter || undefined),
           }}
         />
 
@@ -215,7 +215,7 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
         role="dialog"
         aria-modal="true"
         aria-label="Menú de navegación"
-        className={`fixed inset-0 h-screen w-full bg-white z-[70] flex flex-col overflow-y-auto transition-transform duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
+        className={`fixed inset-y-0 right-0 left-0 md:left-auto h-screen w-full md:w-[380px] bg-white md:border-l md:border-zinc-200 md:shadow-2xl z-[70] flex flex-col overflow-y-auto transition-transform duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
           menuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -266,15 +266,15 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
           <MenuSectionLabel>Aliados & logística</MenuSectionLabel>
           <ExpandableSection
             icon={Store}
-            label="Vende en la plataforma"
+            label="Vende o regístrate en la plataforma"
             items={[
               { label: 'Registrarme como artista', to: '/tattoo-artist-colombia/unete' },
               { label: 'Estudio de tatuaje', to: '/tattoo-artist-colombia/estudio/unete' },
               { label: 'Supply — insumos para tatuaje', to: '/supply/proveedores/unete' },
               { label: 'Store — ropa y calzado', to: '/tattoo-artist-colombia/tienda/unete' },
-              // Suple (2026-09-21, Jose: "agregar suplementación en aliados
-              // y logística") — registro real de vendedores de Suple.
+              { label: 'Hoteles y hospedaje — registrar mi hotel', to: '/store/hoteles/unete' },
               { label: 'Suple — suplementación', to: '/suplementos/proveedores/unete' },
+              { label: 'Gym System — software para gimnasios', to: '/gym/para-gimnasios' },
             ]}
             onNavigate={() => setMenuOpen(false)}
           />
@@ -311,12 +311,10 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
               { label: 'Artista', to: '/tattoo-artist-colombia/mi-perfil' },
               { label: 'Estudio', to: '/tattoo-artist-colombia/estudio/mi-perfil' },
               { label: 'Supply', to: '/supply/proveedores' },
-              { label: 'Store', to: '/store/tiendas' },
-              // Suple (2026-09-21, Jose: "y suple, en mi cuenta / perfil") —
-              // mismo destino que "Mi Suple" dentro del propio módulo: abre
-              // directo su tienda si este navegador ya guarda su token, y si
-              // no, el formulario de correo de Suple (irAMiSuple).
+              { label: 'Store (tiendas)', to: '/store/tiendas' },
+              { label: 'Mi Hotel (hospedaje)', to: '/store/hoteles/mi-hotel' },
               { label: 'Suple', action: () => irAMiSuple(navigate) },
+              { label: 'Mi Gimnasio (Gym System)', action: () => irAMiGimnasio(navigate) },
               { label: 'Transportadora', to: '/transportadoras/mi-panel' },
             ]}
             onNavigate={() => setMenuOpen(false)}
@@ -349,59 +347,116 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
         />
       )}
 
-      {/* MODAL ABOUT — fondo blanco (2026-09-16, Jose: "que se abra allí
-          mismo, y con fondo blanco, y no... hacerlo con fondo negro") —
-          ahora se abre ENCIMA del propio drawer (blanco también), un
-          modal oscuro habría desentonado. Mismo criterio editorial de
-          siempre (label + párrafo, preciso y directo — reescrito
-          2026-08-02), solo la paleta cambia de blanco-sobre-negro a
-          negro-sobre-blanco. */}
+      {/* MODAL ABOUT — ficha editorial de marca (mismo mensaje, presentación ejecutiva) */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Sobre INKognito"
-        className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[80] w-[90%] max-w-[480px] max-h-[85vh] overflow-y-auto bg-white border border-zinc-200 shadow-xl rounded-lg px-9 py-10 transition-all duration-300 ease-in-out ${
+        className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[80] w-[92%] max-w-[560px] max-h-[88vh] overflow-y-auto bg-white border border-zinc-200 shadow-2xl rounded-3xl transition-all duration-300 ease-in-out ${
           aboutOpen ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'
         }`}
       >
-        <button
-          onClick={() => setAboutOpen(false)}
-          aria-label="Cerrar"
-          className="absolute top-5 right-5 bg-transparent border-none cursor-pointer text-zinc-400 text-xl hover:text-black transition-colors"
-        >
-          ✕
-        </button>
+        {/* Cabecera editorial oscura */}
+        <div className="relative bg-zinc-950 text-white px-7 pt-7 pb-6 overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-[0.06] pointer-events-none"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 85% 20%, rgba(255,255,255,0.6), transparent 55%), repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(255,255,255,0.5) 27px,rgba(255,255,255,0.5) 28px)',
+            }}
+          />
+          <button
+            onClick={() => setAboutOpen(false)}
+            aria-label="Cerrar"
+            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center justify-center border-none cursor-pointer transition-colors"
+          >
+            <X size={16} />
+          </button>
 
-        <p className="text-zinc-400 text-[10px] tracking-[0.3em] uppercase mb-6">Sobre INKognito</p>
+          <div className="relative z-10">
+            <div className="flex items-center gap-3 mb-4">
+              <img src={inkognitoLogo} alt="INKognito" className="h-9 w-auto object-contain" />
+              <span className="h-4 w-px bg-white/20" />
+              <span className="text-[10px] font-bold tracking-[0.26em] uppercase text-zinc-400">
+                Sobre INKognito
+              </span>
+            </div>
 
-        <p className="text-zinc-900 text-xl font-bold tracking-[0.05em] uppercase mb-7 leading-[1.3]">
-          INKognito.<br />Una forma de ver el mundo.
-        </p>
-
-        <div className="mb-5">
-          <p className="text-zinc-500 text-[10px] font-bold tracking-[0.25em] uppercase mb-2">Origen</p>
-          <p className="text-zinc-600 text-sm leading-[1.8] tracking-[0.03em]">
-            Disciplina, arte, identidad. Nace de alguien que pregunta demasiado — que quiso construir algo real, desde cero, con intención.
-          </p>
+            <h2 className="text-2xl sm:text-[26px] font-black tracking-tight leading-[1.15] text-white">
+              INKognito.<br />
+              <span className="text-zinc-400 font-bold">Una forma de ver el mundo.</span>
+            </h2>
+          </div>
         </div>
 
-        <div className="mb-5">
-          <p className="text-zinc-500 text-[10px] font-bold tracking-[0.25em] uppercase mb-2">Qué es hoy</p>
-          <p className="text-zinc-600 text-sm leading-[1.8] tracking-[0.03em]">
-            Un ecosistema digital que nació del tatuaje y creció hacia el comercio: catálogos en línea con proveedores locales y nacionales verificados, para que Urabá tenga acceso a productos y servicios reales en línea.
-          </p>
-        </div>
+        {/* Cuerpo estructurado */}
+        <div className="px-6 sm:px-7 py-6 space-y-3.5">
+          {[
+            {
+              num: '01',
+              icon: Sparkles,
+              title: 'Origen',
+              text: 'Disciplina, arte, identidad. Nace de alguien que pregunta demasiado — que quiso construir algo real, desde cero, con intención.',
+            },
+            {
+              num: '02',
+              icon: Layers,
+              title: 'Qué es hoy',
+              text: 'Un ecosistema digital que nació del tatuaje y creció hacia el comercio, el hospedaje turístico y la tecnología deportiva: catálogos con proveedores verificados, reservas de hoteles, software para gimnasios (Gym System), suplementación y logística desde Urabá para toda Colombia.',
+            },
+            {
+              num: '03',
+              icon: Compass,
+              title: 'Visión',
+              text: 'Construir, desde Urabá, la infraestructura digital que conecte proveedores y compradores de todas partes de Colombia de manera online.',
+            },
+          ].map((b) => {
+            const Icon = b.icon
+            return (
+              <div
+                key={b.num}
+                className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4 flex items-start gap-3.5"
+              >
+                <div className="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Icon size={16} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-[10px] font-mono font-bold text-zinc-400">{b.num}</span>
+                    <p className="text-[11px] font-black tracking-[0.18em] uppercase text-zinc-900">
+                      {b.title}
+                    </p>
+                  </div>
+                  <p className="text-zinc-600 text-[13px] leading-relaxed">
+                    {b.text}
+                  </p>
+                </div>
+              </div>
+            )
+          })}
 
-        <div>
-          <p className="text-zinc-500 text-[10px] font-bold tracking-[0.25em] uppercase mb-2">Visión</p>
-          <p className="text-zinc-600 text-sm leading-[1.8] tracking-[0.03em]">
-            Construir, desde Urabá, la infraestructura digital que conecte proveedores y compradores de todas partes de Colombia de manera online.
-          </p>
-        </div>
+          {/* Pilares del ecosistema */}
+          <div className="pt-1 flex flex-wrap gap-1.5">
+            {['INK', 'Supply', 'Store & Hoteles', 'Suple', 'Gym System', 'Ruta del Golfo'].map((tag) => (
+              <span
+                key={tag}
+                className="px-2.5 py-1 rounded-full bg-zinc-100 border border-zinc-200/80 text-[10.5px] font-bold text-zinc-700"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
 
-        <p className="text-zinc-900 text-[13px] font-bold tracking-[0.2em] uppercase mt-7">
-          Una visión. Dejar marca.
-        </p>
+          {/* Firma de cierre */}
+          <div className="pt-4 mt-2 border-t border-zinc-200 flex items-center justify-between gap-3">
+            <p className="text-zinc-900 text-xs font-black tracking-[0.18em] uppercase">
+              Una visión. Dejar marca.
+            </p>
+            <span className="text-[10.5px] font-medium text-zinc-400 whitespace-nowrap">
+              Chigorodó · Urabá, CO
+            </span>
+          </div>
+        </div>
       </div>
 
       <LegalModal type={legalOpen} variant="ecosystem" onClose={() => setLegalOpen(null)} />

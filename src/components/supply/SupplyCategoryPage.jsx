@@ -102,76 +102,9 @@ const REVEAL = {
   transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
 }
 
-const PLATAFORMA_AFILIADO_LABEL = {
-  amazon: 'Amazon',
-  mercadolibre: 'Mercado Libre',
-  aliexpress: 'AliExpress',
-  hotmart: 'Hotmart',
-}
-
-function AfiliadoCard({ item, light = false }) {
-  const url = safeHttpUrl(item.url_ventas || item.url_checkout)
-  const platKey = String(item.plataforma || '').trim().toLowerCase()
-  const platLabel = PLATAFORMA_AFILIADO_LABEL[platKey] || (item.plataforma ? item.plataforma : null)
-  const firstPrice = item.variantes?.[0]?.price
-  const precioRef = firstPrice && Number(firstPrice) > 0
-    ? '$' + Math.round(Number(firstPrice)).toLocaleString('es-CO')
-    : null
-
-  const cardShell = light
-    ? 'border border-blue-200/80 bg-white hover:border-blue-500 hover:shadow-md'
-    : 'border border-blue-500/25 bg-zinc-950 hover:border-blue-500/60 hover:shadow-[0_0_16px_rgba(59,130,246,0.12)]'
-  const imgBox = light ? 'bg-zinc-50 border-b border-zinc-100' : 'bg-zinc-900 border-b border-zinc-800'
-  const titleCls = light ? 'text-zinc-900' : 'text-white'
-  const descCls = light ? 'text-zinc-500' : 'text-zinc-400'
-
-  const inner = (
-    <div className={`${cardShell} rounded-xl overflow-hidden flex flex-col h-full transition-all duration-300 group`}>
-      <div className={`relative aspect-square w-full ${imgBox} overflow-hidden flex-shrink-0 flex items-center justify-center p-2`}>
-        {item.image_url ? (
-          <img
-            src={item.image_url}
-            alt={item.name}
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-            loading="lazy"
-          />
-        ) : (
-          <Globe size={26} className="text-zinc-400" strokeWidth={1.3} />
-        )}
-        <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[8.5px] font-bold tracking-wide shadow-sm">
-          <Globe size={9} />
-          <span>{platLabel ? `Internacional · ${platLabel}` : 'Internacional'}</span>
-        </span>
-      </div>
-      <div className="p-2.5 flex flex-col gap-1 flex-1">
-        <h3 className={`text-[11px] sm:text-xs font-bold leading-snug line-clamp-2 ${titleCls}`}>
-          {item.name}
-        </h3>
-        {item.descripcion && (
-          <p className={`${descCls} text-[10px] leading-snug line-clamp-2 flex-1`}>
-            {item.descripcion}
-          </p>
-        )}
-        <div className="mt-auto pt-1.5 flex flex-col gap-1.5">
-          {precioRef && (
-            <span className={`text-xs font-black ${titleCls}`}>
-              {precioRef}
-            </span>
-          )}
-          {url && (
-            <span className="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 group-hover:bg-blue-700 text-white text-[10px] font-bold transition-colors">
-              <span>{platLabel ? `Ver en ${platLabel}` : 'Ver producto'}</span>
-              <ExternalLink size={10} />
-            </span>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-  return url
-    ? <a href={url} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 w-[44vw] sm:w-[200px] md:w-auto snap-start">{inner}</a>
-    : <div className="flex-shrink-0 w-[44vw] sm:w-[200px] md:w-auto snap-start">{inner}</div>
-}
+// `AfiliadoCard` reemplazada por `SupplyProductCard` (mismo diseño con estrella,
+// precio y ficha interna `/supply/producto/:id`; solo abre Amazon/externo al
+// tocar explícitamente el botón "Ver en Amazon" dentro de la ficha).
 
 
 // products/afiliados/providers llegan resueltos por el loader de cada ruta
@@ -844,9 +777,14 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
               </p>
             </div>
             {afiliados.length > 0 ? (
-              <div className="flex md:grid md:grid-cols-3 lg:grid-cols-4 gap-4 overflow-x-auto snap-x snap-mandatory -mx-6 px-6 md:mx-0 md:px-0 pb-3 md:pb-0 scrollbar-hide">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
                 {afiliados.map(item => (
-                  <AfiliadoCard key={`${item.name}-${item.url_ventas || item.url_checkout || ''}`} item={item} light={light} />
+                  <SupplyProductCard
+                    key={item.variantes?.[0]?.id ?? `${item.name}-${item.url_ventas || item.url_checkout || ''}`}
+                    item={item}
+                    categoria={categoria}
+                    light={light}
+                  />
                 ))}
               </div>
             ) : (
