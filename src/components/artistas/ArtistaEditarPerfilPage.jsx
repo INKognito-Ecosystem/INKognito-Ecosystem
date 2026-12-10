@@ -1355,7 +1355,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       <EditarPerfilTabs
         tabs={[
           ...TABS_ARTISTA.slice(0, -1),
-          { key: 'gremio', label: 'Gremio y avales', icon: ShieldCheck },
+          { key: 'gremio', label: 'Gremio Tattoo Artist Colombia', icon: ShieldCheck },
           ...(artista.es_curador ? [{ key: 'curaduria', label: 'Curaduría del gremio', icon: UserCheck }] : []),
           TABS_ARTISTA[TABS_ARTISTA.length - 1],
         ]}
@@ -2118,21 +2118,21 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         </div>
       </div>
 
-      {/* Pestaña Gremio y Avales */}
+      {/* Pestaña Mi estatus INK (respaldo, avales y ascenso a profesional) — ancho completo */}
       <div className={activeTab === 'gremio' ? 'block' : 'hidden'}>
-        <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
+        <div className="px-4 lg:px-0 w-full">
           <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
             <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Gremio y avales</p>
+            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Gremio Tattoo Artist Colombia</p>
           </div>
           <GremioAvalesSection token={token} />
         </div>
       </div>
 
-      {/* Pestaña Curaduría del Gremio (solo visible para Curadores habilitados) */}
+      {/* Pestaña Curaduría del Gremio (solo visible para Curadores habilitados) — ancho completo */}
       {artista.es_curador && (
         <div className={activeTab === 'curaduria' ? 'block' : 'hidden'}>
-          <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
+          <div className="px-4 lg:px-0 w-full">
             <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
               <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
               <p className="text-xs font-black uppercase tracking-widest text-gray-700">Curaduría del gremio</p>
