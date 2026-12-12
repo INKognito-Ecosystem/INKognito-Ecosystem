@@ -281,6 +281,7 @@ export default [
   // /store/estudio/:id, ver el bloque Store más abajo.
   route('tattoo-artist-colombia/tienda/unete', 'components/artistas/EstudioTiendaRegistroPage.jsx'),
   route('artista/:id', 'components/artistas/ArtistaLandingPage.jsx'),
+  route('proyecto/:token', 'components/artistas/ProyectoClientePage.jsx'),
 
   // "Ruta del Golfo" — transportadoras multitenant (2026-08-30). Namespace
   // propio, a propósito FUERA de /store y de /tattoo-artist-colombia —

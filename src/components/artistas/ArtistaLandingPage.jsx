@@ -5,6 +5,7 @@ import { MapPin, Palette, Search, X, ChevronLeft, ChevronRight, ShoppingBag, Ima
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
+import ContarIdeaModal from './ContarIdeaModal'
 import { municipioDesdeNombreIP } from '../../data/colombiaGeo'
 import { idDesdeParam, artistaUrl } from './artistaSlug'
 import { DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
@@ -252,6 +253,19 @@ export default function ArtistaLandingPage() {
     if (d.some((x) => x.tipo === 'lamina')) return 'digital'
     return null
   })
+  const tieneReservaDirecta = artista ? (artista.acepta_reserva_directa !== false && Boolean(artista.precio_agendar)) : false
+  const tieneConsultaPrevia = Boolean(artista?.acepta_consulta_previa)
+  const [tabTarjeta, setTabTarjeta] = useState(() => (!tieneReservaDirecta && tieneConsultaPrevia ? 'consulta' : 'agendar'))
+  const [mostrarContarIdea, setMostrarContarIdea] = useState(false)
+  const [proyectoAbiertoToken, setProyectoAbiertoToken] = useState(null)
+
+  useEffect(() => {
+    if (!artista?.id) return
+    try {
+      const saved = localStorage.getItem(`kg_proyecto_artista_${artista.id}`)
+      if (saved) setProyectoAbiertoToken(saved)
+    } catch {}
+  }, [artista?.id])
 
   // Bug real reportado por Jose (2026-08-05): tras redirigir a Mercado
   // Pago con window.location.href, si el usuario le da "Atrás" del
@@ -690,6 +704,12 @@ export default function ArtistaLandingPage() {
                       Bioseguridad verificada ✓
                     </span>
                   )}
+                  {tieneConsultaPrevia && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-700 text-[10px] font-bold">
+                      <MessageSquareText size={10} className="flex-shrink-0" />
+                      Trabaja con consulta previa
+                    </span>
+                  )}
                   <a
                     href={urlGoogleMaps(artista)}
                     target="_blank"
@@ -884,14 +904,7 @@ export default function ArtistaLandingPage() {
                 la card "flote". precio_sesion_texto pasó a número real
                 (ver ArtistaEditarPerfilPage.jsx) — formatearValorSesion
                 sigue de respaldo por si queda algún texto viejo guardado. */}
-            {artista.precio_agendar && (
-              // Dos capas (2026-08-06, Jose: la insignia de MP debe quedar
-              // mitad afuera/mitad adentro de la esquina, mismo truco que
-              // el avatar montado sobre la portada) — la card visual de
-              // adentro sigue con overflow-hidden (esquinas y degradado
-              // limpios), la insignia vive afuera de esa capa, como
-              // hermana, posicionada respecto a ESTE wrapper exterior — así
-              // puede sobresalir sin que se le corte nada.
+            {(tieneReservaDirecta || tieneConsultaPrevia) && (
               <div className="relative mt-2 -mx-3 sm:mx-0 sm:max-w-xl">
                 <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950 border border-white/15 shadow-2xl shadow-zinc-950/45 text-white">
                   {/* Brillo diagonal sutil estilo tarjeta metálica Black Card */}
@@ -929,12 +942,18 @@ export default function ArtistaLandingPage() {
                       </svg>
                       <div className="min-w-0">
                         <p className="text-[11px] font-black uppercase tracking-[0.18em] text-white leading-none">
-                          Agenda en línea
+                          {tabTarjeta === 'consulta' && tieneConsultaPrevia ? 'Consulta de autor' : 'Agenda en línea'}
                         </p>
                         <p className="text-[9.5px] font-semibold mt-1 flex items-center gap-1.5 text-zinc-300">
-                          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${artista.tiene_horario ? 'bg-emerald-400' : 'bg-zinc-400'}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                            tabTarjeta === 'consulta' && tieneConsultaPrevia
+                              ? 'bg-amber-300'
+                              : artista.tiene_horario ? 'bg-emerald-400' : 'bg-zinc-400'
+                          }`} />
                           <span className="truncate">
-                            {artista.tiene_horario ? 'Elige día y hora en vivo' : 'Fecha a coordinar tras abono'}
+                            {tabTarjeta === 'consulta' && tieneConsultaPrevia
+                              ? 'Primero conversamos, sin pago inicial'
+                              : artista.tiene_horario ? 'Elige día y hora en vivo' : 'Fecha a coordinar tras abono'}
                           </span>
                         </p>
                       </div>
@@ -952,42 +971,120 @@ export default function ArtistaLandingPage() {
                     )}
                   </div>
 
-                  {/* Cuerpo de precios y botón */}
-                  <div className="relative z-10 px-4 pt-4 pb-3.5">
-                    <div className="space-y-2.5">
-                      {artista.precio_sesion_texto && (
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                            Valor base por sesión
-                          </p>
-                          <p className="text-base font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
-                            {formatearValorSesion(artista.precio_sesion_texto)}
-                          </p>
-                        </div>
-                      )}
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
-                            Anticipo de reserva
-                          </p>
-                          <p className="text-[10px] text-zinc-400 leading-tight mt-0.5">
-                            Se descuenta del valor total en el estudio
-                          </p>
-                        </div>
-                        <p className="text-lg font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
-                          ${Number(artista.precio_agendar).toLocaleString('es-CO')}
-                        </p>
+                  {/* Switch dual cuando el artista ofrece ambas modalidades */}
+                  {tieneReservaDirecta && tieneConsultaPrevia && (
+                    <div className="relative z-10 px-4 pt-3">
+                      <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/45 border border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => setTabTarjeta('agendar')}
+                          className={`py-1.5 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                            tabTarjeta === 'agendar'
+                              ? 'bg-white text-zinc-950 shadow-sm'
+                              : 'text-zinc-300 hover:text-white'
+                          }`}
+                        >
+                          Agendar sesión
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTabTarjeta('consulta')}
+                          className={`py-1.5 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                            tabTarjeta === 'consulta'
+                              ? 'bg-white text-zinc-950 shadow-sm'
+                              : 'text-zinc-300 hover:text-white'
+                          }`}
+                        >
+                          Contar mi idea
+                        </button>
                       </div>
                     </div>
+                  )}
 
-                    <button
-                      type="button"
-                      onClick={abrirReserva}
-                      className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black text-[11px] hover:bg-zinc-100 active:scale-[0.99] transition-all shadow-sm cursor-pointer"
-                    >
-                      <CalendarCheck size={14} />
-                      Agendar sesión
-                    </button>
+                  {/* Cuerpo de la tarjeta según pestaña */}
+                  <div className="relative z-10 px-4 pt-4 pb-3.5">
+                    {tabTarjeta === 'consulta' && tieneConsultaPrevia ? (
+                      <>
+                        <div className="space-y-2.5">
+                          <p className="text-xs text-zinc-200 leading-relaxed">
+                            Cuéntale tu historia, referencias y zona del cuerpo en un chat privado. {artista.nombre} te escucha primero y juntos deciden el siguiente paso.
+                          </p>
+                          <div className="flex items-center justify-between gap-3 pt-1">
+                            <div className="min-w-0">
+                              <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
+                                Sesión de valoración
+                              </p>
+                              <p className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                                {artista.valoracion_tipo === 'paga' && artista.valoracion_precio
+                                  ? (artista.valoracion_descontable ? 'Se descuenta del tatuaje si avanzan' : 'Opcional si el artista la propone')
+                                  : 'Si el artista la propone para revisar tu pieza'}
+                              </p>
+                            </div>
+                            <p className="text-sm font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
+                              {artista.valoracion_tipo === 'paga' && artista.valoracion_precio
+                                ? `$${Number(artista.valoracion_precio).toLocaleString('es-CO')}`
+                                : 'Gratuita'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setMostrarContarIdea(true)}
+                          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black text-[11px] hover:bg-zinc-100 active:scale-[0.99] transition-all shadow-sm cursor-pointer"
+                        >
+                          <MessageSquareText size={14} />
+                          Contar mi idea
+                        </button>
+
+                        {proyectoAbiertoToken && (
+                          <Link
+                            to={`/proyecto/${proyectoAbiertoToken}`}
+                            className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-zinc-100 transition-colors"
+                          >
+                            <span>Tienes una conversación abierta</span>
+                            <span className="font-bold text-amber-300 whitespace-nowrap">Ver mi proyecto →</span>
+                          </Link>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <div className="space-y-2.5">
+                          {artista.precio_sesion_texto && (
+                            <div className="flex items-center justify-between gap-3">
+                              <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                                Valor base por sesión
+                              </p>
+                              <p className="text-base font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
+                                {formatearValorSesion(artista.precio_sesion_texto)}
+                              </p>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
+                                Anticipo de reserva
+                              </p>
+                              <p className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                                Se descuenta del valor total en el estudio
+                              </p>
+                            </div>
+                            <p className="text-lg font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
+                              ${Number(artista.precio_agendar).toLocaleString('es-CO')}
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={abrirReserva}
+                          className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black text-[11px] hover:bg-zinc-100 active:scale-[0.99] transition-all shadow-sm cursor-pointer"
+                        >
+                          <CalendarCheck size={14} />
+                          Agendar sesión
+                        </button>
+                      </>
+                    )}
 
                     {/* Pie de tarjeta bancaria: titular en relieve + condiciones legibles */}
                     <div className="mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between gap-3">
@@ -1006,21 +1103,7 @@ export default function ArtistaLandingPage() {
                   </div>
                 </div>
 
-                {/* Tooltip de onboarding sobre "Para agendar" (2026-08-11)
-                    — aclara que ese número es un ABONO parcial, no el
-                    precio completo del tatuaje. Mismo patrón de las de
-                    ArtistasColombiaPage.jsx (una sola vez, localStorage).
-                    Vive como HERMANA de la card `overflow-hidden` (mismo
-                    truco que la insignia de MP y "Términos y condiciones"
-                    arriba) — anidarlo adentro lo recortaría contra el
-                    borde de la card, igual que le pasó al hero del
-                    buscador con su propio overflow-hidden. */}
-                {/* Flecha (2026-09-13) — ya no depende de si también se
-                    muestra "Valor base por sesión": con la tarjeta v14 en
-                    columna (no en fila), "Anticipo de reserva" siempre
-                    empieza en el mismo borde izquierdo, se muestre o no el
-                    bloque de arriba. */}
-                {tooltipAgendarVisible && (
+                {tooltipAgendarVisible && tieneReservaDirecta && tabTarjeta === 'agendar' && (
                   <div className="absolute z-40 top-full mt-3 left-4 w-72 max-w-[calc(100vw-2rem)] bg-gray-900 rounded-xl p-4 shadow-xl text-left">
                     <span className="absolute -top-1.5 left-6 w-3 h-3 bg-gray-900 rotate-45" />
                     <p className="text-xs leading-relaxed text-gray-200">
@@ -1809,6 +1892,13 @@ export default function ArtistaLandingPage() {
             </button>
           </div>
         </div>
+      )}
+
+      {mostrarContarIdea && (
+        <ContarIdeaModal
+          artista={artista}
+          onClose={() => setMostrarContarIdea(false)}
+        />
       )}
 
       {/* Aviso de red social no agregada (2026-08-06, Jose: "algo bien

@@ -11,6 +11,7 @@ import FidelidadSellosSection from './FidelidadSellosSection'
 import ConsentimientosSection from './ConsentimientosSection'
 import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
 import { GremioAvalesSection, CuraduriaGremioSection } from './GremioCuraduriaSection'
+import ProyectosConsultasSection from './ProyectosConsultasSection'
 import { MESES_CALENDARIO, celdasDelMes, fechaISO } from './calendarioUtil'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 import { OPCIONES_DISPONIBILIDAD, DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
@@ -38,6 +39,7 @@ const TABS_ARTISTA = [
   { key: 'parametros', label: 'Parámetros de servicio', icon: SlidersHorizontal },
   { key: 'disenos', label: 'Mis diseños', icon: Palette },
   { key: 'agenda', label: 'Reservas y agenda', icon: CalendarCheck },
+  { key: 'proyectos', label: 'Proyectos y consultas', icon: MessageSquareText },
   { key: 'sellos', label: 'Tarjeta de sellos', icon: QrCode },
   { key: 'consentimientos', label: 'Consentimientos y cuidados', icon: FileSignature },
   { key: 'recursos', label: 'Recursos PDF', icon: FileText },
@@ -1219,7 +1221,13 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
     foto_url: artista.foto_url || '', foto_url_2: artista.foto_url_2 || '',
     foto_trabajo_1: artista.foto_trabajo_1 || '', foto_trabajo_2: artista.foto_trabajo_2 || '', foto_trabajo_3: artista.foto_trabajo_3 || '',
     google_maps_url: artista.google_maps_url || '',
+    acepta_reserva_directa: artista.acepta_reserva_directa !== false,
+    acepta_consulta_previa: Boolean(artista.acepta_consulta_previa),
+    valoracion_tipo: artista.valoracion_tipo || 'gratuita',
+    valoracion_precio: artista.valoracion_precio ?? '',
+    valoracion_descontable: artista.valoracion_descontable !== false,
   })
+  const [previewTab, setPreviewTab] = useState('agendar')
   const [subiendo, setSubiendo] = useState(null)
   const [ubicando, setUbicando] = useState(false)
   const [guardando, setGuardando] = useState(false)
@@ -1675,12 +1683,18 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                   </svg>
                   <div className="min-w-0">
                     <p className="text-[11px] font-black uppercase tracking-[0.18em] text-white leading-none">
-                      Agenda en línea
+                      {form.acepta_consulta_previa && (!form.acepta_reserva_directa || previewTab === 'consulta') ? 'Consulta de autor' : 'Agenda en línea'}
                     </p>
                     <p className="text-[9.5px] font-semibold mt-1 flex items-center gap-1.5 text-zinc-300">
-                      <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${(horarioInicial || []).some((h) => h.activo) ? 'bg-emerald-400' : 'bg-zinc-400'}`} />
+                      <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                        form.acepta_consulta_previa && (!form.acepta_reserva_directa || previewTab === 'consulta')
+                          ? 'bg-amber-300'
+                          : (horarioInicial || []).some((h) => h.activo) ? 'bg-emerald-400' : 'bg-zinc-400'
+                      }`} />
                       <span className="truncate">
-                        {(horarioInicial || []).some((h) => h.activo) ? 'Elige día y hora en vivo' : 'Fecha a coordinar tras abono'}
+                        {form.acepta_consulta_previa && (!form.acepta_reserva_directa || previewTab === 'consulta')
+                          ? 'Primero conversamos, sin pago inicial'
+                          : (horarioInicial || []).some((h) => h.activo) ? 'Elige día y hora en vivo' : 'Fecha a coordinar tras abono'}
                       </span>
                     </p>
                   </div>
@@ -1706,36 +1720,94 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                 )}
               </div>
 
-              {/* Cuerpo de precios, botón y pie de titular */}
-              <div className="relative z-10 px-4 pt-4 pb-3.5">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                      Valor base por sesión
-                    </p>
-                    <p className="text-base font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
-                      {form.precio_sesion_texto ? `$${Number(form.precio_sesion_texto).toLocaleString('es-CO')}` : '$X'}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
-                        Anticipo de reserva
-                      </p>
-                      <p className="text-[10px] text-zinc-400 leading-tight mt-0.5">
-                        Se descuenta del valor total en el estudio
-                      </p>
-                    </div>
-                    <p className="text-lg font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
-                      {form.precio_agendar ? `$${Number(form.precio_agendar).toLocaleString('es-CO')}` : '$X'}
-                    </p>
+              {form.acepta_reserva_directa && form.acepta_consulta_previa && (
+                <div className="relative z-10 px-4 pt-3">
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/45 border border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewTab('agendar')}
+                      className={`py-1.5 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                        previewTab === 'agendar' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-300 hover:text-white'
+                      }`}
+                    >
+                      Agendar sesión
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewTab('consulta')}
+                      className={`py-1.5 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                        previewTab === 'consulta' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-300 hover:text-white'
+                      }`}
+                    >
+                      Contar mi idea
+                    </button>
                   </div>
                 </div>
+              )}
 
-                <span className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black text-[11px] shadow-sm">
-                  <CalendarCheck size={14} />
-                  Agendar sesión
-                </span>
+              {/* Cuerpo de precios, botón y pie de titular */}
+              <div className="relative z-10 px-4 pt-4 pb-3.5">
+                {form.acepta_consulta_previa && (!form.acepta_reserva_directa || previewTab === 'consulta') ? (
+                  <>
+                    <div className="space-y-2.5">
+                      <p className="text-xs text-zinc-200 leading-relaxed">
+                        Cuéntale tu historia, referencias y zona del cuerpo en un chat privado. {form.nombre || artista.nombre || 'El artista'} te escucha primero y juntos deciden el siguiente paso.
+                      </p>
+                      <div className="flex items-center justify-between gap-3 pt-1">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
+                            Sesión de valoración
+                          </p>
+                          <p className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                            {form.valoracion_tipo === 'paga' && form.valoracion_precio
+                              ? (form.valoracion_descontable ? 'Se descuenta del tatuaje si avanzan' : 'Opcional si el artista la propone')
+                              : 'Si el artista la propone para revisar tu pieza'}
+                          </p>
+                        </div>
+                        <p className="text-sm font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
+                          {form.valoracion_tipo === 'paga' && form.valoracion_precio
+                            ? `$${Number(form.valoracion_precio).toLocaleString('es-CO')}`
+                            : 'Gratuita'}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black text-[11px] shadow-sm">
+                      <MessageSquareText size={14} />
+                      Contar mi idea
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                          Valor base por sesión
+                        </p>
+                        <p className="text-base font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
+                          {form.precio_sesion_texto ? `$${Number(form.precio_sesion_texto).toLocaleString('es-CO')}` : '$X'}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
+                            Anticipo de reserva
+                          </p>
+                          <p className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                            Se descuenta del valor total en el estudio
+                          </p>
+                        </div>
+                        <p className="text-lg font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
+                          {form.precio_agendar ? `$${Number(form.precio_agendar).toLocaleString('es-CO')}` : '$X'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black text-[11px] shadow-sm">
+                      <CalendarCheck size={14} />
+                      Agendar sesión
+                    </span>
+                  </>
+                )}
 
                 <div className="mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between gap-3">
                   <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-zinc-400 truncate">
@@ -2004,6 +2076,103 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
             </div>
           </div>
 
+          <div className={`${cardClass} space-y-4`}>
+            <h2 className={cardTitleClass}>Modalidades de atención</h2>
+            <p className="text-xs text-gray-500 -mt-2 leading-relaxed">
+              Elige cómo prefieres recibir clientes en tu perfil público. Puedes activar ambas opciones a la vez.
+            </p>
+
+            <label className="flex items-start justify-between gap-3 p-3.5 rounded-xl bg-white border border-gray-200 cursor-pointer">
+              <div>
+                <p className="text-xs font-bold text-gray-900">Reserva directa en línea</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  El cliente paga el anticipo directamente y aparta fecha en tu agenda.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={form.acepta_reserva_directa}
+                onChange={(e) => setForm((f) => ({ ...f, acepta_reserva_directa: e.target.checked }))}
+                className="w-4 h-4 mt-0.5 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+              />
+            </label>
+
+            <label className="flex items-start justify-between gap-3 p-3.5 rounded-xl bg-white border border-gray-200 cursor-pointer">
+              <div>
+                <p className="text-xs font-bold text-gray-900">Consulta previa («Contar mi idea»)</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  El cliente te cuenta primero su historia en un chat privado dentro de INKognito antes de pagar cualquier valor.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={form.acepta_consulta_previa}
+                onChange={(e) => setForm((f) => ({ ...f, acepta_consulta_previa: e.target.checked }))}
+                className="w-4 h-4 mt-0.5 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+              />
+            </label>
+
+            {form.acepta_consulta_previa && (
+              <div className="p-3.5 rounded-xl bg-white border border-gray-200 space-y-3">
+                <p className="text-xs font-bold text-gray-900">Sesión de valoración (opcional)</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, valoracion_tipo: 'gratuita', valoracion_precio: '' }))}
+                    className={`py-2 px-3 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                      form.valoracion_tipo === 'gratuita'
+                        ? 'bg-gray-900 text-white border-gray-900'
+                        : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
+                    }`}
+                  >
+                    Gratuita
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, valoracion_tipo: 'paga' }))}
+                    className={`py-2 px-3 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                      form.valoracion_tipo === 'paga'
+                        ? 'bg-gray-900 text-white border-gray-900'
+                        : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
+                    }`}
+                  >
+                    Con valor
+                  </button>
+                </div>
+
+                {form.valoracion_tipo === 'paga' && (
+                  <div className="space-y-3 pt-1">
+                    <div>
+                      <label className={labelClass}>Valor de la sesión de valoración (COP)</label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-bold pointer-events-none">$</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={form.valoracion_precio}
+                          onChange={(e) => setForm((f) => ({ ...f, valoracion_precio: e.target.value }))}
+                          placeholder="Ej: 40000"
+                          className={inputClass.replace('px-4', 'pl-7 pr-4')}
+                        />
+                      </div>
+                    </div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.valoracion_descontable}
+                        onChange={(e) => setForm((f) => ({ ...f, valoracion_descontable: e.target.checked }))}
+                        className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+                      />
+                      <span className="text-xs text-gray-700">
+                        Se descuenta del valor total del tatuaje si deciden avanzar
+                      </span>
+                    </label>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           {error && <p className="text-sm" style={{ color: ACCENT }}>{error}</p>}
           <button
             type="submit"
@@ -2142,6 +2311,22 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         </div>
       </div>
       </div>
+      </div>
+
+      {/* Pestaña Proyectos y consultas (consulta previa y chat de autor) */}
+      <div className={activeTab === 'proyectos' ? 'block' : 'hidden'}>
+        <div className="px-4 lg:px-0 w-full max-w-4xl">
+          <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
+            <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
+            <p className="text-xs font-bold text-gray-800">Proyectos y consultas</p>
+          </div>
+          <ProyectosConsultasSection
+            token={token}
+            artista={{ ...artista, ...form }}
+            cloudName={cloud_name}
+            uploadPreset={upload_preset}
+          />
+        </div>
       </div>
 
       {/* Pestaña Tarjeta de sellos (fidelización QR) */}
