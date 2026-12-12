@@ -16,7 +16,7 @@ const ESTADO_BADGE = {
   declinado: { label: 'Declinado', cls: 'bg-gray-100 text-gray-500 border-gray-200' },
 }
 
-export default function ProyectosConsultasSection({ token, artista, cloudName, uploadPreset }) {
+export default function ProyectosConsultasSection({ token, artista, cloudName, uploadPreset, onUnreadChange }) {
   const [lista, setLista] = useState([])
   const [cargando, setCargando] = useState(true)
   const [filtro, setFiltro] = useState('todos')
@@ -51,7 +51,14 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
       const res = await fetch(`${PANEL_URL}/api/artistas-proyectos/artista?token=${encodeURIComponent(token)}`)
       if (res.ok) {
         const data = await res.json()
-        setLista(Array.isArray(data.proyectos) ? data.proyectos : [])
+        const items = Array.isArray(data.items) ? data.items : (Array.isArray(data.proyectos) ? data.proyectos : [])
+        setLista(items)
+        const totalSinLeer = items.reduce((acc, p) => {
+          const n = Number(p.sin_leer || 0)
+          if (n > 0) return acc + n
+          return acc + (p.estado === 'nuevo' && !p.leido_artista_at ? 1 : 0)
+        }, 0)
+        onUnreadChange?.(totalSinLeer)
       }
     } finally {
       if (!silencioso) setCargando(false)
@@ -67,6 +74,7 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
         const data = await res.json()
         setDetalle(data.proyecto)
         setMensajes(data.mensajes || [])
+        if (!silencioso) cargarLista(true)
       }
     } finally {
       if (!silencioso) setCargandoDetalle(false)

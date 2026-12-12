@@ -1228,6 +1228,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
     valoracion_descontable: artista.valoracion_descontable !== false,
   })
   const [previewTab, setPreviewTab] = useState('agendar')
+  const [proyectosSinLeer, setProyectosSinLeer] = useState(0)
   const [subiendo, setSubiendo] = useState(null)
   const [ubicando, setUbicando] = useState(false)
   const [guardando, setGuardando] = useState(false)
@@ -1362,7 +1363,9 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
 
       <EditarPerfilTabs
         tabs={[
-          ...TABS_ARTISTA.slice(0, -1),
+          ...TABS_ARTISTA.slice(0, -1).map((t) =>
+            t.key === 'proyectos' ? { ...t, badge: proyectosSinLeer } : t
+          ),
           { key: 'gremio', label: 'Gremio Tattoo Artist Colombia', icon: ShieldCheck },
           ...(artista.es_curador ? [{ key: 'curaduria', label: 'Curaduría del gremio', icon: UserCheck }] : []),
           TABS_ARTISTA[TABS_ARTISTA.length - 1],
@@ -2325,6 +2328,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
             artista={{ ...artista, ...form }}
             cloudName={cloud_name}
             uploadPreset={upload_preset}
+            onUnreadChange={setProyectosSinLeer}
           />
         </div>
       </div>

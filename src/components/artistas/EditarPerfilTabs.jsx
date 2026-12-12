@@ -27,12 +27,12 @@ import PerfilCuentaHeader from './PerfilCuentaHeader'
 // pestaña SIN portada (Mis diseños, Reservas y agenda) debe montar su
 // propio <BotonMenuSecciones /> en algún punto visible de su contenido —
 // si no, en móvil no hay forma de volver a "Mi perfil".
-const MenuSeccionesCtx = createContext(null)
+const MenuSeccionesCtx = createContext({ abrir: () => {}, totalBadges: 0 })
 
 // Para pestañas sin portada: el mismo botón, sin overlay de foto detrás.
 export function useAbrirMenuSecciones() {
-  const abrir = useContext(MenuSeccionesCtx)
-  return abrir || (() => {})
+  const ctx = useContext(MenuSeccionesCtx)
+  return ctx?.abrir || (() => {})
 }
 
 // Círculo ☰ reutilizable — mismo look tanto incrustado en la portada
@@ -40,15 +40,22 @@ export function useAbrirMenuSecciones() {
 // misma esquina opuesta) como suelto en una pestaña sin foto (className
 // pisa el fondo/color para verse bien sobre blanco).
 export function BotonMenuSecciones({ className = 'bg-black/50 text-white backdrop-blur-sm hover:bg-black/70' }) {
-  const abrir = useAbrirMenuSecciones()
+  const ctx = useContext(MenuSeccionesCtx)
+  const abrir = ctx?.abrir || (() => {})
+  const totalBadges = Number(ctx?.totalBadges || 0)
   return (
     <button
       type="button"
       onClick={abrir}
       aria-label="Cambiar de sección"
-      className={`lg:hidden flex items-center justify-center w-9 h-9 rounded-full transition-colors ${className}`}
+      className={`relative lg:hidden flex items-center justify-center w-9 h-9 rounded-full transition-colors ${className}`}
     >
       <Menu size={17} />
+      {totalBadges > 0 && (
+        <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B3202F] text-white text-[10px] font-black flex items-center justify-center leading-none shadow-sm ring-2 ring-white">
+          {totalBadges > 99 ? '99+' : totalBadges}
+        </span>
+      )}
     </button>
   )
 }
@@ -80,8 +87,10 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
     } catch {}
   }
 
+  const totalBadges = tabs.reduce((acc, t) => acc + (Number(t.badge || 0) > 0 ? Number(t.badge) : 0), 0)
+
   return (
-    <MenuSeccionesCtx.Provider value={() => setMenuAbierto(true)}>
+    <MenuSeccionesCtx.Provider value={{ abrir: () => setMenuAbierto(true), totalBadges }}>
     <div className="lg:flex lg:gap-6 lg:items-start lg:px-4 -mt-4">
       {/* Overlay móvil a pantalla completa — solo aparece al presionar el
           botón ☰ de la portada. Cabecera: ← · Configuración del perfil · Avatar ▾ */}
@@ -99,7 +108,7 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
             onAfterNavigate={() => setMenuAbierto(false)}
           />
           <nav className="flex-1 overflow-y-auto py-2 pb-[76px]">
-            {tabs.map(({ key, label, icon: Icon, to, share }) => (
+            {tabs.map(({ key, label, icon: Icon, to, share, badge }) => (
               share ? (
                 <button
                   key={key}
@@ -131,7 +140,12 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
                   }`}
                 >
                   <Icon size={18} />
-                  {label}
+                  <span className="flex-1">{label}</span>
+                  {Number(badge || 0) > 0 && (
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#B3202F] text-white text-[10px] font-black flex items-center justify-center leading-none">
+                      {badge > 99 ? '99+' : badge}
+                    </span>
+                  )}
                 </button>
               )
             ))}
@@ -141,7 +155,7 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
 
       {/* Sidebar fijo en PC */}
       <nav className="hidden lg:block lg:w-56 lg:flex-shrink-0 lg:sticky lg:top-24 space-y-1">
-        {tabs.map(({ key, label, icon: Icon, to, share }) => (
+        {tabs.map(({ key, label, icon: Icon, to, share, badge }) => (
           share ? (
             <button
               key={key}
@@ -171,8 +185,15 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
                 key === activeTab ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
-              <Icon size={15} />
-              {label}
+              <Icon size={15} className="flex-shrink-0" />
+              <span className="flex-1 truncate">{label}</span>
+              {Number(badge || 0) > 0 && (
+                <span className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black flex items-center justify-center leading-none ${
+                  key === activeTab ? 'bg-white text-gray-900' : 'bg-[#B3202F] text-white'
+                }`}>
+                  {badge > 99 ? '99+' : badge}
+                </span>
+              )}
             </button>
           )
         ))}
