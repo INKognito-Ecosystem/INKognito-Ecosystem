@@ -384,7 +384,7 @@ function ListingRow({ to, nombre, municipio, estilo, bio, foto, onVerInfo, kicke
               <button
                 type="button"
                 onClick={abrirInfo}
-                className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide flex-shrink-0 underline underline-offset-2 text-gray-600"
+                className="flex items-center gap-1 text-[11px] font-bold flex-shrink-0 underline underline-offset-2 text-gray-600"
               >
                 <Palette size={11} />
                 Especialidades
@@ -451,7 +451,7 @@ function TarjetaReclutamiento({ query, hayResultados, compartir }) {
           <Sparkles size={18} className="text-white" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-black uppercase text-sm text-gray-900 leading-tight">{encabezado}</p>
+          <p className="font-black text-sm text-gray-900 leading-tight">{encabezado}</p>
           <p className="text-gray-500 text-xs mt-0.5">{subtitulo}</p>
         </div>
       </div>
@@ -478,14 +478,14 @@ function TarjetaReclutamiento({ query, hayResultados, compartir }) {
       <div className="mt-4 flex flex-col sm:flex-row gap-2">
         <Link
           to="/tattoo-artist-colombia/unete"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity"
           style={{ backgroundColor: ACCENT }}
         >
           Unirme como artista
         </Link>
         <button
           onClick={compartir}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 text-gray-600 text-xs font-bold uppercase tracking-widest hover:border-gray-500 transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 text-gray-600 text-xs font-bold hover:border-gray-500 transition-colors"
         >
           <Share2 size={13} />
           Compartir
@@ -523,7 +523,7 @@ function TarjetaReclutamientoEstudio({ query, hayResultados, compartir }) {
           <Building2 size={18} className="text-white" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-black uppercase text-sm text-gray-900 leading-tight">{encabezado}</p>
+          <p className="font-black text-sm text-gray-900 leading-tight">{encabezado}</p>
           <p className="text-gray-500 text-xs mt-0.5">{subtitulo}</p>
         </div>
       </div>
@@ -550,14 +550,14 @@ function TarjetaReclutamientoEstudio({ query, hayResultados, compartir }) {
       <div className="mt-4 flex flex-col sm:flex-row gap-2">
         <Link
           to="/tattoo-artist-colombia/estudio/unete"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity"
           style={{ backgroundColor: ACCENT }}
         >
           Registrar mi estudio
         </Link>
         <button
           onClick={compartir}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 text-gray-600 text-xs font-bold uppercase tracking-widest hover:border-gray-500 transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 text-gray-600 text-xs font-bold hover:border-gray-500 transition-colors"
         >
           <Share2 size={13} />
           Compartir
@@ -604,7 +604,7 @@ function TarjetaInfoVisitante({ categoria }) {
           <Icon size={18} className="text-gray-600" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-black uppercase text-sm text-gray-900 leading-tight">{titulo}</p>
+          <p className="font-black text-sm text-gray-900 leading-tight">{titulo}</p>
           <p className="text-gray-500 text-xs mt-1 leading-relaxed">{texto}</p>
         </div>
       </div>
@@ -1148,7 +1148,7 @@ export default function ArtistasColombiaPage() {
                       tamaño de letra en cada breakpoint (antes envolvía a 2
                       líneas incluso en desktop) y agregué whitespace-nowrap
                       para forzarlo. */}
-                  <h1 className="text-sm sm:text-xl md:text-2xl font-black uppercase leading-tight whitespace-nowrap">
+                  <h1 className="text-sm sm:text-xl md:text-2xl font-black leading-tight whitespace-nowrap">
                     Encuentra tu{' '}
                     <span className="inline-block px-2 sm:px-3 py-0.5 rounded-lg text-white bg-gray-600">
                       tatuador
@@ -1170,7 +1170,7 @@ export default function ArtistasColombiaPage() {
                       que lo que el párrafo se separa del título, para que
                       se lea como 3 niveles distintos, no 2 bloques
                       pegados. */}
-                  <div className="flex items-center gap-3 mt-3.5 sm:mt-4 text-zinc-400 text-[9px] sm:text-[11px] font-bold uppercase tracking-wide">
+                  <div className="flex items-center gap-3 mt-3.5 sm:mt-4 text-zinc-400 text-[9px] sm:text-[11px] font-bold">
                     <span className="flex items-center gap-1">
                       <span className="w-1 h-1 rounded-full flex-shrink-0 bg-zinc-400" />
                       Artistas verificados
@@ -1250,7 +1250,7 @@ export default function ArtistasColombiaPage() {
           return (
             <p className={cercaDeTiActivo
               ? 'flex items-center gap-1.5 text-gray-500 text-[10px] font-black uppercase tracking-widest mt-4 mb-4'
-              : 'text-gray-400 text-xs uppercase tracking-widest mt-4 mb-4'
+              : 'text-gray-400 text-xs mt-4 mb-4'
             }>
               {cercaDeTiActivo ? (
                 fueraDeRadio ? (
@@ -1352,7 +1352,7 @@ export default function ArtistasColombiaPage() {
             <button
               onClick={cargarMasEstudios}
               disabled={cargandoMasEstudios}
-              className="px-5 py-2 rounded-full border border-gray-400 text-gray-600 text-xs font-bold uppercase tracking-widest hover:border-gray-600 transition-colors disabled:opacity-50"
+              className="px-5 py-2 rounded-full border border-gray-400 text-gray-600 text-xs font-bold hover:border-gray-600 transition-colors disabled:opacity-50"
             >
               {cargandoMasEstudios ? 'Cargando…' : 'Cargar más'}
             </button>
@@ -1397,7 +1397,7 @@ export default function ArtistasColombiaPage() {
             <button
               onClick={cargarMasArtistas}
               disabled={cargandoMasArtistas}
-              className="px-5 py-2 rounded-full border border-gray-400 text-gray-600 text-xs font-bold uppercase tracking-widest hover:border-gray-600 transition-colors disabled:opacity-50"
+              className="px-5 py-2 rounded-full border border-gray-400 text-gray-600 text-xs font-bold hover:border-gray-600 transition-colors disabled:opacity-50"
             >
               {cargandoMasArtistas ? 'Cargando…' : 'Cargar más'}
             </button>

@@ -277,7 +277,7 @@ export default function ArtistaLandingPage() {
           <ArrowLeft size={12} /> Volver a editar
         </Link>
       )}
-      <div className="flex-1 flex items-center justify-center text-gray-400 text-sm uppercase tracking-widest pt-20">
+      <div className="flex-1 flex items-center justify-center text-gray-400 text-sm pt-20">
         Artista no encontrado
       </div>
     </div>
@@ -429,7 +429,7 @@ export default function ArtistaLandingPage() {
               <button
                 type="button"
                 onClick={() => { setDisenoComprando(d); setErrorCompra(null); setModalImgIdx(0) }}
-                className="mt-auto self-end flex items-center gap-1.5 text-white text-xs font-black uppercase tracking-wide px-3.5 py-2.5 rounded-full hover:opacity-90 transition-opacity"
+                className="mt-auto self-end flex items-center gap-1.5 text-white text-xs font-black px-3.5 py-2.5 rounded-full hover:opacity-90 transition-opacity"
                 style={{ backgroundColor: MP_BLUE }}
               >
                 <ShoppingBag size={13} />
@@ -679,14 +679,14 @@ export default function ArtistaLandingPage() {
                     toda la fila, como sigue estando en
                     ArtistaEditarPerfilPage.jsx (nunca se movió ahí), ver el
                     `<span>` fuera de este div, hermano de él. */}
-                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest text-gray-500">
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-medium text-gray-500">
                   {artista.nivel_experiencia === 'aprendiz' && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[9px] font-black tracking-wider">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-bold">
                       Aprendiz en formación
                     </span>
                   )}
                   {artista.bioseguridad_verificada && (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[9px] font-black tracking-wider">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-bold">
                       Bioseguridad verificada ✓
                     </span>
                   )}
@@ -724,7 +724,7 @@ export default function ArtistaLandingPage() {
                   {artista.estudio && (
                     <Link
                       to={`/tattoo-artist-colombia/estudio/${artista.estudio.id}`}
-                      className="flex items-center gap-1 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest text-gray-500 hover:text-gray-700 transition-colors truncate"
+                      className="flex items-center gap-1 text-[11px] sm:text-xs font-medium text-gray-500 hover:text-gray-800 transition-colors truncate"
                     >
                       {artista.estudio.tipo === 'empresa' ? <Award size={10} className="flex-shrink-0" /> : <Building2 size={10} className="flex-shrink-0" />}
                       <span className="truncate underline underline-offset-2 decoration-gray-300">
@@ -821,7 +821,7 @@ export default function ArtistaLandingPage() {
             {trabajos.length > 0 && (
               <div>
                 <p className="text-gray-400 text-[11px] text-left overflow-x-auto whitespace-nowrap scrollbar-hide mb-2">
-                  <span className="uppercase tracking-widest font-bold text-gray-500">Portafolio</span> — Tatuajes hechos por {artista.nombre} en {artista.municipio}
+                  <span className="font-bold text-gray-500">Portafolio</span> — Tatuajes hechos por {artista.nombre} en {artista.municipio}
                 </p>
                 {/* aspect-[4/5] (2026-09-22, Jose: "el tamaño de las card
                     de fotos del portafolio... el que tienen las de
@@ -983,7 +983,7 @@ export default function ArtistaLandingPage() {
                     <button
                       type="button"
                       onClick={abrirReserva}
-                      className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black uppercase tracking-[0.16em] text-[11px] hover:bg-zinc-100 active:scale-[0.99] transition-all shadow-sm cursor-pointer"
+                      className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black text-[11px] hover:bg-zinc-100 active:scale-[0.99] transition-all shadow-sm cursor-pointer"
                     >
                       <CalendarCheck size={14} />
                       Agendar sesión
@@ -1068,7 +1068,7 @@ export default function ArtistaLandingPage() {
                     Jose), fuera del título — pl-7 en el botón le hace
                     espacio para que no se solape con el texto centrado. */}
                 <Palette size={14} className={`absolute bottom-2 left-2 ${disenosTatuar.length > 0 ? 'text-gray-400' : 'text-gray-300'}`} />
-                <span className={`text-xs sm:text-sm font-black uppercase tracking-widest ${disenosTatuar.length > 0 ? 'text-gray-700' : 'text-gray-300'}`}>
+                <span className={`text-xs sm:text-sm font-black ${disenosTatuar.length > 0 ? 'text-gray-700' : 'text-gray-300'}`}>
                   Ideas únicas, listas para tu piel
                 </span>
                 {/* Sin la frase extra (2026-08-06, Jose: "es redundante
@@ -1090,7 +1090,7 @@ export default function ArtistaLandingPage() {
                 }`}
               >
                 <ImageIcon size={14} className={`absolute bottom-2 left-2 ${disenosDigital.length > 0 ? 'text-gray-400' : 'text-gray-300'}`} />
-                <span className={`text-xs sm:text-sm font-black uppercase tracking-widest ${disenosDigital.length > 0 ? 'text-gray-700' : 'text-gray-300'}`}>
+                <span className={`text-xs sm:text-sm font-black ${disenosDigital.length > 0 ? 'text-gray-700' : 'text-gray-300'}`}>
                   Arte para llevar a casa
                 </span>
                 <span className={`text-[9.5px] font-medium leading-snug ${disenosDigital.length > 0 ? 'text-gray-400' : 'text-gray-300'}`}>
@@ -1126,13 +1126,13 @@ export default function ArtistaLandingPage() {
           <div className="max-w-3xl mx-auto px-4 mt-6 space-y-4">
             {artista.no_tatua && (
               <div>
-                <p className="text-gray-400 text-[11px] uppercase tracking-widest mb-1">No tatúa</p>
+                <p className="text-gray-400 text-[11px] mb-1">No tatúa</p>
                 <p className="text-gray-700 text-sm leading-relaxed">{artista.no_tatua}</p>
               </div>
             )}
             {artista.faq && (
               <div>
-                <p className="text-gray-400 text-[11px] uppercase tracking-widest mb-1">Preguntas frecuentes</p>
+                <p className="text-gray-400 text-[11px] mb-1">Preguntas frecuentes</p>
                 <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-line">{artista.faq}</p>
               </div>
             )}
@@ -1230,7 +1230,7 @@ export default function ArtistaLandingPage() {
                 <MessageSquareText size={16} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black uppercase text-gray-900 leading-tight">Publicaciones en Comunidad INK</p>
+                <p className="text-xs font-black text-gray-900 leading-tight">Publicaciones en Comunidad INK</p>
                 <p className="text-[11px] text-gray-500 mt-0.5 truncate">Ver novedades y actividad de {artista.nombre}</p>
               </div>
             </div>
@@ -1240,7 +1240,7 @@ export default function ArtistaLandingPage() {
 
         <div className="max-w-3xl mx-auto px-4">
           <div className="border-t border-gray-200 pt-5 mt-6 pb-10">
-            <Link to="/tattoo-artist-colombia" className="text-gray-400 hover:text-gray-900 text-xs uppercase tracking-widest transition-colors">
+            <Link to="/tattoo-artist-colombia" className="text-gray-400 hover:text-gray-900 text-xs transition-colors">
               ← Ver más artistas
             </Link>
           </div>
@@ -1473,7 +1473,7 @@ export default function ArtistaLandingPage() {
                   <button
                     type="submit"
                     disabled={comprando}
-                    className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-xs flex items-center justify-center gap-2"
+                    className="w-full py-3 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-xs flex items-center justify-center gap-2"
                     style={{ backgroundColor: MP_BLUE }}
                   >
                     {comprando ? (
@@ -1491,7 +1491,7 @@ export default function ArtistaLandingPage() {
                     )}
                   </button>
                   <p className="text-gray-400 text-[10px] text-center">Pago 100% seguro, procesado por Mercado Pago.</p>
-                  <button type="button" onClick={() => setDisenoComprando(null)} className="w-full text-center text-gray-400 text-[11px] uppercase tracking-widest py-1">
+                  <button type="button" onClick={() => setDisenoComprando(null)} className="w-full text-center text-gray-400 text-[11px] py-1">
                     Cancelar
                   </button>
                 </form>
@@ -1524,7 +1524,7 @@ export default function ArtistaLandingPage() {
                   <button type="button" onClick={() => cambiarMes(-1)} className="p-1 text-gray-400 hover:text-gray-700">
                     <ChevronLeft size={16} />
                   </button>
-                  <span className="text-xs font-black uppercase">{MESES_CALENDARIO[reservaMesVisible.month]} {reservaMesVisible.year}</span>
+                  <span className="text-xs font-black">{MESES_CALENDARIO[reservaMesVisible.month]} {reservaMesVisible.year}</span>
                   <button type="button" onClick={() => cambiarMes(1)} className="p-1 text-gray-400 hover:text-gray-700">
                     <ChevronRight size={16} />
                   </button>
@@ -1553,7 +1553,7 @@ export default function ArtistaLandingPage() {
                   })}
                 </div>
                 {cargandoMes && <p className="text-center text-gray-400 text-[11px] mt-3">Cargando disponibilidad...</p>}
-                <button type="button" onClick={() => setReservando(false)} className="w-full text-center text-gray-400 text-[11px] uppercase tracking-widest py-1 mt-3">
+                <button type="button" onClick={() => setReservando(false)} className="w-full text-center text-gray-400 text-[11px] py-1 mt-3">
                   Cancelar
                 </button>
               </>
@@ -1565,7 +1565,7 @@ export default function ArtistaLandingPage() {
                 artista"). */}
             {artista.tiene_horario && reservaPaso === 2 && (
               <>
-                <button type="button" onClick={() => setReservaPaso(1)} className="text-gray-400 text-[11px] font-bold uppercase tracking-widest mb-2">
+                <button type="button" onClick={() => setReservaPaso(1)} className="text-gray-400 text-[11px] font-bold mb-2">
                   ‹ Cambiar día
                 </button>
                 <p className="text-gray-500 text-xs italic mb-3">{fechaElegida} — elige una hora.</p>
@@ -1591,7 +1591,7 @@ export default function ArtistaLandingPage() {
                       type="button"
                       onClick={confirmarHora}
                       disabled={!horaElegida || horaEnBloqueoParcial}
-                      className="w-full mt-3 py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-40 text-xs"
+                      className="w-full mt-3 py-3 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-40 text-xs"
                       style={{ backgroundColor: BTN }}
                     >
                       Continuar
@@ -1728,7 +1728,7 @@ export default function ArtistaLandingPage() {
                   <button
                     type="submit"
                     disabled={enviandoReserva}
-                    className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-xs flex items-center justify-center gap-2"
+                    className="w-full py-3 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-xs flex items-center justify-center gap-2"
                     style={{ backgroundColor: MP_BLUE }}
                   >
                     {enviandoReserva ? (
@@ -1746,7 +1746,7 @@ export default function ArtistaLandingPage() {
                     )}
                   </button>
                   <p className="text-gray-400 text-[10px] text-center">Pago 100% seguro, procesado por Mercado Pago.</p>
-                  <button type="button" onClick={() => setReservando(false)} className="w-full text-center text-gray-400 text-[11px] uppercase tracking-widest py-1">
+                  <button type="button" onClick={() => setReservando(false)} className="w-full text-center text-gray-400 text-[11px] py-1">
                     Cancelar
                   </button>
                 </form>
@@ -1766,7 +1766,7 @@ export default function ArtistaLandingPage() {
           onClick={() => setMostrarTerminos(false)}
         >
           <div className="bg-white rounded-2xl w-full max-w-sm max-h-full overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
-            <p className="font-black uppercase text-base leading-tight mb-4">Cómo funciona agendar en línea</p>
+            <p className="font-black text-base leading-tight mb-4">Cómo funciona agendar en línea</p>
             <div className="space-y-4">
               {/* 4 pasos numerados (2026-09-13, Jose) — reemplaza el texto
                   corrido anterior. El paso 1 sigue ramificado según si el
@@ -1804,7 +1804,7 @@ export default function ArtistaLandingPage() {
                 </div>
               ))}
             </div>
-            <button type="button" onClick={() => setMostrarTerminos(false)} className="w-full mt-5 py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity text-xs" style={{ backgroundColor: BTN }}>
+            <button type="button" onClick={() => setMostrarTerminos(false)} className="w-full mt-5 py-3 text-white font-black rounded-lg hover:opacity-90 transition-opacity text-xs" style={{ backgroundColor: BTN }}>
               Entendido
             </button>
           </div>

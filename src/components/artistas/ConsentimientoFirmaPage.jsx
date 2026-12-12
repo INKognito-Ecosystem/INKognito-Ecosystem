@@ -188,7 +188,7 @@ function DocumentoEjecutivo({ autor, documento }) {
 
         {/* Título del documento */}
         <div className="mt-5 mb-5">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-gray-900">
+          <h2 className="text-sm font-bold text-gray-900">
             Autorización y Consentimiento para Procedimiento de Tatuaje
           </h2>
           <p className="text-[11px] text-gray-500 mt-0.5">
@@ -198,7 +198,7 @@ function DocumentoEjecutivo({ autor, documento }) {
 
         {/* Tabla de identificación */}
         <section className="mb-5">
-          <h3 className="text-[10.5px] font-bold uppercase tracking-wider text-gray-700 border-b border-gray-200 pb-1 mb-2.5">
+          <h3 className="text-[10.5px] font-bold text-gray-700 border-b border-gray-200 pb-1 mb-2.5">
             I. Datos del titular y procedimiento
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
@@ -237,7 +237,7 @@ function DocumentoEjecutivo({ autor, documento }) {
 
         {/* Tabla clínica de tamizaje */}
         <section className="mb-5">
-          <h3 className="text-[10.5px] font-bold uppercase tracking-wider text-gray-700 border-b border-gray-200 pb-1 mb-2.5">
+          <h3 className="text-[10.5px] font-bold text-gray-700 border-b border-gray-200 pb-1 mb-2.5">
             II. Declaración de condiciones de salud
           </h3>
           <table className="w-full text-xs border-collapse border border-gray-300">
@@ -265,7 +265,7 @@ function DocumentoEjecutivo({ autor, documento }) {
 
         {/* Cláusulas */}
         <section className="mb-6">
-          <h3 className="text-[10.5px] font-bold uppercase tracking-wider text-gray-700 border-b border-gray-200 pb-1 mb-2.5">
+          <h3 className="text-[10.5px] font-bold text-gray-700 border-b border-gray-200 pb-1 mb-2.5">
             III. Cláusulas de autorización y responsabilidad
           </h3>
           <div className="space-y-2 text-[11px] leading-relaxed text-gray-700 text-justify">
@@ -450,7 +450,7 @@ export default function ConsentimientoFirmaPage() {
         <form onSubmit={enviarFirma} className="mt-6 space-y-6">
           {/* I. Identificación */}
           <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-gray-700 border-b border-gray-200 pb-1 mb-3">
+            <h2 className="text-[11px] font-bold text-gray-700 border-b border-gray-200 pb-1 mb-3">
               I. Identificación del titular
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -603,7 +603,7 @@ export default function ConsentimientoFirmaPage() {
 
           {/* II. Tamizaje clínico */}
           <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-gray-700 border-b border-gray-200 pb-1 mb-3">
+            <h2 className="text-[11px] font-bold text-gray-700 border-b border-gray-200 pb-1 mb-3">
               II. Declaración de condiciones de salud
             </h2>
             <div className="divide-y divide-gray-200 border border-gray-300 rounded-lg overflow-hidden">
@@ -616,7 +616,7 @@ export default function ConsentimientoFirmaPage() {
                         key={val}
                         type="button"
                         onClick={() => setTamizaje((prev) => ({ ...prev, [p.key]: val }))}
-                        className={`px-3 py-1 rounded text-[11px] font-bold uppercase border transition-colors cursor-pointer ${
+                        className={`px-3 py-1 rounded text-[11px] font-bold border transition-colors cursor-pointer ${
                           tamizaje[p.key] === val
                             ? val === 'si'
                               ? 'bg-red-700 text-white border-red-700'
@@ -635,7 +635,7 @@ export default function ConsentimientoFirmaPage() {
 
           {/* III. Cláusulas */}
           <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-gray-700 border-b border-gray-200 pb-1 mb-3">
+            <h2 className="text-[11px] font-bold text-gray-700 border-b border-gray-200 pb-1 mb-3">
               III. Cláusulas y autorización
             </h2>
             <div className="space-y-2 text-[11.5px] leading-relaxed text-gray-700 bg-gray-50 border border-gray-200 rounded-lg p-4">
@@ -659,7 +659,7 @@ export default function ConsentimientoFirmaPage() {
 
           {/* IV. Firma manuscrita */}
           <section>
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-gray-700 border-b border-gray-200 pb-1 mb-3">
+            <h2 className="text-[11px] font-bold text-gray-700 border-b border-gray-200 pb-1 mb-3">
               IV. Firma del titular *
             </h2>
             <LienzoFirma onChange={setFirmaDataUrl} />
@@ -670,7 +670,7 @@ export default function ConsentimientoFirmaPage() {
           <button
             type="submit"
             disabled={enviando}
-            className="w-full py-3.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {enviando ? <LoaderCircle size={15} className="animate-spin" /> : null}
             {enviando ? 'Emitiendo documento...' : 'Firmar y emitir consentimiento'}

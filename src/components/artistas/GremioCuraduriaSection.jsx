@@ -114,17 +114,18 @@ export function GremioAvalesSection({ token }) {
 
   return (
     <div className="w-full space-y-8 pb-6">
-      {/* ── BLOQUE 1: CABECERA ABIERTA DE PERTENENCIA Y ESTATUS (SIN ENFRASCAR EN TARJETA) ── */}
+      {/* ── BLOQUE 1: CABECERA ABIERTA DE PERTENENCIA Y RESPALDO ── */}
       <section className="pb-6 border-b border-gray-200 space-y-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gray-400">
               Comunidad de Tatuadores · Colombia
             </p>
-            <h2 className="text-2xl md:text-3xl font-black tracking-tight text-gray-900 mt-1">
+            {/* En móvil el título ya aparece junto al botón de secciones arriba; solo se muestra h2 en escritorio para evitar redundancia */}
+            <h2 className="hidden lg:block text-2xl md:text-3xl font-black tracking-tight text-gray-900 mt-1">
               Gremio Tattoo Artist Colombia
             </h2>
-            <p className="text-sm text-gray-600 leading-relaxed mt-2">
+            <p className="text-sm text-gray-600 leading-relaxed mt-1.5 lg:mt-2">
               {esAprobado
                 ? esAprendiz
                   ? 'Haces parte del directorio curado por el gremio como Aprendiz en formación. Tu trabajo y buenas prácticas te respaldan ante los clientes, y desde aquí podrás solicitar tu ascenso a Tatuador Profesional cuando estés listo.'
@@ -342,7 +343,7 @@ export function GremioAvalesSection({ token }) {
           {/* Recuadro compacto 2: Colegas que avalaste */}
           <div className="border border-gray-200 rounded-xl bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-black uppercase tracking-widest text-gray-700 flex items-center gap-1.5">
+              <p className="text-xs font-black text-gray-700 flex items-center gap-1.5">
                 <Users size={14} /> Colegas que avalaste ({data.colegas_avalados?.length || 0})
               </p>
             </div>
@@ -450,16 +451,41 @@ export function CuraduriaGremioSection({ token, onVotoRegistrado }) {
 
   return (
     <div className="w-full space-y-6 pb-6">
-      <div className="pb-5 border-b border-gray-200">
-        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gray-400">
-          Mesa de Curadores del Gremio INK
-        </p>
-        <h2 className="text-2xl md:text-3xl font-black tracking-tight text-gray-900 mt-1">
-          Curaduría del gremio ({items.length})
-        </h2>
-        <p className="text-sm text-gray-600 mt-1.5 max-w-2xl leading-relaxed">
-          Se requieren <strong>2 votos</strong> de curadores distintos para aprobar o rechazar cada solicitud. Evalúa autenticidad de las fotos, higiene y coherencia de nivel (no gustos personales).
-        </p>
+      <div className="pb-5 border-b border-gray-200 space-y-4">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gray-400">
+            Mesa de Curadores · Gremio Tattoo Artist Colombia
+          </p>
+          {/* En móvil el título ya aparece junto al botón de secciones arriba */}
+          <h2 className="hidden lg:block text-2xl md:text-3xl font-black tracking-tight text-gray-900 mt-1">
+            Curaduría del gremio ({items.length})
+          </h2>
+          <p className="text-sm text-gray-600 mt-1.5 max-w-3xl leading-relaxed">
+            Como <strong>Curador del Gremio</strong> ayudas a cuidar la calidad y credibilidad del directorio nacional. Tu voto no juzga gustos ni estilos: valida que quien ingresa o asciende a Profesional sea un tatuador real que respeta la piel y la bioseguridad.
+          </p>
+        </div>
+
+        {/* Qué evalúa el curador y cómo opera el consenso de 2 votos */}
+        <div className="grid sm:grid-cols-3 gap-4 pt-1">
+          <div className="py-2 border-l-2 border-zinc-900 pl-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">1. Autenticidad</p>
+            <p className="text-xs text-gray-700 mt-0.5 leading-snug">
+              Verifica que los 3 trabajos coincidan con su red social y no sean fotos robadas.
+            </p>
+          </div>
+          <div className="py-2 border-l-2 border-zinc-300 pl-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">2. Nivel e higiene</p>
+            <p className="text-xs text-gray-700 mt-0.5 leading-snug">
+              Si está en formación, apruébalo como Aprendiz en lugar de cerrarle la puerta.
+            </p>
+          </div>
+          <div className="py-2 border-l-2 border-zinc-300 pl-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">3. Consenso de 2 votos</p>
+            <p className="text-xs text-gray-700 mt-0.5 leading-snug">
+              Nadie decide solo: se requieren <strong>2 votos</strong> de curadores distintos para aprobar, ascender o rechazar.
+            </p>
+          </div>
+        </div>
       </div>
 
       {feedback && (

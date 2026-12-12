@@ -385,15 +385,15 @@ export default function InkNovedadesPage() {
                 Solo artistas y estudios registrados en INK pueden publicar, dar like o comentar. Si ya tienes perfil, ábrelo una vez en este dispositivo para activarte automáticamente.
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
-                <Link to="/tattoo-artist-colombia/mi-perfil" className="text-[11px] font-bold uppercase tracking-wide text-stone-900 underline underline-offset-2">
+                <Link to="/tattoo-artist-colombia/mi-perfil" className="text-[11px] font-bold text-stone-900 underline underline-offset-2">
                   Soy artista
                 </Link>
                 <span className="text-gray-300">·</span>
-                <Link to="/tattoo-artist-colombia/estudio/mi-perfil" className="text-[11px] font-bold uppercase tracking-wide text-stone-900 underline underline-offset-2">
+                <Link to="/tattoo-artist-colombia/estudio/mi-perfil" className="text-[11px] font-bold text-stone-900 underline underline-offset-2">
                   Soy estudio
                 </Link>
                 <span className="text-gray-300">·</span>
-                <Link to="/tattoo-artist-colombia/unete" className="text-[11px] font-bold uppercase tracking-wide text-[#B3202F] underline underline-offset-2">
+                <Link to="/tattoo-artist-colombia/unete" className="text-[11px] font-bold text-[#B3202F] underline underline-offset-2">
                   Unirme gratis
                 </Link>
               </div>
@@ -543,7 +543,7 @@ export default function InkNovedadesPage() {
                     <button
                       type="submit"
                       disabled={publicando || subiendoImg || contenidoPost.trim().length < 5}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-white text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-35"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-white text-[11px] font-black hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-35"
                       style={{ backgroundColor: ACCENT }}
                     >
                       {publicando ? <LoaderCircle size={13} className="animate-spin" /> : <Send size={12} />}
@@ -562,7 +562,7 @@ export default function InkNovedadesPage() {
               </div>
             ) : postsComunidad.length === 0 ? (
               <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5 sm:p-6">
-                <p className="font-black uppercase text-sm text-gray-900">
+                <p className="font-black text-sm text-gray-900">
                   Aún no hay publicaciones recientes en Comunidad
                 </p>
                 <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
@@ -584,13 +584,13 @@ export default function InkNovedadesPage() {
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Link
                       to="/tattoo-artist-colombia/mi-perfil"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-800 text-white text-[11px] font-bold uppercase tracking-widest hover:bg-stone-900 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-800 text-white text-[11px] font-bold hover:bg-stone-900 transition-colors"
                     >
                       <UserCircle size={14} /> Soy artista
                     </Link>
                     <Link
                       to="/tattoo-artist-colombia/estudio/mi-perfil"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-300 bg-white text-gray-700 text-[11px] font-bold uppercase tracking-widest hover:border-gray-500 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-300 bg-white text-gray-700 text-[11px] font-bold hover:border-gray-500 transition-colors"
                     >
                       <Building2 size={14} /> Soy estudio
                     </Link>
@@ -623,7 +623,7 @@ export default function InkNovedadesPage() {
                                   <BadgeCheck size={13} className="text-stone-700 flex-shrink-0" />
                                 </p>
                                 <p className="text-[11px] text-gray-400 flex items-center gap-1.5">
-                                  <span className="uppercase font-bold">{post.autor_tipo === 'estudio' ? 'Estudio' : 'Artista'}</span>
+                                  <span className="font-bold">{post.autor_tipo === 'estudio' ? 'Estudio' : 'Artista'}</span>
                                   {post.ciudad && <><span>·</span><span>{post.ciudad}</span></>}
                                   <span>·</span>
                                   <span>{tiempoRelativo(post.created_at)}</span>
@@ -753,7 +753,7 @@ export default function InkNovedadesPage() {
                       type="button"
                       disabled={cargandoMas}
                       onClick={() => cargarFeed({ cursor: nextCursor, append: true })}
-                      className="px-5 py-2 rounded-full border border-gray-300 text-gray-600 text-xs font-bold uppercase tracking-widest hover:border-gray-500 transition-colors cursor-pointer disabled:opacity-50"
+                      className="px-5 py-2 rounded-full border border-gray-300 text-gray-600 text-xs font-bold hover:border-gray-500 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {cargandoMas ? 'Cargando...' : 'Cargar más'}
                     </button>
@@ -823,7 +823,7 @@ export default function InkNovedadesPage() {
                           href={safeHttpUrl(ev.url_externa)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                          className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-[11px] font-black hover:opacity-90 transition-opacity"
                           style={{ backgroundColor: ACCENT }}
                         >
                           {filtro === 'convencion' ? 'Boletas / Inscripción' : 'Reservar cupo'} <ExternalLink size={12} />
@@ -855,7 +855,7 @@ export default function InkNovedadesPage() {
                     <div className="mt-4">
                       <Link
                         to="/tattoo-artist-colombia/promocionar-evento?tipo=convencion"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-[11px] font-black hover:opacity-90 transition-opacity"
                         style={{ backgroundColor: ACCENT }}
                       >
                         <Award size={13} />
@@ -885,7 +885,7 @@ export default function InkNovedadesPage() {
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                       <Link
                         to="/tattoo-artist-colombia/promocionar-evento?tipo=seminario"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-[11px] font-black hover:opacity-90 transition-opacity"
                         style={{ backgroundColor: ACCENT }}
                       >
                         <Calendar size={13} />
@@ -893,7 +893,7 @@ export default function InkNovedadesPage() {
                       </Link>
                       <Link
                         to="/supply/aprende/cursos"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-300 bg-white text-gray-700 text-[11px] font-bold uppercase tracking-widest hover:border-gray-500 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-300 bg-white text-gray-700 text-[11px] font-bold hover:border-gray-500 transition-colors"
                       >
                         Ver cursos online
                       </Link>

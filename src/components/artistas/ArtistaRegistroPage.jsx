@@ -113,9 +113,9 @@ export function meta() {
 }
 
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
-const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
+const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
 const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
-const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
+const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
 // Autoregistro público — v2 (2026-08-05, decisión de Jose: registro
 // gratis y automático, sin revisión manual — el correo verificado es el
@@ -316,7 +316,7 @@ export default function ArtistaRegistroPage() {
         <div className="flex-1 pt-20 md:pt-24 max-w-5xl mx-auto px-4 pb-16 w-full">
           <div className="text-center py-16 max-w-sm mx-auto">
             <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
-            <h1 className="text-2xl font-black uppercase mb-3">¡Ya casi!</h1>
+            <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
             <p className="text-gray-500 text-sm leading-relaxed">
               Falta un paso para que tu perfil quede activo en el buscador.
             </p>
@@ -333,7 +333,7 @@ export default function ArtistaRegistroPage() {
                 <li>Tu perfil entra a la <strong>Mesa de Curadores del Gremio INK</strong>. Apenas reciba los 2 votos de aprobación quedará público y te avisaremos por correo.</li>
               )}
             </ol>
-            <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold uppercase tracking-widest hover:opacity-80 transition-opacity text-gray-600">
+            <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-600">
               ← Volver al buscador
             </Link>
           </div>
@@ -348,7 +348,7 @@ export default function ArtistaRegistroPage() {
               propia sección a todo el ancho, pegada al navbar, sin
               esquinas redondeadas arriba. */}
           <section className="relative pt-16 md:pt-20 pb-6 md:pb-8 px-4 md:px-6 bg-gray-300 border-b border-gray-300 text-center">
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-black uppercase leading-tight whitespace-nowrap pt-5 md:pt-7">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-black leading-tight whitespace-nowrap pt-5 md:pt-7">
               Únete al{' '}
               <span className="inline-block px-2 sm:px-3 py-0.5 rounded-lg text-white bg-gray-600">
                 buscador
@@ -369,7 +369,7 @@ export default function ArtistaRegistroPage() {
                 hero y el contenido de abajo, en vez de vivir adentro. */}
             <Link
               to="/tattoo-artist-colombia/mi-perfil"
-              className="absolute -bottom-4 right-4 md:right-6 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-gray-300 shadow-md text-gray-700 text-[11px] font-bold uppercase tracking-wide hover:border-gray-500 transition-colors"
+              className="absolute -bottom-4 right-4 md:right-6 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-gray-300 shadow-md text-gray-700 text-[11px] font-bold hover:border-gray-500 transition-colors"
             >
               ¿Ya tienes perfil? Edítalo
             </Link>
@@ -636,7 +636,7 @@ export default function ArtistaRegistroPage() {
                         type="button"
                         onClick={usarMiUbicacion}
                         disabled={ubicando}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold uppercase tracking-widest transition-all duration-200 disabled:opacity-60"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold transition-all duration-200 disabled:opacity-60"
                         style={form.lat ? { borderColor: '#16a34a', color: '#16a34a' } : { borderColor: '#4B5563', color: '#4B5563' }}
                       >
                         {ubicando
@@ -833,7 +833,7 @@ export default function ArtistaRegistroPage() {
                 type="submit"
                 form="registro-form"
                 disabled={enviando}
-                className="w-full py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+                className="w-full py-3.5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
                 style={{ backgroundColor: ACCENT }}
               >
                 {enviando ? 'Enviando...' : 'Enviar registro'}

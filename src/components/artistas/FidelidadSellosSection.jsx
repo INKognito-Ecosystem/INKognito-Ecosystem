@@ -131,7 +131,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
       <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-2">
+            <h2 className="text-sm font-black tracking-tight text-gray-900 flex items-center gap-2">
               <QrCode size={16} className="text-[#B3202F]" />
               {esEstudio ? 'Dar sello de stand (QR)' : 'Dar sello en cabina (QR)'}
             </h2>
@@ -180,7 +180,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
               type="button"
               disabled={generandoQr}
               onClick={generarQr}
-              className="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl text-white text-xs font-black uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl text-white text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
               style={{ backgroundColor: ACCENT }}
             >
               {generandoQr ? <LoaderCircle size={15} className="animate-spin" /> : <QrCode size={15} />}
@@ -193,7 +193,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
       {/* 2. CONFIGURACIÓN DE TU REGLA DE FIDELIZACIÓN */}
       <form onSubmit={guardarConfig} className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-black uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
+          <h3 className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
             <Gift size={14} className="text-gray-600" />
             Tu regla de recompensa
           </h3>
@@ -203,7 +203,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
         </div>
 
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1.5 block">
+          <label className="text-xs font-semibold text-gray-600 mb-1.5 block">
             {esEstudio ? '¿Cuántos arriendos de stand para completar la tarjeta?' : '¿Cuántos tatuajes para completar la tarjeta?'}
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -225,7 +225,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
         </div>
 
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 block">
+          <label className="text-xs font-semibold text-gray-600 mb-1 block">
             Premio al completar la tarjeta
           </label>
           <input
@@ -253,7 +253,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
           <button
             type="submit"
             disabled={guardandoCfg}
-            className="px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-bold uppercase tracking-wider hover:bg-gray-800 transition-colors cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-bold hover:bg-gray-800 transition-colors cursor-pointer disabled:opacity-50"
           >
             {guardandoCfg ? 'Guardando...' : 'Guardar regla'}
           </button>
@@ -263,7 +263,7 @@ export default function FidelidadSellosSection({ token, tipo = 'artista' }) {
       {/* 3. CLIENTES CON TARJETA ACTIVA */}
       <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h3 className="text-xs font-black uppercase tracking-wider text-gray-500">
+          <h3 className="text-xs font-bold text-gray-600">
             {esEstudio ? `Artistas invitados con tarjeta (${tarjetas.length})` : `Clientes con tarjeta (${tarjetas.length})`}
           </h3>
           <button

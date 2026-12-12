@@ -365,7 +365,7 @@ export default function InkStandsPage() {
             <div className="mt-5 flex flex-col sm:flex-row gap-2">
               <Link
                 to="/tattoo-artist-colombia/estudio/mi-perfil"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity"
                 style={{ backgroundColor: ACCENT }}
               >
                 <Building2 size={14} />
@@ -373,7 +373,7 @@ export default function InkStandsPage() {
               </Link>
               <Link
                 to="/tattoo-artist-colombia/estudio/unete"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 bg-white text-gray-700 text-xs font-bold uppercase tracking-widest hover:border-gray-500 transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 bg-white text-gray-700 text-xs font-bold hover:border-gray-500 transition-colors"
               >
                 Registrar mi estudio gratis
               </Link>
@@ -534,7 +534,7 @@ export default function InkStandsPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="w-full py-3 rounded-xl text-white text-xs font-black uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl text-white text-xs font-black hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 style={{ backgroundColor: MP_BLUE }}
               >
                 {enviando ? <LoaderCircle size={14} className="animate-spin" /> : null}

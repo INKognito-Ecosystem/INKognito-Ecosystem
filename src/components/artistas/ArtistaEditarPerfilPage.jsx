@@ -96,12 +96,12 @@ export function meta() {
 }
 
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
-const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
+const labelClass = 'text-xs font-semibold text-gray-600 mb-1.5 block'
 // Jerarquía en tarjetas (2026-09-19, Jose: el editar perfil no tiene el
 // orden jerárquico del registro) — mismo estilo de burbuja que
 // ArtistaRegistroPage.jsx, reemplaza los bloques grises con emoji.
 const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
-const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
+const cardTitleClass = 'text-sm font-black tracking-tight text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
 // Pantalla 1 — sin token: solo pide el correo y dispara el envío del link.
 function PedirLinkForm() {
@@ -131,7 +131,7 @@ function PedirLinkForm() {
     return (
       <div className="text-center max-w-sm mx-auto">
         <Mail size={40} className="mx-auto mb-4 text-gray-400" />
-        <h1 className="text-xl font-black uppercase mb-3">Revisa tu correo</h1>
+        <h1 className="text-xl font-black mb-3">Revisa tu correo</h1>
         <p className="text-gray-500 text-sm leading-relaxed">
           Si <strong>{email}</strong> tiene un perfil activo, te mandamos un link para editarlo.
         </p>
@@ -141,7 +141,7 @@ function PedirLinkForm() {
 
   return (
     <div className="max-w-sm mx-auto">
-      <h1 className="text-xl font-black uppercase mb-2 text-center">Editar mi perfil</h1>
+      <h1 className="text-xl font-black mb-2 text-center">Editar mi perfil</h1>
       <p className="text-gray-500 text-sm text-center mb-6">
         Escribe el correo con el que te registraste — te mandamos un link para editar tu perfil, sin contraseña.
       </p>
@@ -157,7 +157,7 @@ function PedirLinkForm() {
         <button
           type="submit"
           disabled={enviando}
-          className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+          className="w-full py-3 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
           style={{ backgroundColor: BTN }}
         >
           {enviando ? 'Enviando...' : 'Mandarme el link'}
@@ -384,12 +384,12 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
       ) : guardadoOk ? (
         <div className="text-center py-10">
           <CheckCircle2 size={40} className="mx-auto mb-3 text-green-600" />
-          <p className="font-black uppercase text-sm mb-1">¡Diseño guardado!</p>
+          <p className="font-black text-sm mb-1">¡Diseño guardado!</p>
           <p className="text-gray-500 text-xs mb-5">Ya quedó visible en tu perfil público.</p>
           <button
             type="button"
             onClick={() => setGuardadoOk(false)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white font-black uppercase tracking-widest text-[11px] hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white font-black text-[11px] hover:opacity-90 transition-opacity"
             style={{ backgroundColor: BTN }}
           >
             ← Volver a mis diseños
@@ -463,7 +463,7 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
           <div className="border border-dashed border-gray-300 rounded-lg p-3 md:p-4">
             {editando && (
               <div className="flex items-center justify-between mb-3">
-                <p className="text-xs font-black uppercase" style={{ color: ACCENT }}>Editando diseño</p>
+                <p className="text-xs font-black" style={{ color: ACCENT }}>Editando diseño</p>
                 <div className="flex items-center gap-3">
                   {/* Borrar diseño (2026-09-13, Jose) — movido acá desde la
                       miniatura (ver nota más arriba) y con confirmación:
@@ -626,7 +626,7 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
                   type="button"
                   onClick={editando ? guardarEdicion : agregarDiseno}
                   disabled={subiendo || guardando || (!editando && (disenos || []).filter((d) => d.tipo === nuevo.tipo).length >= 5)}
-                  className="w-full mt-auto flex items-center justify-center gap-1.5 py-2.5 rounded-lg border-2 text-xs font-black uppercase tracking-widest disabled:opacity-60"
+                  className="w-full mt-auto flex items-center justify-center gap-1.5 py-2.5 rounded-lg border-2 text-xs font-black disabled:opacity-60"
                   style={{ borderColor: BTN, color: BTN }}
                 >
                   {guardando ? <LoaderCircle size={14} className="animate-spin" /> : editando ? <Check size={14} /> : <Plus size={14} />}
@@ -843,7 +843,7 @@ function HorarioSemanalSection({ token, horarioInicial }) {
       <button
         type="button"
         onClick={copiarATodaLaSemana}
-        className="w-full mt-3 py-2 text-xs font-bold uppercase tracking-widest rounded-lg border border-gray-300 text-gray-600 hover:border-gray-400 hover:text-gray-900 transition-colors"
+        className="w-full mt-3 py-2 text-xs font-bold rounded-lg border border-gray-300 text-gray-600 hover:border-gray-400 hover:text-gray-900 transition-colors"
       >
         Copiar horario a toda la semana
       </button>
@@ -852,7 +852,7 @@ function HorarioSemanalSection({ token, horarioInicial }) {
         type="button"
         onClick={guardar}
         disabled={guardando}
-        className="w-full mt-4 py-2.5 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
+        className="w-full mt-4 py-2.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
         style={{ backgroundColor: BTN }}
       >
         {guardando ? 'Guardando...' : guardado ? '✓ Horario guardado' : 'Guardar horario'}
@@ -958,7 +958,7 @@ function CalendarioBloqueosSection({ token }) {
         <button type="button" onClick={() => cambiarMes(-1)} className="p-1 text-gray-400 hover:text-gray-700">
           <ChevronLeft size={16} />
         </button>
-        <span className="text-xs font-black uppercase">{MESES_CALENDARIO[mesVisible.month]} {mesVisible.year}</span>
+        <span className="text-xs font-black">{MESES_CALENDARIO[mesVisible.month]} {mesVisible.year}</span>
         <button type="button" onClick={() => cambiarMes(1)} className="p-1 text-gray-400 hover:text-gray-700">
           <ChevronRight size={16} />
         </button>
@@ -1008,24 +1008,24 @@ function CalendarioBloqueosSection({ token }) {
       {detalle && (
         <div className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center px-4 py-8" onClick={() => setDetalle(null)}>
           <div className="bg-white rounded-2xl w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
-            <p className="font-black uppercase text-sm mb-3">{detalle.iso}</p>
+            <p className="font-black text-sm mb-3">{detalle.iso}</p>
             {detalle.cargando ? (
               <p className="text-gray-400 text-xs">Cargando...</p>
             ) : detalle.error ? (
               <p className="text-red-600 text-xs">{detalle.error}</p>
             ) : (
               <div className="space-y-2 text-sm">
-                <p><span className="text-gray-400 text-[11px] uppercase tracking-widest block">Cliente</span>{detalle.datos.cliente_nombre || '—'}</p>
-                {detalle.datos.hora_inicio_slot && <p><span className="text-gray-400 text-[11px] uppercase tracking-widest block">Hora</span>{detalle.datos.hora_inicio_slot.slice(0, 5)}</p>}
-                {detalle.datos.cliente_email && <p><span className="text-gray-400 text-[11px] uppercase tracking-widest block">Correo</span>{detalle.datos.cliente_email}</p>}
+                <p><span className="text-gray-400 text-[11px] block">Cliente</span>{detalle.datos.cliente_nombre || '—'}</p>
+                {detalle.datos.hora_inicio_slot && <p><span className="text-gray-400 text-[11px] block">Hora</span>{detalle.datos.hora_inicio_slot.slice(0, 5)}</p>}
+                {detalle.datos.cliente_email && <p><span className="text-gray-400 text-[11px] block">Correo</span>{detalle.datos.cliente_email}</p>}
                 {detalle.datos.cliente_telefono && (
                   <p>
-                    <span className="text-gray-400 text-[11px] uppercase tracking-widest block">WhatsApp</span>
+                    <span className="text-gray-400 text-[11px] block">WhatsApp</span>
                     <a href={`https://wa.me/${detalle.datos.cliente_telefono}`} target="_blank" rel="noreferrer" className="text-green-700 font-bold">{detalle.datos.cliente_telefono}</a>
                   </p>
                 )}
-                {detalle.datos.mensaje && <p><span className="text-gray-400 text-[11px] uppercase tracking-widest block">Idea de diseño</span>{detalle.datos.mensaje}</p>}
-                {detalle.datos.origen === 'online' && <p><span className="text-gray-400 text-[11px] uppercase tracking-widest block">Pagó</span>${Number(detalle.datos.monto_pagado).toLocaleString('es-CO')}</p>}
+                {detalle.datos.mensaje && <p><span className="text-gray-400 text-[11px] block">Idea de diseño</span>{detalle.datos.mensaje}</p>}
+                {detalle.datos.origen === 'online' && <p><span className="text-gray-400 text-[11px] block">Pagó</span>${Number(detalle.datos.monto_pagado).toLocaleString('es-CO')}</p>}
                 {detalle.datos.origen === 'manual' && <p className="text-gray-400 text-[11px] italic">Anotada a mano, sin pago en línea.</p>}
                 {detalle.datos.cliente_email && (
                   <div className="pt-2 border-t border-gray-100">
@@ -1063,7 +1063,7 @@ function CalendarioBloqueosSection({ token }) {
                 )}
               </div>
             )}
-            <button type="button" onClick={() => setDetalle(null)} className="w-full mt-4 text-center text-gray-400 text-[11px] uppercase tracking-widest py-1">Cerrar</button>
+            <button type="button" onClick={() => setDetalle(null)} className="w-full mt-4 text-center text-gray-400 text-[11px] py-1">Cerrar</button>
           </div>
         </div>
       )}
@@ -1126,7 +1126,7 @@ function ModalDiaManual({ token, iso, onClose, onGuardado }) {
   return (
     <div className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center px-4 py-8" onClick={() => !guardando && onClose()}>
       <div className="bg-white rounded-2xl w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
-        <p className="font-black uppercase text-sm mb-1">Registrar cita — {iso}</p>
+        <p className="font-black text-sm mb-1">Registrar cita — {iso}</p>
         <p className="text-gray-500 text-xs mb-3">Deja constancia de la cita agendada por fuera de la plataforma. Los datos del cliente son opcionales, pero le permiten recibir un recordatorio por correo un día antes.</p>
         <form onSubmit={guardar} className="space-y-2.5">
           <div>
@@ -1152,12 +1152,12 @@ function ModalDiaManual({ token, iso, onClose, onGuardado }) {
           <button
             type="submit"
             disabled={guardando}
-            className="w-full py-2.5 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
+            className="w-full py-2.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
             style={{ backgroundColor: BTN }}
           >
             {guardando ? 'Guardando...' : 'Guardar'}
           </button>
-          <button type="button" onClick={onClose} className="w-full text-center text-gray-400 text-[11px] uppercase tracking-widest py-1">Cancelar</button>
+          <button type="button" onClick={onClose} className="w-full text-center text-gray-400 text-[11px] py-1">Cancelar</button>
         </form>
       </div>
     </div>
@@ -1428,7 +1428,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         <button
           type="button"
           onClick={() => elegirFoto('foto_url_2')}
-          className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/60 text-white text-[11px] font-bold uppercase tracking-wide px-3 py-2 rounded-full backdrop-blur-sm hover:bg-black/80 transition-colors"
+          className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/60 text-white text-[11px] font-bold px-3 py-2 rounded-full backdrop-blur-sm hover:bg-black/80 transition-colors"
         >
           {subiendo === 'foto_url_2' ? <LoaderCircle size={12} className="animate-spin" /> : <Camera size={12} />}
           Portada
@@ -1469,7 +1469,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                   <input
                     value={form.nombre}
                     onChange={set('nombre')}
-                    className="text-base sm:text-xl md:text-2xl font-black uppercase leading-tight bg-transparent border-b-2 border-gray-300 focus:outline-none focus:border-gray-600 min-w-0 flex-1"
+                    className="text-base sm:text-xl md:text-2xl font-black leading-tight bg-transparent border-b-2 border-gray-300 focus:outline-none focus:border-gray-600 min-w-0 flex-1"
                   />
                 ) : (
                   <h1 className="text-base sm:text-xl md:text-2xl font-black leading-tight truncate">{form.nombre || 'Tu nombre'}</h1>
@@ -1507,25 +1507,39 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                   )}
                 </div>
               </div>
-              <div className="mt-1 space-y-0.5">
-                <span className="flex items-center gap-1 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest text-gray-500 truncate">
-                  <MapPin size={10} className="flex-shrink-0" />
+              <div className="mt-1 space-y-1">
+                {(artista.nivel_experiencia === 'aprendiz' || artista.bioseguridad_verificada) && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {artista.nivel_experiencia === 'aprendiz' && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-bold">
+                        Aprendiz en formación
+                      </span>
+                    )}
+                    {artista.bioseguridad_verificada && (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-bold">
+                        Bioseguridad verificada ✓
+                      </span>
+                    )}
+                  </div>
+                )}
+                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-medium text-gray-500 truncate">
+                  <MapPin size={11} className="flex-shrink-0" />
                   <span className="truncate">{form.municipio ? `${form.municipio}${form.departamento ? ', ' + form.departamento : ''}` : 'Municipio (más abajo)'}</span>
                 </span>
                 {editandoHero ? (
-                  <span className="flex items-center gap-1 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest text-gray-500">
-                    <Palette size={10} className="flex-shrink-0" />
+                  <span className="flex items-center gap-1 text-[11px] sm:text-xs font-medium text-gray-500">
+                    <Palette size={11} className="flex-shrink-0" />
                     <input
                       value={form.estilo}
                       onChange={set('estilo')}
                       placeholder="Ej: Realismo, Blackwork"
-                      className="bg-transparent border-b border-gray-300 focus:outline-none normal-case tracking-normal font-medium text-gray-700"
+                      className="bg-transparent border-b border-gray-300 focus:outline-none font-medium text-gray-700"
                     />
                   </span>
                 ) : (
                   form.estilo && (
-                    <span className="flex items-center gap-1 text-[9px] sm:text-[11px] font-bold uppercase tracking-widest text-gray-500 truncate">
-                      <Palette size={10} className="flex-shrink-0" />
+                    <span className="flex items-center gap-1 text-[11px] sm:text-xs font-medium text-gray-500 truncate">
+                      <Palette size={11} className="flex-shrink-0" />
                       <span className="truncate">{form.estilo}</span>
                     </span>
                   )
@@ -1598,7 +1612,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
               ) : (
                 <a
                   href={`${PANEL_URL}/api/artistas-mp-conectar?token=${encodeURIComponent(token)}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-[11px] font-black uppercase tracking-widest shadow-md hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-[11px] font-black shadow-md hover:opacity-90 transition-opacity"
                   style={{ backgroundColor: MP_BLUE }}
                 >
                   Conecta Mercado Pago <ExternalLink size={12} />
@@ -1625,19 +1639,55 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
               diseño), en edición esta card es la pieza que más queremos
               que el artista note, así que ocupa todo el ancho de la
               columna, igual que la portada. */}
-          <div className="relative">
-            <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-gray-600 via-gray-700 to-gray-800 border border-gray-500/30 shadow-lg">
-              {/* Franja superior oscura tipo tarjeta bancaria (2026-09-13,
-                  Jose: referencia visual de una Visa/tarjeta de crédito) —
-                  mismo cambio que ArtistaLandingPage.jsx (el perfil
-                  público real): el título pasa a su propia franja sólida,
-                  y el indicador de Mercado Pago (conectado o invitación a
-                  conectar) se muda acá desde la insignia flotante que
-                  vivía abajo del todo. */}
-              <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-gray-900">
-                <p className="text-[11px] font-black uppercase tracking-widest text-white">Agenda en línea</p>
+          <div className="relative -mx-3 sm:mx-0">
+            <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950 border border-white/15 shadow-2xl shadow-zinc-950/40 text-white">
+              {/* Brillo diagonal sutil estilo tarjeta metálica Black Card */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-30"
+                style={{
+                  background:
+                    'linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, transparent 55%, rgba(255,255,255,0.08) 100%)',
+                }}
+              />
+
+              {/* Cabecera tipo tarjeta bancaria: Chip EMV + título + Mercado Pago / Conectar */}
+              <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 bg-black/45 border-b border-white/10">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <svg
+                    width="28"
+                    height="20"
+                    viewBox="0 0 28 20"
+                    fill="none"
+                    aria-hidden="true"
+                    className="flex-shrink-0 rounded-[4px] shadow-xs"
+                  >
+                    <rect width="28" height="20" rx="3.5" fill="url(#emvGoldEdit)" />
+                    <path d="M0 7h9M0 13h9M19 7h9M19 13h9M9 0v20M19 0v20" stroke="#78602B" strokeWidth="0.9" strokeOpacity="0.65" />
+                    <rect x="9.5" y="6.5" width="9" height="7" rx="1.2" stroke="#78602B" strokeWidth="0.9" strokeOpacity="0.65" />
+                    <defs>
+                      <linearGradient id="emvGoldEdit" x1="0" y1="0" x2="28" y2="20" gradientUnits="userSpaceOnUse">
+                        <stop stopColor="#E6D29C" />
+                        <stop offset="0.5" stopColor="#C9A84C" />
+                        <stop offset="1" stopColor="#A68532" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-white leading-none">
+                      Agenda en línea
+                    </p>
+                    <p className="text-[9.5px] font-semibold mt-1 flex items-center gap-1.5 text-zinc-300">
+                      <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${(horarioInicial || []).some((h) => h.activo) ? 'bg-emerald-400' : 'bg-zinc-400'}`} />
+                      <span className="truncate">
+                        {(horarioInicial || []).some((h) => h.activo) ? 'Elige día y hora en vivo' : 'Fecha a coordinar tras abono'}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
                 {artista.mp_conectado ? (
-                  <span className="flex-shrink-0 flex items-center px-2.5 py-1 rounded-full bg-white">
+                  <span className="flex-shrink-0 flex items-center px-2.5 py-1 rounded-full bg-white shadow-xs">
                     <img
                       src={MP_LOGO_URL}
                       alt="Mercado Pago"
@@ -1655,37 +1705,48 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                   </a>
                 )}
               </div>
-              <div className="h-px bg-gradient-to-r from-transparent via-gray-300/50 to-transparent" />
-              <div className="pt-3 px-4 pb-7">
+
+              {/* Cuerpo de precios, botón y pie de titular */}
+              <div className="relative z-10 px-4 pt-4 pb-3.5">
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Valor base por sesión</p>
-                    <p className="text-base font-black text-white whitespace-nowrap">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                      Valor base por sesión
+                    </p>
+                    <p className="text-base font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
                       {form.precio_sesion_texto ? `$${Number(form.precio_sesion_texto).toLocaleString('es-CO')}` : '$X'}
                     </p>
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Anticipo de reserva</p>
-                      <p className="text-[9px] text-gray-500 leading-tight">Se descuenta del valor total en el estudio</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">
+                        Anticipo de reserva
+                      </p>
+                      <p className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                        Se descuenta del valor total en el estudio
+                      </p>
                     </div>
-                    <p className="text-base font-black text-white whitespace-nowrap">
+                    <p className="text-lg font-black text-white whitespace-nowrap [font-variant-numeric:tabular-nums]">
                       {form.precio_agendar ? `$${Number(form.precio_agendar).toLocaleString('es-CO')}` : '$X'}
                     </p>
                   </div>
                 </div>
-                <span className="w-full mt-4 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white text-gray-900 font-black uppercase tracking-widest text-[11px]">
+
+                <span className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-zinc-950 font-black text-[11px] shadow-sm">
+                  <CalendarCheck size={14} />
                   Agendar sesión
                 </span>
+
+                <div className="mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-between gap-3">
+                  <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-zinc-400 truncate">
+                    {form.nombre || artista.nombre || 'Tu nombre'}{form.municipio ? ` · ${form.municipio}` : ''}
+                  </p>
+                  <span className="text-[10px] font-semibold text-zinc-400 whitespace-nowrap flex-shrink-0">
+                    Vista previa
+                  </span>
+                </div>
               </div>
             </div>
-
-            {/* Mercado Pago (conectado o invitación a conectar) se movió a
-                la franja oscura de arriba (2026-09-13) — sin esto
-                conectado, la card de Agenda en línea no puede cobrar de
-                verdad aunque tenga precios llenos, así que la invitación
-                se queda igual de visible, solo que en la franja del
-                título en vez de flotando abajo. */}
           </div>
           {!artista.mp_conectado && (
             <p className="text-gray-400 text-[11px] max-w-xl mt-5">Sin esto conectado, nadie puede pagarte para agendar — conéctalo para empezar a recibir esos pagos directo a tu cuenta.</p>
@@ -1722,7 +1783,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
 
       {form.no_tatua && !editandoHero && (
         <div className="max-w-3xl mx-auto px-4 mt-4">
-          <p className="text-gray-400 text-[11px] uppercase tracking-widest mb-1">No tatúa</p>
+          <p className="text-gray-400 text-[11px] mb-1">No tatúa</p>
           <p className="text-gray-700 text-sm leading-relaxed">{form.no_tatua}</p>
         </div>
       )}
@@ -1797,7 +1858,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
             <button
               type="submit"
               disabled={guardando}
-              className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-xs"
+              className="w-full py-3 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-xs"
               style={{ backgroundColor: BTN }}
             >
               {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios del perfil'}
@@ -1815,7 +1876,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                 <Flame size={16} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black uppercase text-gray-900 leading-tight">Participa en Comunidad INK</p>
+                <p className="text-xs font-black text-gray-900 leading-tight">Participa en Comunidad INK</p>
                 <p className="text-[11px] text-gray-500 mt-0.5 truncate">Comparte novedades, da like y comenta</p>
               </div>
             </div>
@@ -1831,7 +1892,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                 <MessageSquareText size={16} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black uppercase text-gray-900 leading-tight">Mis publicaciones</p>
+                <p className="text-xs font-black text-gray-900 leading-tight">Mis publicaciones</p>
                 <p className="text-[11px] text-gray-500 mt-0.5 truncate">Lo que has compartido en Comunidad</p>
               </div>
             </div>
@@ -1848,7 +1909,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       <div className="px-4 lg:px-0 lg:max-w-3xl">
         <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
           <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-          <p className="text-xs font-black uppercase tracking-widest text-gray-700">Ubicación y negocio</p>
+          <p className="text-xs font-bold text-gray-800">Ubicación y negocio</p>
         </div>
         <form onSubmit={guardar} className="space-y-4">
           <div className={`${cardClass} space-y-4`}>
@@ -1873,7 +1934,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                 type="button"
                 onClick={usarMiUbicacion}
                 disabled={ubicando}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold uppercase tracking-widest transition-all duration-200 disabled:opacity-60 bg-white"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold transition-all duration-200 disabled:opacity-60 bg-white"
                 style={form.lat ? { borderColor: '#16a34a', color: '#16a34a' } : { borderColor: '#4B5563', color: '#4B5563' }}
               >
                 {ubicando ? <LoaderCircle size={14} className="animate-spin" /> : form.lat ? <Check size={14} /> : <Navigation size={14} />}
@@ -1893,7 +1954,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           <button
             type="submit"
             disabled={guardando}
-            className="w-full py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+            className="w-full py-3.5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
             style={{ backgroundColor: BTN }}
           >
             {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}
@@ -1908,7 +1969,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       <div className="px-4 lg:px-0 lg:max-w-3xl">
         <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
           <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-          <p className="text-xs font-black uppercase tracking-widest text-gray-700">Parámetros de servicio</p>
+          <p className="text-xs font-bold text-gray-800">Parámetros de servicio</p>
         </div>
         <form onSubmit={guardar} className="space-y-4">
           <div className={`${cardClass} space-y-4`}>
@@ -1947,7 +2008,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           <button
             type="submit"
             disabled={guardando}
-            className="w-full py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+            className="w-full py-3.5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
             style={{ backgroundColor: BTN }}
           >
             {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}
@@ -1970,7 +2031,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           forma de volver a cambiar de sección en móvil. */}
       <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
         <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-        <p className="text-xs font-black uppercase tracking-widest text-gray-700">Mis diseños</p>
+        <p className="text-xs font-bold text-gray-800">Mis diseños</p>
       </div>
 
       <MisDisenosSection token={token} cloud_name={cloud_name} upload_preset={upload_preset} />
@@ -1992,7 +2053,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           tiene portada. */}
       <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
         <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-        <p className="text-xs font-black uppercase tracking-widest text-gray-700">Reservas y agenda</p>
+        <p className="text-xs font-bold text-gray-800">Reservas y agenda</p>
       </div>
       <form onSubmit={guardar} className="space-y-4">
         {/* Reservas con anticipo (fase 2, 2026-08-06) — un solo campo
@@ -2058,7 +2119,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           <button
             type="submit"
             disabled={guardando}
-            className="w-full mt-4 py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+            className="w-full mt-4 py-3.5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
             style={{ backgroundColor: BTN }}
           >
             {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}
@@ -2088,7 +2149,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
           <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
             <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Tarjeta de sellos</p>
+            <p className="text-xs font-bold text-gray-800">Tarjeta de sellos</p>
           </div>
           <FidelidadSellosSection token={token} />
         </div>
@@ -2099,7 +2160,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
           <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
             <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Consentimientos y cuidados</p>
+            <p className="text-xs font-bold text-gray-800">Consentimientos y cuidados</p>
           </div>
           <ConsentimientosSection token={token} tipo="artista" autorId={artista.id}>
             <CuidadosPostTatuajeCard token={token} tipo="artista" autorId={artista.id} />
@@ -2112,7 +2173,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         <div className="px-4 lg:px-0 max-w-3xl mx-auto lg:mx-0">
           <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
             <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Recursos PDF</p>
+            <p className="text-xs font-bold text-gray-800">Recursos PDF</p>
           </div>
           <MisRecursosPdfSection token={token} cloud_name={cloud_name} upload_preset={upload_preset} />
         </div>
@@ -2123,7 +2184,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         <div className="px-4 lg:px-0 w-full">
           <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
             <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-            <p className="text-xs font-black uppercase tracking-widest text-gray-700">Gremio Tattoo Artist Colombia</p>
+            <p className="text-xs font-bold text-gray-800">Gremio Tattoo Artist Colombia</p>
           </div>
           <GremioAvalesSection token={token} />
         </div>
@@ -2135,7 +2196,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           <div className="px-4 lg:px-0 w-full">
             <div className="lg:hidden pt-3 mb-3 flex items-center gap-2.5">
               <BotonMenuSecciones className="bg-gray-100 text-gray-700 hover:bg-gray-200" />
-              <p className="text-xs font-black uppercase tracking-widest text-gray-700">Curaduría del gremio</p>
+              <p className="text-xs font-bold text-gray-800">Curaduría del gremio</p>
             </div>
             <CuraduriaGremioSection token={token} />
           </div>

@@ -47,12 +47,12 @@ export default function ArtistaVerificarPage() {
       <div className="flex-1 flex items-center justify-center pt-20 px-4">
         <div className="text-center max-w-sm">
           <XCircle size={48} className="mx-auto mb-4 text-gray-400" />
-          <h1 className="text-2xl font-black uppercase mb-3">No pudimos confirmarte</h1>
+          <h1 className="text-2xl font-black mb-3">No pudimos confirmarte</h1>
           <p className="text-gray-500 text-sm leading-relaxed">{error}</p>
           <p className="text-gray-400 text-xs mt-4">
             Si el link venció, regístrate de nuevo o escríbenos.
           </p>
-          <Link to="/tattoo-artist-colombia/unete" className="inline-block mt-6 text-xs font-bold uppercase tracking-widest hover:opacity-80 transition-opacity text-gray-600">
+          <Link to="/tattoo-artist-colombia/unete" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-600">
             ← Volver a intentar
           </Link>
         </div>

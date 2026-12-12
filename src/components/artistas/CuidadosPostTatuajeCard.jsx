@@ -183,7 +183,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
   return (
     <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6 space-y-4">
       <div>
-        <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-2">
+        <h2 className="text-sm font-black tracking-tight text-gray-900 flex items-center gap-2">
           <Sparkles size={15} className="text-emerald-600" />
           Cuidados post-tatuaje
         </h2>
@@ -268,7 +268,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
         <div className="pt-4 border-t border-gray-200 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-black uppercase tracking-wider text-gray-900">
+              <p className="text-xs font-bold text-gray-900">
                 Personalizar guía de cuidados
               </p>
               <p className="text-[11px] text-gray-500 mt-0.5">
@@ -294,7 +294,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
           ) : (
             <>
               <div>
-                <label className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1 block">
+                <label className="text-xs font-semibold text-gray-600 mb-1 block">
                   Introducción
                 </label>
                 <textarea

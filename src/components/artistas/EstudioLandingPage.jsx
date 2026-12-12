@@ -64,7 +64,7 @@ function CatalogoCTA({ estudio }) {
   const externo = /^https?:\/\//.test(base)
   const destino = externo ? base : `${base}${base.includes('?') ? '&' : '?'}flechas=0`
   const texto = estudio.tipo === 'empresa' ? 'Ver su catálogo' : 'Mi Supply en línea'
-  const claseComun = "catalogo-cta-blink flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-white hover:opacity-90 active:scale-95 transition-all rounded-full px-2.5 py-1 mt-1.5 w-fit"
+  const claseComun ="catalogo-cta-blink flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-white hover:opacity-90 active:scale-95 transition-all rounded-full px-2.5 py-1 mt-1.5 w-fit"
   return (
     <>
       <style>{`
@@ -259,7 +259,7 @@ export default function EstudioLandingPage() {
                     href={urlGoogleMaps(estudio)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-gray-600 hover:text-gray-900 hover:bg-gray-50 active:scale-95 transition-all border border-gray-300 rounded-full px-2.5 py-1 mt-1.5"
+                    className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 active:scale-95 transition-all border border-gray-300 rounded-full px-2.5 py-1 mt-1.5"
                   >
                     <MapPin size={11} className="flex-shrink-0" />
                     {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}

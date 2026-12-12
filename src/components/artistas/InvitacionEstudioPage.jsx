@@ -64,22 +64,22 @@ export default function InvitacionEstudioPage() {
           {!data.ok ? (
             <>
               <XCircle size={48} className="mx-auto mb-4 text-gray-400" />
-              <h1 className="text-2xl font-black uppercase mb-3">Invitación no disponible</h1>
+              <h1 className="text-2xl font-black mb-3">Invitación no disponible</h1>
               <p className="text-gray-500 text-sm leading-relaxed">{data.error}</p>
-              <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold uppercase tracking-widest hover:opacity-80 transition-opacity text-gray-600">
+              <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-600">
                 ← Ir al buscador
               </Link>
             </>
           ) : respuesta === 'aceptada' ? (
             <>
               <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
-              <h1 className="text-2xl font-black uppercase mb-3">¡Listo!</h1>
+              <h1 className="text-2xl font-black mb-3">¡Listo!</h1>
               <p className="text-gray-500 text-sm leading-relaxed">
                 {data.estudio_tipo === 'empresa' ? `${data.estudio_nombre} ya te patrocina.` : `Ya quedaste vinculado a ${data.estudio_nombre}.`}
               </p>
               <Link
                 to={artistaUrl(data.artista)}
-                className="inline-flex items-center justify-center px-5 py-2.5 mt-6 rounded-full text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                className="inline-flex items-center justify-center px-5 py-2.5 mt-6 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity"
                 style={{ backgroundColor: ACCENT }}
               >
                 Ver mi perfil
@@ -88,7 +88,7 @@ export default function InvitacionEstudioPage() {
           ) : respuesta === 'rechazada' ? (
             <>
               <XCircle size={48} className="mx-auto mb-4 text-gray-400" />
-              <h1 className="text-2xl font-black uppercase mb-3">Invitación rechazada</h1>
+              <h1 className="text-2xl font-black mb-3">Invitación rechazada</h1>
               <p className="text-gray-500 text-sm leading-relaxed">
                 {data.estudio_tipo === 'empresa' ? `No aceptaste el patrocinio de ${data.estudio_nombre}.` : `No quedaste vinculado a ${data.estudio_nombre}.`}
               </p>
@@ -96,7 +96,7 @@ export default function InvitacionEstudioPage() {
           ) : (
             <>
               {data.estudio_logo && <img src={data.estudio_logo} alt="" className="w-16 h-16 rounded-full object-cover mx-auto mb-4" />}
-              <h1 className="text-xl font-black uppercase mb-3">
+              <h1 className="text-xl font-black mb-3">
                 {data.estudio_tipo === 'empresa' ? `${data.estudio_nombre} quiere patrocinarte` : `${data.estudio_nombre} te invitó`}
               </h1>
 
@@ -111,7 +111,7 @@ export default function InvitacionEstudioPage() {
                       type="button"
                       onClick={() => responder(true)}
                       disabled={enviando}
-                      className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-60"
+                      className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity disabled:opacity-60"
                       style={{ backgroundColor: BTN }}
                     >
                       Aceptar
@@ -120,7 +120,7 @@ export default function InvitacionEstudioPage() {
                       type="button"
                       onClick={() => responder(false)}
                       disabled={enviando}
-                      className="inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-gray-300 text-gray-600 text-xs font-bold uppercase tracking-widest hover:border-gray-500 transition-colors disabled:opacity-60"
+                      className="inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-gray-300 text-gray-600 text-xs font-bold hover:border-gray-500 transition-colors disabled:opacity-60"
                     >
                       Rechazar
                     </button>
@@ -131,7 +131,7 @@ export default function InvitacionEstudioPage() {
                   <p className="text-gray-500 text-sm leading-relaxed mb-6">Todavía no tienes perfil de artista — créalo y quedas vinculado a este estudio automáticamente.</p>
                   <Link
                     to={`/tattoo-artist-colombia/unete?invitacion=${encodeURIComponent(data.token)}`}
-                    className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                    className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity"
                     style={{ backgroundColor: ACCENT }}
                   >
                     Crear mi perfil de artista

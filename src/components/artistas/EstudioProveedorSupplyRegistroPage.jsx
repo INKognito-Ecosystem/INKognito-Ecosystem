@@ -50,9 +50,9 @@ export function meta() {
 }
 
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
-const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
+const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
 const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
-const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
+const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
 export default function EstudioProveedorSupplyRegistroPage() {
   const { cloud_name, upload_preset, captchaA, captchaB } = useLoaderData()
@@ -174,14 +174,14 @@ export default function EstudioProveedorSupplyRegistroPage() {
         <div className="flex-1 pt-20 md:pt-24 max-w-md mx-auto px-4 pb-16 w-full">
           <div className="text-center py-16">
             <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
-            <h1 className="text-2xl font-black uppercase mb-3">¡Ya casi!</h1>
+            <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
             <p className="text-gray-500 text-sm leading-relaxed">Falta un paso para que tu catálogo quede activo.</p>
             <ol className="text-left text-gray-600 text-sm leading-relaxed mt-5 space-y-2.5 list-decimal list-inside">
               <li>Revisa la bandeja de <strong>{form.email}</strong> (y la de spam/promociones, por si acaso).</li>
               <li>Abre el correo de "INKognito Supply" y haz clic en el link de confirmación.</li>
               <li>Listo — desde ahí mismo puedes conectar tu Mercado Pago y subir tus productos.</li>
             </ol>
-            <Link to="/supply/proveedores" className="inline-block mt-6 text-xs font-bold uppercase tracking-widest hover:opacity-80 transition-opacity text-gray-600">
+            <Link to="/supply/proveedores" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-600">
               ← Volver al directorio
             </Link>
           </div>
@@ -190,7 +190,7 @@ export default function EstudioProveedorSupplyRegistroPage() {
         <div className="flex-1 pt-20 md:pt-24 pb-16 px-4 w-full">
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-6">
-              <h1 className="text-xl md:text-2xl font-black uppercase mb-2">Regístrate como proveedor</h1>
+              <h1 className="text-xl md:text-2xl font-black mb-2">Regístrate como proveedor</h1>
               <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">
                 Vende insumos o equipos de tatuaje directo a tatuadores de toda Colombia, con tu propio catálogo en INKognito Supply.
               </p>
@@ -227,7 +227,7 @@ export default function EstudioProveedorSupplyRegistroPage() {
                   ) : (
                     <>
                       <UploadCloud size={20} className="text-gray-400" />
-                      <span className="text-[11px] font-black uppercase tracking-widest text-gray-600">Subir logo</span>
+                      <span className="text-[11px] font-black text-gray-600">Subir logo</span>
                       <ImageIcon size={14} className="text-gray-300" />
                     </>
                   )}
@@ -343,7 +343,7 @@ export default function EstudioProveedorSupplyRegistroPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="w-full py-3.5 mt-5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+                className="w-full py-3.5 mt-5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
                 style={{ backgroundColor: ACCENT }}
               >
                 {enviando ? 'Enviando...' : 'Enviar registro'}

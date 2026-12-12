@@ -73,7 +73,7 @@ export default function ConsentimientosSection({ token, tipo, autorId, children 
       <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-2">
+            <h2 className="text-sm font-black tracking-tight text-gray-900 flex items-center gap-2">
               <FileSignature size={16} className="text-gray-800" />
               Consentimiento Informado Digital
             </h2>
@@ -134,7 +134,7 @@ export default function ConsentimientosSection({ token, tipo, autorId, children 
       <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-xs font-black uppercase tracking-wider text-gray-500">
+            <h3 className="text-xs font-bold text-gray-600">
               Tu archivo privado ({items.length})
             </h3>
             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">

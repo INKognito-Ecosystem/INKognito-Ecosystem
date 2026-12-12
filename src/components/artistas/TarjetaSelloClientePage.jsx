@@ -145,7 +145,7 @@ function TarjetaVisual({ autor, config, tarjeta, recienMarcado }) {
 
       {completada && (
         <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-center">
-          <p className="text-xs font-black uppercase tracking-wider text-amber-900">
+          <p className="text-xs font-black text-amber-900">
             ¡Completaste tus {meta} sellos!
           </p>
           <p className="text-xs text-amber-800 mt-1">
@@ -158,7 +158,7 @@ function TarjetaVisual({ autor, config, tarjeta, recienMarcado }) {
       {autor?.url && (
         <Link
           to={autor.url}
-          className="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-full text-white text-xs font-black uppercase tracking-wider hover:opacity-90 transition-opacity"
+          className="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity"
           style={{ backgroundColor: ACCENT }}
         >
           <CalendarCheck size={15} />
@@ -292,7 +292,7 @@ export default function TarjetaSelloClientePage() {
 
             <form onSubmit={reclamarSello} className="mt-5 space-y-3">
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 block">
+                <label className="text-[11px] font-bold text-gray-500 mb-1 block">
                   Tu WhatsApp o correo *
                 </label>
                 <input
@@ -308,7 +308,7 @@ export default function TarjetaSelloClientePage() {
                 </p>
               </div>
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 block">
+                <label className="text-[11px] font-bold text-gray-500 mb-1 block">
                   Tu nombre <span className="font-normal lowercase text-gray-400">(opcional)</span>
                 </label>
                 <input
@@ -325,7 +325,7 @@ export default function TarjetaSelloClientePage() {
               <button
                 type="submit"
                 disabled={reclamando || !clienteClave.trim()}
-                className="w-full py-3 rounded-full text-white text-xs font-black uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-40 flex items-center justify-center gap-1.5"
+                className="w-full py-3 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-40 flex items-center justify-center gap-1.5"
                 style={{ backgroundColor: ACCENT }}
               >
                 {reclamando ? <LoaderCircle size={14} className="animate-spin" /> : <Check size={15} />}

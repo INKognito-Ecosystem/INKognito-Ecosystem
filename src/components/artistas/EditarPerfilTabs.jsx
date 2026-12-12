@@ -147,7 +147,7 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
               key={key}
               type="button"
               onClick={() => compartirEnlace(key, share)}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide text-left text-gray-500 hover:bg-gray-50 transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold text-left text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
             >
               <Icon size={15} className="flex-shrink-0" />
               <span>{copiadoKey === key ? 'Enlace copiado' : label}</span>
@@ -156,7 +156,7 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
             <Link
               key={key}
               to={to}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide text-left text-gray-500 hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold text-left text-gray-600 hover:bg-gray-50 transition-colors"
             >
               <Icon size={15} className="flex-shrink-0" />
               <span className="flex-1">{label}</span>
@@ -167,8 +167,8 @@ export default function EditarPerfilTabs({ tabs, activeTab, onChange, cuentaHead
               key={key}
               type="button"
               onClick={() => onChange(key)}
-              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide text-left transition-colors ${
-                key === activeTab ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-50'
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold text-left transition-colors ${
+                key === activeTab ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
               <Icon size={15} />

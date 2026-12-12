@@ -141,7 +141,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
       <div className={`-mx-4 md:mx-0 border-y md:border md:rounded-2xl px-4 py-4 md:p-5 ${mpConectado ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/70 border-amber-200'}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-black uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
+            <p className="text-xs font-black text-gray-900 flex items-center gap-1.5">
               <Wallet size={15} className={mpConectado ? 'text-emerald-700' : 'text-amber-700'} />
               {mpConectado ? 'Mercado Pago conectado' : 'Conecta Mercado Pago para publicar tus stands'}
             </p>
@@ -166,7 +166,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
       {/* Formulario para publicar un stand/cabina */}
       <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-2">
+          <h2 className="text-sm font-black text-gray-900 flex items-center gap-2">
             <CalendarRange size={16} className="text-[#B3202F]" />
             Publicar puesto o cabina
           </h2>
@@ -211,7 +211,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 block">
+            <label className="text-[11px] font-bold text-gray-500 mb-1 block">
               Nombre del stand o cabina *
             </label>
             <input
@@ -227,7 +227,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 block">
+              <label className="text-[11px] font-bold text-gray-500 mb-1 block">
                 Tarifa por hora (COP)
               </label>
               <input
@@ -241,7 +241,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 block">
+              <label className="text-[11px] font-bold text-gray-500 mb-1 block">
                 Tarifa por día (COP)
               </label>
               <input
@@ -257,7 +257,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 block">
+            <label className="text-[11px] font-bold text-gray-500 mb-1 block">
               Qué incluye <span className="font-normal lowercase text-gray-400">(separado por comas)</span>
             </label>
             <input
@@ -271,7 +271,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 block">
+            <label className="text-[11px] font-bold text-gray-500 mb-1 block">
               Descripción y reglas del estudio <span className="font-normal lowercase text-gray-400">(opcional)</span>
             </label>
             <textarea
@@ -295,7 +295,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
             <button
               type="submit"
               disabled={guardando || subiendoFoto}
-              className="px-5 py-2.5 rounded-full text-white text-xs font-black uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-40"
+              className="px-5 py-2.5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-40"
               style={{ backgroundColor: ACCENT }}
             >
               {guardando ? 'Publicando...' : 'Publicar stand'}
@@ -306,7 +306,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
 
       {/* Stands publicados */}
       <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
-        <h3 className="text-xs font-black uppercase tracking-wider text-gray-500 mb-3">
+        <h3 className="text-xs font-black text-gray-500 mb-3">
           Tus stands publicados ({stands.length})
         </h3>
         {cargando ? (
@@ -350,7 +350,7 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
       {/* Reservas recibidas */}
       {reservas.length > 0 && (
         <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6">
-          <h3 className="text-xs font-black uppercase tracking-wider text-gray-500 mb-3">
+          <h3 className="text-xs font-black text-gray-500 mb-3">
             Reservas de stands ({reservas.length})
           </h3>
           <div className="divide-y divide-gray-100">

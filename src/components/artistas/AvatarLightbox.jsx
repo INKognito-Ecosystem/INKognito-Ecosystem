@@ -42,7 +42,7 @@ export default function AvatarLightbox({ src, alt = '', onClose }) {
       </div>
 
       {alt && (
-        <p className="mt-4 text-xs font-black uppercase tracking-widest text-white/80 text-center max-w-xs truncate">
+        <p className="mt-4 text-xs font-black text-white/80 text-center max-w-xs truncate">
           {alt}
         </p>
       )}

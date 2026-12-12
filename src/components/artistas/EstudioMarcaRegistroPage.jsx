@@ -47,9 +47,9 @@ export function meta() {
 }
 
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
-const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
+const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
 const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
-const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
+const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
 export default function EstudioMarcaRegistroPage() {
   const { cloud_name, upload_preset, captchaA, captchaB } = useLoaderData()
@@ -152,21 +152,21 @@ export default function EstudioMarcaRegistroPage() {
         <div className="flex-1 pt-20 md:pt-24 max-w-md mx-auto px-4 pb-16 w-full">
           <div className="text-center py-16">
             <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
-            <h1 className="text-2xl font-black uppercase mb-3">¡Ya casi!</h1>
+            <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
             <p className="text-gray-500 text-sm leading-relaxed">Falta un paso para que el perfil de tu marca quede activo.</p>
             <ol className="text-left text-gray-600 text-sm leading-relaxed mt-5 space-y-2.5 list-decimal list-inside">
               <li>Revisa la bandeja de <strong>{form.email}</strong> (y la de spam/promociones, por si acaso).</li>
               <li>Abre el correo de "Tattoo Artist Colombia" y haz clic en el link de confirmación.</li>
               <li>Listo — desde ahí mismo puedes patrocinar artistas del directorio.</li>
             </ol>
-            <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold uppercase tracking-widest hover:opacity-80 transition-opacity text-gray-600">
+            <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-600">
               ← Volver al buscador
             </Link>
           </div>
         </div>
       ) : (
         <div className="flex-1 pt-20 md:pt-24 max-w-2xl mx-auto px-4 pb-16 w-full">
-          <h1 className="text-xl font-black uppercase mb-2 text-center">Registra tu marca</h1>
+          <h1 className="text-xl font-black mb-2 text-center">Registra tu marca</h1>
           <p className="text-gray-500 text-sm text-center mb-5">
             Aparece frente a los tatuadores del directorio y patrocina a los artistas que quieras promocionar.
           </p>
@@ -188,7 +188,7 @@ export default function EstudioMarcaRegistroPage() {
               {subiendo === 'logo_url' && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-gray-600" />}
             </button>
             <button type="button" onClick={() => elegirFoto('foto_portada')} className="relative flex-1 h-16 rounded-lg bg-gray-100 border border-gray-300 overflow-hidden">
-              {form.foto_portada ? <img src={form.foto_portada} alt="" className="w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center text-gray-400 text-[11px] font-bold uppercase tracking-wide gap-1"><Camera size={13} />Portada</span>}
+              {form.foto_portada ? <img src={form.foto_portada} alt="" className="w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center text-gray-400 text-[11px] font-bold gap-1"><Camera size={13} />Portada</span>}
               {subiendo === 'foto_portada' && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-gray-600" />}
             </button>
           </div>
@@ -226,7 +226,7 @@ export default function EstudioMarcaRegistroPage() {
                     type="button"
                     onClick={usarMiUbicacion}
                     disabled={ubicando}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold uppercase tracking-widest transition-all duration-200 disabled:opacity-60"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold transition-all duration-200 disabled:opacity-60"
                     style={form.lat ? { borderColor: '#16a34a', color: '#16a34a' } : { borderColor: '#4B5563', color: '#4B5563' }}
                   >
                     {ubicando ? <LoaderCircle size={14} className="animate-spin" /> : form.lat ? <Check size={14} /> : <Navigation size={14} />}
@@ -293,7 +293,7 @@ export default function EstudioMarcaRegistroPage() {
             <button
               type="submit"
               disabled={enviando}
-              className="w-full py-3.5 mt-5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+              className="w-full py-3.5 mt-5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
               style={{ backgroundColor: ACCENT }}
             >
               {enviando ? 'Enviando...' : 'Enviar registro'}

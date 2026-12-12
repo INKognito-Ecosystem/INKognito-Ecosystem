@@ -197,7 +197,7 @@ export default function PromocionarEventoPage() {
       <main className="flex-1 pt-20 md:pt-24 pb-10 px-4 md:px-6 max-w-2xl mx-auto w-full">
         <Link
           to="/tattoo-artist-colombia/novedades"
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-gray-400 hover:text-gray-800 transition-colors mb-4"
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-gray-400 hover:text-gray-800 transition-colors mb-4"
         >
           <ArrowLeft size={13} /> Volver a Novedades
         </Link>
@@ -219,7 +219,7 @@ export default function PromocionarEventoPage() {
             <div className="mt-6 flex flex-wrap justify-center gap-2.5">
               <Link
                 to="/tattoo-artist-colombia/novedades"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity"
                 style={{ backgroundColor: ACCENT }}
               >
                 Volver a Novedades
@@ -244,7 +244,7 @@ export default function PromocionarEventoPage() {
             <form onSubmit={enviarSolicitud} className="space-y-6">
               {/* BLOQUE 1: Tipo e identidad del evento */}
               <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5 space-y-4">
-                <p className="text-[11px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-1.5">
+                <p className="text-[11px] font-black text-gray-900 flex items-center gap-1.5">
                   <Award size={14} className="text-[#B3202F]" /> 1. Identidad del evento
                 </p>
 
@@ -395,7 +395,7 @@ export default function PromocionarEventoPage() {
 
               {/* BLOQUE 2: Fechas, sede y alcance */}
               <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5 space-y-4">
-                <p className="text-[11px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-1.5">
+                <p className="text-[11px] font-black text-gray-900 flex items-center gap-1.5">
                   <MapPin size={14} className="text-[#B3202F]" /> 2. Fechas, sede y verificación digital
                 </p>
 
@@ -472,7 +472,7 @@ export default function PromocionarEventoPage() {
 
               {/* BLOQUE 3: Modalidad de alianza comercial */}
               <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5 space-y-4">
-                <p className="text-[11px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-1.5">
+                <p className="text-[11px] font-black text-gray-900 flex items-center gap-1.5">
                   <Briefcase size={14} className="text-[#B3202F]" /> 3. Modalidad de alianza con INKognito
                 </p>
 
@@ -516,7 +516,7 @@ export default function PromocionarEventoPage() {
 
               {/* BLOQUE 4: Datos del responsable */}
               <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5 space-y-4">
-                <p className="text-[11px] font-black uppercase tracking-widest text-gray-900 flex items-center gap-1.5">
+                <p className="text-[11px] font-black text-gray-900 flex items-center gap-1.5">
                   <Building2 size={14} className="text-[#B3202F]" /> 4. Organizador responsable
                 </p>
 
@@ -575,7 +575,7 @@ export default function PromocionarEventoPage() {
               <button
                 type="submit"
                 disabled={enviando || subiendoFlyer || subiendoBanner}
-                className="w-full py-3.5 rounded-full text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                 style={{ backgroundColor: ACCENT }}
               >
                 {enviando ? <LoaderCircle size={15} className="animate-spin" /> : <Mail size={15} />}

@@ -64,10 +64,10 @@ export function meta() {
 }
 
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
-const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
+const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
 // Jerarquía en tarjetas (2026-09-19) — mismos títulos que EstudioRegistroPage.jsx.
 const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
-const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
+const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 const VISTA_TITULOS = { perfil: 'Editar mi perfil', supply: 'Tienda en Supply' }
 
 // Pantalla 1 — sin token: solo pide el correo y dispara el envío del link.
@@ -98,7 +98,7 @@ function PedirLinkForm() {
     return (
       <div className="text-center max-w-sm mx-auto">
         <Mail size={40} className="mx-auto mb-4 text-gray-400" />
-        <h1 className="text-xl font-black uppercase mb-3">Revisa tu correo</h1>
+        <h1 className="text-xl font-black mb-3">Revisa tu correo</h1>
         <p className="text-gray-500 text-sm leading-relaxed">
           Si <strong>{email}</strong> tiene un estudio activo, te mandamos un link para editarlo.
         </p>
@@ -108,7 +108,7 @@ function PedirLinkForm() {
 
   return (
     <div className="max-w-sm mx-auto">
-      <h1 className="text-xl font-black uppercase mb-2 text-center">Editar mi estudio</h1>
+      <h1 className="text-xl font-black mb-2 text-center">Editar mi estudio</h1>
       <p className="text-gray-500 text-sm text-center mb-6">
         Escribe el correo con el que registraste tu estudio — te mandamos un link para editarlo, sin contraseña.
       </p>
@@ -124,7 +124,7 @@ function PedirLinkForm() {
         <button
           type="submit"
           disabled={enviando}
-          className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+          className="w-full py-3 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
           style={{ backgroundColor: BTN }}
         >
           {enviando ? 'Enviando...' : 'Mandarme el link'}
@@ -240,7 +240,7 @@ function MiEquipoSection({ token, artistas, invitacionesIniciales, esEmpresa }) 
         <button
           type="submit"
           disabled={invitando}
-          className="flex-shrink-0 px-4 py-2.5 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
+          className="flex-shrink-0 px-4 py-2.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
           style={{ backgroundColor: BTN }}
         >
           {invitando ? '...' : esEmpresa ? 'Patrocinar' : 'Invitar'}
@@ -508,7 +508,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
             <button type="button" onClick={() => setVista('menu')} aria-label="Volver" className="text-gray-400 hover:text-gray-700 flex-shrink-0">
               <ChevronLeft size={20} />
             </button>
-            <p className="flex-1 text-sm font-black uppercase tracking-widest text-gray-900">
+            <p className="flex-1 text-sm font-black text-gray-900">
               {vista === 'datos'
                 ? 'Datos y ubicación'
                 : vista === 'contacto'
@@ -632,7 +632,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
         <button
           type="button"
           onClick={() => elegirFoto('foto_portada')}
-          className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/60 text-white text-[11px] font-bold uppercase tracking-wide px-3 py-2 rounded-full backdrop-blur-sm hover:bg-black/80 transition-colors"
+          className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/60 text-white text-[11px] font-bold px-3 py-2 rounded-full backdrop-blur-sm hover:bg-black/80 transition-colors"
         >
           {subiendo === 'foto_portada' ? <LoaderCircle size={12} className="animate-spin" /> : <Camera size={12} />}
           Portada
@@ -674,7 +674,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
               <input
                 value={form.nombre}
                 onChange={set('nombre')}
-                className="text-base sm:text-xl font-black uppercase leading-tight bg-transparent border-b-2 border-gray-300 focus:outline-none focus:border-gray-600 min-w-0 flex-1"
+                className="text-base sm:text-xl font-black leading-tight bg-transparent border-b-2 border-gray-300 focus:outline-none focus:border-gray-600 min-w-0 flex-1"
               />
             ) : (
               <h1 className="text-base sm:text-xl font-black leading-tight truncate">{form.nombre || 'Nombre del estudio'}</h1>
@@ -769,7 +769,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
             type="button"
             onClick={guardar}
             disabled={guardando}
-            className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-xs"
+            className="w-full py-3 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-xs"
             style={{ backgroundColor: BTN }}
           >
             {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios del perfil'}
@@ -787,7 +787,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
               <Flame size={16} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-black uppercase text-gray-900 leading-tight">Participa en Comunidad INK</p>
+              <p className="text-xs font-black text-gray-900 leading-tight">Participa en Comunidad INK</p>
               <p className="text-[11px] text-gray-500 mt-0.5 truncate">Comparte novedades, da like y comenta</p>
             </div>
           </div>
@@ -803,7 +803,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
               <MessageSquareText size={16} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-black uppercase text-gray-900 leading-tight">Mis publicaciones</p>
+              <p className="text-xs font-black text-gray-900 leading-tight">Mis publicaciones</p>
               <p className="text-[11px] text-gray-500 mt-0.5 truncate">Lo que ha compartido tu estudio</p>
             </div>
           </div>
@@ -836,7 +836,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
               type="button"
               onClick={usarMiUbicacion}
               disabled={ubicando}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold uppercase tracking-widest transition-all duration-200 disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold transition-all duration-200 disabled:opacity-60"
               style={form.lat ? { borderColor: '#16a34a', color: '#16a34a' } : { borderColor: '#4B5563', color: '#4B5563' }}
             >
               {ubicando ? <LoaderCircle size={14} className="animate-spin" /> : form.lat ? <Check size={14} /> : <Navigation size={14} />}
@@ -858,7 +858,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
           type="button"
           onClick={guardar}
           disabled={guardando}
-          className="w-full mt-4 py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+          className="w-full mt-4 py-3.5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
           style={{ backgroundColor: BTN }}
         >
           {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}
@@ -896,7 +896,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
           type="button"
           onClick={guardar}
           disabled={guardando}
-          className="w-full mt-4 py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+          className="w-full mt-4 py-3.5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
           style={{ backgroundColor: BTN }}
         >
           {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}
@@ -961,7 +961,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
       <div className="px-4 max-w-3xl mx-auto lg:mx-0">
         <div className="text-center py-10 max-w-sm mx-auto">
           <ShoppingBag size={40} className="mx-auto mb-4 text-gray-300" />
-          <h2 className="text-lg font-black uppercase mb-2">Activa tu tienda en Supply</h2>
+          <h2 className="text-lg font-black mb-2">Activa tu tienda en Supply</h2>
           <p className="text-gray-500 text-sm leading-relaxed mb-6">
             Vende insumos de tatuaje directo a otros tatuadores, con tu propio catálogo dentro de INKognito Supply — sin pasar por nadie.
           </p>
@@ -970,7 +970,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
             type="button"
             onClick={activarSupply}
             disabled={activandoSupply}
-            className="w-full py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+            className="w-full py-3.5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
             style={{ backgroundColor: BTN }}
           >
             {activandoSupply ? 'Activando...' : 'Activar mi tienda en Supply'}

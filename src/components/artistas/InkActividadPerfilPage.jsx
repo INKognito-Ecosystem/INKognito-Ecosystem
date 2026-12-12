@@ -204,13 +204,13 @@ export default function InkActividadPerfilPage() {
         <div className="flex items-center justify-between gap-3 mb-4">
           <Link
             to={urlPerfil}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-gray-400 hover:text-gray-800 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-gray-400 hover:text-gray-800 transition-colors"
           >
             <ArrowLeft size={13} /> Volver al perfil
           </Link>
           <Link
             to="/tattoo-artist-colombia/novedades"
-            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-stone-600 hover:text-stone-900 transition-colors"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-stone-600 hover:text-stone-900 transition-colors"
           >
             <Flame size={12} className="text-[#B3202F]" /> Comunidad INK
           </Link>
@@ -242,16 +242,16 @@ export default function InkActividadPerfilPage() {
           <div className="mb-5 rounded-xl border border-stone-300 bg-stone-50 p-4 flex items-start gap-3">
             <ShieldCheck size={18} className="text-stone-700 flex-shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-black uppercase text-gray-900">Exclusivo para perfiles verificados</p>
+              <p className="text-xs font-black text-gray-900">Exclusivo para perfiles verificados</p>
               <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">
                 Solo artistas y estudios registrados en INK pueden dar like o comentar.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <Link to="/tattoo-artist-colombia/mi-perfil" className="text-[11px] font-bold uppercase tracking-wide text-stone-900 underline underline-offset-2">
+                <Link to="/tattoo-artist-colombia/mi-perfil" className="text-[11px] font-bold text-stone-900 underline underline-offset-2">
                   Soy artista
                 </Link>
                 <span className="text-gray-300">·</span>
-                <Link to="/tattoo-artist-colombia/estudio/mi-perfil" className="text-[11px] font-bold uppercase tracking-wide text-stone-900 underline underline-offset-2">
+                <Link to="/tattoo-artist-colombia/estudio/mi-perfil" className="text-[11px] font-bold text-stone-900 underline underline-offset-2">
                   Soy estudio
                 </Link>
               </div>
@@ -284,7 +284,7 @@ export default function InkActividadPerfilPage() {
               {esMiPerfil ? (
                 <Link
                   to="/tattoo-artist-colombia/novedades"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-[11px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-[11px] font-black hover:opacity-90 transition-opacity"
                   style={{ backgroundColor: ACCENT }}
                 >
                   <Flame size={13} /> Hacer mi primera publicación
@@ -292,7 +292,7 @@ export default function InkActividadPerfilPage() {
               ) : (
                 <Link
                   to={urlPerfil}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-300 bg-white text-gray-700 text-[11px] font-bold uppercase tracking-widest hover:border-gray-500 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-300 bg-white text-gray-700 text-[11px] font-bold hover:border-gray-500 transition-colors"
                 >
                   Volver al perfil
                 </Link>
@@ -324,7 +324,7 @@ export default function InkActividadPerfilPage() {
                               <BadgeCheck size={13} className="text-stone-700 flex-shrink-0" />
                             </p>
                             <p className="text-[11px] text-gray-400 flex items-center gap-1.5">
-                              <span className="uppercase font-bold">{post.autor_tipo === 'estudio' ? 'Estudio' : 'Artista'}</span>
+                              <span className="font-bold">{post.autor_tipo === 'estudio' ? 'Estudio' : 'Artista'}</span>
                               {post.ciudad && <><span>·</span><span>{post.ciudad}</span></>}
                               <span>·</span>
                               <span>{tiempoRelativo(post.created_at)}</span>
@@ -450,7 +450,7 @@ export default function InkActividadPerfilPage() {
                   type="button"
                   disabled={cargandoMas}
                   onClick={() => cargarPublicaciones({ cursor: nextCursor, append: true })}
-                  className="px-5 py-2 rounded-full border border-gray-300 text-gray-600 text-xs font-bold uppercase tracking-widest hover:border-gray-500 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-full border border-gray-300 text-gray-600 text-xs font-bold hover:border-gray-500 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {cargandoMas ? 'Cargando...' : 'Cargar más'}
                 </button>

@@ -20,7 +20,7 @@ export default function FavoritoButton({ tipo, item, size = 15, className = '', 
         onClick={handleClick}
         aria-label={guardado ? 'Quitar de favoritos' : 'Guardar en favoritos'}
         aria-pressed={guardado}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-wide transition-all cursor-pointer ${
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer ${
           guardado
             ? 'border-[#B3202F]/30 bg-[#B3202F]/10 text-[#B3202F]'
             : 'border-gray-200 bg-white text-gray-600 hover:border-gray-400 hover:text-gray-900'

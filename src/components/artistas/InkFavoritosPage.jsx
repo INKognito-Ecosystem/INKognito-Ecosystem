@@ -105,7 +105,7 @@ export default function InkFavoritosPage() {
             </p>
             <Link
               to="/tattoo-artist-colombia"
-              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-white text-xs font-black hover:opacity-90 transition-opacity"
               style={{ backgroundColor: ACCENT }}
             >
               Explorar directorio

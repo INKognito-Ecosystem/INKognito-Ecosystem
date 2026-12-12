@@ -98,7 +98,7 @@ export default function PerfilCuentaHeader({
           <ArrowLeft size={19} />
         </button>
 
-        <p className="text-xs font-black uppercase tracking-widest text-gray-900 text-center truncate">
+        <p className="text-xs font-black text-gray-900 text-center truncate">
           {titulo}
         </p>
 
@@ -192,7 +192,7 @@ export default function PerfilCuentaHeader({
                   >
                     <ArrowLeftRight size={16} className="text-stone-700 flex-shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-black uppercase text-gray-900">Cambiar a mi Estudio</p>
+                      <p className="text-xs font-black text-gray-900">Cambiar a mi Estudio</p>
                       <p className="text-[11px] text-gray-500">Salta directo entre tus dos perfiles</p>
                     </div>
                   </Link>
@@ -204,7 +204,7 @@ export default function PerfilCuentaHeader({
                   >
                     <Building2 size={16} className="text-stone-600 flex-shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-black uppercase text-gray-900">¿Tienes estudio? Regístralo</p>
+                      <p className="text-xs font-black text-gray-900">¿Tienes estudio? Regístralo</p>
                       <p className="text-[11px] text-gray-500">Gestiona tu equipo y tienda desde aquí</p>
                     </div>
                   </Link>
@@ -221,7 +221,7 @@ export default function PerfilCuentaHeader({
                     >
                       <ShoppingBag size={16} className="text-blue-600 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-black uppercase text-gray-900">Ir a editar mi tienda Supply</p>
+                        <p className="text-xs font-black text-gray-900">Ir a editar mi tienda Supply</p>
                         <p className="text-[11px] text-gray-500">Gestiona productos, precios y ventas</p>
                       </div>
                     </Link>
@@ -234,7 +234,7 @@ export default function PerfilCuentaHeader({
                     >
                       <ArrowLeftRight size={16} className="text-stone-700 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-black uppercase text-gray-900">Cambiar a mi perfil de Artista</p>
+                        <p className="text-xs font-black text-gray-900">Cambiar a mi perfil de Artista</p>
                         <p className="text-[11px] text-gray-500">Salta directo entre tus dos perfiles</p>
                       </div>
                     </Link>
@@ -246,7 +246,7 @@ export default function PerfilCuentaHeader({
                     >
                       <UserCircle size={16} className="text-stone-600 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-black uppercase text-gray-900">¿También tatúas? Crea tu perfil</p>
+                        <p className="text-xs font-black text-gray-900">¿También tatúas? Crea tu perfil</p>
                         <p className="text-[11px] text-gray-500">Aparece también como artista en el buscador</p>
                       </div>
                     </Link>
@@ -264,7 +264,7 @@ export default function PerfilCuentaHeader({
                     >
                       <Building2 size={16} className="text-stone-700 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-black uppercase text-gray-900">Ir a mi perfil de Estudio en INK</p>
+                        <p className="text-xs font-black text-gray-900">Ir a mi perfil de Estudio en INK</p>
                         <p className="text-[11px] text-gray-500">Vuelve al panel de tu estudio en el buscador</p>
                       </div>
                     </Link>
@@ -277,7 +277,7 @@ export default function PerfilCuentaHeader({
                     >
                       <ArrowLeftRight size={16} className="text-stone-700 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-black uppercase text-gray-900">Cambiar a mi perfil de Artista</p>
+                        <p className="text-xs font-black text-gray-900">Cambiar a mi perfil de Artista</p>
                         <p className="text-[11px] text-gray-500">Salta directo a tu perfil personal en INK</p>
                       </div>
                     </Link>

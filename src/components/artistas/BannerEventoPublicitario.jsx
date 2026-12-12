@@ -45,11 +45,11 @@ export default function BannerEventoPublicitario({ modulo = 'supply', className 
               loading="lazy"
             />
             <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-black/80 text-white text-[10px]">
-              <span className="font-bold uppercase tracking-wider truncate">
+              <span className="font-bold truncate">
                 {ev.titulo || 'Evento oficial'}
                 {ev.ciudad ? ` · ${ev.ciudad}` : ''}
               </span>
-              <span className="inline-flex items-center gap-1 text-zinc-300 font-bold uppercase tracking-widest flex-shrink-0">
+              <span className="inline-flex items-center gap-1 text-zinc-300 font-bold flex-shrink-0">
                 {ev.patrocinado ? 'Aliado' : 'Evento'} <ExternalLink size={10} />
               </span>
             </div>
