@@ -4,6 +4,7 @@ import { CheckCircle2, Camera, MapPin, Palette, LoaderCircle, Navigation, Check,
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import ComboboxBuscable from './ComboboxBuscable'
+import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -127,7 +128,10 @@ const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b bord
 // confirma el link que le llega al correo (ver ArtistaVerificarPage.jsx)
 // — ahí se activa solo, nadie del equipo tiene que revisarlo.
 export default function ArtistaRegistroPage() {
-  const { cloud_name, upload_preset, ciudadDetectada, captchaA, captchaB, invitacion, avalCodigo } = useLoaderData()
+  const { cloud_name, upload_preset, turnstile_site_key, ciudadDetectada, captchaA, captchaB, invitacion, avalCodigo } = useLoaderData()
+  const usaTurnstile = tieneTurnstileKey(turnstile_site_key)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const [form, setForm] = useState({
     nombre: '', departamento: '', municipio: '', lat: null, lng: null, estilo: '', bio: '', instagram: '', facebook: '', whatsapp: '', email: '', no_tatua: '',
     foto_url: '', foto_url_2: '', foto_trabajo_1: '', foto_trabajo_2: '', foto_trabajo_3: '',
@@ -275,7 +279,12 @@ export default function ArtistaRegistroPage() {
       setError('Para registrarte como aprendiz sin aval debes responder correctamente las 5 preguntas básicas de bioseguridad.')
       return
     }
-    if (Number(captchaRespuesta) !== captchaA + captchaB) {
+    if (usaTurnstile) {
+      if (!turnstileToken) {
+        setError('Completa la verificación de seguridad antes de enviar.')
+        return
+      }
+    } else if (Number(captchaRespuesta) !== captchaA + captchaB) {
       setError('La respuesta de la verificación no es correcta.')
       return
     }
@@ -289,6 +298,7 @@ export default function ArtistaRegistroPage() {
           ...form,
           codigo_aval: avalInfo?.valido ? avalInfo.codigo : undefined,
           test_bioseguridad_ok: requiereTestBio ? testBioAprobado : true,
+          turnstile_token: turnstileToken || undefined,
           captcha_a: captchaA,
           captcha_b: captchaB,
           captcha_respuesta: captchaRespuesta,
@@ -301,6 +311,7 @@ export default function ArtistaRegistroPage() {
       setEnviado(true)
     } catch (err) {
       setError(err.message || 'No pudimos enviar tu registro — intenta de nuevo en un momento.')
+      setTurnstileResetKey((k) => k + 1)
     } finally {
       setEnviando(false)
     }
@@ -818,14 +829,16 @@ export default function ArtistaRegistroPage() {
                   a propósito, no es una prueba difícil, solo un filtro
                   contra scripts genéricos. */}
               <div className="mb-4">
-                <label className={labelClass}>Verificación — ¿cuánto es {captchaA} + {captchaB}?</label>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  className={inputClass}
-                  value={captchaRespuesta}
-                  onChange={(e) => setCaptchaRespuesta(e.target.value)}
-                  placeholder="Escribe el resultado"
+                <TurnstileWidget
+                  siteKey={turnstile_site_key}
+                  onToken={setTurnstileToken}
+                  resetKey={turnstileResetKey}
+                  captchaA={captchaA}
+                  captchaB={captchaB}
+                  captchaRespuesta={captchaRespuesta}
+                  onCaptchaRespuestaChange={setCaptchaRespuesta}
+                  labelClass={labelClass}
+                  inputClass={inputClass}
                 />
               </div>
               {error && <p className="text-sm mb-3 text-center md:text-right" style={{ color: ACCENT }}>{error}</p>}

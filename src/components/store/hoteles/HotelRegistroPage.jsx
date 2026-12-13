@@ -4,6 +4,7 @@ import { BedDouble, Camera, CheckCircle2, LoaderCircle, ShieldCheck, ArrowLeft, 
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
+import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
 import { AMENIDADES_HOTEL, TIPOS_ALOJAMIENTO, POLITICAS_CANCELACION, TEXTO_ESCNNA } from '../../../lib/storeHotel'
 
@@ -27,7 +28,10 @@ export function meta() {
 }
 
 export default function HotelRegistroPage() {
-  const { cloud_name, upload_preset } = useLoaderData() || {}
+  const { cloud_name, upload_preset, turnstile_site_key } = useLoaderData() || {}
+  const usaTurnstile = tieneTurnstileKey(turnstile_site_key)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const [captchaA] = useState(() => Math.floor(Math.random() * 8) + 2)
   const [captchaB] = useState(() => Math.floor(Math.random() * 7) + 2)
   const [captchaRespuesta, setCaptchaRespuesta] = useState('')
@@ -102,7 +106,12 @@ export default function HotelRegistroPage() {
       setError('Debes aceptar la declaración legal de RNT, TRA/SIRE y prevención ESCNNA.')
       return
     }
-    if (Number(captchaRespuesta) !== captchaA + captchaB) {
+    if (usaTurnstile) {
+      if (!turnstileToken) {
+        setError('Completa la verificación de seguridad antes de enviar.')
+        return
+      }
+    } else if (Number(captchaRespuesta) !== captchaA + captchaB) {
       setError('La respuesta de verificación matemática no es correcta.')
       return
     }
@@ -114,6 +123,7 @@ export default function HotelRegistroPage() {
         body: JSON.stringify({
           ...form,
           tipo: 'hotel',
+          turnstile_token: turnstileToken || undefined,
           captcha_a: captchaA,
           captcha_b: captchaB,
           captcha_respuesta: captchaRespuesta,
@@ -125,6 +135,7 @@ export default function HotelRegistroPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       setError(err.message || 'No pudimos completar el registro.')
+      setTurnstileResetKey((k) => k + 1)
     } finally {
       setEnviando(false)
     }
@@ -415,17 +426,17 @@ export default function HotelRegistroPage() {
                   </span>
                 </label>
 
-                <div className="pt-2 border-t border-amber-200/80 flex items-center gap-3">
-                  <label className="text-xs font-bold text-zinc-700 whitespace-nowrap">
-                    Verificación: ¿Cuánto es {captchaA} + {captchaB}?
-                  </label>
-                  <input
-                    required
-                    type="number"
-                    value={captchaRespuesta}
-                    onChange={(e) => setCaptchaRespuesta(e.target.value)}
-                    placeholder="?"
-                    className="w-20 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-center"
+                <div className="pt-2 border-t border-amber-200/80">
+                  <TurnstileWidget
+                    siteKey={turnstile_site_key}
+                    onToken={setTurnstileToken}
+                    resetKey={turnstileResetKey}
+                    captchaA={captchaA}
+                    captchaB={captchaB}
+                    captchaRespuesta={captchaRespuesta}
+                    onCaptchaRespuestaChange={setCaptchaRespuesta}
+                    labelClass="text-xs font-bold text-zinc-700 mb-1.5 block"
+                    inputClass="w-28 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-center"
                   />
                 </div>
               </section>

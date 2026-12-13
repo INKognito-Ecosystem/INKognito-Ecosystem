@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { X, Upload, LoaderCircle, MessageSquareText, Sparkles, CheckCircle2, Trash2 } from 'lucide-react'
+import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -27,6 +28,8 @@ export default function ContarIdeaModal({ artista, onClose }) {
 
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
 
   useEffect(() => {
     fetch(`${PANEL_URL}/api/upload-config`)
@@ -79,6 +82,10 @@ export default function ContarIdeaModal({ artista, onClose }) {
       setError('Por favor ingresa tu nombre y tu correo para enviarte el enlace privado del chat.')
       return
     }
+    if (tieneTurnstileKey(uploadConfig?.turnstile_site_key) && !turnstileToken) {
+      setError('Completa la verificación de seguridad antes de enviar.')
+      return
+    }
     setEnviando(true)
     try {
       const res = await fetch(`${PANEL_URL}/api/artistas-proyectos/crear`, {
@@ -95,11 +102,13 @@ export default function ContarIdeaModal({ artista, onClose }) {
           primer_tatuaje: primerTatuaje,
           preferencia_contacto: preferenciaContacto,
           fotos_urls: fotosUrls,
+          turnstile_token: turnstileToken || undefined,
         }),
       })
       const data = await res.json()
       if (!res.ok || !data.token_cliente) {
         setError(data.error || 'No pudimos enviar tu idea. Intenta de nuevo.')
+        setTurnstileResetKey((k) => k + 1)
         setEnviando(false)
         return
       }
@@ -324,6 +333,12 @@ export default function ContarIdeaModal({ artista, onClose }) {
               </p>
             </div>
           </div>
+
+          <TurnstileWidget
+            siteKey={uploadConfig?.turnstile_site_key}
+            onToken={setTurnstileToken}
+            resetKey={turnstileResetKey}
+          />
 
           {error && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">

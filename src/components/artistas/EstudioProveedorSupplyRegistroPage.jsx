@@ -5,6 +5,7 @@ import { FaWhatsapp, FaInstagram, FaFacebook } from 'react-icons/fa'
 import NavbarCategory from '../supply/NavbarCategory'
 import SupplyMobileNav from '../supply/SupplyMobileNav'
 import ComboboxBuscable from './ComboboxBuscable'
+import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -55,7 +56,10 @@ const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 m
 const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
 export default function EstudioProveedorSupplyRegistroPage() {
-  const { cloud_name, upload_preset, captchaA, captchaB } = useLoaderData()
+  const { cloud_name, upload_preset, turnstile_site_key, captchaA, captchaB } = useLoaderData()
+  const usaTurnstile = tieneTurnstileKey(turnstile_site_key)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const [form, setForm] = useState({
     nombre: '', departamento: '', municipio: '', lat: null, lng: null, instagram: '', facebook: '', whatsapp: '', email: '',
     logo_url: '',
@@ -133,7 +137,12 @@ export default function EstudioProveedorSupplyRegistroPage() {
       setError('Agrega al menos una red social — Instagram o Facebook.')
       return
     }
-    if (Number(captchaRespuesta) !== captchaA + captchaB) {
+    if (usaTurnstile) {
+      if (!turnstileToken) {
+        setError('Completa la verificación de seguridad antes de enviar.')
+        return
+      }
+    } else if (Number(captchaRespuesta) !== captchaA + captchaB) {
       setError('La respuesta de la verificación no es correcta.')
       return
     }
@@ -143,13 +152,14 @@ export default function EstudioProveedorSupplyRegistroPage() {
       const res = await fetch(`${PANEL_URL}/api/estudios-solicitud`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, tipo: 'proveedor', captcha_a: captchaA, captcha_b: captchaB, captcha_respuesta: captchaRespuesta }),
+        body: JSON.stringify({ ...form, tipo: 'proveedor', turnstile_token: turnstileToken || undefined, captcha_a: captchaA, captcha_b: captchaB, captcha_respuesta: captchaRespuesta }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || '')
       setEnviado(true)
     } catch (err) {
       setError(err.message || 'No pudimos enviar el registro — intenta de nuevo en un momento.')
+      setTurnstileResetKey((k) => k + 1)
     } finally {
       setEnviando(false)
     }
@@ -334,8 +344,17 @@ export default function EstudioProveedorSupplyRegistroPage() {
               />
 
               <div className="mt-5">
-                <label className={labelClass}>Verificación — ¿cuánto es {captchaA} + {captchaB}?</label>
-                <input type="number" inputMode="numeric" className={inputClass} value={captchaRespuesta} onChange={(e) => setCaptchaRespuesta(e.target.value)} placeholder="Escribe el resultado" />
+                <TurnstileWidget
+                  siteKey={turnstile_site_key}
+                  onToken={setTurnstileToken}
+                  resetKey={turnstileResetKey}
+                  captchaA={captchaA}
+                  captchaB={captchaB}
+                  captchaRespuesta={captchaRespuesta}
+                  onCaptchaRespuestaChange={setCaptchaRespuesta}
+                  labelClass={labelClass}
+                  inputClass={inputClass}
+                />
               </div>
 
               {error && <p className="text-sm text-center mt-4" style={{ color: ACCENT }}>{error}</p>}
