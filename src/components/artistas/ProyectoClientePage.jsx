@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import { cloudinaryFill } from '../../lib/cloudinary'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const MP_BLUE = '#3483FA'
@@ -105,21 +106,16 @@ export default function ProyectoClientePage() {
 
   const subirImagenChat = async (e) => {
     const file = e.target.files?.[0]
-    if (!file || !uploadConfig?.cloud_name) return
+    if (!file) return
     setSubiendoImg(true)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', uploadConfig.upload_preset)
-      fd.append('folder', 'inkognito/proyectos')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${uploadConfig.cloud_name}/image/upload`, {
-        method: 'POST',
-        body: fd,
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito/proyectos',
+        cloud_name: uploadConfig?.cloud_name,
+        upload_preset: uploadConfig?.upload_preset,
+        maxDimension: 1400,
       })
-      const data = await res.json()
-      if (res.ok && data.secure_url) {
-        await enviarMensaje(null, data.secure_url)
-      }
+      await enviarMensaje(null, url)
     } finally {
       setSubiendoImg(false)
       e.target.value = ''

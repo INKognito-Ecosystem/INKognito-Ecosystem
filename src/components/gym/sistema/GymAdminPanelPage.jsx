@@ -9,6 +9,7 @@ import QrLocalImg from '../../artistas/QrLocalImg'
 import CamaraProgresoModal from './CamaraProgresoModal'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import { guardarSesionGym, leerTokenGym, OBJETIVOS_GYM, METODOS_PAGO_GYM } from '../../../lib/gymSystem'
+import { subirImagenMedia } from '../../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -434,14 +435,15 @@ export default function GymAdminPanelPage() {
         setNuevaAntro((f) => ({ ...f, fotos: [...(f.fotos || []), localUrl].slice(0, 3) }))
         return
       }
-      const cfg = await fetch(`${PANEL_URL}/api/upload-config`).then((r) => r.json())
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', cfg.upload_preset)
-      fd.append('folder', 'inkognito-gym-progreso')
-      const up = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloud_name}/image/upload`, { method: 'POST', body: fd }).then((r) => r.json())
-      if (up.secure_url) {
-        setNuevaAntro((f) => ({ ...f, fotos: [...(f.fotos || []), up.secure_url].slice(0, 3) }))
+      const cfg = await fetch(`${PANEL_URL}/api/upload-config`).then((r) => r.ok ? r.json() : {}).catch(() => ({}))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-gym-progreso',
+        cloud_name: cfg.cloud_name,
+        upload_preset: cfg.upload_preset,
+        maxDimension: 1400,
+      })
+      if (url) {
+        setNuevaAntro((f) => ({ ...f, fotos: [...(f.fotos || []), url].slice(0, 3) }))
       }
     } catch {} finally {
       setSubiendoAntroFoto(false)
@@ -879,13 +881,14 @@ export default function GymAdminPanelPage() {
       return
     }
     try {
-      const cfg = await fetch(`${PANEL_URL}/api/upload-config`).then((r) => r.json())
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', cfg.upload_preset)
-      fd.append('folder', 'inkognito-gym')
-      const up = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloud_name}/image/upload`, { method: 'POST', body: fd }).then((r) => r.json())
-      if (up.secure_url) onUrl(up.secure_url)
+      const cfg = await fetch(`${PANEL_URL}/api/upload-config`).then((r) => r.ok ? r.json() : {}).catch(() => ({}))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-gym',
+        cloud_name: cfg.cloud_name,
+        upload_preset: cfg.upload_preset,
+        maxDimension: 1600,
+      })
+      if (url) onUrl(url)
     } catch {}
   }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { X, Upload, LoaderCircle, MessageSquareText, Sparkles, CheckCircle2, Trash2 } from 'lucide-react'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -41,24 +42,16 @@ export default function ContarIdeaModal({ artista, onClose }) {
   const subirFotoReferencia = async (e) => {
     const file = e.target.files?.[0]
     if (!file || fotosUrls.length >= 3) return
-    if (!uploadConfig?.cloud_name || !uploadConfig?.upload_preset) {
-      setError('No se pudo conectar con el servicio de imágenes. Puedes enviar tu idea sin fotos.')
-      return
-    }
     setError('')
     setSubiendoFoto(true)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', uploadConfig.upload_preset)
-      fd.append('folder', 'inkognito/proyectos')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${uploadConfig.cloud_name}/image/upload`, {
-        method: 'POST',
-        body: fd,
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito/proyectos',
+        cloud_name: uploadConfig?.cloud_name,
+        upload_preset: uploadConfig?.upload_preset,
+        maxDimension: 1400,
       })
-      const data = await res.json()
-      if (!res.ok || !data.secure_url) throw new Error('Error subiendo imagen')
-      setFotosUrls((prev) => [...prev, data.secure_url].slice(0, 3))
+      setFotosUrls((prev) => [...prev, url].slice(0, 3))
     } catch {
       setError('No pudimos subir esa imagen. Intenta con otra más liviana.')
     } finally {

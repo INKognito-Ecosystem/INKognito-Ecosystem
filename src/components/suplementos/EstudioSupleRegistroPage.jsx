@@ -6,6 +6,7 @@ import NavbarSuple from './NavbarSuple'
 import SupleMobileNav from './SupleMobileNav'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -100,17 +101,16 @@ export default function EstudioSupleRegistroPage() {
 
   const elegirFoto = () => fileInputs.current.logo_url?.click()
   const subirFoto = async (file) => {
-    if (!file || !cloud_name || !upload_preset) return
+    if (!file) return
     setSubiendo(true)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      fd.append('folder', 'inkognito-suple-vendedores')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!data.secure_url) throw new Error(data.error?.message || 'No se pudo subir la imagen')
-      setForm((f) => ({ ...f, logo_url: data.secure_url }))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-suple-vendedores',
+        cloud_name,
+        upload_preset,
+        maxDimension: 1000,
+      })
+      setForm((f) => ({ ...f, logo_url: url }))
     } catch {
       setError('No pudimos subir esa foto — intenta de nuevo.')
     } finally {

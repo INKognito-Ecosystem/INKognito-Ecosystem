@@ -5,6 +5,7 @@ import NavbarGym from '../NavbarGym'
 import GymMobileNav from '../GymMobileNav'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
+import { subirImagenMedia } from '../../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
 import { PLANES_SAAS_GYM } from '../../../lib/gymSystem'
 
@@ -63,18 +64,17 @@ export default function GymRegistroPage() {
   const municipios = form.departamento ? (MUNICIPIOS_POR_DEPARTAMENTO[form.departamento] || []) : []
 
   const subirImagen = async (file, onUrl) => {
-    if (!file || !cloud_name || !upload_preset) return
+    if (!file) return
     setSubiendo(true)
     setError(null)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      fd.append('folder', 'inkognito-gym')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!data.secure_url) throw new Error()
-      onUrl(data.secure_url)
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-gym',
+        cloud_name,
+        upload_preset,
+        maxDimension: 1600,
+      })
+      onUrl(url)
     } catch {
       setError('No pudimos subir la imagen — intenta de nuevo.')
     } finally {

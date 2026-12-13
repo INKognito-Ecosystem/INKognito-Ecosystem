@@ -5,6 +5,7 @@ import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
+import { subirImagenMedia } from '../../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
 import { AMENIDADES_HOTEL, TIPOS_ALOJAMIENTO, POLITICAS_CANCELACION, TEXTO_ESCNNA } from '../../../lib/storeHotel'
 
@@ -76,18 +77,17 @@ export default function HotelRegistroPage() {
   }
 
   const subirFoto = async (file, campo = 'foto_portada') => {
-    if (!file || !cloud_name || !upload_preset) return
+    if (!file) return
     setSubiendoCampo(campo)
     setError(null)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      fd.append('folder', 'inkognito-hoteles')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!data.secure_url) throw new Error()
-      setForm((f) => ({ ...f, [campo]: data.secure_url }))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-hoteles',
+        cloud_name,
+        upload_preset,
+        maxDimension: campo === 'logo_url' ? 800 : 1600,
+      })
+      setForm((f) => ({ ...f, [campo]: url }))
     } catch {
       setError('No pudimos subir la imagen — intenta de nuevo.')
     } finally {

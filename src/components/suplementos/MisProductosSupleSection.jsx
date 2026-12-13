@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Camera, LoaderCircle, Check, Trash2, ChevronDown, CopyPlus, Eye, Plus, Link2, Pencil, X, ExternalLink } from 'lucide-react'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const BTN = '#3f3f46' // zinc-700, mismo acento que ya usa Suple
@@ -72,18 +73,17 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
   }, [token])
 
   const subirFoto = async (file) => {
-    if (!file || !cloud_name || !upload_preset) return
+    if (!file) return
     setSubiendo(true)
     setError(null)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      fd.append('folder', 'inkognito-suple-vendedores')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!data.secure_url) throw new Error(data.error?.message || 'No se pudo subir la imagen')
-      setNuevo((n) => ({ ...n, image_url: data.secure_url }))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-suple-vendedores',
+        cloud_name,
+        upload_preset,
+        maxDimension: 1400,
+      })
+      setNuevo((n) => ({ ...n, image_url: url }))
     } catch {
       setError('No pudimos subir la foto — intenta de nuevo.')
     } finally {

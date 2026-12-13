@@ -5,6 +5,7 @@ import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import ComboboxBuscable from './ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -231,21 +232,16 @@ export default function ArtistaRegistroPage() {
 
   const subirFoto = async (slot, file) => {
     if (!file) return
-    if (!cloud_name || !upload_preset) {
-      setError('La subida de fotos no está disponible en este momento — puedes registrarte igual y las agregamos después.')
-      return
-    }
     setError(null)
     setSubiendo(slot)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      fd.append('folder', 'inkognito-artistas')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!data.secure_url) throw new Error()
-      setForm((f) => ({ ...f, [slot]: data.secure_url }))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-artistas',
+        cloud_name,
+        upload_preset,
+        maxDimension: slot === 'foto_url' ? 800 : 1600,
+      })
+      setForm((f) => ({ ...f, [slot]: url }))
     } catch {
       setError('No pudimos subir esa foto — intenta de nuevo.')
     } finally {

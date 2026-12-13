@@ -3,6 +3,7 @@ import {
   MessageSquareText, Send, Image as ImageIcon, LoaderCircle, CalendarCheck,
   Sparkles, XCircle, ArrowLeft, CheckCircle2, Clock, RefreshCw, Phone,
 } from 'lucide-react'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -162,21 +163,16 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
 
   const subirBocetoChat = async (e) => {
     const file = e.target.files?.[0]
-    if (!file || !cloudName || !uploadPreset) return
+    if (!file) return
     setSubiendoImg(true)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', uploadPreset)
-      fd.append('folder', 'inkognito/proyectos')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-        method: 'POST',
-        body: fd,
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito/proyectos',
+        cloud_name: cloudName,
+        upload_preset: uploadPreset,
+        maxDimension: 1600,
       })
-      const data = await res.json()
-      if (res.ok && data.secure_url) {
-        await enviarMensaje(null, data.secure_url)
-      }
+      await enviarMensaje(null, url)
     } finally {
       setSubiendoImg(false)
       e.target.value = ''
