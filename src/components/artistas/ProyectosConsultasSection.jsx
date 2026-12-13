@@ -38,6 +38,10 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
   const [propValorTotal, setPropValorTotal] = useState('')
   const [propAnticipo, setPropAnticipo] = useState('')
   const [propNota, setPropNota] = useState('')
+  const [propTituloPieza, setPropTituloPieza] = useState('')
+  const [propZonaFinal, setPropZonaFinal] = useState('')
+  const [propTamanoFinal, setPropTamanoFinal] = useState('')
+  const [propDuracionSesiones, setPropDuracionSesiones] = useState('')
   const [motivoDeclinar, setMotivoDeclinar] = useState('')
   const [guardandoAccion, setGuardandoAccion] = useState(false)
   const [feedbackAccion, setFeedbackAccion] = useState('')
@@ -126,6 +130,10 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
       setPropModalidad('presencial')
       setPropAnticipo(artista?.precio_agendar ? String(artista.precio_agendar) : '')
       setPropValorTotal('')
+      setPropTituloPieza('')
+      setPropZonaFinal(detalle?.zona_cuerpo || '')
+      setPropTamanoFinal(detalle?.tamano_aprox || '')
+      setPropDuracionSesiones('')
       setPropNota('')
     } else if (tipo === 'declinar') {
       setMotivoDeclinar('')
@@ -193,6 +201,10 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
           valor_total: propValorTotal ? Number(propValorTotal) : null,
           anticipo: propAnticipo !== '' ? Number(propAnticipo) : 0,
           nota: propNota.trim() || null,
+          titulo_pieza: accionActiva === 'tatuaje' ? (propTituloPieza.trim() || null) : null,
+          zona_final: accionActiva === 'tatuaje' ? (propZonaFinal.trim() || null) : null,
+          tamano_final: accionActiva === 'tatuaje' ? (propTamanoFinal.trim() || null) : null,
+          duracion_sesiones: accionActiva === 'tatuaje' ? (propDuracionSesiones.trim() || null) : null,
         }),
       })
       const data = await res.json()
@@ -240,9 +252,13 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
     const badge = ESTADO_BADGE[detalle.estado] || ESTADO_BADGE.nuevo
     const fotos = Array.isArray(detalle.fotos_urls) ? detalle.fotos_urls : []
     const digitosWa = detalle.cliente_whatsapp ? detalle.cliente_whatsapp.replace(/\D/g, '') : ''
+    const estaConfirmado = detalle.estado === 'confirmado' || detalle.estado === 'valoracion_agendada'
+    const saldoRestante = Number(propValorTotal || 0) > 0 && Number(propAnticipo || 0) >= 0
+      ? Math.max(0, Number(propValorTotal) - Number(propAnticipo || 0))
+      : null
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 pb-24 lg:pb-6">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -261,9 +277,13 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-black text-gray-900">{detalle.cliente_nombre}</h3>
-              <p className="text-xs text-gray-500">{detalle.cliente_email}</p>
+              {estaConfirmado ? (
+                <p className="text-xs text-gray-500">{detalle.cliente_email}</p>
+              ) : (
+                <p className="text-[11px] text-gray-400">Contacto directo disponible al confirmar cita o valoración</p>
+              )}
             </div>
-            {digitosWa && (
+            {digitosWa && estaConfirmado && (
               <a
                 href={`https://wa.me/${digitosWa}`}
                 target="_blank"
@@ -338,10 +358,66 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
 
         {/* Formulario inline de propuesta */}
         {(accionActiva === 'valoracion' || accionActiva === 'tatuaje') && (
-          <form onSubmit={enviarPropuesta} className="bg-zinc-900 text-white rounded-2xl p-4 space-y-3">
-            <p className="text-xs font-black uppercase tracking-widest text-amber-300">
-              {accionActiva === 'valoracion' ? 'Proponer sesión de valoración' : 'Enviar propuesta formal de tatuaje'}
-            </p>
+          <form onSubmit={enviarPropuesta} className="bg-zinc-900 text-white rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div>
+              <p className="text-xs font-black uppercase tracking-widest text-amber-300">
+                {accionActiva === 'valoracion' ? 'Proponer sesión de valoración' : 'Propuesta formal de tatuaje'}
+              </p>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                {accionActiva === 'valoracion'
+                  ? 'Define cuándo y cómo se verán para hablar del diseño antes de tatuar.'
+                  : 'Envía el resumen claro de la pieza, tiempos y condiciones para que el cliente confirme su cita.'}
+              </p>
+            </div>
+
+            {accionActiva === 'tatuaje' && (
+              <div className="space-y-2.5 pt-1">
+                <div>
+                  <label className="text-[11px] text-zinc-300 block mb-1">Concepto / título de la pieza *</label>
+                  <input
+                    type="text"
+                    required
+                    value={propTituloPieza}
+                    onChange={(e) => setPropTituloPieza(e.target.value)}
+                    placeholder="Ej: Composición botánica con sombras en blackwork"
+                    className="w-full bg-zinc-800 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="text-[11px] text-zinc-300 block mb-1">Zona final</label>
+                    <input
+                      type="text"
+                      value={propZonaFinal}
+                      onChange={(e) => setPropZonaFinal(e.target.value)}
+                      placeholder="Ej: Antebrazo interno"
+                      className="w-full bg-zinc-800 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-zinc-300 block mb-1">Tamaño acordado</label>
+                    <input
+                      type="text"
+                      value={propTamanoFinal}
+                      onChange={(e) => setPropTamanoFinal(e.target.value)}
+                      placeholder="Ej: 18 cm"
+                      className="w-full bg-zinc-800 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-zinc-300 block mb-1">Sesiones / duración</label>
+                    <input
+                      type="text"
+                      value={propDuracionSesiones}
+                      onChange={(e) => setPropDuracionSesiones(e.target.value)}
+                      placeholder="Ej: 1 sesión · 4 h aprox."
+                      className="w-full bg-zinc-800 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
                 <label className="text-[11px] text-zinc-300 block mb-1">Fecha</label>
@@ -403,13 +479,24 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
               </div>
             </div>
 
+            {accionActiva === 'tatuaje' && saldoRestante !== null && (
+              <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs">
+                <span className="text-zinc-400">Saldo restante el día de la sesión:</span>
+                <span className="font-black text-emerald-300">${saldoRestante.toLocaleString('es-CO')} COP</span>
+              </div>
+            )}
+
             <div>
-              <label className="text-[11px] text-zinc-300 block mb-1">Nota para {detalle.cliente_nombre} (opcional)</label>
+              <label className="text-[11px] text-zinc-300 block mb-1">
+                {accionActiva === 'tatuaje' ? 'Condiciones y detalles del diseño (opcional)' : `Nota para ${detalle.cliente_nombre} (opcional)`}
+              </label>
               <textarea
                 rows={2}
                 value={propNota}
                 onChange={(e) => setPropNota(e.target.value)}
-                placeholder="Ej: Revisamos tu idea en persona, tomamos medidas y definimos la composición final."
+                placeholder={accionActiva === 'tatuaje'
+                  ? 'Ej: Incluye diseño personalizado a medida; el día de la cita ajustamos últimos detalles del stencil juntos.'
+                  : 'Ej: Revisamos tu idea en persona, tomamos medidas y definimos la composición final.'}
                 className="w-full bg-zinc-800 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
               />
             </div>

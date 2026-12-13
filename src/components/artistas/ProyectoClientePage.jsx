@@ -193,7 +193,7 @@ export default function ProyectoClientePage() {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <NavbarArtistas />
 
-      <div className="max-w-2xl w-full mx-auto px-3 sm:px-4 pt-20 pb-8 flex-1 flex flex-col">
+      <div className="max-w-2xl w-full mx-auto px-3 sm:px-4 pt-20 pb-24 md:pb-8 flex-1 flex flex-col">
         {/* Cabecera con artista */}
         <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
           <div className="flex items-center justify-between gap-3">
@@ -278,15 +278,41 @@ export default function ProyectoClientePage() {
         )}
 
         {/* Tarjeta destacada de propuesta */}
-        {tienePropuestaActiva && (
+        {tienePropuestaActiva && (() => {
+          const det = (proyecto.propuesta_detalles && typeof proyecto.propuesta_detalles === 'object') ? proyecto.propuesta_detalles : {}
+          const esTatuaje = proyecto.estado === 'propuesta_enviada'
+          const saldoRestante = esTatuaje && Number(proyecto.propuesta_valor_total || 0) > 0
+            ? Math.max(0, Number(proyecto.propuesta_valor_total) - montoPagar)
+            : null
+          return (
           <div className="mt-3 rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950 text-white p-4 sm:p-5 shadow-lg border border-white/10">
             <div className="flex items-center gap-2 text-amber-300 text-[10px] font-black uppercase tracking-widest">
               <Sparkles size={13} />
               {proyecto.estado === 'valoracion_propuesta' ? 'Propuesta de sesión de valoración' : 'Propuesta formal de tatuaje'}
             </div>
             <h2 className="text-base font-black mt-1">
-              {proyecto.artista_nombre} te envió una propuesta
+              {esTatuaje && det.titulo_pieza ? det.titulo_pieza : `${proyecto.artista_nombre} te envió una propuesta`}
             </h2>
+
+            {esTatuaje && (det.zona_final || det.tamano_final || det.duracion_sesiones) && (
+              <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px]">
+                {det.zona_final && (
+                  <span className="px-2.5 py-1 rounded-lg bg-white/10 text-zinc-200 font-medium">
+                    Zona: {det.zona_final}
+                  </span>
+                )}
+                {det.tamano_final && (
+                  <span className="px-2.5 py-1 rounded-lg bg-white/10 text-zinc-200 font-medium">
+                    Tamaño: {det.tamano_final}
+                  </span>
+                )}
+                {det.duracion_sesiones && (
+                  <span className="px-2.5 py-1 rounded-lg bg-white/10 text-zinc-200 font-medium">
+                    {det.duracion_sesiones}
+                  </span>
+                )}
+              </div>
+            )}
 
             <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
               {proyecto.propuesta_fecha && (
@@ -309,11 +335,18 @@ export default function ProyectoClientePage() {
               )}
               {proyecto.propuesta_valor_total > 0 && (
                 <div className="p-2.5 rounded-xl bg-white/10">
-                  <p className="text-[10px] text-zinc-400">Valor estimado total</p>
+                  <p className="text-[10px] text-zinc-400">Valor total estimado</p>
                   <p className="font-bold mt-0.5">${Number(proyecto.propuesta_valor_total).toLocaleString('es-CO')}</p>
                 </div>
               )}
             </div>
+
+            {saldoRestante !== null && (
+              <div className="mt-2.5 flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs">
+                <span className="text-zinc-300">Saldo restante el día de la sesión:</span>
+                <span className="font-black text-emerald-300">${saldoRestante.toLocaleString('es-CO')}</span>
+              </div>
+            )}
 
             {proyecto.propuesta_nota && (
               <p className="mt-3 text-xs text-zinc-200 bg-black/30 rounded-xl p-3 leading-relaxed">
@@ -352,7 +385,8 @@ export default function ProyectoClientePage() {
               <p className="mt-2.5 text-xs text-amber-300 font-medium">{accionMsg}</p>
             )}
           </div>
-        )}
+          )
+        })()}
 
         {/* Banner confirmado: si es valoración solo muestra resumen; si es cita de tatuaje muestra consentimiento, preparación previa y enlace post-tatuaje */}
         {estaConfirmado && (
