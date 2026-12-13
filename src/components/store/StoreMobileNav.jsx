@@ -44,7 +44,7 @@ export default function StoreMobileNav({ active = null }) {
       {/* z-[60] SIEMPRE (2026-11-21): la barra debe quedar encima del drawer
           (z-50) también mientras este se cierra; si bajaba a z-40 al cerrar,
           el panel la tapaba durante los 350ms y la transición se veía sucia. */}
-      <div className={`md:hidden fixed bottom-0 left-0 right-0 z-[60] flex justify-around items-center bg-white/95 backdrop-blur-md border-t border-[#C9A84C]/20 py-2.5`}>
+      <div data-mobile-bottom-nav="true" className={`md:hidden fixed bottom-0 left-0 right-0 z-[60] flex justify-around items-center bg-white/95 backdrop-blur-md border-t border-[#C9A84C]/20 py-2.5`}>
         <Link to="/store" prefetch="viewport" className="flex flex-col items-center gap-1" style={{ color: tabColor('inicio') }}>
           <Home size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Inicio</span>

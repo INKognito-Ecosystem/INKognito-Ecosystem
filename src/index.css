@@ -102,3 +102,14 @@ html {
 .cta-blink {
   animation: cta-blink 0.5s ease-in-out;
 }
+
+/* Protección global contra el navbar inferior fijo en móvil (InkMobileNav,
+   SupplyMobileNav, StoreMobileNav, SupleMobileNav, GymMobileNav). Garantiza
+   que ningún footer/copyright ni botón final quede tapado por la barra
+   inferior en cualquier página actual o futura, sin duplicar espacio en las
+   vistas que ya traen su spacer manual `.h-16.md:hidden`. */
+@media (max-width: 767px) {
+  body:has([data-mobile-bottom-nav="true"]):not(:has(.h-16.md\:hidden)) {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+}

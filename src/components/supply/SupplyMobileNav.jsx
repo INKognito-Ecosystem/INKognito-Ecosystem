@@ -59,7 +59,7 @@ export default function SupplyMobileNav({ active = null, light = false }) {
           drawer en apertura Y cierre, igual que el navbar fijo del home del
           ecosistema (z-[75] sobre su drawer z-[70]). El carrito no se afecta:
           su overlay (z-60) va después en el DOM y su panel es z-70. */}
-      <div className={`md:hidden fixed bottom-0 left-0 right-0 z-[60] flex justify-around items-center ${barBg} backdrop-blur-md border-t ${barBorder} py-2.5`}>
+      <div data-mobile-bottom-nav="true" className={`md:hidden fixed bottom-0 left-0 right-0 z-[60] flex justify-around items-center ${barBg} backdrop-blur-md border-t ${barBorder} py-2.5`}>
         <Link to="/supply" prefetch="viewport" className={`flex flex-col items-center gap-1 ${tab('inicio')}`}>
           <Home size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Inicio</span>
