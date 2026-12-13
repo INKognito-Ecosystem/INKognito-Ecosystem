@@ -43,12 +43,13 @@ export function BotonMenuSecciones({ className = 'bg-black/50 text-white backdro
   const ctx = useContext(MenuSeccionesCtx)
   const abrir = ctx?.abrir || (() => {})
   const totalBadges = Number(ctx?.totalBadges || 0)
+  const posClass = /\b(absolute|fixed|sticky)\b/.test(className) ? '' : 'relative'
   return (
     <button
       type="button"
       onClick={abrir}
       aria-label="Cambiar de sección"
-      className={`relative lg:hidden flex items-center justify-center w-9 h-9 rounded-full transition-colors ${className}`}
+      className={`${posClass} lg:hidden flex items-center justify-center w-9 h-9 rounded-full transition-colors ${className}`}
     >
       <Menu size={17} />
       {totalBadges > 0 && (
