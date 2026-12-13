@@ -9,7 +9,7 @@ const ROTATE_MS = 6500
 // Banner móvil rotativo compartido entre Gym System (/gym) y Suple (/suplementos).
 // Arranca siempre en el módulo actual (`initial`), alterna suavemente cada ~6.5s,
 // pausa al tocar/pasar el cursor, permite swipe horizontal y tiene 2 indicadores clicables.
-export default function GymSupleMobileBanner({ initial = 'gym', className = 'mx-4 mt-4 mb-6' }) {
+export default function GymSupleMobileBanner({ initial = 'gym', className = 'mt-3' }) {
   const slides = initial === 'suple' ? ['suple', 'gym'] : ['gym', 'suple']
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -47,7 +47,7 @@ export default function GymSupleMobileBanner({ initial = 'gym', className = 'mx-
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-zinc-400/20 bg-[#0B0D11] text-white shadow-md ${className}`}
+      className={`relative w-full overflow-hidden rounded-2xl border border-zinc-400/20 bg-[#0B0D11] text-white shadow-sm ${className}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={handleTouchStart}

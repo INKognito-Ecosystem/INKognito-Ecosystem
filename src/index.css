@@ -17,6 +17,14 @@ html {
      "mocho" bajo la barra (Cuidados era el caso reportado, pero afecta a
      cualquier ancla bajo un navbar fijo, ej. Acerca de mí, Testimonios). */
   scroll-padding-top: 96px;
+  /* Evita scroll lateral global y que las páginas "floten" de lado a lado
+     en móvil/F12 (sin romper position: sticky ni carriles overflow-x-auto). */
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* Barra de progreso de navegación (root.jsx NavigationProgress) — indeterminada,

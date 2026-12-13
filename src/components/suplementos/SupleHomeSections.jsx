@@ -28,7 +28,7 @@ export function AfiliadosSuple({ afiliados = [] }) {
           Los suplementos que ya usan los que van en serio
         </h2>
         <p className="text-zinc-500 text-sm mb-8 max-w-lg leading-relaxed">
-          Proteínas, creatinas y pre-entrenos de marcas internacionales desde Mercado Libre con envío a Colombia. La misma calidad de los grandes, sin pagar el sobreprecio del intermediario. Complementa tu stack sin limitarte a lo que hay en Urabá.
+          Proteínas, creatinas y pre-entrenos de marcas internacionales desde Mercado Libre con envío a Colombia. Complementa tu stack con referencias adicionales a las tiendas locales.
         </p>
         {afiliados.length > 0 ? (
           <div className="flex md:grid md:grid-cols-4 gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 pb-2 md:pb-0 scrollbar-hide">

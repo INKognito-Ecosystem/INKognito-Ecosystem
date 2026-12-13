@@ -142,8 +142,8 @@ export default function GymPage() {
           </div>
         </div>
 
-        {/* BANNER MÓVIL ROTATIVO — arranca en Gym System y alterna suavemente con Suple */}
-        <GymSupleMobileBanner initial="gym" className="mx-4 mt-4 mb-6" />
+        {/* BANNER MÓVIL ROTATIVO — ancho completo con separación superior y puntas redondas */}
+        <GymSupleMobileBanner initial="gym" className="mt-3 mb-5" />
 
         {/* VITRINA DE GIMNASIOS REGISTRADOS */}
         <section className="px-4 py-8 bg-white border-b border-zinc-100">

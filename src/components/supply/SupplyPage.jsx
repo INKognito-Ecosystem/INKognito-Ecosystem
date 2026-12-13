@@ -83,7 +83,7 @@ const EDUCACION_DESC = {
   },
   kit: {
     titulo: 'Equípate bien',
-    texto: 'Equipamiento inicial y configuraciones clave para armar tu mesa de trabajo con criterio profesional y sin sobrecostos.',
+    texto: 'Equipamiento complementario y referencias internacionales seleccionadas con criterio profesional para tu mesa de trabajo.',
   },
   recursos: {
     titulo: 'Conocimiento',
@@ -107,35 +107,41 @@ export default function SupplyPage() {
         {/* Home móvil — formato marketplace limpio con tab bar */}
         <MobileHomeSupply imgs={imgs} initialProducts={productsInitial} onOpenEducacionDesc={setDescAbierta} />
 
-        {/* Sección educación móvil: Equípate bien a ancho completo */}
-        <section id="educacion" className="relative overflow-hidden bg-white border-t border-zinc-200 py-6">
-          <div className="absolute inset-0 opacity-[0.05]" style={DOT_PATTERN} />
-          <div className="relative z-10 max-w-7xl mx-auto px-4">
-            <div className="group relative overflow-hidden w-full border border-blue-500/30 bg-blue-500/5 rounded-xl p-4 flex flex-col">
-              <div className="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-blue-500/10" />
-              <div className="relative flex items-center gap-2.5 mb-2">
-                <div className="w-9 h-9 rounded-full bg-white border border-blue-500/30 flex items-center justify-center text-blue-600 flex-shrink-0">
-                  <Package size={16} />
+        {/* Sección educación móvil: Equípate bien a ancho completo (mismo diseño ejecutivo) */}
+        <section id="educacion" className="bg-zinc-50/70 border-t border-zinc-200 py-6">
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="group relative overflow-hidden w-full bg-white border border-zinc-200/90 rounded-2xl shadow-xs flex flex-col">
+              <div className="h-1 w-full bg-gradient-to-r from-blue-600 to-sky-500" />
+              <div className="p-4 flex flex-col">
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200/70 flex items-center justify-center text-blue-600 flex-shrink-0">
+                      <Package size={16} />
+                    </div>
+                    <h3 className="text-sm font-black leading-tight text-zinc-900">Equípate bien</h3>
+                  </div>
+                  <span className="text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 flex-shrink-0">
+                    Amazon · ML
+                  </span>
                 </div>
-                <h3 className="text-sm font-black leading-tight text-zinc-900">Equípate bien</h3>
-              </div>
-              <p className="relative text-zinc-600 text-xs leading-relaxed">
-                Equipamiento inicial y configuraciones clave para armar tu mesa de trabajo con criterio profesional y sin sobrecostos.
-              </p>
-              <div className="relative mt-4 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setDescAbierta('kit')}
-                  className="text-zinc-500 text-[10px] font-bold uppercase tracking-wide underline underline-offset-2"
-                >
-                  Ver más
-                </button>
-                <Link
-                  to="/supply/aprende/kit"
-                  className="flex-1 max-w-[200px] border border-blue-500/40 bg-white/80 text-blue-600 text-[11px] font-black tracking-[0.1em] py-2 px-4 rounded-lg text-center"
-                >
-                  Ver kit →
-                </Link>
+                <p className="text-zinc-500 text-xs leading-relaxed">
+                  Equipamiento complementario y referencias internacionales seleccionadas con criterio profesional para tu mesa de trabajo.
+                </p>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setDescAbierta('kit')}
+                    className="text-zinc-500 hover:text-zinc-900 text-[11px] font-semibold underline underline-offset-2 cursor-pointer"
+                  >
+                    Ver detalles
+                  </button>
+                  <Link
+                    to="/supply/aprende/kit"
+                    className="flex-1 max-w-[200px] bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2.5 px-4 rounded-xl text-center shadow-xs transition-colors"
+                  >
+                    Ver kit →
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

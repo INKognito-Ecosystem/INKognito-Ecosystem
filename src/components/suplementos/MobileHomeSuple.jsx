@@ -124,8 +124,8 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
           búsqueda activa. */}
       <SupleCategoryRibbon todosActivo={!resultados} />
 
-      {/* BANNER MÓVIL ROTATIVO — arranca en Suple y alterna suavemente con Gym System */}
-      <GymSupleMobileBanner initial="suple" className="mx-2 mt-3" />
+      {/* BANNER MÓVIL ROTATIVO — ancho completo con separación superior y puntas redondas */}
+      <GymSupleMobileBanner initial="suple" className="mt-3" />
 
       {/* GRID DE PRODUCTOS DE TIENDAS ALIADAS — mismo formato intercalado que Supply y Store */}
       <div id="grid-mobile-suple" className="px-4 mt-8 mb-10">

@@ -17,7 +17,7 @@ export async function loader() {
 export function meta({ data }) {
   const siteUrl = import.meta.env.VITE_SITE_URL || 'https://inkognito-ecosystem.com'
   const title = 'Equípate Bien — Insumos Recomendados | INKognito Supply'
-  const description = 'Selección curada por tatuadores en Amazon y Mercado Libre con envío verificado a Colombia. Equipo confiable, buenas calificaciones y cero sobrecostos.'
+  const description = 'Selección curada por tatuadores en Amazon y Mercado Libre con envío verificado a Colombia. Equipo complementario, buenas calificaciones y calidad probada en cabina.'
   const items = data?.kitExt || []
   const itemListLd = {
     '@context': 'https://schema.org',
@@ -55,7 +55,7 @@ export default function KitPage() {
     <AprendePageShell
       slug="kit"
       eyebrow="Amazon · Mercado Libre · Envío verificado a Colombia"
-      titulo={<>Equípate bien<br /><span className="text-zinc-500">sin pagar de más</span></>}
+      titulo={<>Equípate bien<br /><span className="text-zinc-500">con criterio profesional</span></>}
       descripcion="Selección curada por tatuadores en Amazon y Mercado Libre con envío verificado a Colombia. Comparamos calificaciones reales, durabilidad y relación costo-beneficio para que inviertas solo en equipo que sí responde en cabina."
     >
       <SeccionAfiliados

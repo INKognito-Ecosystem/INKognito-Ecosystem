@@ -540,11 +540,11 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
             ) : null}
           />
 
-          {/* ── CARRIL 2: IMPORTACIÓN INTERNACIONAL / EQUÍPATE BIEN ── */}
+          {/* ── CARRIL 2: SELECCIÓN INTERNACIONAL (AMAZON / MERCADO LIBRE) ── */}
           {productosInternacionales.length > 0 && (
             <ProductCarouselRow
-              subtitle="Importación internacional"
-              title="Equípate bien"
+              subtitle="Amazon · Mercado Libre"
+              title="Selección internacional"
               linkTo="/supply/aprende/kit"
               linkLabel="Ver selección completa"
               items={productosInternacionales}

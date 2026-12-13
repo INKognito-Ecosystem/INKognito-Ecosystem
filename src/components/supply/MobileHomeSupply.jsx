@@ -218,7 +218,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           "Colombia" probaron rojo/amarillo y volvieron a su azul de
           siempre (Jose, misma sesión: "restaura el color"). */}
       <div
-        className="mx-2 mt-3 rounded-2xl border border-blue-500/30 px-4 py-6 relative overflow-hidden text-white"
+        className="w-full mt-3 rounded-2xl border border-blue-500/30 px-4 py-6 relative overflow-hidden text-white"
         style={{ background: 'linear-gradient(145deg,#0e1626,#07090d)' }}
       >
         {/* brightness-50 (2026-09-15, Jose: "algunas letras claras no se
@@ -275,62 +275,76 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           &ldquo;De un tatuador, para tatuadores.&rdquo;
         </p>
 
-        {/* Tarjetas destacadas de formación: Domina tu oficio + Conocimiento (ancho completo en 2 columnas) */}
+        {/* Tarjetas destacadas de formación: Domina tu oficio (Hotmart) + Conocimiento (Gratis) */}
         <div className="grid grid-cols-2 gap-3 px-4 mt-5">
-          <div className="group relative overflow-hidden border border-amber-500/30 bg-amber-500/5 rounded-xl p-3.5 flex flex-col">
-            <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-amber-600/10" />
-            <div className="relative flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-full bg-white border border-amber-500/30 flex items-center justify-center text-amber-600 flex-shrink-0">
-                <GraduationCap size={15} />
+          <div className="group relative overflow-hidden bg-white border border-zinc-200/90 rounded-2xl shadow-xs flex flex-col">
+            <div className="h-1 w-full bg-gradient-to-r from-[#F04E23] to-amber-500" />
+            <div className="p-3.5 flex flex-col flex-1">
+              <div className="flex items-center justify-between gap-1.5 mb-2.5">
+                <div className="w-8 h-8 rounded-xl bg-orange-50 border border-orange-200/70 flex items-center justify-center text-[#F04E23] flex-shrink-0">
+                  <GraduationCap size={16} />
+                </div>
+                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-50 text-[#C83E18] border border-orange-200/70">
+                  Hotmart
+                </span>
               </div>
-              <h3 className="text-[13px] font-black leading-tight text-zinc-900">Domina tu oficio</h3>
-            </div>
-            <p className="relative text-zinc-600 text-[11px] leading-snug flex-1 line-clamp-2">
-              Formación en técnica, higiene y gestión de estudio. Acceso ilimitado para aprender a tu propio ritmo.
-            </p>
-            {onOpenEducacionDesc && (
-              <button
-                type="button"
-                onClick={() => onOpenEducacionDesc('cursos')}
-                className="relative self-start text-zinc-500 text-[9.5px] font-bold uppercase tracking-wide underline underline-offset-2 mt-1 mb-3"
+              <h3 className="text-[13px] font-black leading-tight text-zinc-900 mb-1">
+                Domina tu oficio
+              </h3>
+              <p className="text-zinc-500 text-[11px] leading-snug flex-1 line-clamp-2">
+                Formación en técnica, higiene y gestión de estudio a tu propio ritmo.
+              </p>
+              {onOpenEducacionDesc && (
+                <button
+                  type="button"
+                  onClick={() => onOpenEducacionDesc('cursos')}
+                  className="self-start text-zinc-500 hover:text-zinc-900 text-[10px] font-semibold underline underline-offset-2 mt-1.5 mb-3 cursor-pointer"
+                >
+                  Ver detalles
+                </button>
+              )}
+              <Link
+                to="/supply/aprende/cursos"
+                className="shrink-0 bg-[#F04E23] hover:bg-[#d9431b] text-white text-[11px] font-bold py-2 px-3 rounded-xl text-center shadow-xs transition-colors"
               >
-                Ver más
-              </button>
-            )}
-            <Link
-              to="/supply/aprende/cursos"
-              className="relative shrink-0 border border-amber-500/40 text-amber-600 text-[10px] font-black uppercase tracking-[0.1em] py-2 px-3 rounded-lg text-center"
-            >
-              Ver cursos →
-            </Link>
+                Ver cursos →
+              </Link>
+            </div>
           </div>
 
-          <div className="group relative overflow-hidden border border-emerald-500/30 bg-emerald-500/5 rounded-xl p-3.5 flex flex-col">
-            <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-emerald-500/10" />
-            <div className="relative flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-full bg-white border border-emerald-500/30 flex items-center justify-center text-emerald-600 flex-shrink-0">
-                <BookOpen size={15} />
+          <div className="group relative overflow-hidden bg-white border border-zinc-200/90 rounded-2xl shadow-xs flex flex-col">
+            <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
+            <div className="p-3.5 flex flex-col flex-1">
+              <div className="flex items-center justify-between gap-1.5 mb-2.5">
+                <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                  <BookOpen size={16} />
+                </div>
+                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                  Gratis
+                </span>
               </div>
-              <h3 className="text-[13px] font-black leading-tight text-zinc-900">Conocimiento</h3>
-            </div>
-            <p className="relative text-zinc-600 text-[11px] leading-snug flex-1 line-clamp-2">
-              Guías, plantillas y herramientas descargables para potenciar tu técnica.
-            </p>
-            {onOpenEducacionDesc && (
-              <button
-                type="button"
-                onClick={() => onOpenEducacionDesc('recursos')}
-                className="relative self-start text-zinc-500 text-[9.5px] font-bold uppercase tracking-wide underline underline-offset-2 mt-1 mb-3"
+              <h3 className="text-[13px] font-black leading-tight text-zinc-900 mb-1">
+                Conocimiento
+              </h3>
+              <p className="text-zinc-500 text-[11px] leading-snug flex-1 line-clamp-2">
+                Guías, plantillas y herramientas descargables para potenciar tu técnica.
+              </p>
+              {onOpenEducacionDesc && (
+                <button
+                  type="button"
+                  onClick={() => onOpenEducacionDesc('recursos')}
+                  className="self-start text-zinc-500 hover:text-zinc-900 text-[10px] font-semibold underline underline-offset-2 mt-1.5 mb-3 cursor-pointer"
+                >
+                  Ver detalles
+                </button>
+              )}
+              <Link
+                to="/supply/aprende/recursos"
+                className="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold py-2 px-3 rounded-xl text-center shadow-xs transition-colors"
               >
-                Ver más
-              </button>
-            )}
-            <Link
-              to="/supply/aprende/recursos"
-              className="relative shrink-0 border border-emerald-500/40 text-emerald-600 text-[10px] font-black uppercase tracking-[0.1em] py-2 px-3 rounded-lg text-center"
-            >
-              Ver recursos →
-            </Link>
+                Ver recursos →
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -356,10 +370,10 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
                 <div className="flex items-end justify-between gap-2 mb-3">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">
-                      Tiendas verificadas
+                      Catálogo verificado
                     </p>
                     <h2 className="text-lg font-black leading-tight text-zinc-900">
-                      Descubre nuestros aliados
+                      Productos disponibles
                     </h2>
                   </div>
                   <Link
@@ -393,7 +407,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
                       Amazon · Mercado Libre
                     </p>
                     <h2 className="text-lg font-black leading-tight text-zinc-900">
-                      Equípate bien
+                      Selección internacional
                     </h2>
                   </div>
                   <Link

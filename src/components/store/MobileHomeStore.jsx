@@ -178,8 +178,8 @@ export default function MobileHomeStore({ initialProducts }) {
           overlay de texto/insignias propio, todo eso ya viene horneado en
           la imagen. Todo el banner es un solo link al catálogo, mismo
           criterio que cualquier banner promocional clickeable. */}
-      {/* BANNER — 1 solo ciclo automático (5s Principal → 5s Hoteles → vuelve a Principal y se queda ahí) */}
-      <div className="mx-2 mt-3">
+      {/* BANNER — ancho completo con separación superior y puntas redondas */}
+      <div className="w-full mt-3">
         <div className="relative rounded-2xl overflow-hidden border border-[#C9A84C]/30 aspect-[480/269] bg-[#1A2024]">
           <div
             className="flex w-full h-full transition-transform duration-700 ease-in-out"
