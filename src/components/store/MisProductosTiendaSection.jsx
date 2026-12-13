@@ -386,8 +386,12 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
                                 </>
                               ) : (
                                 <>
-                                  <span />
-                                  <span />
+                                  <span className="text-[11px] text-gray-500 text-right whitespace-nowrap">
+                                    ${Math.min(...g.variantes.map((v) => Number(v.price) || 0)).toLocaleString('es-CO')}
+                                  </span>
+                                  <span className="text-xs text-gray-500 text-center">
+                                    {g.variantes.reduce((s, v) => s + (Number(v.stock) || 0), 0)}
+                                  </span>
                                 </>
                               )}
                               <div className="flex items-center justify-end gap-2.5 text-gray-400 flex-shrink-0">

@@ -410,7 +410,7 @@ export default function ImportarExcelInventarioModal({
                     <Sparkles size={11} /> {stats.conBanco} con fotos del Banco Maestro
                   </span>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    {stats.actualizar} actualizarán precio/stock
+                    {stats.actualizar} ya existen (se actualizan solos)
                   </span>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                     {stats.nuevos} nuevos (sin foto aún)
