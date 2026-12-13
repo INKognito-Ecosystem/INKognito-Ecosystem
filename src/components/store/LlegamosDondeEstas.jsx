@@ -33,12 +33,12 @@ export default function LlegamosDondeEstas() {
       >
         <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-14 h-14 flex-shrink-0" />
         <div className="flex-1 min-w-0">
-          <p className="text-gray-900 text-xs font-bold uppercase tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
+          <p className="text-gray-900 text-xs font-bold leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
           <p className="text-gray-500 text-[10px] mt-0.5">Red logística y envíos regionales</p>
         </div>
         <ExternalLink size={14} className="text-[#0057D9]/60 group-hover:text-[#0057D9] flex-shrink-0 transition-colors" />
       </a>
-      <h2 className="text-2xl font-black uppercase leading-none mb-3 text-gray-900">Llegamos donde estás</h2>
+      <h2 className="text-2xl font-black leading-none mb-3 text-gray-900">Llegamos donde estás</h2>
       <p className="text-gray-600 text-sm leading-relaxed mb-5">
         Entregas respaldadas por Ruta del Golfo, la plataforma que conecta mensajeros y transportadoras locales en toda la región de Urabá.
       </p>

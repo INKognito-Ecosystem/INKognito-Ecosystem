@@ -14,7 +14,7 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pro
 // trae la foto del producto en carrito, actualizalo en su totalidad, al
 // nivel de el de supply") — mismo lenguaje visual: foto real por fila,
 // casilla de selección, stock real consultado al abrir, tipografía limpia
-// (nada de uppercase/font-black), pantalla completa en móvil. A
+// (nada de /font-black), pantalla completa en móvil. A
 // diferencia de Supply, Store SÍ conserva las dos vías de checkout
 // (Agendar en línea + WhatsApp) — es su flujo real, no se quita nada,
 // solo se le da el mismo acabado visual.
@@ -81,23 +81,6 @@ export default function CartDrawerStore({ open, onClose }) {
       setShareMsg('Link copiado')
       setTimeout(() => setShareMsg(null), 2000)
     } catch {}
-  }
-
-  const buildWhatsAppMessage = () => {
-    const lines = items.map(i => {
-      const talla = i.size ? ` — Talla ${i.size}` : ''
-      return `• ${i.name}${talla} — ${i.qty} und — ${i.price} c/u`
-    })
-    const msg = [
-      'Hola, quiero hacer un pedido en INKognito Store:',
-      '',
-      ...lines,
-      '',
-      `Total aprox: $${total.toLocaleString('es-CO')}`,
-      '',
-      '¿Me confirmas disponibilidad y cómo sería la entrega?',
-    ].join('\n')
-    return `https://wa.me/573207911013?text=${encodeURIComponent(msg)}`
   }
 
   return (
@@ -335,22 +318,6 @@ export default function CartDrawerStore({ open, onClose }) {
               </Link>
             </div>
 
-            {/* WHATSAPP — oculto si el carrito está bloqueado a una tienda
-                con Mercado Pago propio (ver comentario histórico: un
-                pedido coordinado por WhatsApp al número de INKognito no
-                tiene cómo pagarle a quien no es dueño del producto). */}
-            {!vendorLock && (
-              <a
-                href={buildWhatsAppMessage()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-semibold transition-all duration-300"
-                style={{ border: `1px solid rgba(201,168,76,0.5)`, backgroundColor: 'rgba(201,168,76,0.06)', color: '#8a7127' }}
-              >
-                <FaWhatsapp size={16} />
-                Pedir por WhatsApp
-              </a>
-            )}
           </div>
         )}
 

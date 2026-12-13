@@ -124,7 +124,7 @@ export default function SupplyMobileNav({ active = null, light = false }) {
           <div className={`flex-shrink-0 flex items-center px-5 py-4 border-b ${menuHeaderBorder}`}>
             <div className="flex items-center gap-2">
               <img src={logoSupply} alt="INKognito Supply" className="w-12 h-12 object-contain" />
-              <span className={`text-xs font-black uppercase tracking-widest ${menuText}`}>Menú</span>
+              <span className={`text-xs font-black ${menuText}`}>Menú</span>
             </div>
           </div>
           {/* pb-[70px]: la barra inferior queda visible encima del menú, así
@@ -132,7 +132,7 @@ export default function SupplyMobileNav({ active = null, light = false }) {
           <div className="flex-1 overflow-y-auto pb-[70px]">
             {misComprasCount > 0 && (
               <>
-                <p className={`px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] ${menuLabelText}`}>Tus compras</p>
+                <p className={`px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] ${menuLabelText}`}>Tus compras</p>
                 <button type="button" onClick={() => { setMenuOpen(false); setComprasOpen(true) }} className={`flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium ${menuItemText}`}>
                   <Package size={18} className="flex-shrink-0" />
                   Mis compras
@@ -140,7 +140,7 @@ export default function SupplyMobileNav({ active = null, light = false }) {
                 <div className={`border-t ${menuDividerBorder}`} />
               </>
             )}
-            <p className={`px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] ${menuLabelText}`}>Proveedores</p>
+            <p className={`px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] ${menuLabelText}`}>Proveedores</p>
             <Link to="/supply/proveedores" onClick={() => setMenuOpen(false)} className={`flex items-center gap-3 px-6 py-4 text-[15px] font-medium ${menuItemText}`}>
               <Store size={18} className="flex-shrink-0" />
               Tiendas verificadas
@@ -151,7 +151,7 @@ export default function SupplyMobileNav({ active = null, light = false }) {
             </Link>
 
             <div className={`border-t ${menuDividerBorder}`} />
-            <p className={`px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] ${menuLabelText}`}>Aprende</p>
+            <p className={`px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] ${menuLabelText}`}>Aprende</p>
             {/* Va a la page de Cursos, no a la sección de la home
                 (2026-09-15, Jose) — ahí ya se ve la franja con Kit y
                 Recursos al lado, mismo patrón que Categorías. */}
@@ -169,14 +169,14 @@ export default function SupplyMobileNav({ active = null, light = false }) {
                 este navegador y lo abre directo con su botón de gestión; si
                 no, abre su formulario de correo propio — ver
                 supplyTienda.js. */}
-            <p className={`px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] ${menuLabelText}`}>Mi cuenta/perfil</p>
+            <p className={`px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] ${menuLabelText}`}>Mi cuenta/perfil</p>
             <button type="button" onClick={() => { setMenuOpen(false); irAMiSupply(navigate) }} className={`flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium ${menuItemText}`}>
               <UserCircle size={18} className="flex-shrink-0" />
               Mi Supply
             </button>
 
             <div className={`border-t ${menuDividerBorder}`} />
-            <p className={`px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] ${menuLabelText}`}>Ecosistema y legal</p>
+            <p className={`px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] ${menuLabelText}`}>Ecosistema y legal</p>
             <Link to="/" onClick={() => setMenuOpen(false)} className={`flex items-center gap-3 px-6 py-4 text-[15px] font-medium ${menuItemText}`}>
               <Globe size={18} className="flex-shrink-0" />
               Ecosistema

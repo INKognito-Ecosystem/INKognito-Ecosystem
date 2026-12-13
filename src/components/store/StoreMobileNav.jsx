@@ -107,7 +107,7 @@ export default function StoreMobileNav({ active = null }) {
           <div className="flex-shrink-0 flex items-center px-5 py-4 border-b border-zinc-200">
             <div className="flex items-center gap-2">
               <img src={logoStore} alt="INKognito Store" className="w-12 h-12 object-contain" />
-              <span className="text-xs font-black uppercase tracking-widest text-zinc-900">Menú</span>
+              <span className="text-xs font-black text-zinc-900">Menú</span>
             </div>
           </div>
           {/* pb-[70px]: la barra inferior sigue visible encima del menú. */}
@@ -117,7 +117,7 @@ export default function StoreMobileNav({ active = null }) {
                 mismo criterio que MisComprasPanel.jsx. */}
             {misComprasCount > 0 && (
               <>
-                <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Tus compras</p>
+                <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Tus compras</p>
                 <button type="button" onClick={() => { setMenuOpen(false); setComprasOpen(true) }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium text-zinc-800">
                   <Package size={18} className="flex-shrink-0" />
                   Mis compras
@@ -125,7 +125,7 @@ export default function StoreMobileNav({ active = null }) {
                 <div className="border-t border-zinc-100" />
               </>
             )}
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Tiendas</p>
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Tiendas</p>
             <Link to="/store/tiendas" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-[15px] font-medium text-zinc-800">
               <Store size={18} className="flex-shrink-0" />
               Tiendas verificadas
@@ -142,14 +142,14 @@ export default function StoreMobileNav({ active = null }) {
                 irAMiTienda revisa si ya hay una tienda con token guardado en
                 este navegador y la abre directo con su botón de gestión; si
                 no, abre su formulario de correo propio — ver storeTienda.js. */}
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Mi cuenta/perfil</p>
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Mi cuenta/perfil</p>
             <button type="button" onClick={() => { setMenuOpen(false); irAMiTienda(navigate) }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium text-zinc-800">
               <UserCircle size={18} className="flex-shrink-0" />
               Mi Tienda
             </button>
 
             <div className="border-t border-zinc-100" />
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Hoteles y hospedaje</p>
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Hoteles y hospedaje</p>
             <Link to="/store/hoteles" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-[15px] font-medium text-zinc-800">
               <Store size={18} className="flex-shrink-0" />
               Ver hoteles
@@ -164,7 +164,7 @@ export default function StoreMobileNav({ active = null }) {
             </button>
 
             <div className="border-t border-zinc-100" />
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Ecosistema y legal</p>
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Ecosistema y legal</p>
             <Link to="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-[15px] font-medium text-zinc-800">
               <Globe size={18} className="flex-shrink-0" />
               Ecosistema

@@ -9,7 +9,7 @@ import { AfiliadosSuple, CoberturaMovilSuple } from './SupleHomeSections'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
 import { fetchCatalogPage, useLoadMore } from '../../hooks/useCatalog'
 import logoSuple from '../../assets/milogo/gym.webp'
-import bannerSupleUraba from '../../assets/suple/banner-suplementos-uraba.webp'
+import GymSupleMobileBanner from '../gym/GymSupleMobileBanner'
 
 const normaliza = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -124,63 +124,8 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
           búsqueda activa. */}
       <SupleCategoryRibbon todosActivo={!resultados} />
 
-      {/* BANNER HD — fotografía atlética + textos y acciones interactivas nítidas */}
-      <div className="relative overflow-hidden mx-2 mt-3 rounded-2xl bg-[#0B0D11] text-white shadow-sm">
-        <img
-          src={bannerSupleUraba}
-          alt="INKognito Suple — Suplementos deportivos en Urabá"
-          width={960}
-          height={538}
-          fetchPriority="high"
-          className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D11] via-[#0B0D11]/85 to-[#0B0D11]/20 pointer-events-none" />
-
-        <div className="relative z-10 px-4 py-5">
-          <p className="uppercase tracking-[0.22em] text-zinc-300 text-[9.5px] font-bold mb-1.5">
-            INKognito Suple — Urabá
-          </p>
-          <h2 className="text-xl font-black leading-[1.15] mb-3 max-w-[15rem]">
-            Potencia tus{' '}
-            <span className="inline-block bg-white text-zinc-950 px-2 py-0.5 rounded-sm mt-0.5">
-              Entrenamientos
-            </span>
-          </h2>
-
-          <div className="flex flex-wrap gap-1.5 mb-4 max-w-[16rem]">
-            {[
-              { to: '/suplementos/proteinas', label: 'Ganar masa' },
-              { to: '/suplementos/vitaminas', label: 'Definición' },
-              { to: '/suplementos/pre-entreno', label: 'Rendimiento' },
-            ].map(chip => (
-              <Link
-                key={chip.to}
-                to={chip.to}
-                className="px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-xs border border-white/30 text-white text-[10px] font-bold uppercase tracking-wider hover:bg-white/20 transition-colors"
-              >
-                {chip.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <Link
-              to="/suplementos/categorias"
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-white text-zinc-950 text-[11px] font-black tracking-[0.16em] shadow-sm hover:bg-zinc-100 transition-colors"
-            >
-              Ver catálogo
-            </Link>
-            <div className="flex divide-x divide-white/25 bg-black/35 backdrop-blur-xs rounded-lg px-2.5 py-1.5 border border-white/10">
-              {[{ n: '4', l: 'Municipios' }, { n: '100%', l: 'Stock real' }].map(s => (
-                <div key={s.l} className="px-2.5 first:pl-0 last:pr-0 text-center">
-                  <p className="text-sm font-black leading-none [font-variant-numeric:tabular-nums]">{s.n}</p>
-                  <p className="text-zinc-300 uppercase tracking-[0.12em] text-[8px] mt-1">{s.l}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* BANNER MÓVIL ROTATIVO — arranca en Suple y alterna suavemente con Gym System */}
+      <GymSupleMobileBanner initial="suple" className="mx-2 mt-3" />
 
       {/* GRID DE PRODUCTOS DE TIENDAS ALIADAS — mismo formato intercalado que Supply y Store */}
       <div id="grid-mobile-suple" className="px-4 mt-8 mb-10">

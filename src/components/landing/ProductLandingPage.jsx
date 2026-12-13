@@ -10,7 +10,7 @@ import { useGymCart } from '../../contexts/GymCartContext'
 import { useSupleCart } from '../../contexts/SupleCartContext'
 
 const PANEL_URL  = import.meta.env.VITE_PANEL_URL
-const WA_NUMBER  = import.meta.env.VITE_WHATSAPP_NUMBER || '573207911013'
+const WA_NUMBER  = import.meta.env.VITE_WHATSAPP_NUMBER || ''
 
 const PLATAFORMA_LABEL = {
   amazon:       'Amazon',

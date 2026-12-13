@@ -9,7 +9,7 @@ import { GYM_SECCIONES } from '../../data/gymSecciones'
 import { DEMO_GYMS_DIRECTORIO } from '../../data/demoGymSystem'
 import { fetchCatalogPage } from '../../hooks/useCatalog'
 import CotizarMaquinaModal from './categories/CotizarMaquinaModal'
-import bannerGymSystem from '../../assets/gym/banner-gym-system.webp'
+import GymSupleMobileBanner from './GymSupleMobileBanner'
 
 const ogGym = '/og/gym.webp'
 
@@ -111,8 +111,8 @@ export default function GymPage() {
 
         {/* CATEGORÍAS — listón móvil */}
         <div className="pt-16">
-          <div className="flex gap-5 overflow-x-auto px-4 py-3 bg-zinc-700 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap text-white border-white">
+          <div className="flex items-center gap-4 overflow-x-auto px-4 py-2.5 bg-zinc-700 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <span className="flex-shrink-0 text-[13px] font-extrabold pb-1 border-b-2 whitespace-nowrap text-white border-white">
               Todos
             </span>
             {GYM_SECCIONES.map(s => (
@@ -125,6 +125,14 @@ export default function GymPage() {
                 >
                   {s.titulo}
                 </button>
+              ) : s.link === '/suplementos' ? (
+                <Link
+                  key={s.titulo}
+                  to={s.link}
+                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-950 border border-white/15 text-white hover:bg-white hover:text-zinc-950 hover:border-white text-[12px] font-bold whitespace-nowrap transition-colors"
+                >
+                  <FlaskConical size={12} /> {s.titulo}
+                </Link>
               ) : (
                 <Link key={s.titulo} to={s.link} className={RIBBON_ITEM}>
                   {s.titulo}
@@ -134,40 +142,8 @@ export default function GymPage() {
           </div>
         </div>
 
-        {/* BANNER MÓVIL — fotografía editorial HD + textos y botones originales nítidos */}
-        <div className="relative overflow-hidden mx-4 mt-4 mb-6 rounded-2xl border border-zinc-400/20 bg-zinc-950 px-5 py-6 shadow-md">
-          <img
-            src={bannerGymSystem}
-            alt="INKognito Gym System"
-            className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
-          />
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'linear-gradient(95deg, rgba(9,9,11,0.92) 0%, rgba(9,9,11,0.78) 55%, rgba(9,9,11,0.28) 100%)',
-            }}
-          />
-          <div className="relative z-10">
-            <p className="uppercase tracking-[0.22em] text-zinc-300 text-[10px] font-bold mb-2">
-              INKognito Gym System · Urabá y Colombia
-            </p>
-            <h1 className="text-2xl font-black leading-[1.1] mb-2 text-white">
-              Entrena mejor, <span className="inline-block bg-white text-zinc-950 px-1.5 -mx-0.5">en tu zona</span>
-            </h1>
-            <p className="text-zinc-200 text-xs leading-relaxed mb-4 max-w-[17rem]">
-              Encuentra gimnasios en tu ciudad, revisa planes y horarios, y accede a suplementación deportiva en un solo lugar.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Link to="/gym/gimnasios" className="px-4 py-2.5 rounded-lg bg-white text-zinc-950 text-xs font-black whitespace-nowrap shadow-sm">
-                Ver gimnasios
-              </Link>
-              <Link to="/suplementos" className="px-4 py-2.5 rounded-lg bg-black/35 backdrop-blur-xs border border-white/40 text-white text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5">
-                <FlaskConical size={13} /> Suplementos
-              </Link>
-            </div>
-          </div>
-        </div>
+        {/* BANNER MÓVIL ROTATIVO — arranca en Gym System y alterna suavemente con Suple */}
+        <GymSupleMobileBanner initial="gym" className="mx-4 mt-4 mb-6" />
 
         {/* VITRINA DE GIMNASIOS REGISTRADOS */}
         <section className="px-4 py-8 bg-white border-b border-zinc-100">
@@ -293,13 +269,13 @@ export default function GymPage() {
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
-                  Taller y soporte para gimnasios
+                  Taller y soporte para gimnasios · Zona de Urabá
                 </p>
                 <h2 className="text-sm font-black text-zinc-900 mt-0.5">
                   Fabricación bajo pedido, reparación de máquinas y planos técnicos
                 </h2>
                 <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
-                  Acompañamos a los gimnasios registrados con soporte técnico, mantenimiento, reparación y fabricación a medida en acero profesional.
+                  Acompañamos a los gimnasios de la zona de Urabá con soporte técnico, mantenimiento y reparación de equipos, además de fabricación a medida y planos técnicos.
                 </p>
               </div>
             </div>

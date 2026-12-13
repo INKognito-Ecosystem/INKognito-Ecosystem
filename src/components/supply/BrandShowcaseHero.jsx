@@ -386,7 +386,7 @@ export default function BrandShowcaseHero({
                 />
               )
             ) : (
-              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-zinc-900">
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-zinc-900">
                 {data.brandName}
               </h2>
             )}
@@ -429,7 +429,7 @@ export default function BrandShowcaseHero({
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           <button
             onClick={handleScrollDown}
-            className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-bold tracking-wider uppercase transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
+            className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-bold transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
           >
             <span>Ver Stock en Tiendas Supply</span>
             <ChevronDown size={15} className="group-hover:translate-y-0.5 transition-transform" />
@@ -440,7 +440,7 @@ export default function BrandShowcaseHero({
               href={data.officialUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-bold tracking-wider uppercase border border-zinc-300 transition-all shadow-xs hover:border-zinc-400 hover:-translate-y-0.5"
+              className="group inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-bold border border-zinc-300 transition-all shadow-xs hover:border-zinc-400 hover:-translate-y-0.5"
             >
               <span>{data.officialLabel || `Sitio Oficial ${data.brandName}`}</span>
               <ExternalLink size={14} className="text-zinc-400 group-hover:text-zinc-700 transition-colors" />
@@ -609,7 +609,7 @@ export default function BrandShowcaseHero({
           {/* Botón al catálogo comercial */}
           <button
             onClick={handleScrollDown}
-            className="group flex items-center gap-3 px-7 py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-bold tracking-wider uppercase transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
+            className="group flex items-center gap-3 px-7 py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-bold transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
           >
             <span>Explorar Stock en Supply</span>
             <ChevronDown size={16} className="group-hover:translate-y-0.5 transition-transform" />

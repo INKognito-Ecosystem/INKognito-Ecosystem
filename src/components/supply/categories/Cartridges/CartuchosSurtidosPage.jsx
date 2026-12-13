@@ -7,7 +7,6 @@ import SupplyMobileNav from '../../SupplyMobileNav'
 import { cloudinaryFill } from '../../../../lib/cloudinary'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
-const WA = '573207911013'
 
 const DOT_PATTERN = {
   backgroundImage: 'radial-gradient(rgba(161,161,170,1) 1px, transparent 1px)',
@@ -78,8 +77,8 @@ export default function CartuchosSurtidosPage() {
       <section className="relative pt-20 md:pt-28 pb-8 md:pb-12 px-4 md:px-6 overflow-hidden">
         <div className="absolute inset-0 opacity-[0.05]" style={DOT_PATTERN} />
         <div className="relative z-10 max-w-3xl mx-auto text-center md:text-left">
-          <p className="uppercase tracking-[0.25em] text-blue-500 text-xs mb-3">Cartuchos · A tu medida</p>
-          <h1 className="text-3xl md:text-5xl font-black uppercase leading-tight mb-4 text-zinc-900">
+          <p className="uppercase tracking-[0.25em] text-blue-500 text-[10px] font-bold mb-3">Cartuchos · A tu medida</p>
+          <h1 className="text-3xl md:text-5xl font-black leading-tight mb-4 text-zinc-900">
             Arma tu <span className="text-blue-500">Caja Surtida</span>
           </h1>
           <p className="text-zinc-600 leading-relaxed text-justify [hyphens:auto]">
@@ -91,20 +90,18 @@ export default function CartuchosSurtidosPage() {
       <section className="px-4 md:px-6 pb-16 max-w-3xl mx-auto">
         {proveedores.length === 0 ? (
           <div className="border border-zinc-200 bg-zinc-50 rounded-2xl p-10 md:p-16 text-center">
-            <p className="text-zinc-500 uppercase tracking-[0.25em] text-xs md:text-sm mb-4">
+            <p className="text-zinc-500 uppercase tracking-[0.25em] text-[10px] font-bold md:text-sm mb-4">
               Todavía sin proveedores
             </p>
             <p className="text-zinc-600 text-sm md:text-base max-w-lg mx-auto mb-8 leading-relaxed">
               Por ahora ningún proveedor tiene activa la opción de armar cajas surtidas. Escríbenos y te orientamos.
             </p>
-            <a
-              href={`https://wa.me/${WA}?text=${encodeURIComponent('Hola, quiero una caja surtida de cartuchos (20 unidades, mezcla de calibres y referencias).')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 text-white font-bold uppercase tracking-[0.15em] text-xs rounded hover:opacity-90 transition"
+            <Link
+              to="/supply/cartuchos"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-lg transition"
             >
-              Escribir por WhatsApp →
-            </a>
+              Explorar cartuchos disponibles →
+            </Link>
           </div>
         ) : proveedoresFiltrados.length === 0 ? (
           <p className="text-zinc-500 text-sm text-center py-10">Ningún proveedor coincide con "{busqueda}".</p>
@@ -133,7 +130,7 @@ export default function CartuchosSurtidosPage() {
                 {/* "Armar mi caja" a la derecha, no debajo de nombre/ubicación
                     (2026-09-15, Jose) — mismo criterio de columna derecha que
                     "Ver tienda" en SupplyProveedoresPage.jsx. */}
-                <p className="flex-shrink-0 text-blue-500 text-xs font-bold uppercase tracking-wide flex items-center gap-1 whitespace-nowrap pl-2">
+                <p className="flex-shrink-0 text-blue-500 text-xs font-bold flex items-center gap-1 whitespace-nowrap pl-2">
                   Armar mi caja <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
                 </p>
               </Link>

@@ -573,7 +573,7 @@ export default function ArtistaRegistroPage() {
                     <div>
                       <label className={labelClass}>¿Te avala un artista o estudio? Código de aval (opcional)</label>
                       <input
-                        className={`${inputClass} uppercase font-mono tracking-wider`}
+                        className={`${inputClass} font-mono tracking-wider`}
                         value={form.codigo_aval}
                         onChange={(e) => setForm((f) => ({ ...f, codigo_aval: e.target.value.toUpperCase() }))}
                         placeholder="Ej: INK-7X4K"

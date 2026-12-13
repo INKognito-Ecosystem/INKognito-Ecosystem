@@ -14,7 +14,7 @@ export default function AccordionCardStore({ icon, title, subtitle, children }) 
         <div className="flex-1 min-w-0 pr-4">
           <div className="flex items-center gap-3 mb-1">
             <span className="text-xl flex-shrink-0">{icon}</span>
-            <span className="font-black uppercase text-gray-900 tracking-[0.08em] text-sm">{title}</span>
+            <span className="font-black text-gray-900 tracking-[0.08em] text-sm">{title}</span>
           </div>
           <p className="text-gray-500 text-xs leading-relaxed pl-8">{subtitle}</p>
         </div>

@@ -52,7 +52,7 @@ export default function MisVentasSupplySection({ token, standalone = false, vend
         onClick={() => setOpen((o) => !o)}
         className="w-full px-4 py-4 flex items-center justify-between gap-2 text-left hover:bg-gray-100 transition-colors"
       >
-        <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500">
+        <span className="flex items-center gap-2 text-xs font-bold text-gray-500">
           <Wallet size={12} />
           Mis ventas
           <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-white text-[10px] font-black" style={{ backgroundColor: BTN }}>

@@ -41,7 +41,7 @@ export default function NavbarSupply() {
             <div className="flex items-center gap-2">
               <img src={logoSupply} alt="INKognito Supply" className="w-12 h-12 md:w-14 md:h-14 object-contain" />
               <div>
-                <h1 className="text-xl md:text-2xl font-black uppercase tracking-wide md:tracking-[0.2em] whitespace-nowrap leading-tight">
+                <h1 className="text-xl md:text-2xl font-black md:tracking-[0.2em] whitespace-nowrap leading-tight">
                   <AnimatedWordmark moduleWord="SUPPLY" accentClassName="text-blue-500" />
                 </h1>
                 <span className="block text-[9px] md:text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-500 whitespace-nowrap">
@@ -52,19 +52,19 @@ export default function NavbarSupply() {
 
             {/* MENU DESKTOP */}
             <div className="hidden md:flex items-center gap-8">
-              <button onClick={() => scrollTo('destacados')} className="uppercase text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
+              <button onClick={() => scrollTo('destacados')} className="text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
                 Destacados
               </button>
-              <button onClick={() => scrollTo('categorias')} className="uppercase text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
+              <button onClick={() => scrollTo('categorias')} className="text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
                 Categorías
               </button>
-              <button onClick={() => scrollTo('marcas')} className="uppercase text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
+              <button onClick={() => scrollTo('marcas')} className="text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
                 Marcas
               </button>
-              <Link to="/supply/proveedores" className="uppercase text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
+              <Link to="/supply/proveedores" className="text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
                 Tiendas verificadas
               </Link>
-              <button onClick={() => scrollTo('contacto-desktop')} className="uppercase text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
+              <button onClick={() => scrollTo('contacto-desktop')} className="text-sm tracking-[0.2em] text-zinc-400 hover:text-white transition-all duration-300">
                 Contacto
               </button>
             </div>
@@ -125,39 +125,39 @@ export default function NavbarSupply() {
                   className="hidden md:block fixed inset-0 top-20 bg-black/30 z-40"
                 />
                 <div className="fixed left-0 right-0 md:left-auto md:right-4 top-16 md:top-[84px] md:w-80 bg-black border-t md:border border-zinc-800 md:rounded-2xl md:shadow-2xl z-50 max-h-[calc(100vh-4rem)] md:max-h-[calc(100vh-6rem)] overflow-y-auto">
-                <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-600">Explorar</p>
+                <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.2em] text-zinc-600">Explorar</p>
                 <button onClick={() => { scrollTo('destacados'); setMenuOpen(false) }}
-                  className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <Sparkles size={16} className="flex-shrink-0" /> Destacados
                 </button>
                 <button onClick={() => { scrollTo('categorias'); setMenuOpen(false) }}
-                  className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <LayoutGrid size={16} className="flex-shrink-0" /> Categorías
                 </button>
                 <button onClick={() => { scrollTo('marcas'); setMenuOpen(false) }}
-                  className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <Tag size={16} className="flex-shrink-0" /> Marcas
                 </button>
                 <button onClick={() => { scrollTo('contacto-desktop'); setMenuOpen(false) }}
-                  className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <Phone size={16} className="flex-shrink-0" /> Contacto
                 </button>
 
                 <div className="border-t border-zinc-900" />
-                <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-600">Proveedores</p>
+                <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.2em] text-zinc-600">Proveedores</p>
                 <Link to="/supply/proveedores" onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <Store size={16} className="flex-shrink-0" /> Tiendas verificadas
                 </Link>
                 <Link to="/supply/proveedores/unete" onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <PlusCircle size={16} className="flex-shrink-0" /> Registrar mi Supply
                 </Link>
 
                 <div className="border-t border-zinc-900" />
-                <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-600">Aprende</p>
+                <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.2em] text-zinc-600">Aprende</p>
                 <Link to="/supply/aprende/cursos" onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <GraduationCap size={16} className="flex-shrink-0" /> Educación para el artista
                 </Link>
 
@@ -170,26 +170,26 @@ export default function NavbarSupply() {
                     en este navegador y lo abre directo con su botón de
                     gestión; si no, abre su formulario de correo propio —
                     ver supplyTienda.js. */}
-                <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-600">Mi cuenta/perfil</p>
+                <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.2em] text-zinc-600">Mi cuenta/perfil</p>
                 <button type="button" onClick={() => { setMenuOpen(false); irAMiSupply(navigate) }}
-                  className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <UserCircle size={16} className="flex-shrink-0" /> Mi Supply
                 </button>
 
                 <div className="border-t border-zinc-900" />
-                <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-600">Ecosistema y legal</p>
+                <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.2em] text-zinc-600">Ecosistema y legal</p>
                 <Link to="/" onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <Globe size={16} className="flex-shrink-0" /> Ecosistema
                 </Link>
                 {/* Botones, no Links (2026-09-15) — abren el modal en vez
                     de navegar a /terminos //privacidad. */}
                 <button type="button" onClick={() => { setMenuOpen(false); setLegalOpen('terminos') }}
-                  className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <FileText size={16} className="flex-shrink-0" /> Términos
                 </button>
                 <button type="button" onClick={() => { setMenuOpen(false); setLegalOpen('privacidad') }}
-                  className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
+                  className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <Shield size={16} className="flex-shrink-0" /> Privacidad
                 </button>
               </div>

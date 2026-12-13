@@ -165,7 +165,7 @@ export default function RopaDamaPage() {
                 <ArrowLeft size={20} />
               </Link>
             )}
-            <p className="flex-1 text-center uppercase tracking-[0.25em] text-[#C9A84C] text-xs">Categoría</p>
+            <p className="flex-1 text-center uppercase tracking-[0.25em] text-[#C9A84C] text-[10px] font-bold">Categoría</p>
             {next && (
               <Link to={`/store/${next.slug}`} replace aria-label={`Ver ${next.name}`} className="flex-shrink-0 text-gray-400 hover:text-gray-900 transition-colors">
                 <ArrowRight size={20} />
@@ -208,12 +208,12 @@ export default function RopaDamaPage() {
               títulos cuando se entra a cada categoría, ya no se
               necesitan" — el listón de arriba ya identifica la categoría
               en móvil, mismo criterio que SupplyCategoryPage.jsx). */}
-          <h1 className="hidden md:block text-7xl font-black uppercase leading-none mb-2 text-gray-900 text-left">
+          <h1 className="hidden md:block text-3xl lg:text-4xl font-black tracking-tight leading-tight mb-2 text-gray-900 text-left">
             {TITLE}
           </h1>
-          <p className="hidden md:block uppercase tracking-[0.2em] text-gray-500 text-xs mb-4 text-left">Gym • Running • Yoga • Ciclismo</p>
+          <p className="hidden md:block text-xs font-semibold text-[#9A7B2C] mb-3 text-left">Gym • Running • Yoga • Ciclismo</p>
           {/* Desktop — descripción visible siempre; móvil va detrás del ícono de libro de arriba */}
-          <p className="hidden md:block text-gray-700 leading-relaxed max-w-2xl text-sm md:text-lg text-justify [hyphens:auto]">
+          <p className="hidden md:block text-gray-600 leading-relaxed max-w-2xl text-sm md:text-base text-left">
             {DESCRIPCION}
           </p>
         </div>
@@ -225,7 +225,7 @@ export default function RopaDamaPage() {
         <div className="md:hidden fixed inset-0 z-50 bg-black/70 flex items-end" onClick={() => setIntroAbierto(false)}>
           <div className="w-full max-w-md bg-white border-t border-gray-200 rounded-t-2xl p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-gray-900">{TITLE}</h4>
+              <h4 className="text-xs font-black text-gray-900">{TITLE}</h4>
               <button onClick={() => setIntroAbierto(false)} className="text-gray-400"><X size={20} /></button>
             </div>
             <p className="text-gray-600 text-sm leading-relaxed">{DESCRIPCION}</p>
@@ -262,12 +262,12 @@ export default function RopaDamaPage() {
             )
           ) : (
             <>
-            <div className="flex md:grid md:grid-cols-3 lg:grid-cols-4 gap-4 overflow-x-auto snap-x snap-mandatory -mx-6 px-6 md:mx-0 md:px-0 pb-2 md:pb-0 scrollbar-hide">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-3.5">
               {gridItems.map(item => {
                 const prod = toProdCard(item)
                 const sizes = item.variantes.map(v => v.variant).filter(Boolean)
                 return (
-                  <div key={item.name} className="snap-start flex-shrink-0 w-[44vw] md:w-auto">
+                  <div key={item.name} className="min-w-0">
                     <StoreProductCard
                       product={prod}
                       category="ropa-dama"
@@ -282,7 +282,7 @@ export default function RopaDamaPage() {
                 <button
                   onClick={cargarMasProductos}
                   disabled={cargandoMasProductos}
-                  className="px-6 py-2.5 border border-[#C9A84C]/40 text-[#C9A84C] text-xs font-bold uppercase tracking-[0.15em] rounded hover:border-[#C9A84C] hover:bg-[#C9A84C]/10 transition-all duration-300 disabled:opacity-50"
+                  className="px-6 py-2.5 border border-[#C9A84C]/40 text-[#C9A84C] text-xs font-bold tracking-[0.15em] rounded hover:border-[#C9A84C] hover:bg-[#C9A84C]/10 transition-all duration-300 disabled:opacity-50"
                 >
                   {cargandoMasProductos ? 'Cargando…' : 'Cargar más'}
                 </button>
@@ -295,15 +295,13 @@ export default function RopaDamaPage() {
 
       {/* CTA DARK — solo desktop */}
       <div className="hidden md:block bg-black py-16 px-6 text-center">
-        <a
-          href="https://wa.me/573207911013?text=Hola,%20quiero%20ver%20el%20cat%C3%A1logo%20de%20ropa%20deportiva%20dama"
-          target="_blank" rel="noopener noreferrer"
-          className="inline-flex items-center gap-3 px-10 py-5 rounded-xl border text-white uppercase tracking-[0.2em] font-semibold transition-all duration-300 hover:border-[#C9A84C]"
-          style={{ borderColor: 'rgba(201,168,76,0.3)', backgroundColor: 'rgba(201,168,76,0.04)' }}
+        <Link
+          to="/store/categorias"
+          className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border text-white text-sm font-bold transition-all duration-300 hover:border-[#C9A84C] hover:bg-[#C9A84C]/10"
+          style={{ borderColor: 'rgba(201,168,76,0.35)', backgroundColor: 'rgba(201,168,76,0.06)' }}
         >
-          <FaWhatsapp size={22} />
-          Ver catálogo completo
-        </a>
+          Ver catálogo completo →
+        </Link>
       </div>
 
       {/* FAQ */}

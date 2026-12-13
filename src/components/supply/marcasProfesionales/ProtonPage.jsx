@@ -61,10 +61,10 @@ export default function ProtonPage() {
 
       <div id="catalogo-marca" className="pt-10 md:pt-14 pb-16 md:pb-20 px-4 md:px-6 max-w-7xl mx-auto">
         <div className="text-center mb-8 pb-4 border-b border-zinc-100">
-          <p className="uppercase tracking-[0.25em] text-zinc-400 text-xs font-semibold">
+          <p className="uppercase tracking-[0.25em] text-zinc-400 text-[10px] font-bold font-semibold">
             Vitrina Multi-Tienda · Stencil &amp; Cuidado Profesional
           </p>
-          <h3 className="text-xl sm:text-2xl font-black uppercase text-zinc-900 tracking-tight mt-0.5">
+          <h3 className="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight mt-0.5">
             Catálogo Proton en INKognito Supply
           </h3>
           <p className="text-xs text-zinc-500 mt-1 max-w-md mx-auto">

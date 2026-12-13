@@ -68,7 +68,7 @@ const AFILIADO_COPY = {
   },
 }
 
-const WA = '573207911013'
+// Sin WhatsApp personal en la plataforma — soporte centralizado y tiendas verificadas.
 
 // Insignia de proveedor por categoría — antes tenía un texto fijo de
 // Tommy Tattoo Supply asumiendo que TODO lo de ink/cartuchos/agujas/etc.
@@ -344,7 +344,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                     <button
                       type="button"
                       onClick={() => { setProvFiltro('todos'); setProvBusqueda(''); setProvAbiertoM(false) }}
-                      className={`w-full text-left px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                      className={`w-full text-left px-3 py-2 text-xs font-bold transition-colors ${
                         provFiltro === 'todos' ? 'text-blue-500 bg-blue-50' : light ? 'text-zinc-700 hover:bg-zinc-50' : 'text-zinc-300'
                       }`}
                     >
@@ -399,7 +399,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                       key={o.value}
                       type="button"
                       onClick={() => { setOrden(o.value); setOrdenAbiertoM(false) }}
-                      className={`w-full text-left px-3 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                      className={`w-full text-left px-3 py-2.5 text-xs font-bold transition-colors ${
                         orden === o.value ? 'text-blue-500 bg-blue-50' : light ? 'text-zinc-700 hover:bg-zinc-50' : 'text-zinc-400'
                       }`}
                     >
@@ -441,7 +441,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                 <ArrowLeft size={20} />
               </Link>
             )}
-            <p className={`flex-1 text-center uppercase tracking-[0.25em] ${t.textMuted} text-xs`}>Categoría</p>
+            <p className={`flex-1 text-center uppercase tracking-[0.25em] ${t.textMuted} text-[10px] font-bold`}>Categoría</p>
             {next && (
               <Link
                 to={`/supply/${next.slug}`} replace
@@ -537,10 +537,10 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
           )}
 
           <div className="hidden md:flex relative z-10 items-center justify-center gap-3 mb-4">
-            <h1 className={`text-4xl font-black uppercase tracking-tight leading-none ${t.text} text-center whitespace-nowrap`}>{title}</h1>
+            <h1 className={`text-3xl lg:text-4xl font-black tracking-tight leading-tight ${t.text} text-center whitespace-nowrap`}>{title}</h1>
           </div>
           {intro && (
-            <p className={`hidden md:block relative z-10 ${t.textMuted2} text-base md:text-lg leading-relaxed max-w-3xl text-justify [hyphens:auto]`}>{intro}</p>
+            <p className={`hidden md:block relative z-10 ${t.textMuted2} text-sm md:text-base leading-relaxed max-w-3xl`}>{intro}</p>
           )}
           {hayStockInicial && (categoria in CATEGORY_BADGE ? CATEGORY_BADGE[categoria] : DEFAULT_BADGE) && (
             <div className={`${light ? 'hidden md:flex' : 'flex'} relative z-10 items-center gap-2 text-xs ${t.textMuted2} ${t.panelAlt} border ${t.border} rounded-lg px-3 py-2 w-fit mt-4`}>
@@ -573,7 +573,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-3">
-                <h4 className={`text-xs font-black uppercase tracking-widest ${t.text}`}>{title}</h4>
+                <h4 className={`text-xs font-black ${t.text}`}>{title}</h4>
                 <button onClick={() => setIntroAbierto(false)} className={t.textMuted}><X size={20} /></button>
               </div>
               <p className={`${t.textMuted2} text-sm leading-relaxed`}>{intro}</p>
@@ -624,7 +624,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                       <button
                         type="button"
                         onClick={() => { setProvFiltro('todos'); setProvBusqueda(''); setProvAbierto(false) }}
-                        className={`w-full text-left px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                        className={`w-full text-left px-3 py-2 text-xs font-bold transition-colors ${
                           provFiltro === 'todos' ? 'text-blue-500 bg-blue-50' : light ? 'text-zinc-700 hover:bg-zinc-50' : 'text-zinc-300 hover:text-white hover:bg-zinc-800'
                         }`}
                       >
@@ -679,7 +679,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                         key={o.value}
                         type="button"
                         onClick={() => { setOrden(o.value); setOrdenAbierto(false) }}
-                        className={`w-full text-left px-3 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                        className={`w-full text-left px-3 py-2.5 text-xs font-bold transition-colors ${
                           orden === o.value ? 'text-blue-500 bg-blue-50' : light ? 'text-zinc-700 hover:bg-zinc-50' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
                         }`}
                       >
@@ -719,7 +719,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
               <button
                 type="button"
                 onClick={() => { setBusqueda(''); setProvFiltro('todos') }}
-                className="text-blue-400 text-xs font-bold uppercase tracking-widest hover:text-blue-300 transition-colors"
+                className="text-blue-400 text-xs font-bold hover:text-blue-300 transition-colors"
               >
                 Quitar filtros
               </button>
@@ -740,7 +740,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                 </div>
               </div>
               {/* Desktop: grilla multi-columna */}
-              <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-4 px-6">
+              <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 px-6">
                 {items.map(item => (
                   <SupplyProductCard key={`${item.name}-${item.estudio_id ?? 'x'}`} item={item} categoria={categoria} light={light} />
                 ))}
@@ -750,7 +750,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                   <button
                     onClick={cargarMas}
                     disabled={cargandoMas}
-                    className="px-6 py-2.5 border border-blue-500/40 text-blue-400 text-xs font-bold uppercase tracking-[0.15em] rounded hover:border-blue-500 hover:bg-blue-500/10 transition-all duration-300 disabled:opacity-50"
+                    className="px-6 py-2.5 border border-blue-500/40 text-blue-400 text-xs font-bold tracking-[0.15em] rounded hover:border-blue-500 hover:bg-blue-500/10 transition-all duration-300 disabled:opacity-50"
                   >
                     {cargandoMas ? 'Cargando…' : 'Cargar más'}
                   </button>
@@ -777,7 +777,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
               </p>
             </div>
             {afiliados.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-3.5">
                 {afiliados.map(item => (
                   <SupplyProductCard
                     key={item.variantes?.[0]?.id ?? `${item.name}-${item.url_ventas || item.url_checkout || ''}`}
@@ -792,14 +792,12 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                 <p className={`${t.textMuted} text-sm mb-4 max-w-sm mx-auto`}>
                   Estamos curando nuevas referencias del catálogo internacional para {title.toLowerCase()}. Si buscas una marca o referencia puntual, escríbenos y te ayudamos a ubicarla.
                 </p>
-                <a
-                  href={`https://wa.me/${WA}?text=${encodeURIComponent(`Hola, quiero que me avisen cuando haya ${title} disponibles en INKognito Supply.`)}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-500 text-white font-bold uppercase tracking-[0.15em] text-xs rounded hover:bg-blue-600 transition"
+                <Link
+                  to="/supply/proveedores"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-lg transition"
                 >
-                  <FaWhatsapp size={16} />
-                  Avisarme cuando haya stock →
-                </a>
+                  Ver tiendas verificadas →
+                </Link>
               </div>
             )}
           </motion.div>
@@ -823,7 +821,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                     <div key={i} className="flex gap-4">
                       <span className="text-2xl flex-shrink-0">{item.icon}</span>
                       <div>
-                        <p className={`font-black uppercase ${t.text} text-xs tracking-[0.1em] mb-1`}>{item.title}</p>
+                        <p className={`font-black ${t.text} text-xs tracking-[0.1em] mb-1`}>{item.title}</p>
                         <p className={`${t.textMuted} text-sm leading-relaxed`}>{item.text}</p>
                       </div>
                     </div>

@@ -132,7 +132,7 @@ export default function SupplyPage() {
                 </button>
                 <Link
                   to="/supply/aprende/kit"
-                  className="flex-1 max-w-[200px] border border-blue-500/40 bg-white/80 text-blue-600 text-[11px] font-black uppercase tracking-[0.1em] py-2 px-4 rounded-lg text-center"
+                  className="flex-1 max-w-[200px] border border-blue-500/40 bg-white/80 text-blue-600 text-[11px] font-black tracking-[0.1em] py-2 px-4 rounded-lg text-center"
                 >
                   Ver kit →
                 </Link>
@@ -151,7 +151,7 @@ export default function SupplyPage() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-xs font-black uppercase tracking-widest text-zinc-900">
+                <h4 className="text-xs font-black text-zinc-900">
                   {EDUCACION_DESC[descAbierta].titulo}
                 </h4>
                 <button onClick={() => setDescAbierta(null)} className="text-zinc-500 text-lg leading-none px-1">✕</button>

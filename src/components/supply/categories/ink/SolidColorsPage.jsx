@@ -38,11 +38,11 @@ export default function SolidColorsPage() {
       <div className="pt-28 md:pt-32 pb-24 px-4 md:px-6 max-w-7xl mx-auto">
 
         <div className="mb-10 md:mb-16">
-          <p className="uppercase tracking-[0.25em] text-zinc-500 text-xs md:text-sm mb-3">
+          <p className="uppercase tracking-[0.25em] text-zinc-500 text-[10px] font-bold md:text-sm mb-3">
             Solid Ink
           </p>
 
-          <h1 className="text-4xl md:text-7xl font-black uppercase leading-none">
+          <h1 className="text-4xl md:text-7xl font-black leading-none">
             Catálogo Completo
           </h1>
 

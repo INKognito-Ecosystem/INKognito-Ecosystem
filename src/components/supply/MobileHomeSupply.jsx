@@ -237,7 +237,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           <p className="text-blue-500 text-[9px] font-bold uppercase tracking-[0.3em] mb-2">
             INKognito Supply — Colombia
           </p>
-          <h2 className="text-lg font-black uppercase leading-[0.95]">
+          <h2 className="text-lg font-black leading-[0.95]">
             Professional <span className="text-blue-500">Tattoo</span> Equipment
           </h2>
           <p className="text-zinc-400 text-[10.5px] mt-2 max-w-[230px] leading-snug">
@@ -339,7 +339,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
       <div id="grid-mobile" className="px-4 mt-8">
         {resultados !== null ? (
           <>
-            <h2 className="text-lg font-black uppercase mb-3">Resultados</h2>
+            <h2 className="text-lg font-black mb-3">Resultados</h2>
             {buscando ? (
               <p className="text-zinc-500 text-xs">Buscando…</p>
             ) : gridItems.length === 0 ? (
@@ -358,7 +358,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">
                       Tiendas verificadas
                     </p>
-                    <h2 className="text-lg font-black uppercase leading-tight text-zinc-900">
+                    <h2 className="text-lg font-black leading-tight text-zinc-900">
                       Descubre nuestros aliados
                     </h2>
                   </div>
@@ -375,7 +375,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
                     <button
                       onClick={loadMore}
                       disabled={loading}
-                      className="px-6 py-2.5 border border-blue-500/40 text-blue-500 text-xs font-bold uppercase tracking-[0.15em] rounded hover:border-blue-500 hover:bg-blue-500/10 transition-all duration-300 disabled:opacity-50"
+                      className="px-6 py-2.5 border border-blue-500/40 text-blue-500 text-xs font-bold tracking-[0.15em] rounded hover:border-blue-500 hover:bg-blue-500/10 transition-all duration-300 disabled:opacity-50"
                     >
                       {loading ? 'Cargando…' : 'Cargar más'}
                     </button>
@@ -392,7 +392,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
                       Amazon · Mercado Libre
                     </p>
-                    <h2 className="text-lg font-black uppercase leading-tight text-zinc-900">
+                    <h2 className="text-lg font-black leading-tight text-zinc-900">
                       Equípate bien
                     </h2>
                   </div>
@@ -415,7 +415,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-600">
                       Formación profesional
                     </p>
-                    <h2 className="text-lg font-black uppercase leading-tight text-zinc-900">
+                    <h2 className="text-lg font-black leading-tight text-zinc-900">
                       Cursos
                     </h2>
                   </div>
@@ -438,7 +438,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-600">
                       Herramientas y guías
                     </p>
-                    <h2 className="text-lg font-black uppercase leading-tight text-zinc-900">
+                    <h2 className="text-lg font-black leading-tight text-zinc-900">
                       Recursos
                     </h2>
                   </div>
@@ -528,7 +528,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           <div className="flex-shrink-0 flex items-center px-5 py-4 border-b border-zinc-200">
             <div className="flex items-center gap-2">
               <img src={logoSupply} alt="INKognito Supply" className="w-12 h-12 object-contain" />
-              <span className="text-xs font-black uppercase tracking-widest text-zinc-900">Menú</span>
+              <span className="text-xs font-black text-zinc-900">Menú</span>
             </div>
           </div>
           {/* Jerarquía por secciones (2026-09-15, Jose: "armalo para los 4
@@ -544,7 +544,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           <div className="flex-1 overflow-y-auto pb-[70px]">
             {misComprasCount > 0 && (
               <>
-                <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Tus compras</p>
+                <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Tus compras</p>
                 <button type="button" onClick={() => { setMenuOpen(false); setComprasOpen(true) }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium text-zinc-800">
                   <Package size={18} className="flex-shrink-0" />
                   Mis compras
@@ -552,7 +552,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
                 <div className="border-t border-zinc-100" />
               </>
             )}
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Proveedores</p>
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Proveedores</p>
             <Link to="/supply/proveedores" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-[15px] font-medium text-zinc-800">
               <Store size={18} className="flex-shrink-0" />
               Tiendas verificadas
@@ -563,7 +563,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
             </Link>
 
             <div className="border-t border-zinc-100" />
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Aprende</p>
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Aprende</p>
             {/* Va a la page de Cursos, no a la sección de la home
                 (2026-09-15, Jose) — ahí ya se ve la franja con Kit y
                 Recursos al lado, mismo patrón que Categorías. */}
@@ -583,14 +583,14 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
                 (MobileHomeSupply.jsx), con su propio menú aparte del de
                 SupplyMobileNav.jsx (categorías/marcas) — el mismo ítem se
                 suma en ambos. */}
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Mi cuenta/perfil</p>
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Mi cuenta/perfil</p>
             <button type="button" onClick={() => { setMenuOpen(false); irAMiSupply(navigate) }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium text-zinc-800">
               <UserCircle size={18} className="flex-shrink-0" />
               Mi Supply
             </button>
 
             <div className="border-t border-zinc-100" />
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400">Ecosistema y legal</p>
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Ecosistema y legal</p>
             <Link to="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-[15px] font-medium text-zinc-800">
               <Globe size={18} className="flex-shrink-0" />
               Ecosistema

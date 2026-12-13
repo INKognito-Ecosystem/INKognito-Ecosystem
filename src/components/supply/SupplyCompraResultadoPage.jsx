@@ -31,7 +31,7 @@ export default function SupplyCompraResultadoPage() {
           {esFallo ? (
             <>
               <XCircle size={48} className="mx-auto mb-4 text-red-500" />
-              <h1 className="text-2xl font-black uppercase mb-3 text-zinc-900">Pago no aprobado</h1>
+              <h1 className="text-2xl font-black mb-3 text-zinc-900">Pago no aprobado</h1>
               <p className="text-zinc-600 text-sm leading-relaxed">
                 Mercado Pago no pudo procesar el pago — no se te cobró nada. Puedes volver a la tienda e intentarlo de nuevo.
               </p>
@@ -43,13 +43,13 @@ export default function SupplyCompraResultadoPage() {
               ) : (
                 <Mail size={48} className="mx-auto mb-4 text-emerald-600" />
               )}
-              <h1 className="text-2xl font-black uppercase mb-3 text-zinc-900">¡Casi listo!</h1>
+              <h1 className="text-2xl font-black mb-3 text-zinc-900">¡Casi listo!</h1>
               <p className="text-zinc-600 text-sm leading-relaxed">
                 Estamos confirmando tu pago con Mercado Pago — en cuanto quede aprobado (normalmente son segundos), el proveedor se pondrá en contacto contigo para coordinar la entrega. Revisa tu correo para el comprobante.
               </p>
             </>
           )}
-          <Link to="/supply" className="inline-block mt-6 text-xs font-bold uppercase tracking-widest hover:text-black transition-colors text-zinc-500">
+          <Link to="/supply" className="inline-block mt-6 text-xs font-bold hover:text-black transition-colors text-zinc-500">
             ← Volver a Supply
           </Link>
         </div>

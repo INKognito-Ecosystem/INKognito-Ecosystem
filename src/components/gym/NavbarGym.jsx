@@ -5,9 +5,9 @@ import logoGym from '../../assets/milogo/gym.webp'
 import { useGymCart } from '../../contexts/GymCartContext'
 import CartDrawerGym from './CartDrawerGym'
 
-const LINK = ' text-sm text-gray-400 hover:text-white transition-all duration-300'
-const MOBILE_LINK = 'block px-6 py-4 text-xs text-gray-400 hover:text-white hover:bg-gray-900 transition-all duration-300'
-const MOBILE_BTN  = 'block w-full text-left px-6 py-4 text-xs text-gray-400 hover:text-white hover:bg-gray-900 transition-all duration-300 bg-transparent border-none cursor-pointer'
+const LINK = 'text-sm text-zinc-600 hover:text-zinc-950 font-medium transition-colors duration-200'
+const MOBILE_LINK = 'block px-6 py-3.5 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition-colors duration-200'
+const MOBILE_BTN  = 'block w-full text-left px-6 py-3.5 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition-colors duration-200 bg-transparent border-none cursor-pointer'
 
 // 2026-09-21 (Jose, Gym pasa a fondo blanco como los demás módulos): este
 // navbar es lo ÚNICO oscuro que queda arriba — barra negra con el logo, el
@@ -98,13 +98,13 @@ export default function NavbarGym({
 
   return (
     <>
-      <nav className="fixed top-0 left-0 w-full z-50 bg-black border-b border-zinc-800">
+      <nav className="fixed top-0 left-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-zinc-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="h-16 md:h-20 flex items-center justify-between gap-3">
 
             {/* LOGO limpio sin texto redundante */}
             <Link to="/gym" className="flex items-center flex-shrink-0" aria-label="Inicio Gym System">
-              <img src={logoGym} alt="Gym System" className="w-11 h-11 md:w-13 md:h-13 object-contain brightness-0 invert" />
+              <img src={logoGym} alt="Gym System" className="w-11 h-11 md:w-12 md:h-12 object-contain" />
             </Link>
 
             {/* BUSCADOR CONTEXTUAL (reemplaza el texto redundante) */}
@@ -119,14 +119,14 @@ export default function NavbarGym({
                   value={valorBuscador}
                   onChange={(e) => manejarCambio(e.target.value)}
                   placeholder={esPaginaMaquinas ? 'Buscar máquina o plano...' : 'Buscar gimnasio o ciudad...'}
-                  className="w-full bg-zinc-900 border border-zinc-700/80 focus:border-zinc-400 rounded-full pl-9 pr-8 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-400 focus:outline-none transition-colors"
+                  className="w-full bg-zinc-50 border border-zinc-200 focus:border-zinc-500 focus:bg-white rounded-full pl-9 pr-8 py-2 text-xs sm:text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition-colors"
                 />
                 {valorBuscador && (
                   <button
                     type="button"
                     onClick={() => manejarCambio('')}
                     aria-label="Limpiar búsqueda"
-                    className="absolute right-2.5 text-zinc-400 hover:text-white cursor-pointer"
+                    className="absolute right-2.5 text-zinc-400 hover:text-zinc-700 cursor-pointer"
                   >
                     <X size={14} />
                   </button>
@@ -136,10 +136,10 @@ export default function NavbarGym({
 
             {/* MENÚ DESKTOP */}
             <div className="hidden lg:flex items-center gap-6">
-              <Link to="/gym/gimnasios" className={pathname === '/gym/gimnasios' ? ' text-sm text-white font-bold transition-all duration-300' : LINK}>Gimnasios</Link>
+              <Link to="/gym/gimnasios" className={pathname === '/gym/gimnasios' ? 'text-sm text-zinc-950 font-bold transition-colors duration-200' : LINK}>Gimnasios</Link>
               <Link to="/suplementos" className={LINK}>Suplementos</Link>
-              <Link to="/gym/maquinas-pedido" className={pathname === '/gym/maquinas-pedido' ? ' text-sm text-white font-bold transition-all duration-300' : LINK}>Máquinas</Link>
-              <Link to="/gym/para-gimnasios" className={pathname === '/gym/para-gimnasios' ? ' text-sm text-white font-bold transition-all duration-300' : LINK}>Para gimnasios</Link>
+              <Link to="/gym/maquinas-pedido" className={pathname === '/gym/maquinas-pedido' ? 'text-sm text-zinc-950 font-bold transition-colors duration-200' : LINK}>Máquinas</Link>
+              <Link to="/gym/para-gimnasios" className={pathname === '/gym/para-gimnasios' ? 'text-sm text-zinc-950 font-bold transition-colors duration-200' : LINK}>Para gimnasios</Link>
             </div>
 
             {/* COMPARTIR + CARRITO + HAMBURGUESA (carrito y menú solo en
@@ -149,12 +149,12 @@ export default function NavbarGym({
                 <button
                   onClick={compartir}
                   aria-label="Compartir"
-                  className="text-white hover:text-zinc-300 transition-all duration-300"
+                  className="text-zinc-600 hover:text-zinc-950 transition-colors duration-200 cursor-pointer"
                 >
                   <Share2 size={20} />
                 </button>
                 {shareMsg && (
-                  <p className="absolute right-0 top-full mt-2 bg-white text-gray-950 text-xs font-medium px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+                  <p className="absolute right-0 top-full mt-2 bg-zinc-900 text-white text-xs font-medium px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap">
                     {shareMsg}
                   </p>
                 )}
@@ -162,12 +162,12 @@ export default function NavbarGym({
               <div className="hidden md:flex items-center gap-4">
                 <button
                   onClick={() => setDrawerOpen(true)}
-                  className="relative text-white hover:text-zinc-300 transition-all duration-300"
+                  className="relative text-zinc-600 hover:text-zinc-950 transition-colors duration-200 cursor-pointer"
                   aria-label="Abrir carrito"
                 >
                   <ShoppingCart size={20} />
                   {count > 0 && (
-                    <span className="absolute -top-2 -right-2 min-w-[18px] h-[18px] rounded-full bg-white text-gray-950 text-[9px] font-black flex items-center justify-center px-0.5">
+                    <span className="absolute -top-2 -right-2 min-w-[18px] h-[18px] rounded-full bg-zinc-900 text-white text-[9px] font-black flex items-center justify-center px-0.5">
                       {count > 99 ? '99+' : count}
                     </span>
                   )}
@@ -175,7 +175,7 @@ export default function NavbarGym({
                 <button
                   onClick={() => setMenuOpen(!menuOpen)}
                   aria-label="Abrir menú"
-                  className="text-white hover:text-zinc-300 transition-all duration-300"
+                  className="text-zinc-600 hover:text-zinc-950 transition-colors duration-200 cursor-pointer"
                 >
                   <span
                     className="inline-flex transition-transform duration-300 ease-in-out"
@@ -196,7 +196,7 @@ export default function NavbarGym({
               onClick={close}
               className="hidden md:block fixed inset-0 top-20 bg-black/30 z-40"
             />
-            <div className="fixed left-0 right-0 md:left-auto md:right-4 top-16 md:top-[84px] md:w-80 bg-black border-t md:border border-zinc-800 md:rounded-2xl md:shadow-2xl z-50 max-h-[calc(100vh-4rem)] md:max-h-[calc(100vh-6rem)] overflow-y-auto">
+            <div className="fixed left-0 right-0 md:left-auto md:right-4 top-16 md:top-[84px] md:w-80 bg-white border-t md:border border-zinc-200 md:rounded-2xl md:shadow-2xl z-50 max-h-[calc(100vh-4rem)] md:max-h-[calc(100vh-6rem)] overflow-y-auto">
             <Link to="/gym"                 onClick={close} className={MOBILE_LINK}>Inicio</Link>
             <Link to="/gym/gimnasios"       onClick={close} className={MOBILE_LINK}>Ver gimnasios</Link>
             <Link to="/gym/para-gimnasios"  onClick={close} className={MOBILE_LINK}>Planes para gimnasios</Link>
@@ -206,7 +206,7 @@ export default function NavbarGym({
             <Link to="/gym/tutoriales"      onClick={close} className={MOBILE_LINK}>Tutoriales</Link>
             <Link to="/gym/cursos"          onClick={close} className={MOBILE_LINK}>Cursos</Link>
             <Link to="/gym/recursos"        onClick={close} className={MOBILE_LINK}>Recursos</Link>
-            <div className="border-t border-zinc-800 mt-1 pt-1">
+            <div className="border-t border-zinc-200 mt-1 pt-1">
               <Link to="/jhumaneztattoo" onClick={close} className={MOBILE_LINK}>JHumanezTattoo</Link>
               <Link to="/supply"         onClick={close} className={MOBILE_LINK}>INKognito Supply</Link>
               <Link to="/store"          onClick={close} className={MOBILE_LINK}>INKognito Store</Link>

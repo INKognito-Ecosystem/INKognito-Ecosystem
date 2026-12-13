@@ -1684,7 +1684,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                     </defs>
                   </svg>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-white leading-none">
+                    <p className="text-[11px] font-black tracking-[0.18em] text-white leading-none">
                       {form.acepta_consulta_previa && (!form.acepta_reserva_directa || previewTab === 'consulta') ? 'Consulta de autor' : 'Agenda en línea'}
                     </p>
                     <p className="text-[9.5px] font-semibold mt-1 flex items-center gap-1.5 text-zinc-300">

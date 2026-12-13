@@ -287,7 +287,7 @@ export default function MobileHomeStore({ initialProducts }) {
                   type="button"
                   onClick={loadMore}
                   disabled={loading}
-                  className="px-6 py-2.5 border border-[#C9A84C]/60 text-[#9A7B2C] text-xs font-bold uppercase tracking-[0.15em] rounded hover:border-[#C9A84C] hover:bg-amber-50 transition-all duration-300 disabled:opacity-50"
+                  className="px-6 py-2.5 border border-[#C9A84C]/60 text-[#9A7B2C] text-xs font-bold tracking-[0.15em] rounded hover:border-[#C9A84C] hover:bg-amber-50 transition-all duration-300 disabled:opacity-50"
                 >
                   {loading ? 'Cargando…' : 'Cargar más'}
                 </button>

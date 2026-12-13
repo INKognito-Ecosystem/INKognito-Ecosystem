@@ -183,7 +183,7 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [], modo
             {modo === 'soporte' ? (
               <>
                 <p className="text-xs text-zinc-500 leading-relaxed">
-                  Cuéntanos qué equipo necesita mantenimiento, soldadura, cambio de guayas/poleas o pintura y coordinamos el soporte con nuestro taller.
+                  Servicio de soporte y reparación disponible de momento solo en la <strong className="text-zinc-800">zona de Urabá</strong> (Chigorodó, Carepa, Apartadó, Turbo y alrededores). Cuéntanos qué equipo necesita mantenimiento, soldadura, cambio de guayas/poleas o pintura.
                 </p>
                 <div>
                   <label className={labelCls}>Tipo de servicio *</label>

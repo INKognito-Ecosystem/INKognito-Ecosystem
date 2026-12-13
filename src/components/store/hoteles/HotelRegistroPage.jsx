@@ -199,7 +199,7 @@ export default function HotelRegistroPage() {
 
               {/* BLOQUE 1: Identidad y RNT */}
               <section className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-5 space-y-4">
-                <p className="text-[11px] font-black uppercase tracking-widest text-zinc-800">1. Datos del establecimiento y respaldo legal</p>
+                <p className="text-[11px] font-black text-zinc-800">1. Datos del establecimiento y respaldo legal</p>
                 <div className="grid sm:grid-cols-2 gap-3 items-end">
                   <div>
                     <label className={labelClass}>Nombre del alojamiento *</label>
@@ -350,7 +350,7 @@ export default function HotelRegistroPage() {
 
               {/* BLOQUE 2: Amenidades y Reglas */}
               <section className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-5 space-y-4">
-                <p className="text-[11px] font-black uppercase tracking-widest text-zinc-800">2. Amenidades y reglas de cobro</p>
+                <p className="text-[11px] font-black text-zinc-800">2. Amenidades y reglas de cobro</p>
 
                 <div>
                   <label className={labelClass}>Amenidades principales</label>
@@ -450,7 +450,7 @@ export default function HotelRegistroPage() {
               <button
                 type="submit"
                 disabled={enviando || !!subiendoCampo}
-                className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-xs font-black uppercase tracking-widest transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-xs font-black transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {enviando ? 'Registrando alojamiento...' : 'Registrar mi hotel en INKognito Store'}
               </button>

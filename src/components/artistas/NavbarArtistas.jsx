@@ -50,7 +50,7 @@ import InkMobileNav from './InkMobileNav'
 // Frase, no mayúscula (2026-09-15, Jose: "el contenido del botón hamburguesa
 // de INK está en mayúscula, déjalo con la consistencia que ya traemos") —
 // mismo criterio que EcosystemNavbar.jsx: el texto real ya se escribe en
-// frase donde se usa cada componente, sin forzar uppercase por CSS.
+// frase donde se usa cada componente, sin forzar por CSS.
 function MenuSectionLabel({ children }) {
   return (
     <p className="px-6 pt-5 pb-1 text-[10px] font-black uppercase tracking-[0.1em] text-gray-400">
@@ -203,7 +203,7 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
           ) : (
             <Link
               to="/tattoo-artist-colombia"
-              className="absolute left-1/2 -translate-x-1/2 text-base md:text-xl font-black uppercase tracking-wide leading-tight whitespace-nowrap"
+              className="absolute left-1/2 -translate-x-1/2 text-base md:text-xl font-black leading-tight whitespace-nowrap"
             >
               {titulo ? (
                 <span className="text-gray-100">{titulo}</span>

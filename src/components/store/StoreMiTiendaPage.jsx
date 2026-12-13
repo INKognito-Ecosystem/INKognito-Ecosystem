@@ -55,14 +55,14 @@ export default function StoreMiTiendaPage() {
         {enviado ? (
           <div className="text-center max-w-sm mx-auto">
             <Mail size={40} className="mx-auto mb-4" style={{ color: ACCENT }} />
-            <h1 className="text-xl font-black uppercase mb-3">Revisa tu correo</h1>
+            <h1 className="text-xl font-black mb-3">Revisa tu correo</h1>
             <p className="text-gray-500 text-sm leading-relaxed">
               Si <strong>{email}</strong> tiene una tienda activa en Store, te mandamos un link para entrar.
             </p>
           </div>
         ) : (
           <div className="max-w-sm mx-auto">
-            <h1 className="text-xl font-black uppercase mb-2 text-center">Entra a tu tienda</h1>
+            <h1 className="text-xl font-black mb-2 text-center">Entra a tu tienda</h1>
             <p className="text-gray-500 text-sm text-center mb-6">
               Escribe el correo con el que registraste tu tienda — te mandamos un link para entrar, sin contraseña.
             </p>
@@ -78,7 +78,7 @@ export default function StoreMiTiendaPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="w-full py-3 text-black font-black uppercase tracking-widest rounded-lg hover:brightness-90 transition disabled:opacity-60 text-sm"
+                className="w-full py-3 text-black font-black rounded-lg hover:brightness-90 transition disabled:opacity-60 text-sm"
                 style={{ backgroundColor: ACCENT }}
               >
                 {enviando ? 'Enviando...' : 'Mandarme el link'}

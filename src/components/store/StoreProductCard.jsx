@@ -272,7 +272,7 @@ export default function StoreProductCard({ product, category, sizes }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-gray-900">Descripción</h4>
+              <h4 className="text-xs font-black text-gray-900">Descripción</h4>
               <button onClick={() => setShowDesc(false)} className="text-gray-400 text-lg leading-none px-1">✕</button>
             </div>
             <p className="text-gray-600 text-sm leading-relaxed">{description}</p>

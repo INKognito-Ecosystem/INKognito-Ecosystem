@@ -465,14 +465,14 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
                   )}
                 </div>
 
-                <button type="submit" disabled={guardando} className="w-full py-2.5 rounded-full bg-zinc-900 text-[#E6C767] text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50">
+                <button type="submit" disabled={guardando} className="w-full py-2.5 rounded-full bg-zinc-900 text-[#E6C767] text-xs font-black cursor-pointer disabled:opacity-50">
                   {guardando ? 'Guardando...' : 'Publicar habitación'}
                 </button>
               </form>
 
               {/* Listado de habitaciones existentes — clickeables para ver y editar */}
               <div className="space-y-2.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                <p className="text-[11px] font-bold text-zinc-400">
                   Tus habitaciones publicadas ({habitaciones.length})
                 </p>
                 {habitaciones.length === 0 ? (
@@ -647,7 +647,7 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
                   Ejemplo: si tienes 4 habitaciones dobles y 1 se ocupó por mostrador, escribe <strong>1</strong> para dejar solo 3 disponibles ese día.
                 </p>
 
-                <button type="submit" disabled={guardando} className="w-full py-2.5 rounded-full bg-zinc-900 text-[#E6C767] text-xs font-black uppercase tracking-wider cursor-pointer">
+                <button type="submit" disabled={guardando} className="w-full py-2.5 rounded-full bg-zinc-900 text-[#E6C767] text-xs font-black cursor-pointer">
                   Bloquear disponibilidad
                 </button>
               </form>
@@ -914,7 +914,7 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
                 <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Descripción</label>
                 <textarea rows={3} value={perfil.bio} onChange={(e) => setPerfil((p) => ({ ...p, bio: e.target.value }))} className={`${inputCls} resize-none`} />
               </div>
-              <button type="submit" disabled={guardando} className="w-full py-3 rounded-full bg-zinc-900 text-[#E6C767] text-xs font-black uppercase tracking-wider cursor-pointer">
+              <button type="submit" disabled={guardando} className="w-full py-3 rounded-full bg-zinc-900 text-[#E6C767] text-xs font-black cursor-pointer">
                 {guardando ? 'Guardando...' : 'Guardar cambios'}
               </button>
             </form>

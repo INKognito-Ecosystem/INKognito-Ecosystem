@@ -610,7 +610,7 @@ export default function HotelDetallePage() {
 
               {errorPago && <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorPago}</p>}
 
-              <button type="submit" disabled={pagando} className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-xs font-black uppercase tracking-widest cursor-pointer disabled:opacity-50">
+              <button type="submit" disabled={pagando} className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-xs font-black cursor-pointer disabled:opacity-50">
                 {pagando ? 'Conectando con Mercado Pago...' : `Pagar $${totalHoy.toLocaleString('es-CO')} COP`}
               </button>
             </form>

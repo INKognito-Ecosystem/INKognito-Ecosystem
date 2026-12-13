@@ -22,7 +22,8 @@ import { irAMiHotel } from '../../lib/storeHotel'
 import { leerMisCompras } from '../../lib/misCompras'
 import logoStore from '../../assets/milogo/store.webp'
 import rutaDelGolfoLogo from '../../assets/milogo/rutadelgolfologo.png'
-import bannerHotelesUraba from '../../assets/store/banner-hoteles-hospedaje-uraba.webp'
+import bannerHotelesVisual from '../../assets/store/banner-hoteles-visual.webp'
+import bannerRopaCalzadoVisual from '../../assets/store/banner-ropa-calzado-visual.webp'
 
 const SHOE_SIZES = ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44']
 const CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
@@ -245,7 +246,7 @@ export default function DesktopHomeStore({ initialProducts }) {
               className="w-10 h-10 object-contain transition-transform group-hover:scale-105"
             />
             <div>
-              <div className="text-lg font-black uppercase tracking-[0.12em] leading-tight text-zinc-900">
+              <div className="text-lg font-black tracking-[0.12em] leading-tight text-zinc-900">
                 <AnimatedWordmark moduleWord="STORE" accentClassName="text-[#C9A84C]" inkClassName="text-zinc-900" />
               </div>
               <span className="block text-[9px] font-bold uppercase tracking-[0.22em] text-zinc-400">
@@ -376,8 +377,11 @@ export default function DesktopHomeStore({ initialProducts }) {
                 )}
               </div>
 
-              <Link to="/store/hoteles" className="font-semibold text-zinc-800 hover:text-[#9A7B2C] transition-colors inline-flex items-center gap-1.5">
-                <BedDouble size={14} className="text-[#9A7B2C]" /> Hoteles y Hospedaje
+              <Link
+                to="/store/hoteles"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9A84C] border border-[#C9A84C] text-black hover:bg-white hover:text-[#9A7B2C] text-xs font-bold shadow-xs transition-colors"
+              >
+                <BedDouble size={13} /> Hoteles y hospedaje
               </Link>
               <Link to="/store/tiendas" className="font-medium hover:text-[#9A7B2C] transition-colors">
                 Tiendas verificadas
@@ -498,44 +502,68 @@ export default function DesktopHomeStore({ initialProducts }) {
                   </div>
                 </div>
 
-                {/* Derecha: Card de Ruta del Golfo (colores oficiales azul #0057D9 + naranja #F2854C sobre blanco) */}
-                <div className="col-span-5 bg-white border border-[#0057D9]/20 rounded-2xl p-5 shadow-sm">
-                  <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-zinc-100">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-[#0057D9]">
-                      Logística · Cobertura
-                    </span>
-                    <span className="text-[10px] font-semibold text-[#F2854C] bg-[#F2854C]/10 px-2.5 py-0.5 rounded-full border border-[#F2854C]/30">
-                      Contraentrega Urabá
-                    </span>
-                  </div>
-                  <a
-                    href="https://rutadelgolfo.inkognito-ecosystem.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-3 mb-3.5 bg-[#0057D9]/5 hover:bg-[#0057D9]/10 border border-[#0057D9]/15 hover:border-[#0057D9]/35 rounded-xl px-3.5 py-2.5 transition-colors"
-                  >
-                    <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-11 h-11 flex-shrink-0 object-contain" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-zinc-900 text-xs font-black uppercase tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">
-                        Ruta del Golfo
-                      </p>
-                      <p className="text-zinc-500 text-[11px] mt-0.5">Red logística y envíos regionales</p>
+                {/* Derecha: Banner principal HD de Store + Ruta del Golfo como respaldo logístico (igual que Suple) */}
+                <div className="col-span-5">
+                  <div className="bg-white border border-zinc-200/90 rounded-2xl overflow-hidden shadow-sm">
+                    <div className="relative min-h-[215px] bg-[#161B1D] overflow-hidden flex items-center">
+                      {/* Foto limpia solo chaqueta y tenis a la derecha, sin texto ni círculos pegados */}
+                      <div className="absolute inset-y-0 right-0 w-[46%] pointer-events-none select-none overflow-hidden">
+                        <img
+                          src={bannerRopaCalzadoVisual}
+                          alt="INKognito Store — Ropa y calzado en Urabá"
+                          className="w-full h-full object-contain object-right p-2"
+                        />
+                        <div
+                          className="absolute inset-y-0 left-0 w-16 pointer-events-none"
+                          style={{
+                            background: 'linear-gradient(90deg, #161B1D 0%, rgba(22,27,29,0.7) 45%, transparent 100%)',
+                          }}
+                        />
+                      </div>
+                      <div className="relative z-10 p-5 text-white space-y-3 max-w-[60%]">
+                        <span className="inline-block text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#E6C767] bg-white/10 border border-[#C9A84C]/30 px-2.5 py-0.5 rounded-full">
+                          Experiencia INKognito Store
+                        </span>
+                        <div className="space-y-2">
+                          {[
+                            { icon: BadgeCheck, title: 'Tiendas locales verificadas', desc: 'Moda, calzado y accesorios con stock real.' },
+                            { icon: CreditCard, title: 'Pago online o contraentrega', desc: 'Mercado Pago o paga al recibir en Urabá.' },
+                            { icon: BedDouble, title: 'Hoteles formales con RNT', desc: 'Reserva directo con el establecimiento.' },
+                          ].map((f) => {
+                            const Icon = f.icon
+                            return (
+                              <div key={f.title} className="flex items-start gap-2.5">
+                                <div className="w-7 h-7 rounded-lg bg-white/15 border border-white/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                  <Icon size={14} className="text-[#E6C767]" />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold leading-tight">{f.title}</p>
+                                  <p className="text-[11px] text-zinc-300 leading-snug">{f.desc}</p>
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
                     </div>
-                    <ExternalLink size={14} className="text-[#0057D9]/60 group-hover:text-[#0057D9] flex-shrink-0" />
-                  </a>
-                  <div className="flex flex-wrap gap-1.5 mb-3">
-                    {Object.values(ZONAS_FLETE).map((z) => (
-                      <span
-                        key={z}
-                        className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#F2854C]/35 text-[#F2854C] bg-[#F2854C]/10"
+                    <div className="px-4 py-3 flex items-center justify-between gap-3 bg-white">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-8 h-8 object-contain flex-shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-zinc-900 truncate">Envíos con Ruta del Golfo</p>
+                          <p className="text-[11px] text-zinc-500 truncate">Contraentrega en Urabá y envíos a Colombia</p>
+                        </div>
+                      </div>
+                      <a
+                        href="https://rutadelgolfo.inkognito-ecosystem.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-bold text-[#0057D9] hover:underline flex-shrink-0 inline-flex items-center gap-1"
                       >
-                        {z}
-                      </span>
-                    ))}
+                        Ver red <ExternalLink size={11} />
+                      </a>
+                    </div>
                   </div>
-                  <p className="text-[11px] text-zinc-500 leading-relaxed pt-2 border-t border-zinc-100">
-                    Envíos rápidos en todo Urabá y despacho coordinado al resto de Colombia.
-                  </p>
                 </div>
               </div>
 
@@ -606,10 +634,23 @@ export default function DesktopHomeStore({ initialProducts }) {
             </>
           )}
 
-          {/* ── DESTACADO HOTELES & HOSPEDAJE (visual y compacto) ── */}
+          {/* ── DESTACADO HOTELES & HOSPEDAJE (foto encuadrada a la derecha + degradado suave) ── */}
           <section className="max-w-7xl mx-auto px-6">
-            <div className="rounded-2xl border border-[#C9A84C]/35 bg-gradient-to-r from-zinc-900 via-zinc-900 to-stone-800 overflow-hidden grid grid-cols-12 items-center shadow-xs">
-              <div className="col-span-8 p-6 lg:p-7 text-white">
+            <div className="relative rounded-2xl border border-[#C9A84C]/35 bg-[#09090b] overflow-hidden shadow-xs min-h-[210px] flex items-center">
+              <div className="absolute inset-y-0 right-0 w-[40%] pointer-events-none select-none overflow-hidden">
+                <img
+                  src={bannerHotelesVisual}
+                  alt="Hoteles y hospedaje en Urabá"
+                  className="w-full h-full object-cover object-center"
+                />
+                <div
+                  className="absolute inset-y-0 left-0 w-28 pointer-events-none"
+                  style={{
+                    background: 'linear-gradient(90deg, #09090b 0%, rgba(9,9,11,0.78) 45%, transparent 100%)',
+                  }}
+                />
+              </div>
+              <div className="relative z-10 max-w-2xl p-6 lg:p-8 text-white">
                 <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E6C767]">
                   Hospedaje formal con RNT · Urabá y Colombia
                 </p>
@@ -628,19 +669,12 @@ export default function DesktopHomeStore({ initialProducts }) {
                   </Link>
                   <Link
                     to="/store/hoteles/unete"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/25 hover:border-white/50 text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-black/30 backdrop-blur-xs border border-white/25 hover:border-white/50 text-white text-xs font-semibold transition-colors"
                   >
                     Registrar mi hotel
                   </Link>
                 </div>
               </div>
-              <Link to="/store/hoteles" className="col-span-4 h-full min-h-[190px] block relative overflow-hidden">
-                <img
-                  src={bannerHotelesUraba}
-                  alt="Hoteles y hospedaje en Urabá"
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                />
-              </Link>
             </div>
           </section>
 

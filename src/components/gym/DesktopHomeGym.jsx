@@ -12,6 +12,7 @@ import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import { GYM_SECCIONES } from '../../data/gymSecciones'
 import logoGym from '../../assets/milogo/gym.webp'
 import bannerGymSystem from '../../assets/gym/banner-gym-system.webp'
+import bannerSupleUraba from '../../assets/suple/banner-suplementos-uraba.webp'
 
 const normaliza = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
@@ -344,6 +345,12 @@ export default function DesktopHomeGym({
                 )}
               </div>
 
+              <Link
+                to="/suplementos"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-900 text-white hover:bg-white hover:text-zinc-950 text-xs font-bold shadow-xs transition-colors"
+              >
+                <FlaskConical size={12} /> Suplementación
+              </Link>
               <Link to="/gym/gimnasios" className="font-semibold text-zinc-800 hover:text-zinc-950 transition-colors">
                 Gimnasios
               </Link>
@@ -352,9 +359,6 @@ export default function DesktopHomeGym({
               </Link>
               <Link to="/gym/tutoriales" className="font-medium hover:text-zinc-950 transition-colors">
                 Tutoriales
-              </Link>
-              <Link to="/suplementos" className="font-medium hover:text-zinc-950 transition-colors">
-                Suplementos
               </Link>
             </div>
 
@@ -574,8 +578,8 @@ export default function DesktopHomeGym({
                 {[
                   { icon: QrCode, title: 'Acceso con QR', desc: 'Entrada ágil desde tu celular' },
                   { icon: Activity, title: 'Seguimiento físico', desc: 'Medidas y progreso en tu portal' },
-                  { icon: FlaskConical, title: 'Suplementos Suple', desc: 'Tiendas y gimnasios con stock real' },
-                  { icon: Wrench, title: 'Soporte a gimnasios', desc: 'Reparación y máquinas bajo pedido' },
+                  { icon: FlaskConical, title: 'Suplementación', desc: 'Tiendas y gimnasios con stock real' },
+                  { icon: Wrench, title: 'Soporte a gimnasios', desc: 'Reparación en Urabá y máquinas bajo pedido' },
                 ].map((b) => {
                   const Icon = b.icon
                   return (
@@ -679,32 +683,48 @@ export default function DesktopHomeGym({
             </div>
           </section>
 
-          {/* ── PUENTE DESTACADO A SUPLEMENTACIÓN DEPORTIVA (SUPLE) ── */}
+          {/* ── DESTACADO SUPLEMENTACIÓN DEPORTIVA (SUPLE — foto encuadrada + degradado fluido) ── */}
           <section className="max-w-7xl mx-auto px-6">
-            <Link
-              to="/suplementos"
-              className="group rounded-2xl bg-white border border-zinc-200/90 hover:border-zinc-900 shadow-xs p-5 lg:p-6 flex items-center justify-between gap-6 transition-all"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-12 h-12 rounded-2xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
-                  <FlaskConical size={22} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
-                    INKognito Suple · Nutrición deportiva
-                  </p>
-                  <h2 className="text-lg font-black text-zinc-900 mt-0.5">
-                    Proteínas, creatinas y pre-entrenos de tiendas y gimnasios aliados
-                  </h2>
-                  <p className="text-xs text-zinc-500 mt-0.5">
-                    Stock verificado en tiempo real, compra segura con Mercado Pago y despacho rápido.
-                  </p>
+            <div className="relative rounded-2xl border border-zinc-800 bg-[#0B0D11] overflow-hidden shadow-xs min-h-[215px] flex items-center">
+              <div className="absolute inset-y-0 right-0 w-[48%] pointer-events-none select-none overflow-hidden">
+                <img
+                  src={bannerSupleUraba}
+                  alt="INKognito Suple — Suplementación deportiva en Urabá"
+                  className="w-full h-full object-cover object-[75%_18%]"
+                />
+                <div
+                  className="absolute inset-y-0 left-0 w-32 pointer-events-none"
+                  style={{
+                    background: 'linear-gradient(90deg, #0B0D11 0%, rgba(11,13,17,0.82) 45%, transparent 100%)',
+                  }}
+                />
+              </div>
+              <div className="relative z-10 max-w-2xl p-6 lg:p-8 text-white">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
+                  INKognito Suple · Nutrición deportiva
+                </p>
+                <h2 className="text-xl lg:text-2xl font-black tracking-tight mt-1">
+                  Proteínas, creatinas y pre-entrenos de tiendas y gimnasios aliados
+                </h2>
+                <p className="text-xs lg:text-sm text-zinc-300 mt-1.5 max-w-xl leading-relaxed">
+                  Stock verificado en tiempo real en Urabá y Colombia, compra segura con Mercado Pago y despacho rápido directo a tu puerta.
+                </p>
+                <div className="flex items-center gap-3 mt-4">
+                  <Link
+                    to="/suplementos"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold transition-colors"
+                  >
+                    Explorar suplementos <ArrowRight size={14} />
+                  </Link>
+                  <Link
+                    to="/suplementos/tiendas"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-black/30 backdrop-blur-xs border border-white/25 hover:border-white/50 text-white text-xs font-semibold transition-colors"
+                  >
+                    Ver tiendas aliadas
+                  </Link>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 group-hover:bg-black text-white text-xs font-bold flex-shrink-0 transition-colors">
-                Explorar suplementos <ArrowRight size={14} />
-              </span>
-            </Link>
+            </div>
           </section>
 
           {/* ── DOS TARJETAS B2B EN PARALELO: DUEÑOS DE GYM + SOPORTE Y EQUIPAMIENTO ── */}
@@ -743,13 +763,13 @@ export default function DesktopHomeGym({
               <div className="rounded-2xl bg-white border border-zinc-200/90 p-6 flex flex-col justify-between gap-4">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 inline-flex items-center gap-1.5">
-                    <ShieldCheck size={12} /> Taller y soporte para gimnasios · Urabá y Colombia
+                    <ShieldCheck size={12} /> Taller y soporte para gimnasios · Zona de Urabá
                   </p>
                   <h2 className="text-lg font-black text-zinc-900 mt-1 leading-snug">
                     Soporte técnico, reparación y máquinas bajo pedido para tu gimnasio
                   </h2>
                   <p className="text-xs text-zinc-600 mt-1.5 leading-relaxed">
-                    Respaldamos a los gimnasios registrados con mantenimiento, reparación de equipos, fabricación en acero profesional y planos técnicos.
+                    Respaldamos a los gimnasios de la zona de Urabá con mantenimiento y reparación de equipos, además de fabricación en acero profesional y planos técnicos.
                   </p>
                 </div>
                 <div className="flex items-center gap-2.5">

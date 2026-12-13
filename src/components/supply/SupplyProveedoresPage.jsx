@@ -83,7 +83,7 @@ export default function SupplyProveedoresPage() {
         <div className="absolute inset-0 opacity-[0.05]" style={DOT_PATTERN} />
         <div className="relative z-10 max-w-5xl mx-auto text-center">
           <p className="uppercase tracking-[0.25em] text-blue-500 text-xs mb-2">INKognito Supply</p>
-          <h1 className="text-2xl md:text-4xl font-black uppercase leading-tight mb-3 text-zinc-900">Tiendas verificadas</h1>
+          <h1 className="text-2xl md:text-4xl font-black leading-tight mb-3 text-zinc-900">Tiendas verificadas</h1>
           <p className="text-zinc-600 text-sm max-w-md mx-auto leading-relaxed">
             Tiendas y estudios reales, verificados en INKognito Supply, en toda Colombia.
           </p>
@@ -127,7 +127,7 @@ export default function SupplyProveedoresPage() {
                     )}
                   </div>
                   <div className="flex-shrink-0 text-right pl-2">
-                    <p className="text-blue-500 text-xs font-bold uppercase tracking-wide whitespace-nowrap">Ver tienda</p>
+                    <p className="text-blue-500 text-xs font-bold whitespace-nowrap">Ver tienda</p>
                     <p className="text-zinc-400 text-[11px] whitespace-nowrap mt-0.5">
                       {p.cantidad_productos ?? 0} producto{(p.cantidad_productos ?? 0) === 1 ? '' : 's'}
                     </p>
@@ -178,7 +178,7 @@ export default function SupplyProveedoresPage() {
                     <span className="text-zinc-500 font-medium">
                       {p.cantidad_productos ?? 0} producto{(p.cantidad_productos ?? 0) === 1 ? '' : 's'} disponible{(p.cantidad_productos ?? 0) === 1 ? '' : 's'}
                     </span>
-                    <span className="text-blue-600 font-bold uppercase tracking-wide group-hover:translate-x-0.5 transition-transform">
+                    <span className="text-blue-600 font-bold group-hover:translate-x-0.5 transition-transform">
                       Ver tienda →
                     </span>
                   </div>
@@ -190,7 +190,7 @@ export default function SupplyProveedoresPage() {
                 <button
                   type="button"
                   onClick={() => setVisibleCount(c => c + PAGE_SIZE)}
-                  className="px-6 py-2.5 border border-blue-500/40 text-blue-500 text-xs font-bold uppercase tracking-[0.15em] rounded hover:border-blue-500 hover:bg-blue-500/10 transition-all duration-300"
+                  className="px-6 py-2.5 border border-blue-500/40 text-blue-500 text-xs font-bold tracking-[0.15em] rounded hover:border-blue-500 hover:bg-blue-500/10 transition-all duration-300"
                 >
                   Ver más ({proveedoresFiltrados.length - visibleCount} más)
                 </button>
@@ -208,7 +208,7 @@ export default function SupplyProveedoresPage() {
           <p className="text-zinc-500 text-sm mb-3">¿Tienes insumos o equipos para tatuadores?</p>
           <Link
             to="/supply/proveedores/unete"
-            className="inline-block px-6 py-3 bg-blue-500 text-white font-bold uppercase tracking-[0.15em] text-xs rounded hover:bg-blue-600 transition"
+            className="inline-block px-6 py-3 bg-blue-500 text-white font-bold tracking-[0.15em] text-xs rounded hover:bg-blue-600 transition"
           >
             Registrar mi Supply
           </Link>

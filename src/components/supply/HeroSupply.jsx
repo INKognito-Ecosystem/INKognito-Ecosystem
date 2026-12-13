@@ -19,11 +19,11 @@ export default function HeroSupply({ imgs = {} }) {
 
         <div className="text-center">
 
-          <p className="uppercase tracking-[0.4em] text-blue-500 text-xs md:text-sm mb-4 md:mb-6 font-semibold">
+          <p className="tracking-[0.4em] text-blue-500 text-xs md:text-sm mb-4 md:mb-6 font-semibold">
             INKognito Supply — Colombia
           </p>
 
-          <h1 className="text-5xl md:text-7xl font-black uppercase leading-[0.9]">
+          <h1 className="text-5xl md:text-7xl font-black leading-[0.9]">
             Professional
             <br />
             <span className="text-blue-500">Tattoo</span>

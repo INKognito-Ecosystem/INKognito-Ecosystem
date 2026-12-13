@@ -1,11 +1,9 @@
-import { ExternalLink } from 'lucide-react'
-import { FaWhatsapp } from 'react-icons/fa'
+import { Link } from 'react-router'
+import { ExternalLink, Mail } from 'lucide-react'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
 import rutaDelGolfoLogo from '../../assets/milogo/rutadelgolfologo.png'
 
 const RUTA_DEL_GOLFO_URL = 'https://rutadelgolfo.inkognito-ecosystem.com/'
-
-export const WA = '573207911013'
 
 // Mismo patrón punteado que ya usan las secciones de cobertura/contacto de
 // Supply y Store (2026-08-02) — en blanco (2026-09-19) el punto pasa a
@@ -68,13 +66,12 @@ export function AfiliadosSuple({ afiliados = [] }) {
             <p className="text-zinc-500 text-sm mb-4 max-w-sm mx-auto">
               Aún no tenemos suplementos importados cargados. Avísanos y te contactamos apenas tengamos opciones disponibles.
             </p>
-            <a
-              href={`https://wa.me/${WA}?text=${encodeURIComponent('Hola, quiero que me avisen cuando haya suplementos disponibles en INKognito Suple.')}`}
-              target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-700 text-white font-bold text-xs rounded hover:bg-zinc-800 transition"
+            <Link
+              to="/suplementos/tiendas"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-900 text-white font-bold text-xs rounded-lg hover:bg-zinc-800 transition"
             >
-              Avisarme cuando haya stock →
-            </a>
+              Explorar tiendas verificadas →
+            </Link>
           </div>
         )}
       </div>
@@ -183,7 +180,7 @@ export function LogisticaGarantiasSuple() {
               {t:'Pago contraentrega',                  d:'Paga cuando recibas tu pedido en Urabá. Sin riesgos, sin adelantos innecesarios.'},
               {t:'Envíos a toda Colombia',              d:'Hacemos llegar tus suplementos a cualquier parte del país. Tiempo y costo coordinados.'},
               {t:'Asesoría personalizada',              d:'Te ayudamos a elegir el suplemento correcto según tu objetivo y nivel de entrenamiento.'},
-              {t:'Soporte por WhatsApp',                d:'Respuesta rápida para resolver tus dudas sobre dosis, combinaciones y productos.'},
+              {t:'Soporte directo',                      d:'Atención por correo oficial para resolver tus dudas sobre pedidos y tiendas verificadas.'},
             ].map((g,i) => (
               <div key={i} className="flex items-start gap-3">
                 <span className="text-green-600 font-black text-base mt-0.5 flex-shrink-0">✓</span>
@@ -204,12 +201,11 @@ export function LogisticaGarantiasSuple() {
             ¿Tienes dudas sobre qué suplemento elegir o cómo combinarlo? Escríbenos y te asesoramos en minutos.
           </p>
           <a
-            href="https://wa.me/573207911013?text=Hola%2C%20quiero%20asesor%C3%ADa%20sobre%20suplementos%20en%20INKognito%20Suple"
-            target="_blank" rel="noopener noreferrer"
-            className="flex items-center justify-center gap-3 w-full py-4 px-6 rounded-xl border border-green-500/40 bg-green-50 text-green-700 font-semibold transition-all duration-300 hover:bg-green-100 mb-5"
+            href="mailto:soporte@inkognito-ecosystem.com?subject=Consulta%20INKognito%20Suple"
+            className="flex items-center justify-center gap-2.5 w-full py-4 px-6 rounded-xl border border-zinc-300 bg-zinc-900 text-white text-sm font-semibold transition-all duration-300 hover:bg-zinc-800 mb-5"
           >
-            <FaWhatsapp size={22} />
-            Hablar con INKognito Suple
+            <Mail size={18} />
+            Escribir a soporte INKognito
           </a>
           <div className="flex flex-col gap-3">
             {['Suplementos de calidad para tu rendimiento','Asesoría técnica personalizada','Con base en Urabá, envíos a Colombia','Pago contraentrega disponible en la región'].map(item => (

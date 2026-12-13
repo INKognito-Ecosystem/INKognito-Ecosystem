@@ -353,7 +353,7 @@ export default function EstudioTiendaPage() {
                 key={c}
                 type="button"
                 onClick={() => setCategoriaActiva(c)}
-                className={`flex-shrink-0 px-4 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-wide transition-colors ${
+                className={`flex-shrink-0 px-4 py-1.5 rounded-full border text-[11px] font-bold transition-colors ${
                   categoriaActiva === c ? 'border-[#C9A84C] bg-[#C9A84C] text-black' : 'border-gray-300 text-gray-500 hover:border-gray-400 hover:text-gray-900'
                 }`}
               >

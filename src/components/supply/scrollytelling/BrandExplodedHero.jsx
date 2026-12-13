@@ -144,7 +144,7 @@ export default function BrandExplodedHero({
           {/* Botón rápido para saltar al catálogo */}
           <button
             onClick={scrollToCatalog}
-            className="group flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white text-zinc-300 hover:text-black border border-white/15 text-xs font-semibold tracking-wider uppercase transition-all backdrop-blur-md"
+            className="group flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white text-zinc-300 hover:text-black border border-white/15 text-xs font-semibold transition-all backdrop-blur-md"
           >
             <span>Ver Catálogo</span>
             <ChevronDown size={14} className="group-hover:translate-y-0.5 transition-transform" />
@@ -158,10 +158,10 @@ export default function BrandExplodedHero({
           style={{ opacity: headerOpacity, scale: headerScale }}
           className="relative z-20 text-center max-w-2xl mx-auto pointer-events-none mt-2 md:mt-0"
         >
-          <p className="text-[11px] md:text-xs font-bold uppercase tracking-[0.35em] text-blue-400 mb-1">
+          <p className="text-[11px] md:text-xs font-bold tracking-[0.35em] text-blue-400 mb-1">
             {config.eyebrow}
           </p>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white leading-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
             {config.headline}
           </h2>
           <p className="text-zinc-400 text-xs md:text-sm mt-2 max-w-lg mx-auto font-normal hidden sm:block">

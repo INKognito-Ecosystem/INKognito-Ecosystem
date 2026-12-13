@@ -42,11 +42,11 @@ export default function EZCartridgesPage() {
 
         <div className="mb-10 md:mb-16">
 
-          <p className="uppercase tracking-[0.25em] text-zinc-500 text-xs md:text-sm mb-3">
+          <p className="uppercase tracking-[0.25em] text-zinc-500 text-[10px] font-bold md:text-sm mb-3">
             EZ Tattoo Cartridges
           </p>
 
-          <h1 className="text-4xl md:text-7xl font-black uppercase leading-none mb-6 text-zinc-900">
+          <h1 className="text-4xl md:text-7xl font-black leading-none mb-6 text-zinc-900">
             Catálogo Completo
           </h1>
 

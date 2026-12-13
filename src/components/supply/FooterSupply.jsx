@@ -45,7 +45,7 @@ export default function FooterSupply({ light = false }) {
           en móvil el logo ya vive fijo en la barra superior durante todo el
           scroll, repetirlo acá en grande era puro relleno. */}
       <div className={`hidden md:block ${t.barBg} border-b ${t.border} px-6 py-4`}>
-        <h2 className="max-w-7xl mx-auto text-xl md:text-2xl font-black uppercase tracking-[0.15em] text-center">
+        <h2 className="max-w-7xl mx-auto text-xl md:text-2xl font-black tracking-[0.15em] text-center">
           <span className={t.text}>INK</span>
           <span className="text-blue-500">OGNITO </span>
           <span className="text-blue-500">SUPPLY</span>
@@ -74,28 +74,28 @@ export default function FooterSupply({ light = false }) {
               "Categorías" ya están a un toque en la tab bar de abajo. */}
           <div className="hidden md:block">
 
-            <p className={`uppercase tracking-[0.25em] ${t.textMuted} text-sm mb-3 font-semibold`}>
+            <p className={` tracking-[0.25em] ${t.textMuted} text-sm mb-3 font-semibold`}>
               Navegación
             </p>
 
             <div className="flex flex-col gap-2">
   <Link
     to="/supply#destacados"
-    className={`uppercase text-sm tracking-[0.2em] ${t.textMuted} ${t.hoverText} transition-all duration-300`}
+    className={` text-sm tracking-[0.2em] ${t.textMuted} ${t.hoverText} transition-all duration-300`}
   >
     Destacados
   </Link>
 
   <Link
     to="/supply#categorias"
-    className={`uppercase text-sm tracking-[0.2em] ${t.textMuted} ${t.hoverText} transition-all duration-300`}
+    className={` text-sm tracking-[0.2em] ${t.textMuted} ${t.hoverText} transition-all duration-300`}
   >
     Categorias
   </Link>
 
   <Link
     to="/supply#marcas"
-    className={`uppercase text-sm tracking-[0.2em] ${t.textMuted} ${t.hoverText} transition-all duration-300`}
+    className={` text-sm tracking-[0.2em] ${t.textMuted} ${t.hoverText} transition-all duration-300`}
   >
     Marcas
   </Link>
@@ -107,13 +107,13 @@ export default function FooterSupply({ light = false }) {
               dentro del menú hamburguesa en móvil. */}
           <div className="hidden md:block md:text-right">
 
-            <p className={`uppercase tracking-[0.25em] ${t.textMuted} text-sm mb-3 font-semibold`}>
+            <p className={` tracking-[0.25em] ${t.textMuted} text-sm mb-3 font-semibold`}>
               Ecosistema
             </p>
 
             <Link
               to="/"
-              className={`inline-block border ${t.btnBorder} px-6 py-2.5 uppercase tracking-[0.2em] text-sm ${t.btnText} hover:border-blue-500 ${t.hoverText} transition-all duration-300`}
+              className={`inline-block border ${t.btnBorder} px-6 py-2.5 tracking-[0.2em] text-sm ${t.btnText} hover:border-blue-500 ${t.hoverText} transition-all duration-300`}
             >
               Volver
             </Link>

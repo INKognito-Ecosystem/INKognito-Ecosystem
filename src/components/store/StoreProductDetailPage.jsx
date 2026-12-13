@@ -139,7 +139,7 @@ export default function StoreProductDetailPage() {
   if (!product) {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <p className="text-zinc-900 font-black uppercase tracking-widest">Producto no encontrado</p>
+        <p className="text-zinc-900 font-black">Producto no encontrado</p>
         <Link to="/store" className="font-bold underline underline-offset-2" style={{ color: GOLD }}>
           Volver a Store
         </Link>
@@ -266,7 +266,7 @@ export default function StoreProductDetailPage() {
         ))}
       </div>
       {sinStock ? (
-        <p className="text-red-500 text-xs font-bold uppercase tracking-wide">Agotado</p>
+        <p className="text-red-500 text-xs font-bold">Agotado</p>
       ) : (sel.stock ?? 0) <= 3 && (
         <p className="text-yellow-600 text-xs font-bold">⚠️ Últimas {sel.stock}</p>
       )}
@@ -291,7 +291,7 @@ export default function StoreProductDetailPage() {
       <button
         onClick={handleComprarAhora}
         disabled={sinStock}
-        className={`w-full py-4 rounded-xl font-bold uppercase tracking-[0.1em] text-xs transition-all duration-300 ${
+        className={`w-full py-4 rounded-xl font-bold tracking-[0.1em] text-xs transition-all duration-300 ${
           sinStock ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed' : 'text-black hover:brightness-90'
         }`}
         style={sinStock ? {} : { backgroundColor: GOLD }}
@@ -304,7 +304,7 @@ export default function StoreProductDetailPage() {
       <button
         onClick={handleToggle}
         disabled={sinStock}
-        className={`w-full py-4 rounded-xl font-bold uppercase tracking-[0.1em] text-xs flex items-center justify-center gap-2 transition-all duration-200 border-2 ${justAdded ? 'cta-blink' : ''} ${
+        className={`w-full py-4 rounded-xl font-bold tracking-[0.1em] text-xs flex items-center justify-center gap-2 transition-all duration-200 border-2 ${justAdded ? 'cta-blink' : ''} ${
           sinStock ? 'border-zinc-200 text-zinc-400 cursor-not-allowed' : 'hover:bg-[#C9A84C]/10'
         }`}
         style={sinStock ? {} : { borderColor: GOLD, color: GOLD }}
@@ -345,7 +345,7 @@ export default function StoreProductDetailPage() {
           )}
         </div>
         <div className="min-w-0">
-          <p className="font-black uppercase text-sm text-zinc-900 truncate">{proveedorNombre}</p>
+          <p className="font-black text-sm text-zinc-900 truncate">{proveedorNombre}</p>
           {tienda?.municipio && (
             <p className="flex items-center gap-1 text-[11px] text-zinc-500 truncate">
               <MapPin size={11} className="flex-shrink-0" />
@@ -408,7 +408,7 @@ export default function StoreProductDetailPage() {
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <p className="text-zinc-400 uppercase tracking-[0.3em] text-xs text-center px-6">{product.name}</p>
+              <p className="text-zinc-400 tracking-[0.3em] text-xs text-center px-6">{product.name}</p>
             </div>
           )}
         </div>
@@ -527,7 +527,7 @@ export default function StoreProductDetailPage() {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <p className="text-zinc-400 uppercase tracking-[0.25em] text-xs text-center px-6">{product.name}</p>
+                        <p className="text-zinc-400 uppercase tracking-[0.25em] text-[10px] font-bold text-center px-6">{product.name}</p>
                       </div>
                     )}
                   </div>

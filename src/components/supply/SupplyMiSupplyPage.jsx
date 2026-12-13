@@ -55,7 +55,7 @@ export default function SupplyMiSupplyPage() {
         {enviado ? (
           <div className="text-center max-w-sm mx-auto">
             <Mail size={40} className="mx-auto mb-4" style={{ color: ACCENT }} />
-            <h1 className="text-xl font-black uppercase mb-3">Revisa tu correo</h1>
+            <h1 className="text-xl font-black mb-3">Revisa tu correo</h1>
             <p className="text-gray-500 text-sm leading-relaxed">
               Si <strong>{email}</strong> tiene un catálogo activo en Supply, te mandamos un link para entrar.
             </p>
@@ -78,7 +78,7 @@ export default function SupplyMiSupplyPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+                className="w-full py-3 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
                 style={{ backgroundColor: ACCENT }}
               >
                 {enviando ? 'Enviando...' : 'Mandarme el link'}

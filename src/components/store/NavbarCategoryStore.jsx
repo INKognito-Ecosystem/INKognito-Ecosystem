@@ -73,7 +73,7 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
                     moduleWord="STORE"
                     accentClassName="text-[#C9A84C]"
                     inkClassName="text-gray-900"
-                    className="text-xl md:text-2xl font-black uppercase tracking-wide md:tracking-[0.2em] leading-tight text-gray-900"
+                    className="text-xl md:text-2xl font-black md:tracking-[0.2em] leading-tight text-gray-900"
                   />
                   <span className="block text-[9px] md:text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-500 whitespace-nowrap">
                     Tienda Online
@@ -83,7 +83,7 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
             </Link>
 
             {/* NOMBRE DE PÁGINA */}
-            <span className="hidden md:block uppercase text-sm tracking-[0.2em] text-zinc-500">
+            <span className="hidden md:block text-sm tracking-[0.2em] text-zinc-500">
               {pageName}
             </span>
 
@@ -168,37 +168,37 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
               className="hidden md:block fixed inset-0 top-20 bg-black/25 z-40"
             />
             <div className="fixed left-0 right-0 md:left-auto md:right-4 top-16 md:top-[84px] md:w-80 bg-white border-t md:border border-zinc-200 md:rounded-2xl md:shadow-2xl z-50 max-h-[calc(100vh-4rem)] md:max-h-[calc(100vh-6rem)] overflow-y-auto">
-            <Link to="/store" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+            <Link to="/store" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <Store size={16} className="flex-shrink-0" /> Inicio Store
             </Link>
-            <Link to="/store/categorias" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+            <Link to="/store/categorias" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <LayoutGrid size={16} className="flex-shrink-0" /> Categorías
             </Link>
 
             <div className="border-t border-zinc-100" />
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400">Tiendas</p>
-            <Link to="/store/tiendas" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.2em] text-zinc-400">Tiendas</p>
+            <Link to="/store/tiendas" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <Store size={16} className="flex-shrink-0" /> Tiendas verificadas
             </Link>
-            <Link to="/tattoo-artist-colombia/tienda/unete" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+            <Link to="/tattoo-artist-colombia/tienda/unete" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <PlusCircle size={16} className="flex-shrink-0" /> Registrar mi tienda
             </Link>
 
             <div className="border-t border-zinc-100" />
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400">Mi cuenta/perfil</p>
-            <button type="button" onClick={() => { setMenuOpen(false); irAMiTienda(navigate) }} className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.2em] text-zinc-400">Mi cuenta/perfil</p>
+            <button type="button" onClick={() => { setMenuOpen(false); irAMiTienda(navigate) }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <UserCircle size={16} className="flex-shrink-0" /> Mi Tienda
             </button>
 
             <div className="border-t border-zinc-100" />
-            <p className="px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400">Ecosistema y legal</p>
-            <Link to="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+            <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.2em] text-zinc-400">Ecosistema y legal</p>
+            <Link to="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <Globe size={16} className="flex-shrink-0" /> Ecosistema
             </Link>
-            <button type="button" onClick={() => { setMenuOpen(false); setLegalOpen('terminos') }} className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+            <button type="button" onClick={() => { setMenuOpen(false); setLegalOpen('terminos') }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <FileText size={16} className="flex-shrink-0" /> Términos
             </button>
-            <button type="button" onClick={() => { setMenuOpen(false); setLegalOpen('privacidad') }} className="flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
+            <button type="button" onClick={() => { setMenuOpen(false); setLegalOpen('privacidad') }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] hover:bg-zinc-50 transition-all duration-300">
               <Shield size={16} className="flex-shrink-0" /> Privacidad
             </button>
           </div>

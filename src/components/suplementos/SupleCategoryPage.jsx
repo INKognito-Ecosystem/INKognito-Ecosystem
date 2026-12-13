@@ -160,7 +160,7 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
             )
           ) : (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 px-4 md:px-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-3.5 px-4 md:px-6">
                 {lista.map((item) => (
                   <SuplCard key={item.variantes?.[0]?.id ?? item.name} item={item} />
                 ))}

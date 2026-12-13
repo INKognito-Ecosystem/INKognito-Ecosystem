@@ -17,7 +17,6 @@ import CategoriaVaciaCard from '../../CategoriaVaciaCard'
 // archivo guarda lo que SÍ es idéntico entre las 3 (la card de producto
 // afiliado y la sección con su estado de carga/vacío), sin duplicarlo.
 
-export const WA = '573207911013'
 export const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
 export const DOT_PATTERN = {
@@ -157,13 +156,13 @@ export function AfiliadoCard({ item, color, onShowDesc }) {
           <div className="flex flex-col gap-1.5 mt-auto pt-2">
             {item.url_ventas && (
               <a href={item.url_ventas} target="_blank" rel="noopener noreferrer sponsored"
-                className="text-center text-[9px] font-bold uppercase tracking-widest border border-zinc-300 text-zinc-600 py-1.5 rounded-lg hover:border-zinc-400 hover:text-zinc-900 transition-all duration-300">
+                className="text-center text-[11px] font-bold border border-zinc-300 text-zinc-700 py-1.5 rounded-lg hover:border-zinc-500 hover:text-zinc-950 transition-all duration-200">
                 {item.url_ventas.includes('mercadolibre') || item.url_ventas.includes('meli') ? 'Mercado Libre →' : 'Amazon →'}
               </a>
             )}
             {item.url_checkout && item.url_checkout !== item.url_ventas && (
               <a href={item.url_checkout} target="_blank" rel="noopener noreferrer sponsored"
-                className="text-center text-[9px] font-bold uppercase tracking-widest border border-zinc-300 text-zinc-600 py-1.5 rounded-lg hover:border-zinc-400 hover:text-zinc-900 transition-all duration-300">
+                className="text-center text-[11px] font-bold border border-zinc-300 text-zinc-700 py-1.5 rounded-lg hover:border-zinc-500 hover:text-zinc-950 transition-all duration-200">
                 {item.url_checkout.includes('mercadolibre') || item.url_checkout.includes('meli') ? 'Mercado Libre →' : item.url_checkout.includes('amazon') || item.url_checkout.includes('amzn') ? 'Amazon →' : 'AliExpress →'}
               </a>
             )}
@@ -178,9 +177,9 @@ export function AfiliadoCard({ item, color, onShowDesc }) {
                 hoy no hay forma de verificar que apliquen igual a cada
                 curso — mejor no mostrarlas que inventarlas. */}
             {esCurso && (
-              <p className="text-zinc-600 text-[9px] uppercase tracking-widest mb-1.5">Acceso inmediato · Aprende a tu ritmo</p>
+              <p className="text-zinc-500 text-[10px] mb-1.5">Acceso inmediato · Aprende a tu ritmo</p>
             )}
-            <span className={`text-${color}-400 text-[10px] font-bold uppercase tracking-[0.15em] flex items-center gap-1`}>
+            <span className={`text-${color}-600 text-[11px] font-bold flex items-center gap-1`}>
               {/* Flecha interna (no ExternalLink) para Cursos — ya no abre
                   Hotmart de una, abre la ficha propia del curso primero. */}
               {esCurso ? <>Ver detalles del curso <ArrowRight size={10} /></> : <>Ver <ExternalLink size={10} /></>}
@@ -232,8 +231,8 @@ export function SeccionAfiliados({ id, label, titulo, subtitulo, items, color, c
         <div className="relative z-10 max-w-7xl mx-auto">
           {mostrarTitulo && (
             <div className="mb-4 md:mb-8">
-              <p className={`uppercase tracking-[0.25em] text-${color}-500/70 text-[10px] mb-2`}>{label}</p>
-              <h2 className="text-2xl md:text-4xl font-black uppercase leading-none mb-2 text-zinc-900">{titulo}</h2>
+              <p className={`uppercase tracking-[0.22em] text-${color}-600 text-[10px] font-bold mb-1.5`}>{label}</p>
+              <h2 className="text-2xl md:text-3xl font-black tracking-tight leading-tight mb-2 text-zinc-900">{titulo}</h2>
               {subtitulo && <p className="text-zinc-500 text-sm">{subtitulo}</p>}
             </div>
           )}
@@ -275,7 +274,7 @@ export function SeccionAfiliados({ id, label, titulo, subtitulo, items, color, c
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-zinc-900">Descripción</h4>
+              <h4 className="text-sm font-bold text-zinc-900">Descripción</h4>
               <button onClick={() => setDescItem(null)} className="text-zinc-500 text-lg leading-none px-1">✕</button>
             </div>
             <p className="text-zinc-600 text-sm leading-relaxed">{descItem.descripcion}</p>
@@ -329,14 +328,14 @@ export function AprendePageShell({ eyebrow, titulo, descripcion, slug, children 
           </Link>
         ))}
       </div>
-      <div className="hidden md:flex items-center justify-center gap-8 pt-28 pb-2 bg-blue-500">
+      <div className="hidden md:flex items-center justify-center gap-8 pt-24 pb-2.5 bg-blue-500">
         {APRENDE_ORDER.map(item => (
           <Link
             key={item.slug}
             to={`/supply/aprende/${item.slug}`}
             replace
-            className={`text-sm font-extrabold uppercase tracking-wide pb-1 border-b-2 whitespace-nowrap ${
-              item.slug === slug ? 'text-white border-white' : 'text-blue-100 border-transparent'
+            className={`text-sm font-bold pb-1 border-b-2 whitespace-nowrap transition-colors ${
+              item.slug === slug ? 'text-white border-white' : 'text-blue-100 hover:text-white border-transparent'
             }`}
           >
             {item.name}
@@ -344,20 +343,18 @@ export function AprendePageShell({ eyebrow, titulo, descripcion, slug, children 
         ))}
       </div>
 
-      <div className="relative overflow-hidden bg-white pt-5 md:pt-8">
-        <div className="absolute inset-0 opacity-[0.05]" style={DOT_PATTERN} />
-        <div className="relative z-10 px-4 sm:px-6 max-w-7xl mx-auto pb-5 md:pb-8">
-          <h1 className="text-3xl md:text-6xl font-black uppercase leading-none mb-3 text-zinc-900">
+      <div className="relative overflow-hidden bg-white pt-6 md:pt-9">
+        <div className="absolute inset-0 opacity-[0.04]" style={DOT_PATTERN} />
+        <div className="relative z-10 px-4 sm:px-6 max-w-7xl mx-auto pb-5 md:pb-7">
+          <p className="uppercase tracking-[0.2em] text-blue-600 text-[10px] font-bold mb-2">
+            {eyebrow}
+          </p>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-[1.12] mb-2.5 text-zinc-900">
             {titulo}
           </h1>
-          <p className="text-zinc-600 text-sm md:text-lg leading-relaxed max-w-2xl mb-4">
+          <p className="text-zinc-600 text-sm md:text-base leading-relaxed max-w-2xl">
             {descripcion}
           </p>
-          {/* Eyebrow (2026-09-13, Jose: primero pidió que bajara debajo de
-              la descripción arriba de las cards; luego, que quedara
-              ARRIBA de la línea que separa el hero de las cards, no
-              debajo — o sea, todavía dentro de este bloque del hero). */}
-          <p className="uppercase tracking-[0.25em] text-zinc-500 text-[10px]">{eyebrow}</p>
         </div>
       </div>
 
@@ -370,14 +367,14 @@ export function AprendePageShell({ eyebrow, titulo, descripcion, slug, children 
       {/* CTA FINAL */}
       <section className="pt-3 md:pt-6 pb-12 md:pb-20 px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="border border-blue-500/30 bg-blue-500/5 rounded-2xl p-7 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6 hover:border-blue-500/50 transition-all duration-300">
+          <div className="border border-blue-500/25 bg-blue-50/50 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 hover:border-blue-500/45 transition-all duration-200">
             <div>
-              <p className="uppercase tracking-[0.25em] text-zinc-500 text-[10px] mb-2">Próximo paso</p>
-              <h3 className="text-xl md:text-3xl font-black uppercase leading-tight text-zinc-900">¿Listo para el siguiente nivel?</h3>
-              <p className="text-zinc-600 mt-2 text-sm">Explora nuestro catálogo de insumos profesionales</p>
+              <p className="uppercase tracking-[0.2em] text-blue-600 text-[10px] font-bold mb-1.5">Próximo paso</p>
+              <h3 className="text-xl md:text-2xl font-black tracking-tight leading-tight text-zinc-900">¿Listo para el siguiente nivel?</h3>
+              <p className="text-zinc-600 mt-1.5 text-sm">Explora nuestro catálogo de insumos profesionales</p>
             </div>
             <Link to="/supply/categorias"
-              className="shrink-0 border border-blue-500/40 text-blue-600 text-sm font-black uppercase tracking-[0.2em] py-4 px-8 rounded-xl hover:border-blue-500 hover:bg-blue-500/10 transition-all duration-300 whitespace-nowrap">
+              className="shrink-0 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold py-3.5 px-6 rounded-xl shadow-xs transition-colors whitespace-nowrap">
               Ver catálogo completo →
             </Link>
           </div>

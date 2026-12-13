@@ -414,7 +414,7 @@ export default function EstudioSupplyPage() {
                 key={c}
                 type="button"
                 onClick={() => setCategoriaActiva(c)}
-                className={`flex-shrink-0 px-4 py-1.5 rounded-full border text-[11px] font-bold uppercase tracking-wide transition-colors ${
+                className={`flex-shrink-0 px-4 py-1.5 rounded-full border text-[11px] font-bold transition-colors ${
                   categoriaActiva === c ? 'border-blue-500 bg-blue-500 text-white' : 'border-zinc-200 text-zinc-500 hover:border-zinc-300 hover:text-zinc-900'
                 }`}
               >

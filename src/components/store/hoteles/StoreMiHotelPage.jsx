@@ -69,7 +69,7 @@ export default function StoreMiHotelPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-xs font-black uppercase tracking-widest transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-xs font-black transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {enviando ? 'Enviando enlace...' : 'Enviarme el enlace'}
               </button>

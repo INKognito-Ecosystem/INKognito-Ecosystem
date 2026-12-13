@@ -30,7 +30,7 @@ function partirNombre(nombre) {
 //
 // Segunda pasada (2026-09-15, Jose: "recuerda que ahora es más limpia y
 // profesional") — tipografía general bajada de tono: nada de font-black/
-// uppercase/tracking ancho en nombre y precios (esa era la identidad
+// /tracking ancho en nombre y precios (esa era la identidad
 // oscura/streetwear del resto del sitio, no encaja en un carrito tipo
 // marketplace). Casilla más chica, foto más grande, sin el nombre de
 // categoría sobre el producto, stepper más compacto. Footer: precio y
@@ -325,7 +325,7 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
 
                     {/* NOMBRE + ELIMINAR — sin el nombre de categoría
                         arriba (Jose: "quita el nombre de la categoría"),
-                        tipografía limpia (sin uppercase/font-black — ver
+                        tipografía limpia (sin /font-black — ver
                         comentario arriba del componente), variante en
                         una línea propia debajo del nombre. */}
                     <div className="flex-1 min-w-0">

@@ -19,7 +19,7 @@ export default function AccordionCard({ icon, title, subtitle, children, light =
         <div className="flex-1 min-w-0 pr-4">
           <div className="flex items-center gap-3 mb-1">
             <span className="text-xl flex-shrink-0">{icon}</span>
-            <span className={`font-black uppercase ${text} tracking-[0.08em] text-sm`}>{title}</span>
+            <span className={`font-black ${text} tracking-[0.08em] text-sm`}>{title}</span>
           </div>
           <p className={`${textMuted} text-xs leading-relaxed pl-8`}>{subtitle}</p>
         </div>

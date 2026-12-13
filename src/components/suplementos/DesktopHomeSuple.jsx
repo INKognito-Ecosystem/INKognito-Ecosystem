@@ -20,6 +20,7 @@ import { irAMiSuple } from '../../lib/supleTienda'
 import { leerMisCompras } from '../../lib/misCompras'
 import logoSuple from '../../assets/milogo/gym.webp'
 import bannerSupleUraba from '../../assets/suple/banner-suplementos-uraba.webp'
+import bannerGymSystem from '../../assets/gym/banner-gym-system.webp'
 import rutaDelGolfoLogo from '../../assets/milogo/rutadelgolfologo.png'
 
 const normaliza = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -349,6 +350,12 @@ export default function DesktopHomeSuple({
                 )}
               </div>
 
+              <Link
+                to="/gym"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-900 text-white hover:bg-white hover:text-zinc-950 text-xs font-bold shadow-xs transition-colors"
+              >
+                <Dumbbell size={12} /> Gym System
+              </Link>
               <Link to="/suplementos/tiendas" className="font-medium hover:text-zinc-950 transition-colors">
                 Tiendas verificadas
               </Link>
@@ -357,9 +364,6 @@ export default function DesktopHomeSuple({
               </Link>
               <Link to="/suplementos/creatina" className="font-medium hover:text-zinc-950 transition-colors">
                 Creatina
-              </Link>
-              <Link to="/gym" className="font-medium hover:text-zinc-950 transition-colors inline-flex items-center gap-1">
-                <Dumbbell size={13} className="text-zinc-500" /> Gym System
               </Link>
             </div>
 
@@ -439,7 +443,7 @@ export default function DesktopHomeSuple({
                     Potencia tus entrenamientos con suplementación <span className="text-zinc-600">verificada</span>
                   </h1>
                   <p className="text-zinc-600 text-sm lg:text-base leading-relaxed mt-2.5 max-w-xl">
-                    Proteína, creatina, pre-entrenos y accesorios de tiendas y gimnasios aliados con stock real y despacho rápido.
+                    Compara proteínas, creatinas, pre-entrenos y vitaminas de tiendas y gimnasios verificados. Compra con stock real, pago seguro por Mercado Pago o contraentrega y despacho ágil en Urabá y toda Colombia.
                   </p>
 
                   {/* Chips por objetivo */}
@@ -479,36 +483,42 @@ export default function DesktopHomeSuple({
                 {/* Derecha: Visual atlético HD (texto balanceado a la izquierda + atleta a la derecha) + Ruta del Golfo */}
                 <div className="col-span-5">
                   <div className="bg-white border border-zinc-200/90 rounded-2xl overflow-hidden shadow-sm">
-                    <div className="relative h-48 bg-[#0B0D11] overflow-hidden">
+                    <div className="relative min-h-[215px] bg-[#0B0D11] overflow-hidden">
                       <img
                         src={bannerSupleUraba}
                         alt="INKognito Suple — Nutrición deportiva"
                         className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D11] via-[#0B0D11]/80 to-transparent" />
-                      <div className="relative z-10 h-full p-5 flex flex-col justify-between max-w-[65%] text-white">
-                        <div>
-                          <span className="inline-block text-[9.5px] font-bold uppercase tracking-[0.2em] text-zinc-300 bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-full">
-                            Stock real · Urabá
-                          </span>
-                          <p className="text-lg font-black leading-tight mt-2">
-                            Nutrición para cada meta
-                          </p>
-                          <p className="text-[11px] text-zinc-300 mt-1 leading-snug">
-                            Tiendas y gimnasios verificados en un solo catálogo.
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-4 pt-2 border-t border-white/15">
-                          <div>
-                            <p className="text-sm font-black leading-none [font-variant-numeric:tabular-nums]">4</p>
-                            <p className="text-[9px] uppercase tracking-wider text-zinc-400 mt-0.5">Municipios</p>
-                          </div>
-                          <div className="w-px h-6 bg-white/20" />
-                          <div>
-                            <p className="text-sm font-black leading-none [font-variant-numeric:tabular-nums]">100%</p>
-                            <p className="text-[9px] uppercase tracking-wider text-zinc-400 mt-0.5">Stock real</p>
-                          </div>
+                      <div
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          background:
+                            'linear-gradient(95deg, rgba(11,13,17,0.95) 0%, rgba(11,13,17,0.84) 58%, rgba(11,13,17,0.25) 100%)',
+                        }}
+                      />
+                      <div className="relative z-10 p-5 text-white space-y-3 max-w-[78%]">
+                        <span className="inline-block text-[9.5px] font-bold uppercase tracking-[0.2em] text-zinc-300 bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-full">
+                          Experiencia INKognito Suple
+                        </span>
+                        <div className="space-y-2">
+                          {[
+                            { icon: BadgeCheck, title: 'Stock real y marcas originales', desc: 'Inventario directo de tiendas y gimnasios aliados.' },
+                            { icon: CreditCard, title: 'Pago online o contraentrega', desc: 'Mercado Pago en todo el país o paga al recibir en Urabá.' },
+                            { icon: Truck, title: 'Despacho ágil y seguimiento', desc: 'Coordina entrega local o envío nacional sin intermediarios.' },
+                          ].map((f) => {
+                            const Icon = f.icon
+                            return (
+                              <div key={f.title} className="flex items-start gap-2.5">
+                                <div className="w-7 h-7 rounded-lg bg-white/15 border border-white/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                  <Icon size={14} className="text-white" />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold leading-tight">{f.title}</p>
+                                  <p className="text-[11px] text-zinc-300 leading-snug">{f.desc}</p>
+                                </div>
+                              </div>
+                            )
+                          })}
                         </div>
                       </div>
                     </div>
@@ -621,28 +631,72 @@ export default function DesktopHomeSuple({
             />
           )}
 
+          {/* ── DESTACADO GYM SYSTEM (foto encuadrada + degradado fluido) ── */}
+          <section className="max-w-7xl mx-auto px-6">
+            <div className="relative rounded-2xl border border-zinc-800 bg-[#09090b] overflow-hidden shadow-xs min-h-[215px] flex items-center">
+              <div className="absolute inset-y-0 right-0 w-[48%] pointer-events-none select-none overflow-hidden">
+                <img
+                  src={bannerGymSystem}
+                  alt="INKognito Gym System — Gimnasios en Urabá y Colombia"
+                  className="w-full h-full object-cover object-[78%_28%]"
+                />
+                <div
+                  className="absolute inset-y-0 left-0 w-32 pointer-events-none"
+                  style={{
+                    background: 'linear-gradient(90deg, #09090b 0%, rgba(9,9,11,0.82) 45%, transparent 100%)',
+                  }}
+                />
+              </div>
+              <div className="relative z-10 max-w-2xl p-6 lg:p-8 text-white">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
+                  INKognito Gym System · Urabá y Colombia
+                </p>
+                <h2 className="text-xl lg:text-2xl font-black tracking-tight mt-1">
+                  Encuentra gimnasios en tu ciudad y entrena con seguimiento real
+                </h2>
+                <p className="text-xs lg:text-sm text-zinc-300 mt-1.5 max-w-xl leading-relaxed">
+                  Explora gimnasios registrados, compara planes y horarios, y accede con código QR y control de antropometría desde tu celular.
+                </p>
+                <div className="flex items-center gap-3 mt-4">
+                  <Link
+                    to="/gym/gimnasios"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold transition-colors"
+                  >
+                    Explorar gimnasios <ArrowRight size={14} />
+                  </Link>
+                  <Link
+                    to="/gym"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-black/30 backdrop-blur-xs border border-white/25 hover:border-white/50 text-white text-xs font-semibold transition-colors"
+                  >
+                    Ir a Gym System
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* ── BANNER COMPACTO PARA TIENDAS Y GIMNASIOS ── */}
           <section className="max-w-7xl mx-auto px-6">
-            <div className="rounded-2xl bg-zinc-900 text-white px-7 py-5 flex items-center justify-between gap-6">
+            <div className="rounded-2xl bg-white border border-zinc-200/90 px-7 py-5 flex items-center justify-between gap-6">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
                   Para tiendas de nutrición y gimnasios aliados
                 </p>
-                <h2 className="text-lg font-black mt-0.5">
+                <h2 className="text-lg font-black text-zinc-900 mt-0.5">
                   Publica tus suplementos en INKognito Suple y recibe pagos directos con Mercado Pago
                 </h2>
               </div>
               <div className="flex items-center gap-2.5 flex-shrink-0">
                 <Link
                   to="/suplementos/proveedores/unete"
-                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold transition-colors whitespace-nowrap"
+                  className="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-bold transition-colors whitespace-nowrap"
                 >
                   Registrar mi catálogo
                 </Link>
                 <button
                   type="button"
                   onClick={() => irAMiSuple(navigate)}
-                  className="px-4 py-2.5 rounded-xl border border-white/25 hover:border-white/50 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-zinc-300 hover:border-zinc-500 text-zinc-800 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Mi Suple
                 </button>

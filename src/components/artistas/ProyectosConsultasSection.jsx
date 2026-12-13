@@ -356,7 +356,7 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
         {(accionActiva === 'valoracion' || accionActiva === 'tatuaje') && (
           <form onSubmit={enviarPropuesta} className="bg-zinc-900 text-white rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div>
-              <p className="text-xs font-black uppercase tracking-widest text-amber-300">
+              <p className="text-xs font-black text-amber-300">
                 {accionActiva === 'valoracion' ? 'Proponer sesión de valoración' : 'Propuesta formal de tatuaje'}
               </p>
               <p className="text-[11px] text-zinc-400 mt-0.5">

@@ -401,7 +401,7 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <h4 className={`text-xs font-black uppercase tracking-widest ${t.text}`}>Descripción</h4>
+              <h4 className={`text-xs font-black ${t.text}`}>Descripción</h4>
               <button onClick={() => setShowDesc(false)} className={`${t.textMuted} text-lg leading-none px-1`}>✕</button>
             </div>
             <p className={`${t.textMuted} text-sm leading-relaxed`}>{description}</p>

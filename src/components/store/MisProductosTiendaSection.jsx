@@ -295,7 +295,7 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
               href={`/store/${estudioSlug || `estudio/${estudioId}`}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 mb-4 text-xs font-bold uppercase tracking-widest text-gray-700 hover:text-gray-900 underline underline-offset-2"
+              className="inline-flex items-center gap-1.5 mb-4 text-xs font-bold text-gray-700 hover:text-gray-900 underline underline-offset-2"
             >
               Ver mi catálogo público <ExternalLink size={12} />
             </a>
@@ -312,7 +312,7 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
                 <button
                   type="button"
                   onClick={abrirNuevoProducto}
-                  className="w-full mb-4 py-2.5 flex items-center justify-center gap-1.5 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity"
+                  className="w-full mb-4 py-2.5 flex items-center justify-center gap-1.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity"
                   style={{ backgroundColor: BTN }}
                 >
                   <Plus size={14} />
@@ -324,7 +324,7 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
                   <p className="text-gray-500 text-xs mb-3">Así el pago de cada venta te llega directo a tu cuenta, con tu comisión ya descontada.</p>
                   <a
                     href={`${PANEL_URL}/api/estudios-mp-conectar?token=${encodeURIComponent(token)}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-[11px] font-black uppercase tracking-widest shadow-md hover:opacity-90 transition-opacity"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-[11px] font-black shadow-md hover:opacity-90 transition-opacity"
                     style={{ backgroundColor: MP_BLUE }}
                   >
                     Conecta Mercado Pago <ExternalLink size={12} />
@@ -424,7 +424,7 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
             <div className="fixed inset-0 z-[80] bg-black/60 flex items-end sm:items-center justify-center px-0 sm:px-4" onClick={cancelarEdicion}>
               <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm max-h-[92vh] overflow-y-auto p-4" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-black uppercase text-gray-700">{editando ? 'Editando producto' : varianteDe ? 'Nueva variante' : 'Agregar producto'}</p>
+                  <p className="text-xs font-black text-gray-700">{editando ? 'Editando producto' : varianteDe ? 'Nueva variante' : 'Agregar producto'}</p>
                   <button type="button" onClick={cancelarEdicion} aria-label="Cerrar" className="text-gray-400"><X size={18} /></button>
                 </div>
                 <div className="space-y-2.5">
@@ -511,7 +511,7 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
                     type="button"
                     onClick={guardar}
                     disabled={guardando}
-                    className="w-full py-2.5 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
+                    className="w-full py-2.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
                     style={{ backgroundColor: BTN }}
                   >
                     {guardando ? 'Guardando...' : editando ? 'Guardar cambios' : '+ Agregar producto'}
@@ -573,7 +573,7 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
                   <button
                     type="button"
                     onClick={() => { const primera = verGrupo.variantes[0]; setVerGrupo(null); iniciarEdicion(primera) }}
-                    className="w-full mt-3 py-2.5 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity"
+                    className="w-full mt-3 py-2.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity"
                     style={{ backgroundColor: BTN }}
                   >
                     Editar

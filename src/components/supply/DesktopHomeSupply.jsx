@@ -20,6 +20,7 @@ import { fetchCatalogPage, useLoadMore } from '../../hooks/useCatalog'
 import { irAMiSupply } from '../../lib/supplyTienda'
 import { leerMisCompras } from '../../lib/misCompras'
 import logoSupply from '../../assets/milogo/supply.webp'
+import bannerProveedoresSupply from '../../assets/supply/banner-proveedores-supply.webp'
 
 // Carril horizontal estilo Mercado Libre PC: 5 tarjetas compactas por vista + flechas ‹ ›
 function ProductCarouselRow({ title, subtitle, linkTo, linkLabel, items, categoria, emptyText, extraAction = null }) {
@@ -215,7 +216,7 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
               className="w-10 h-10 object-contain transition-transform group-hover:scale-105"
             />
             <div>
-              <div className="text-lg font-black uppercase tracking-[0.12em] leading-tight text-zinc-900">
+              <div className="text-lg font-black tracking-[0.12em] leading-tight text-zinc-900">
                 <AnimatedWordmark moduleWord="SUPPLY" accentClassName="text-blue-600" />
               </div>
               <span className="block text-[9px] font-bold uppercase tracking-[0.22em] text-zinc-400">
@@ -468,7 +469,7 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
                 {/* Derecha: Marcas oficiales haciendo scroll (único lugar de marcas) */}
                 <div className="col-span-5 bg-white border border-zinc-200/90 rounded-2xl p-5 shadow-sm">
                   <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-zinc-100">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-zinc-800">
+                    <span className="text-[11px] font-black text-zinc-800">
                       Marcas oficiales verificadas
                     </span>
                     <span className="text-[10px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
@@ -570,31 +571,47 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
             />
           )}
 
-          {/* ── BANNER COMPACTO PARA PROVEEDORES ── */}
+          {/* ── BANNER EDITORIAL HD PARA PROVEEDORES Y DISTRIBUIDORES (foto encuadrada + degradado fluido) ── */}
           <section className="max-w-7xl mx-auto px-6">
-            <div className="rounded-2xl bg-zinc-900 text-white px-7 py-5 flex items-center justify-between gap-6">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400">
+            <div className="relative rounded-2xl border border-blue-500/30 bg-[#09090b] overflow-hidden shadow-xs min-h-[215px] flex items-center">
+              <div className="absolute inset-y-0 right-0 w-[50%] pointer-events-none select-none overflow-hidden">
+                <img
+                  src={bannerProveedoresSupply}
+                  alt="INKognito Supply — Insumos y marcas profesionales para tatuadores"
+                  className="w-full h-full object-cover object-right"
+                />
+                <div
+                  className="absolute inset-y-0 left-0 w-32 pointer-events-none"
+                  style={{
+                    background: 'linear-gradient(90deg, #09090b 0%, rgba(9,9,11,0.82) 45%, transparent 100%)',
+                  }}
+                />
+              </div>
+              <div className="relative z-10 max-w-2xl p-6 lg:p-8 text-white">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-blue-400">
                   Para tiendas y distribuidores de insumos
                 </p>
-                <h2 className="text-lg font-black mt-0.5">
-                  Publica tu catálogo en INKognito Supply y recibe pagos directos con Mercado Pago
+                <h2 className="text-xl lg:text-2xl font-black tracking-tight mt-1">
+                  Publica tu catálogo en INKognito Supply y vende a tatuadores de todo el país
                 </h2>
-              </div>
-              <div className="flex items-center gap-2.5 flex-shrink-0">
-                <Link
-                  to="/supply/proveedores/unete"
-                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors whitespace-nowrap"
-                >
-                  Unirme como proveedor
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => irAMiSupply(navigate)}
-                  className="px-4 py-2.5 rounded-xl border border-white/25 hover:border-white/50 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  Mi Supply
-                </button>
+                <p className="text-xs lg:text-sm text-zinc-300 mt-1.5 max-w-xl leading-relaxed">
+                  Administra inventario en tiempo real, recibe pagos directos con Mercado Pago y llega a estudios y artistas verificados sin comisiones ocultas.
+                </p>
+                <div className="flex items-center gap-3 mt-4">
+                  <Link
+                    to="/supply/proveedores/unete"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors whitespace-nowrap"
+                  >
+                    Unirme como proveedor <ArrowRight size={14} />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => irAMiSupply(navigate)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-black/30 backdrop-blur-xs border border-white/25 hover:border-white/50 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    Mi Supply
+                  </button>
+                </div>
               </div>
             </div>
           </section>

@@ -1,4 +1,4 @@
-const WA_NUMBER = '573207911013'
+import { Link } from 'react-router'
 
 function ProductCard({ item }) {
   const firstVariant = item.variantes?.[0]
@@ -26,7 +26,7 @@ function ProductCard({ item }) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <p className="text-zinc-700 uppercase tracking-[0.3em] text-xs text-center px-4">
+            <p className="text-zinc-700 tracking-[0.3em] text-xs text-center px-4">
               {item.name}
             </p>
           </div>
@@ -46,7 +46,7 @@ function ProductCard({ item }) {
               {item.descripcion}
             </p>
           )}
-          <h3 className="text-base font-black uppercase leading-tight text-white">
+          <h3 className="text-base font-black leading-tight text-white">
             {item.name}
           </h3>
           {/* Variantes disponibles */}
@@ -67,14 +67,12 @@ function ProductCard({ item }) {
           )}
         </div>
 
-        <a
-          href={`https://wa.me/${WA_NUMBER}?text=${waText}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-center px-4 py-2 border border-blue-500/50 text-blue-400 uppercase tracking-[0.15em] text-[11px] font-bold hover:bg-blue-500 hover:text-white transition-all duration-300 rounded"
+        <Link
+          to="/supply/categorias"
+          className="text-center px-4 py-2 border border-blue-500/50 text-blue-400 text-[11px] font-bold hover:bg-blue-500 hover:text-white transition-all duration-300 rounded"
         >
-          Consultar
-        </a>
+          Ver en catálogo
+        </Link>
       </div>
     </div>
   )
@@ -86,7 +84,7 @@ export default function FeaturedProductsSupply({ categorias = {}, allProducts = 
       <div className="max-w-7xl mx-auto">
 
         <div className="mb-12 text-center max-w-3xl mx-auto">
-          <h2 className="text-4xl md:text-6xl font-black uppercase mb-6 text-white">
+          <h2 className="text-4xl md:text-6xl font-black mb-6 text-white">
             Disponible ahora
           </h2>
           <p className="text-zinc-500 text-base leading-relaxed">
@@ -100,13 +98,12 @@ export default function FeaturedProductsSupply({ categorias = {}, allProducts = 
             <p className="text-zinc-600 text-sm mb-6">
               Los productos aparecen aquí cuando el proveedor los agrega al inventario con categoría y foto.
             </p>
-            <a
-              href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hola, quiero ver el catálogo de insumos para tatuaje disponible')}`}
-              target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 text-white font-bold uppercase tracking-[0.15em] text-sm rounded hover:bg-blue-600 transition"
+            <Link
+              to="/supply/proveedores"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 text-white font-bold text-sm rounded hover:bg-blue-600 transition"
             >
-              Ver disponibilidad por WhatsApp
-            </a>
+              Ver tiendas verificadas →
+            </Link>
           </div>
         ) : (
           <div className="flex flex-col gap-16">
@@ -115,7 +112,7 @@ export default function FeaturedProductsSupply({ categorias = {}, allProducts = 
                 {/* Cabecera de categoría */}
                 <div className="flex items-center gap-4 mb-8">
                   <div className="flex-1 h-px bg-zinc-800" />
-                  <h3 className="text-2xl md:text-3xl font-black uppercase tracking-[0.15em] text-white px-2">
+                  <h3 className="text-2xl md:text-3xl font-black tracking-[0.15em] text-white px-2">
                     {cat}
                   </h3>
                   <div className="flex-1 h-px bg-zinc-800" />

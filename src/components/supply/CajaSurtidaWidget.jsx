@@ -105,8 +105,8 @@ export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, 
 
   return (
     <div id="armar-caja" className={`border rounded-2xl p-5 md:p-8 mt-10 ${t.cardBorder} ${t.cardBg}`}>
-      <p className="uppercase tracking-[0.2em] text-blue-500 text-xs mb-2">Cartuchos · A tu medida</p>
-      <h2 className={`text-2xl md:text-3xl font-black uppercase leading-tight mb-3 ${t.text}`}>
+      <p className="uppercase tracking-[0.2em] text-blue-500 text-[10px] font-bold mb-2">Cartuchos · A tu medida</p>
+      <h2 className={`text-2xl md:text-3xl font-black leading-tight mb-3 ${t.text}`}>
         Arma tu <span className="text-blue-500">Caja Surtida</span>
       </h2>
       <p className={`text-sm leading-relaxed mb-6 ${t.textMuted}`}>
@@ -134,12 +134,12 @@ export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, 
           <p className={`uppercase tracking-[0.2em] text-[10px] mb-2 ${t.textMuted}`}>Marca{marcas.length > 1 ? ' (opcional)' : ''}</p>
           <div className="flex gap-1.5 flex-wrap">
             {marcas.length > 1 && (
-              <button type="button" onClick={() => setMarcaSel(null)} className={`px-3.5 py-2 rounded-lg text-xs font-black uppercase tracking-wide transition-all duration-200 border ${marcaSel === null ? 'bg-blue-500 text-black border-blue-500' : t.pillInactive}`}>
+              <button type="button" onClick={() => setMarcaSel(null)} className={`px-3.5 py-2 rounded-lg text-xs font-black transition-all duration-200 border ${marcaSel === null ? 'bg-blue-500 text-black border-blue-500' : t.pillInactive}`}>
                 Cualquier marca
               </button>
             )}
             {marcas.map(m => (
-              <button key={m} type="button" onClick={() => setMarcaSel(m)} className={`px-3.5 py-2 rounded-lg text-xs font-black uppercase tracking-wide transition-all duration-200 border ${marcaSel === m ? 'bg-blue-500 text-black border-blue-500' : t.pillInactive}`}>
+              <button key={m} type="button" onClick={() => setMarcaSel(m)} className={`px-3.5 py-2 rounded-lg text-xs font-black transition-all duration-200 border ${marcaSel === m ? 'bg-blue-500 text-black border-blue-500' : t.pillInactive}`}>
                 {m}
               </button>
             ))}
@@ -151,7 +151,7 @@ export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, 
         {CALIBRE_KEYS.map(key => (
           <div key={key} className={`flex items-center justify-between gap-3 border rounded-xl px-4 py-3 ${t.boxBorder} ${t.boxBg}`}>
             <div className="min-w-0 flex-1">
-              <p className={`font-black uppercase text-sm truncate ${t.text}`}>{CALIBRES[key].label}</p>
+              <p className={`font-black text-sm truncate ${t.text}`}>{CALIBRES[key].label}</p>
               <p className={`text-xs truncate mb-1.5 ${t.textMuted}`}>{CALIBRES[key].sub}</p>
               <select value={filas[key].numero} onChange={e => setNumero(key, e.target.value)} className={`border text-xs font-bold rounded px-2 py-1.5 outline-none ${t.inputBg} ${t.inputBorder} ${t.text}`}>
                 {CALIBRES[key].refs.map(n => <option key={n} value={n}>Referencia {key}{n}</option>)}
@@ -186,7 +186,7 @@ export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, 
         type="button"
         onClick={handleAgregar}
         disabled={!completa}
-        className={`w-full flex items-center justify-center gap-2 py-4 rounded-xl font-black uppercase tracking-[0.15em] text-sm transition-all duration-300 ${
+        className={`w-full flex items-center justify-center gap-2 py-4 rounded-xl font-black tracking-[0.15em] text-sm transition-all duration-300 ${
           completa
             ? 'bg-blue-500 text-white hover:bg-blue-600'
             : light ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed' : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'

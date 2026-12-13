@@ -21,9 +21,9 @@ const FALLBACK_TIENDA_OFICIAL = {
   municipio: 'Chigorodó',
   bio: 'Máquinas de gym fabricadas a mano con soldadura profesional en Chigorodó, Urabá, con envíos a toda Colombia.',
   logo_url: null,
-  instagram: 'https://www.instagram.com/jhumaneztattoo',
-  facebook: 'https://www.facebook.com/jhumaneztattoo',
-  whatsapp: '573207911013',
+  instagram: null,
+  facebook: null,
+  whatsapp: null,
   tipo: 'gym',
   slug: 'inkognito-gym-equipment',
 }

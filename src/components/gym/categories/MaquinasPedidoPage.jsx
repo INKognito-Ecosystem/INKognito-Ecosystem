@@ -11,9 +11,8 @@ import CategoriaVaciaCard from '../../CategoriaVaciaCard'
 import logoGym from '../../../assets/milogo/gym.webp'
 import { getAdjacentCategories } from '../../../data/gymCategoriesOrder'
 
-const WA = '573207911013'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL
-const membresiaMsg = `https://wa.me/${WA}?text=${encodeURIComponent('Hola, quiero el acceso completo a todos los planos de Gym')}`
+const membresiaMsg = 'mailto:soporte@inkognito-ecosystem.com?subject=Acceso%20a%20planos%20de%20Gym%20System'
 const DEFAULT_PLANO_MUESTRAS = [
   { src: '/gym-assets/planos/muestra-1.webp', titulo: 'Prensa Hack 45° — Armado general' },
   { src: '/gym-assets/planos/muestra-2.webp', titulo: 'Jalón Dorsal de Discos — Vistas y 3D' },
@@ -219,16 +218,15 @@ export default function MaquinasPedidoPage() {
           <div className="border border-zinc-200 bg-zinc-50 rounded-2xl py-16 px-6 text-center">
             <p className="text-zinc-600 text-sm font-bold mb-2">Catálogo en preparación</p>
             <p className="text-zinc-500 text-sm mb-6 max-w-md mx-auto">
-              Estamos cargando las máquinas disponibles. Mientras tanto, escríbenos por WhatsApp y te enviamos fotos y precios al instante.
+              Estamos cargando las máquinas disponibles. Mientras tanto, puedes enviar tu cotización a medida directamente aquí.
             </p>
-            <a
-              href={`https://wa.me/${WA}?text=${encodeURIComponent('Hola, quiero consultar disponibilidad de máquinas de gym bajo pedido.')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 bg-zinc-900 text-white font-bold text-xs rounded-xl hover:bg-zinc-800 transition"
+            <button
+              type="button"
+              onClick={() => setCotizarAbierto(true)}
+              className="inline-flex items-center gap-2 px-5 py-3 bg-zinc-900 text-white font-bold text-xs rounded-xl hover:bg-zinc-800 transition cursor-pointer"
             >
-              Consultar por WhatsApp →
-            </a>
+              Solicitar cotización →
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">

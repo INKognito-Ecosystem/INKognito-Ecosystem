@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import FooterStore from '../FooterStore'
 import { FaWhatsapp } from 'react-icons/fa'
@@ -50,13 +51,13 @@ export default function DeportivosPage() {
 
           {/* ENCABEZADO */}
           <div className="mb-8 md:mb-16">
-            <p className="uppercase tracking-[0.25em] text-[#C9A84C] text-xs mb-2">
+            <p className="uppercase tracking-[0.25em] text-[#C9A84C] text-[10px] font-bold mb-2">
               Categoría
             </p>
-            <h1 className="text-4xl md:text-7xl font-black uppercase leading-none mb-2">
+            <h1 className="text-3xl md:text-4xl font-black tracking-tight leading-tight mb-2">
               Deportivos
             </h1>
-            <p className="uppercase tracking-[0.2em] text-zinc-500 text-xs mb-6 md:mb-10">
+            <p className="uppercase tracking-[0.2em] text-zinc-500 text-[10px] font-bold mb-6 md:mb-10">
               Running • Entrenamiento • Gym
             </p>
 
@@ -71,20 +72,20 @@ export default function DeportivosPage() {
           </div>
 
           {/* GRID DE PRODUCTOS */}
-          <div className="flex md:grid md:grid-cols-3 lg:grid-cols-4 gap-4 overflow-x-auto snap-x snap-mandatory -mx-6 px-6 md:mx-0 md:px-0 pb-2 md:pb-0 scrollbar-hide">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-3.5">
             {products.map((product) => (
               <div
                 key={product.id}
-                className="snap-start flex-shrink-0 w-[44vw] md:w-auto border border-zinc-800 bg-zinc-950 rounded-xl overflow-hidden hover:border-[#C9A84C]/50 transition-all duration-300"
+                className="min-w-0 border border-zinc-800 bg-zinc-950 rounded-xl overflow-hidden hover:border-[#C9A84C]/50 transition-all duration-300"
               >
                 <div className="h-36 md:h-56 bg-zinc-900 flex items-center justify-center">
-                  <p className="text-zinc-700 uppercase tracking-[0.3em] text-xs">Imagen</p>
+                  <p className="text-zinc-700 tracking-[0.3em] text-xs">Imagen</p>
                 </div>
                 <div className="p-3 md:p-5">
                   <p className="text-[#C9A84C] uppercase tracking-[0.25em] text-[10px] mb-1">
                     {product.brand} — {product.tag}
                   </p>
-                  <h3 className="text-sm md:text-xl font-black uppercase mb-2 leading-tight">
+                  <h3 className="text-sm md:text-xl font-black mb-2 leading-tight">
                     {product.name}
                   </h3>
                   <span className="text-white font-bold text-sm md:text-lg block mb-2">
@@ -92,7 +93,7 @@ export default function DeportivosPage() {
                   </span>
                   <button
                     onClick={() => addItem(product, 'deportivos')}
-                    className="w-full py-2 border border-zinc-700 uppercase tracking-[0.15em] text-xs hover:border-[#C9A84C] hover:text-[#C9A84C] transition-all duration-300"
+                    className="w-full py-2 border border-zinc-700 tracking-[0.15em] text-xs hover:border-[#C9A84C] hover:text-[#C9A84C] transition-all duration-300"
                   >
                     + Agregar al carrito
                   </button>
@@ -103,21 +104,18 @@ export default function DeportivosPage() {
 
           {/* CTA WHATSAPP — solo desktop */}
           <div className="hidden md:block mt-16 text-center">
-            <a
-              href="https://wa.me/573207911013?text=Hola,%20quiero%20ver%20el%20catálogo%20completo%20de%20zapatos%20deportivos"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-10 py-5 rounded-xl border text-white uppercase tracking-[0.2em] font-semibold transition-all duration-300 hover:shadow-[0_0_30px_rgba(201,168,76,0.2)] hover:border-[#C9A84C]"
-              style={{ borderColor: 'rgba(201,168,76,0.3)', backgroundColor: 'rgba(201,168,76,0.04)' }}
-            >
-              <FaWhatsapp size={22} />
-              Ver catálogo completo
-            </a>
+            <Link
+          to="/store/categorias"
+          className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border text-white text-sm font-bold transition-all duration-300 hover:border-[#C9A84C] hover:bg-[#C9A84C]/10"
+          style={{ borderColor: 'rgba(201,168,76,0.35)', backgroundColor: 'rgba(201,168,76,0.06)' }}
+        >
+          Ver catálogo completo →
+        </Link>
           </div>
 
           {/* FAQ */}
           <section className="mt-10 md:mt-32">
-            <h2 className="text-2xl md:text-5xl font-black uppercase mb-6 md:mb-10">
+            <h2 className="text-2xl md:text-3xl font-black tracking-tight mb-6 md:mb-10">
               Preguntas Frecuentes
             </h2>
             <div className="space-y-4">
@@ -135,7 +133,7 @@ export default function DeportivosPage() {
 
       {/* LLEGAMOS DONDE ESTÁS — solo móvil */}
       <div className="md:hidden bg-black text-white border-t border-zinc-900 px-6 py-8">
-        <h2 className="text-2xl font-black uppercase leading-none mb-3 text-white">
+        <h2 className="text-2xl font-black leading-none mb-3 text-white">
           Llegamos donde estás
         </h2>
         <p className="text-zinc-400 text-sm leading-relaxed mb-5">
@@ -146,7 +144,7 @@ export default function DeportivosPage() {
             <img src="/eljach.png" alt="Eljach" className="w-full h-full object-contain" />
           </div>
           <div className="flex flex-col justify-center bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 flex-1">
-            <p className="text-white text-xs font-bold uppercase tracking-wide leading-tight">Eljach Mensajería Express</p>
+            <p className="text-white text-xs font-bold leading-tight">Eljach Mensajería Express</p>
             <p className="text-zinc-500 text-[10px] mt-0.5">Entregas locales y contra entrega</p>
           </div>
         </div>
@@ -164,14 +162,13 @@ export default function DeportivosPage() {
             </div>
           ))}
         </div>
-        <a
-          href="https://wa.me/573207911013?text=Hola%2C%20quiero%20hacer%20un%20pedido%20en%20INKognito%20Store"
-          target="_blank" rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 w-full py-4 rounded-xl border text-white font-bold uppercase tracking-[0.15em] text-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(201,168,76,0.3)]"
-          style={{ borderColor: 'rgba(201,168,76,0.4)', backgroundColor: 'rgba(201,168,76,0.04)' }}
+        <Link
+          to="/store/categorias"
+          className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border text-white text-sm font-bold transition-all duration-300 hover:border-[#C9A84C] hover:bg-[#C9A84C]/10"
+          style={{ borderColor: 'rgba(201,168,76,0.35)', backgroundColor: 'rgba(201,168,76,0.06)' }}
         >
-          📱 Hacer mi pedido ahora
-        </a>
+          Ver catálogo completo →
+        </Link>
       </div>
 
       <FooterStore />

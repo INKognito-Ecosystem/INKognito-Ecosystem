@@ -36,11 +36,11 @@ export default function EternalColorsPage() {
       <div className="pt-28 md:pt-32 pb-24 px-4 md:px-6 max-w-7xl mx-auto">
 
         <div className="mb-10 md:mb-16">
-          <p className="uppercase tracking-[0.25em] text-zinc-400 text-xs md:text-sm mb-3">
+          <p className="uppercase tracking-[0.25em] text-zinc-400 text-[10px] font-bold md:text-sm mb-3">
             Eternal Ink
           </p>
 
-          <h1 className="text-4xl md:text-7xl font-black uppercase leading-none text-zinc-900">
+          <h1 className="text-4xl md:text-7xl font-black leading-none text-zinc-900">
             Catálogo Completo
           </h1>
 
