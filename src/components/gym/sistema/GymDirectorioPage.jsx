@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useLoaderData } from 'react-router'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { Dumbbell, MapPin, Clock, Search, QrCode, Activity, CreditCard, ChevronRight, X, Images } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
 import GymMobileNav from '../GymMobileNav'
@@ -26,9 +26,15 @@ export function meta() {
 
 export default function GymDirectorioPage() {
   const { items: iniciales = [] } = useLoaderData() || {}
+  const [searchParams] = useSearchParams()
   const usandoDemo = import.meta.env.DEV && iniciales.length === 0
   const gimnasios = usandoDemo ? DEMO_GYMS_DIRECTORIO : iniciales
-  const [busqueda, setBusqueda] = useState('')
+  const [busqueda, setBusqueda] = useState(() => searchParams.get('q') || '')
+
+  useEffect(() => {
+    const qUrl = searchParams.get('q') || ''
+    setBusqueda(qUrl)
+  }, [searchParams])
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase()
@@ -42,7 +48,7 @@ export default function GymDirectorioPage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
-      <NavbarGym />
+      <NavbarGym searchValue={busqueda} onSearchChange={setBusqueda} />
 
       <main className="flex-1 pt-20 md:pt-24 pb-28 md:pb-16 px-4 max-w-6xl mx-auto w-full">
         {/* Cabecera limpia con X a la derecha */}

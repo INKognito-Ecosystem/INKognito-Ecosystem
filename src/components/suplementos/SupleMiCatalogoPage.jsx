@@ -54,14 +54,14 @@ export default function SupleMiCatalogoPage() {
         {enviado ? (
           <div className="text-center max-w-sm mx-auto">
             <Mail size={40} className="mx-auto mb-4 text-zinc-400" />
-            <h1 className="text-xl font-black uppercase mb-3">Revisa tu correo</h1>
+            <h1 className="text-xl font-black mb-3">Revisa tu correo</h1>
             <p className="text-zinc-500 text-sm leading-relaxed">
               Si <strong>{email}</strong> tiene un catálogo activo en Suple, te mandamos un link para entrar.
             </p>
           </div>
         ) : (
           <div className="max-w-sm mx-auto">
-            <h1 className="text-xl font-black uppercase mb-2 text-center">Entra a tu catálogo</h1>
+            <h1 className="text-xl font-black mb-2 text-center">Entra a tu catálogo</h1>
             <p className="text-zinc-500 text-sm text-center mb-6">
               Escribe el correo con el que te registraste — te mandamos un link para entrar, sin contraseña.
             </p>
@@ -77,7 +77,7 @@ export default function SupleMiCatalogoPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg bg-zinc-700 hover:bg-zinc-800 transition-colors disabled:opacity-60 text-sm"
+                className="w-full py-3 text-white font-black rounded-lg bg-zinc-700 hover:bg-zinc-800 transition-colors disabled:opacity-60 text-sm"
               >
                 {enviando ? 'Enviando...' : 'Mandarme el link'}
               </button>

@@ -63,8 +63,8 @@ export default function NavbarSuple({
     } catch {}
   }
 
-  const itemClass = 'flex items-center gap-3 w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 transition-all duration-300'
-  const labelClass = 'px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400'
+  const itemClass = 'flex items-center gap-3 w-full text-left px-6 py-4 text-xs text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 transition-all duration-300'
+  const labelClass = 'px-6 pt-5 pb-1 text-[11px] font-black text-zinc-400'
 
   return (
     <>
@@ -80,7 +80,7 @@ export default function NavbarSuple({
                   moduleWord="SUPLE"
                   accentClassName="text-zinc-500"
                   inkClassName="text-gray-900"
-                  className="font-black uppercase tracking-wide md:tracking-[0.2em] text-xl md:text-2xl leading-tight text-gray-900"
+                  className="font-black tracking-wide md: text-xl md:text-2xl leading-tight text-gray-900"
                 />
                 <span className="block text-[9px] md:text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-500 whitespace-nowrap">
                   Tienda Online
@@ -111,7 +111,7 @@ export default function NavbarSuple({
                 )}
               </div>
             ) : (
-              <span className="hidden md:block uppercase text-sm tracking-[0.2em] text-zinc-500">
+              <span className="hidden md:block text-sm text-zinc-500">
                 {pageName}
               </span>
             )}

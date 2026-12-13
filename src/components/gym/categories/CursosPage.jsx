@@ -73,13 +73,13 @@ export default function CursosPage() {
             </Link>
           </div>
             <div className="mt-5 flex flex-wrap gap-2">
-              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
+              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                 100% en español
               </span>
-              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
+              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                 Acceso a tu ritmo
               </span>
-              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
+              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                 Selección verificada
               </span>
             </div>
@@ -136,7 +136,7 @@ export default function CursosPage() {
       <section className="border-t border-zinc-200 bg-zinc-50 py-12 px-4 md:px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-zinc-400">Contenido abierto</p>
+            <p className="text-[11px] font-bold text-zinc-400">Contenido abierto</p>
             <h2 className="text-xl md:text-2xl font-black text-zinc-900 mt-1">
               ¿Buscas empezar gratis hoy mismo?
             </h2>

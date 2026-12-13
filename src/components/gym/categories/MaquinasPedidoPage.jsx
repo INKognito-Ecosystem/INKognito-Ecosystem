@@ -153,7 +153,7 @@ export default function MaquinasPedidoPage() {
                 <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.05] text-zinc-900">
                   INKognito Gym Equipment
                 </h1>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-400 mt-1">
+                <p className="text-xs font-bold text-zinc-400 mt-1">
                   Máquinas de gimnasio bajo pedido
                 </p>
                 <p className="mt-2.5 text-zinc-600 text-xs sm:text-sm md:text-base leading-relaxed">
@@ -203,13 +203,13 @@ export default function MaquinasPedidoPage() {
       <section className="py-10 md:py-16 px-4 md:px-6 max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 md:mb-8">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-zinc-400">Modelos disponibles</p>
+            <p className="text-[11px] font-bold text-zinc-400">Modelos disponibles</p>
             <h2 className="text-2xl md:text-3xl font-black tracking-tight text-zinc-900 mt-1">
               Elige tu equipo
             </h2>
           </div>
           {apiMaquinas.length > 0 && (
-            <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.15em] text-zinc-700">
+            <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
               {apiMaquinas.length} {apiMaquinas.length === 1 ? 'modelo' : 'modelos'}
             </span>
           )}
@@ -243,7 +243,7 @@ export default function MaquinasPedidoPage() {
       <section className="border-t border-zinc-200 bg-zinc-50 py-12 md:py-16 px-4 md:px-6">
         <div className="max-w-7xl mx-auto">
           <div className="max-w-2xl mb-8">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-zinc-400">Proceso transparente</p>
+            <p className="text-[11px] font-bold text-zinc-400">Proceso transparente</p>
             <h2 className="text-2xl md:text-3xl font-black tracking-tight text-zinc-900 mt-1">
               ¿Cómo funciona tu pedido?
             </h2>
@@ -265,7 +265,7 @@ export default function MaquinasPedidoPage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-7">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-zinc-400">
+              <p className="text-[11px] font-bold text-zinc-400">
                 Fabricación propia · PDF
               </p>
               <h2 className="text-2xl md:text-3xl font-black tracking-tight text-zinc-900 mt-1">
@@ -299,7 +299,7 @@ export default function MaquinasPedidoPage() {
 
               <div className="md:col-span-5 md:border-l md:border-white/10 md:pl-8 flex flex-col gap-3">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-zinc-400 mb-1">Inversión única</p>
+                  <p className="text-[11px] text-zinc-400 mb-1">Inversión única</p>
                   <span className="text-3xl md:text-4xl font-black text-white">
                     ${precioPlanos.toLocaleString('es-CO')} <span className="text-sm font-bold text-zinc-400">COP</span>
                   </span>
@@ -329,7 +329,7 @@ export default function MaquinasPedidoPage() {
       <section className="border-t border-zinc-200 bg-white px-4 md:px-6 py-12 md:py-16">
         <div className="max-w-7xl mx-auto">
           <div className="max-w-2xl mb-8">
-            <p className="text-amber-700 text-[11px] font-bold uppercase tracking-[0.22em] mb-1">
+            <p className="text-amber-700 text-[11px] font-bold mb-1">
               ✦ Componentes recomendados
             </p>
             <h2 className="text-2xl md:text-3xl font-black tracking-tight text-zinc-900">

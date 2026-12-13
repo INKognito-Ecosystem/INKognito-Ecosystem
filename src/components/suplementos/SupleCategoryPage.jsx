@@ -116,7 +116,7 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
                 <ArrowLeft size={20} />
               </Link>
             )}
-            <p className="flex-1 text-center uppercase tracking-[0.25em] text-zinc-500 text-xs">Categoría</p>
+            <p className="flex-1 text-center text-zinc-500 text-xs">Categoría</p>
             {next && (
               <Link
                 to={`/suplementos/${next.slug}`} replace
@@ -131,7 +131,7 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
               categoría es) pero se conserva en el HTML como <h1>: la página
               necesita su encabezado principal para SEO y lectores de
               pantalla. */}
-          <h1 className="relative z-10 sr-only md:not-sr-only md:text-4xl font-black uppercase tracking-tight leading-none text-zinc-900 text-center mb-4">{title}</h1>
+          <h1 className="relative z-10 sr-only md:not-sr-only md:text-4xl font-black tracking-tight leading-none text-zinc-900 text-center mb-4">{title}</h1>
           {/* Descripción — en escritorio queda como el párrafo de siempre; en
               móvil vive detrás del ícono de libro del listón (ver
               SupleCategoryRibbon.jsx y la hoja de abajo). */}
@@ -143,7 +143,7 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
         {/* PRODUCTOS */}
         <div className="pb-16 max-w-7xl mx-auto">
           {buscando && (
-            <p className="px-4 md:px-6 mb-3 text-zinc-400 text-xs uppercase tracking-widest">
+            <p className="px-4 md:px-6 mb-3 text-zinc-400 text-xs">
               {cargandoBusqueda ? 'Buscando…' : `${lista.length}${hayMas ? '+' : ''} resultado${lista.length !== 1 ? 's' : ''} para "${query.trim()}"`}
             </p>
           )}
@@ -170,7 +170,7 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
                   <button
                     onClick={cargarMas}
                     disabled={cargandoMas}
-                    className="px-6 py-2.5 border border-zinc-300 text-zinc-700 text-xs font-bold uppercase tracking-[0.15em] rounded hover:border-zinc-700 hover:text-zinc-900 transition-all duration-300 disabled:opacity-50"
+                    className="px-6 py-2.5 border border-zinc-300 text-zinc-700 text-xs font-bold rounded hover:border-zinc-700 hover:text-zinc-900 transition-all duration-300 disabled:opacity-50"
                   >
                     {cargandoMas ? 'Cargando…' : 'Cargar más'}
                   </button>
@@ -199,7 +199,7 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-zinc-900">{title}</h4>
+              <h4 className="text-xs font-black text-zinc-900">{title}</h4>
               <button onClick={() => setVerDescripcion(false)} aria-label="Cerrar" className="text-zinc-400"><X size={20} /></button>
             </div>
             <p className="text-zinc-600 text-sm leading-relaxed">{intro}</p>

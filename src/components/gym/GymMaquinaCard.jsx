@@ -76,7 +76,7 @@ export default function GymMaquinaCard({ item, className = '' }) {
       >
         {p.image1
           ? <img src={p.image1} alt={p.nombre} className="absolute inset-0 w-full h-full object-cover" />
-          : <span className="text-zinc-300 text-xs uppercase tracking-widest text-center px-4">Imagen próximamente</span>
+          : <span className="text-zinc-300 text-xs text-center px-4">Imagen próximamente</span>
         }
         {/* stopPropagation: el contenedor también navega a la ficha — sin
             esto, tocar el ícono también navegaría. */}
@@ -129,7 +129,7 @@ export default function GymMaquinaCard({ item, className = '' }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-zinc-900">Descripción</h4>
+              <h4 className="text-xs font-black text-zinc-900">Descripción</h4>
               <button onClick={() => setShowDesc(false)} className="text-zinc-500 text-lg leading-none px-1">✕</button>
             </div>
             <p className="text-zinc-600 text-sm leading-relaxed">{p.descripcion}</p>

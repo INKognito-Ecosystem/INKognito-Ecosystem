@@ -20,7 +20,7 @@ export function VariantSelectorSupl({ variantes, selIdx, onChange, large = false
 
   if (variantes.length === 1) {
     return variantes[0].variant ? (
-      <p className={`${textSize} font-bold text-zinc-400 uppercase tracking-wide`}>
+      <p className={`${textSize} font-bold text-zinc-400 tracking-wide`}>
         Presentación: {variantes[0].variant}
       </p>
     ) : null
@@ -243,7 +243,7 @@ export function SuplCard({ item }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <h4 className="text-xs font-black uppercase tracking-widest text-zinc-900">Descripción</h4>
+              <h4 className="text-xs font-black text-zinc-900">Descripción</h4>
               <button onClick={() => setShowDesc(false)} aria-label="Cerrar" className="text-zinc-400 text-lg leading-none px-1">✕</button>
             </div>
             <p className="text-zinc-600 text-sm leading-relaxed">{description}</p>

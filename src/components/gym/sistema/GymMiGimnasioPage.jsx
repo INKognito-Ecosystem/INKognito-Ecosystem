@@ -70,7 +70,7 @@ export default function GymMiGimnasioPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-widest transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {enviando ? 'Enviando enlace...' : 'Enviar enlace de acceso'}
               </button>

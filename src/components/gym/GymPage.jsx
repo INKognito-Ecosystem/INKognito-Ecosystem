@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router'
-import { Wrench, Dumbbell, ArrowRight, ShieldCheck, Truck, Hammer, MapPin, ChevronRight } from 'lucide-react'
+import { Wrench, Dumbbell, ArrowRight, ShieldCheck, MapPin, ChevronRight, Store, FlaskConical } from 'lucide-react'
 import NavbarGym from './NavbarGym'
 import GymMobileNav from './GymMobileNav'
 import DesktopHomeGym from './DesktopHomeGym'
@@ -65,6 +65,18 @@ export default function GymPage() {
   const [cotizarAbierto, setCotizarAbierto]     = useState(false)
   const [maquinasCatalogo, setMaquinasCatalogo] = useState([])
   const [gimnasios, setGimnasios]               = useState(import.meta.env.DEV ? DEMO_GYMS_DIRECTORIO : [])
+  const [busquedaGym, setBusquedaGym]           = useState('')
+
+  const gimnasiosFiltrados = busquedaGym.trim()
+    ? gimnasios.filter((g) => {
+        const q = busquedaGym.trim().toLowerCase()
+        return (
+          (g.nombre || '').toLowerCase().includes(q) ||
+          (g.ciudad || '').toLowerCase().includes(q) ||
+          (g.direccion || '').toLowerCase().includes(q)
+        )
+      })
+    : gimnasios
 
   useEffect(() => {
     fetch(`${PANEL_URL}/api/gym-directorio`)
@@ -95,7 +107,7 @@ export default function GymPage() {
 
       {/* ── VERSIÓN MÓVIL (100% intacta) ── */}
       <div className="md:hidden">
-        <NavbarGym />
+        <NavbarGym searchValue={busquedaGym} onSearchChange={setBusquedaGym} />
 
         {/* CATEGORÍAS — listón móvil */}
         <div className="pt-16">
@@ -140,18 +152,18 @@ export default function GymPage() {
             <p className="uppercase tracking-[0.22em] text-zinc-300 text-[10px] font-bold mb-2">
               INKognito Gym System · Urabá y Colombia
             </p>
-            <h1 className="text-2xl font-black uppercase leading-[1.1] mb-2 text-white">
+            <h1 className="text-2xl font-black leading-[1.1] mb-2 text-white">
               Entrena mejor, <span className="inline-block bg-white text-zinc-950 px-1.5 -mx-0.5">en tu zona</span>
             </h1>
             <p className="text-zinc-200 text-xs leading-relaxed mb-4 max-w-[17rem]">
-              Encuentra gimnasios registrados con acceso QR y seguimiento físico, o equipa tu espacio con máquinas y planos técnicos.
+              Encuentra gimnasios en tu ciudad, revisa planes y horarios, y accede a suplementación deportiva en un solo lugar.
             </p>
             <div className="flex flex-wrap gap-2">
-              <Link to="/gym/gimnasios" className="px-4 py-2.5 rounded-lg bg-white text-zinc-950 text-[11px] font-black uppercase tracking-[0.1em] whitespace-nowrap shadow-sm">
+              <Link to="/gym/gimnasios" className="px-4 py-2.5 rounded-lg bg-white text-zinc-950 text-xs font-black whitespace-nowrap shadow-sm">
                 Ver gimnasios
               </Link>
-              <Link to="/gym/maquinas-pedido" className="px-4 py-2.5 rounded-lg bg-black/35 backdrop-blur-xs border border-white/40 text-white text-[11px] font-bold uppercase tracking-[0.1em] whitespace-nowrap">
-                Máquinas y planos
+              <Link to="/suplementos" className="px-4 py-2.5 rounded-lg bg-black/35 backdrop-blur-xs border border-white/40 text-white text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5">
+                <FlaskConical size={13} /> Suplementos
               </Link>
             </div>
           </div>
@@ -171,15 +183,14 @@ export default function GymPage() {
             </Link>
           </div>
 
-          {gimnasios.length > 0 ? (
+          {gimnasiosFiltrados.length > 0 ? (
             <div className="grid sm:grid-cols-2 gap-4">
-              {gimnasios.slice(0, 3).map((g) => (
-                <Link
+              {gimnasiosFiltrados.slice(0, 4).map((g) => (
+                <div
                   key={g.id}
-                  to={`/gym/club/${encodeURIComponent(g.slug)}`}
                   className="group rounded-2xl border border-zinc-200 bg-white hover:border-zinc-900 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
                 >
-                  <div>
+                  <Link to={`/gym/club/${encodeURIComponent(g.slug)}`} className="block">
                     <div className="relative aspect-[16/10] bg-zinc-900 overflow-hidden">
                       {g.foto_portada ? (
                         <img src={g.foto_portada} alt={g.nombre} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -194,16 +205,29 @@ export default function GymPage() {
                       <h3 className="text-base font-black text-zinc-900 truncate">{g.nombre}</h3>
                       {g.direccion && <p className="text-xs text-zinc-500 truncate mt-0.5">{g.direccion}</p>}
                     </div>
-                  </div>
-                  <div className="px-4 py-3 border-t border-zinc-100 bg-zinc-50/60 flex items-center justify-between">
+                  </Link>
+                  <div className="px-4 py-3 border-t border-zinc-100 bg-zinc-50/60 flex items-center justify-between gap-2">
                     <span className="text-xs font-black text-zinc-900">
                       {g.precio_desde ? `Desde $${Number(g.precio_desde).toLocaleString('es-CO')}` : 'Ver planes'}
                     </span>
-                    <span className="text-[11px] font-bold text-zinc-700 inline-flex items-center gap-0.5 group-hover:text-black">
-                      Entrar <ChevronRight size={13} />
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {g.suple_slug && (
+                        <Link
+                          to={`/suplementos/${encodeURIComponent(g.suple_slug)}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-zinc-300 hover:border-zinc-900 text-[11px] font-bold text-zinc-800 transition-colors"
+                        >
+                          <Store size={11} /> Tienda
+                        </Link>
+                      )}
+                      <Link
+                        to={`/gym/club/${encodeURIComponent(g.slug)}`}
+                        className="text-[11px] font-bold text-zinc-900 inline-flex items-center gap-0.5 hover:underline"
+                      >
+                        Ver gimnasio <ChevronRight size={13} />
+                      </Link>
+                    </div>
                   </div>
-                </Link>
+                </div>
               ))}
             </div>
           ) : (
@@ -215,8 +239,28 @@ export default function GymPage() {
             </div>
           )}
 
+          {/* Puente directo a Suplementos (Suple) */}
+          <Link
+            to="/suplementos"
+            className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 hover:border-zinc-900 p-4 flex items-center justify-between gap-3 transition-all"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
+                <FlaskConical size={18} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">INKognito Suple</p>
+                <p className="text-sm font-black text-zinc-900 leading-tight">Suplementación deportiva</p>
+                <p className="text-[11px] text-zinc-500 mt-0.5 truncate">Proteínas, creatina y pre-entrenos con stock real</p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-900 text-white text-[11px] font-bold flex-shrink-0">
+              Ver <ArrowRight size={12} />
+            </span>
+          </Link>
+
           {/* Franja compacta para dueños de gimnasio */}
-          <div className="mt-6 rounded-2xl bg-zinc-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="mt-4 rounded-2xl bg-zinc-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Para dueños de gimnasio</p>
               <p className="text-xs sm:text-sm font-bold text-white mt-0.5">
@@ -226,7 +270,7 @@ export default function GymPage() {
             <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
               <Link
                 to="/gym/para-gimnasios"
-                className="px-4 py-2 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-black uppercase tracking-wider whitespace-nowrap"
+                className="px-4 py-2 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-black whitespace-nowrap"
               >
                 Conocer planes →
               </Link>
@@ -240,53 +284,39 @@ export default function GymPage() {
           </div>
         </section>
 
-        {/* FABRICACIÓN A MEDIDA */}
-        <section className="pb-14 px-4">
-          <div className="border-t border-zinc-200 pt-8">
-            <div className="group relative overflow-hidden bg-zinc-950 border border-zinc-800 rounded-3xl p-7 shadow-2xl">
-              <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={GRID_PATTERN} />
-              <div className="absolute -bottom-16 -right-16 w-60 h-60 rounded-full bg-white/[0.06] pointer-events-none" />
-
-              <div className="relative z-10 space-y-6">
-                <div>
-                  <div className="inline-flex items-center gap-2 text-zinc-400 text-[11px] font-mono font-bold uppercase tracking-[0.22em] mb-3">
-                    <Wrench size={14} /> Fabricación bajo pedido · Chigorodó, Urabá
-                  </div>
-                  <h2 className="text-3xl font-black tracking-tight leading-[1.02] mb-4 text-white">
-                    ¿Tienes una máquina <span className="text-zinc-400">en mente?</span>
-                  </h2>
-                  <p className="text-zinc-300 leading-relaxed text-sm mb-6">
-                    Fabricamos equipos a tu medida con soldadura profesional, sin intermediarios y con despacho a toda Colombia. Elige acabado en pintura negra o gris y tubo para discos estándar o olímpicos.
-                  </p>
-                  <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-zinc-200">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/10">
-                      <Hammer size={12} /> Soldadura profesional
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/10">
-                      <ShieldCheck size={12} /> Pintura negra o gris
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/10">
-                      <Truck size={12} /> Envíos a toda Colombia
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-3">
-                  <Link
-                    to="/gym/maquinas-pedido"
-                    className="inline-flex items-center justify-center gap-2 bg-white text-zinc-950 font-black text-xs py-4 px-8 rounded-xl hover:bg-zinc-200 transition-all"
-                  >
-                    Ver catálogo de máquinas <ArrowRight size={15} />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setCotizarAbierto(true)}
-                    className="inline-flex items-center justify-center border border-white/25 text-white font-bold text-xs py-4 px-8 rounded-xl hover:border-white hover:bg-white/10 transition-all cursor-pointer"
-                  >
-                    Cotizar máquina personalizada
-                  </button>
-                </div>
+        {/* SOPORTE TÉCNICO Y EQUIPAMIENTO PARA GIMNASIOS (secundario y discreto) */}
+        <section className="pb-10 px-4 pt-6">
+          <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 space-y-3">
+            <div className="flex items-start gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700 flex-shrink-0 mt-0.5">
+                <Wrench size={15} />
               </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+                  Taller y soporte para gimnasios
+                </p>
+                <h2 className="text-sm font-black text-zinc-900 mt-0.5">
+                  Fabricación bajo pedido, reparación de máquinas y planos técnicos
+                </h2>
+                <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
+                  Acompañamos a los gimnasios registrados con soporte técnico, mantenimiento, reparación y fabricación a medida en acero profesional.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/gym/maquinas-pedido"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold hover:bg-black transition-colors"
+              >
+                Catálogo y planos <ArrowRight size={13} />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCotizarAbierto(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-zinc-300 text-zinc-800 text-xs font-bold hover:border-zinc-900 transition-colors cursor-pointer"
+              >
+                Cotizar equipo o reparación
+              </button>
             </div>
           </div>
         </section>

@@ -74,13 +74,13 @@ export default function RecursosPage() {
             </Link>
           </div>
             <div className="mt-5 flex flex-wrap gap-2">
-              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
+              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                 Descarga directa
               </span>
-              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
+              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                 100% gratis
               </span>
-              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
+              <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                 Formato PDF
               </span>
             </div>
@@ -148,7 +148,7 @@ export default function RecursosPage() {
       <section className="border-t border-zinc-200 bg-zinc-50 py-12 px-4 md:px-6">
         <div className="max-w-7xl mx-auto bg-white border border-zinc-200 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-zinc-400">Sigue el proceso</p>
+            <p className="text-[11px] font-bold text-zinc-400">Sigue el proceso</p>
             <h2 className="text-xl md:text-2xl font-black text-zinc-900 mt-1">
               ¿Te sirvieron estas guías?
             </h2>
@@ -161,7 +161,7 @@ export default function RecursosPage() {
               href="https://www.youtube.com/@JhumanezZ"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 text-xs font-bold uppercase tracking-[0.14em] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 text-xs font-bold transition-colors"
             >
               <FaYoutube size={16} /> YouTube
             </a>
@@ -169,7 +169,7 @@ export default function RecursosPage() {
               href="https://www.instagram.com/jhumaneztattoo"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900 text-xs font-bold uppercase tracking-[0.14em] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900 text-xs font-bold transition-colors"
             >
               <FaInstagram size={15} /> Instagram
             </a>
@@ -177,7 +177,7 @@ export default function RecursosPage() {
               href="https://www.facebook.com/jhumaneztattoo"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900 text-xs font-bold uppercase tracking-[0.14em] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900 text-xs font-bold transition-colors"
             >
               <FaFacebookF size={14} /> Facebook
             </a>

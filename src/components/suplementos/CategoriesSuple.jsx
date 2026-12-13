@@ -32,7 +32,7 @@ export default function CategoriesSuple({ counts = {} }) {
       <div className="relative z-10 max-w-7xl mx-auto">
 
         <div className="mb-4 md:mb-8">
-          <h2 className="float-left mr-6 md:mr-8 mb-2 text-2xl md:text-4xl font-black uppercase leading-none text-zinc-900">
+          <h2 className="float-left mr-6 md:mr-8 mb-2 text-2xl md:text-4xl font-black leading-none text-zinc-900">
             Categorías
           </h2>
           <p className="text-zinc-500 text-sm leading-relaxed text-justify [hyphens:auto]">

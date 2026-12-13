@@ -237,7 +237,7 @@ export default function GymPublicoDetallePage() {
                     <button
                       type="button"
                       onClick={() => { setPlanModal(p); setErrorPago(null) }}
-                      className="w-full py-2.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full py-2.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <CreditCard size={14} /> Inscribirme en este plan
                     </button>
@@ -350,7 +350,7 @@ export default function GymPublicoDetallePage() {
               <button
                 type="submit"
                 disabled={pagando}
-                className="w-full py-3.5 rounded-full bg-[#3483FA] hover:bg-[#2968C8] text-white text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 rounded-full bg-[#3483FA] hover:bg-[#2968C8] text-white text-xs font-black tracking-wider cursor-pointer disabled:opacity-50"
               >
                 {pagando ? 'Abriendo Mercado Pago...' : 'Pagar e inscribirme ahora'}
               </button>

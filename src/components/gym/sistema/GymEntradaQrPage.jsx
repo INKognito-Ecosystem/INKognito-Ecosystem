@@ -160,7 +160,7 @@ export default function GymEntradaQrPage() {
             </div>
 
             <div>
-              <p className={`text-xs font-black uppercase tracking-widest ${
+              <p className={`text-xs font-black ${
                 resultado.semaforo === 'verde' ? 'text-emerald-700' : resultado.semaforo === 'amarillo' ? 'text-amber-700' : 'text-red-700'
               }`}>
                 {resultado.permitido ? 'Pase de entrada activo' : 'Mensualidad vencida'}
@@ -189,7 +189,7 @@ export default function GymEntradaQrPage() {
             <div className="pt-2 border-t border-zinc-100 space-y-2">
               <Link
                 to={`/gym/carnet/${encodeURIComponent(resultado.alumno?.codigo_qr || '')}`}
-                className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black tracking-wider flex items-center justify-center gap-2"
               >
                 {resultado.permitido ? <Activity size={15} /> : <CreditCard size={15} />}
                 {resultado.permitido ? 'Ver mi portal, días y progreso físico' : 'Renovar mi mensualidad ahora'}
@@ -237,7 +237,7 @@ export default function GymEntradaQrPage() {
               <button
                 type="submit"
                 disabled={cargando}
-                className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-widest disabled:opacity-50 cursor-pointer"
+                className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black disabled:opacity-50 cursor-pointer"
               >
                 {cargando ? 'Validando...' : 'Registrar entrada'}
               </button>

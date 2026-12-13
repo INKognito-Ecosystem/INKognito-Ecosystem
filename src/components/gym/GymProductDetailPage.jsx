@@ -133,7 +133,7 @@ export default function GymProductDetailPage() {
   if (!product) {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <p className="text-zinc-900 font-black uppercase tracking-widest">Producto no encontrado</p>
+        <p className="text-zinc-900 font-black">Producto no encontrado</p>
         <Link to="/gym/maquinas-pedido" className="font-bold underline underline-offset-2 text-zinc-700">
           Volver a Gym System
         </Link>
@@ -200,7 +200,7 @@ export default function GymProductDetailPage() {
       <h1 className="text-sm font-medium leading-snug text-zinc-900">{product.name}</h1>
       {resolvedPrice && <p className="text-zinc-900 font-bold text-2xl">{resolvedPrice}</p>}
       {sinStock ? (
-        <p className="text-red-500 text-xs font-bold uppercase tracking-wide">Agotada</p>
+        <p className="text-red-500 text-xs font-bold tracking-wide">Agotada</p>
       ) : (sel.stock ?? 0) <= 3 && (sel.stock ?? 0) > 0 && (
         <p className="text-amber-500 text-xs font-bold">Últimas {sel.stock}</p>
       )}
@@ -221,7 +221,7 @@ export default function GymProductDetailPage() {
       <button
         onClick={handleComprarAhora}
         disabled={sinStock}
-        className={`w-full py-4 rounded-xl font-bold uppercase tracking-[0.1em] text-xs transition-all duration-300 ${
+        className={`w-full py-4 rounded-xl font-bold text-xs transition-all duration-300 ${
           sinStock ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed' : 'bg-zinc-700 text-white hover:bg-zinc-800'
         }`}
       >
@@ -233,7 +233,7 @@ export default function GymProductDetailPage() {
       <button
         onClick={handleToggle}
         disabled={sinStock}
-        className={`w-full py-4 rounded-xl font-bold uppercase tracking-[0.1em] text-xs flex items-center justify-center gap-2 transition-all duration-200 border-2 ${justAdded ? 'cta-blink' : ''} ${
+        className={`w-full py-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all duration-200 border-2 ${justAdded ? 'cta-blink' : ''} ${
           sinStock ? 'border-zinc-200 text-zinc-400 cursor-not-allowed' : 'border-zinc-700 text-zinc-700 hover:bg-zinc-100'
         }`}
       >
@@ -268,7 +268,7 @@ export default function GymProductDetailPage() {
             )}
           </div>
           <div className="min-w-0">
-            <p className="font-black uppercase text-sm text-zinc-900 truncate">{tiendaNombre}</p>
+            <p className="font-black text-sm text-zinc-900 truncate">{tiendaNombre}</p>
             {tienda?.municipio && (
               <p className="flex items-center gap-1 text-[11px] text-zinc-500 truncate">
                 <MapPin size={11} className="flex-shrink-0" />
@@ -319,7 +319,7 @@ export default function GymProductDetailPage() {
   const ficha = Array.isArray(product.ficha_tecnica) ? product.ficha_tecnica : []
   const fichaBlock = ficha.length > 0 ? (
     <section aria-labelledby="ficha-tecnica-titulo" className="w-full">
-      <h2 id="ficha-tecnica-titulo" className="text-zinc-900 text-sm font-black uppercase tracking-widest mb-3">Ficha técnica</h2>
+      <h2 id="ficha-tecnica-titulo" className="text-zinc-900 text-sm font-black mb-3">Ficha técnica</h2>
       <dl className="border border-zinc-200 rounded-xl overflow-hidden divide-y divide-zinc-100 bg-white">
         {ficha.map((f) => (
           <div key={f.etiqueta} className="grid grid-cols-[7.5rem_1fr] md:grid-cols-[13rem_1fr] gap-x-4 px-4 py-3">

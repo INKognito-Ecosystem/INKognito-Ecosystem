@@ -1,13 +1,13 @@
-import { Link, useNavigate, useLocation } from 'react-router'
-import { useState } from 'react'
-import { Menu, Dumbbell, ShoppingCart, Share2 } from 'lucide-react'
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Menu, ShoppingCart, Share2, Search, X } from 'lucide-react'
 import logoGym from '../../assets/milogo/gym.webp'
 import { useGymCart } from '../../contexts/GymCartContext'
 import CartDrawerGym from './CartDrawerGym'
 
-const LINK = 'uppercase text-sm tracking-[0.2em] text-gray-400 hover:text-white transition-all duration-300'
-const MOBILE_LINK = 'block px-6 py-4 uppercase text-xs tracking-[0.2em] text-gray-400 hover:text-white hover:bg-gray-900 transition-all duration-300'
-const MOBILE_BTN  = 'block w-full text-left px-6 py-4 uppercase text-xs tracking-[0.2em] text-gray-400 hover:text-white hover:bg-gray-900 transition-all duration-300 bg-transparent border-none cursor-pointer'
+const LINK = ' text-sm text-gray-400 hover:text-white transition-all duration-300'
+const MOBILE_LINK = 'block px-6 py-4 text-xs text-gray-400 hover:text-white hover:bg-gray-900 transition-all duration-300'
+const MOBILE_BTN  = 'block w-full text-left px-6 py-4 text-xs text-gray-400 hover:text-white hover:bg-gray-900 transition-all duration-300 bg-transparent border-none cursor-pointer'
 
 // 2026-09-21 (Jose, Gym pasa a fondo blanco como los demás módulos): este
 // navbar es lo ÚNICO oscuro que queda arriba — barra negra con el logo, el
@@ -17,13 +17,56 @@ const MOBILE_BTN  = 'block w-full text-left px-6 py-4 uppercase text-xs tracking
 // system, y no solo gym"). En móvil el carrito y el menú ya no viven acá:
 // pasaron al tab bar inferior (GymMobileNav.jsx, mismo esquema de los demás
 // módulos); en escritorio se mantienen con sus links de siempre.
-export default function NavbarGym({ shareTitle = 'INKognito Gym System' }) {
+export default function NavbarGym({
+  shareTitle = 'INKognito Gym System',
+  hideSearch = false,
+  searchValue = undefined,
+  onSearchChange = undefined,
+}) {
   const [menuOpen, setMenuOpen]   = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [shareMsg, setShareMsg] = useState(null)
   const navigate   = useNavigate()
   const { pathname } = useLocation()
+  const [searchParams] = useSearchParams()
+  const [localQ, setLocalQ] = useState(() => searchParams.get('q') || '')
   const { count }  = useGymCart()
+
+  const esPaginaMaquinas = pathname.startsWith('/gym/maquinas-pedido')
+  const esPaginaTarea =
+    pathname.startsWith('/gym/mi-gimnasio') ||
+    pathname.startsWith('/gym/registro') ||
+    pathname.startsWith('/gym/carnet') ||
+    pathname.startsWith('/gym/entrada') ||
+    pathname.startsWith('/gym/entrenador')
+  const mostrarBuscador = !hideSearch && !esPaginaTarea
+
+  const valorBuscador = searchValue !== undefined ? searchValue : localQ
+
+  useEffect(() => {
+    if (searchValue === undefined) {
+      setLocalQ(searchParams.get('q') || '')
+    }
+  }, [searchParams, searchValue])
+
+  const manejarCambio = (v) => {
+    if (onSearchChange) onSearchChange(v)
+    else setLocalQ(v)
+  }
+
+  const manejarEnvio = (e) => {
+    e.preventDefault()
+    const q = valorBuscador.trim()
+    if (esPaginaMaquinas) {
+      navigate(q ? `/gym/maquinas-pedido?q=${encodeURIComponent(q)}` : '/gym/maquinas-pedido')
+      return
+    }
+    if (pathname === '/gym/gimnasios') {
+      navigate(q ? `/gym/gimnasios?q=${encodeURIComponent(q)}` : '/gym/gimnasios', { replace: true })
+      return
+    }
+    navigate(q ? `/gym/gimnasios?q=${encodeURIComponent(q)}` : '/gym/gimnasios')
+  }
 
   // Comparte la página actual con su URL pública (Web Share API; sin ella,
   // copia el link) — mismo comportamiento que NavbarSuple.jsx.
@@ -56,32 +99,47 @@ export default function NavbarGym({ shareTitle = 'INKognito Gym System' }) {
   return (
     <>
       <nav className="fixed top-0 left-0 w-full z-50 bg-black border-b border-zinc-800">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="h-16 md:h-20 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="h-16 md:h-20 flex items-center justify-between gap-3">
 
-            {/* LOGO — sin AnimatedWordmark (2026-09-20, Jose: "quita la
-                animación... heredó la animación que tenía INKOGNITO GYM").
-                El wordmark animado guarda si ya se vio por sessionStorage
-                usando moduleWord como key; al renombrar "GYM" → "GYM SYSTEM"
-                la key cambió, así que la animación volvía a reproducirse de
-                cero para quien ya la había visto — texto estático, como
-                queda siempre el wordmark al terminar de animar. */}
-            <Link to="/gym" className="flex items-center gap-2">
-              <img src={logoGym} alt="INKognito Gym" className="w-12 h-12 md:w-14 md:h-14 object-contain brightness-0 invert" />
-              <span className="font-black uppercase tracking-wide md:tracking-[0.2em] text-xl md:text-2xl text-white whitespace-nowrap">
-                GYM SYSTEM
-              </span>
-              <Dumbbell size={18} className="text-white" />
+            {/* LOGO limpio sin texto redundante */}
+            <Link to="/gym" className="flex items-center flex-shrink-0" aria-label="Inicio Gym System">
+              <img src={logoGym} alt="Gym System" className="w-11 h-11 md:w-13 md:h-13 object-contain brightness-0 invert" />
             </Link>
 
+            {/* BUSCADOR CONTEXTUAL (reemplaza el texto redundante) */}
+            {mostrarBuscador && (
+              <form
+                onSubmit={manejarEnvio}
+                className="flex-1 max-w-md relative flex items-center"
+              >
+                <Search size={15} className="absolute left-3.5 text-zinc-400 pointer-events-none" />
+                <input
+                  type="search"
+                  value={valorBuscador}
+                  onChange={(e) => manejarCambio(e.target.value)}
+                  placeholder={esPaginaMaquinas ? 'Buscar máquina o plano...' : 'Buscar gimnasio o ciudad...'}
+                  className="w-full bg-zinc-900 border border-zinc-700/80 focus:border-zinc-400 rounded-full pl-9 pr-8 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-400 focus:outline-none transition-colors"
+                />
+                {valorBuscador && (
+                  <button
+                    type="button"
+                    onClick={() => manejarCambio('')}
+                    aria-label="Limpiar búsqueda"
+                    className="absolute right-2.5 text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </form>
+            )}
+
             {/* MENÚ DESKTOP */}
-            <div className="hidden md:flex items-center gap-8">
-              <Link to="/gym/maquinas-pedido" className={pathname === '/gym/maquinas-pedido' ? 'uppercase text-sm tracking-[0.2em] text-white font-bold transition-all duration-300' : LINK}>Máquinas</Link>
-              <button onClick={goToPlanos} className={LINK}>Planos</button>
-              <Link to="/gym/tutoriales" className={pathname === '/gym/tutoriales' ? 'uppercase text-sm tracking-[0.2em] text-white font-bold transition-all duration-300' : LINK}>Tutoriales</Link>
-              <Link to="/gym/cursos" className={pathname === '/gym/cursos' ? 'uppercase text-sm tracking-[0.2em] text-white font-bold transition-all duration-300' : LINK}>Cursos</Link>
-              <Link to="/gym/recursos" className={pathname === '/gym/recursos' ? 'uppercase text-sm tracking-[0.2em] text-white font-bold transition-all duration-300' : LINK}>Recursos</Link>
+            <div className="hidden lg:flex items-center gap-6">
+              <Link to="/gym/gimnasios" className={pathname === '/gym/gimnasios' ? ' text-sm text-white font-bold transition-all duration-300' : LINK}>Gimnasios</Link>
               <Link to="/suplementos" className={LINK}>Suplementos</Link>
+              <Link to="/gym/maquinas-pedido" className={pathname === '/gym/maquinas-pedido' ? ' text-sm text-white font-bold transition-all duration-300' : LINK}>Máquinas</Link>
+              <Link to="/gym/para-gimnasios" className={pathname === '/gym/para-gimnasios' ? ' text-sm text-white font-bold transition-all duration-300' : LINK}>Para gimnasios</Link>
             </div>
 
             {/* COMPARTIR + CARRITO + HAMBURGUESA (carrito y menú solo en

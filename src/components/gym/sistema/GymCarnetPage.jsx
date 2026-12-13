@@ -210,7 +210,7 @@ export default function GymCarnetPage() {
         {/* EVOLUCIÓN ANTROPOMÉTRICA */}
         {ultimaVal && (
           <div className="rounded-3xl bg-white border border-zinc-200 p-5 space-y-3">
-            <p className="text-xs font-black uppercase tracking-wider text-zinc-900 flex items-center gap-1.5">
+            <p className="text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
               <Activity size={14} /> Tu evolución antropométrica
             </p>
             <div className={`grid gap-2 text-center ${paseDigitalActivo ? 'grid-cols-3' : 'grid-cols-2'}`}>
@@ -313,7 +313,7 @@ export default function GymCarnetPage() {
         {/* RENOVAR MENSUALIDAD */}
         {planes.length > 0 && (
           <div className="rounded-3xl bg-white border border-zinc-200 p-5 space-y-3">
-            <p className="text-xs font-black uppercase tracking-wider text-zinc-900 flex items-center gap-1.5">
+            <p className="text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
               <CreditCard size={14} /> Renovar mensualidad
             </p>
             <select
@@ -377,7 +377,7 @@ export default function GymCarnetPage() {
                 type="button"
                 disabled={pagando}
                 onClick={renovarOnline}
-                className="w-full py-3 rounded-full bg-[#3483FA] hover:bg-[#2968C8] text-white text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                className="w-full py-3 rounded-full bg-[#3483FA] hover:bg-[#2968C8] text-white text-xs font-black tracking-wider cursor-pointer disabled:opacity-50"
               >
                 {pagando ? 'Abriendo Mercado Pago...' : 'Pagar renovación online'}
               </button>
@@ -386,7 +386,7 @@ export default function GymCarnetPage() {
                 href={`https://wa.me/${alumno.gym_whatsapp}?text=${encodeURIComponent(`Hola ${alumno.gym_nombre}, quiero renovar mi mensualidad (${alumno.nombre} · ${alumno.codigo_qr}).`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 rounded-full bg-emerald-600 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5"
+                className="w-full py-3 rounded-full bg-emerald-600 text-white text-xs font-black tracking-wider flex items-center justify-center gap-1.5"
               >
                 <MessageCircle size={15} /> Renovar por WhatsApp
               </a>

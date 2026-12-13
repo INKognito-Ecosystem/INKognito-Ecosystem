@@ -217,7 +217,7 @@ export default function GymAdminPanelPage() {
       <style>
         body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:36px;text-align:center;color:#111;background:#fff}
         .card{max-width:460px;margin:0 auto;border:3px solid #111;border-radius:28px;padding:36px 28px}
-        .tag{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#666}
+        .tag{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:;color:#666}
         h1{font-size:30px;margin:10px 0 6px;font-weight:900}
         p{font-size:15px;color:#444;line-height:1.5;margin:0 0 22px}
         img{width:280px;height:280px;border:1px solid #ddd;border-radius:18px;padding:12px}
@@ -1295,7 +1295,7 @@ export default function GymAdminPanelPage() {
                   <button
                     type="submit"
                     disabled={validandoAcceso}
-                    className="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-wider cursor-pointer flex-shrink-0"
+                    className="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-black tracking-wider cursor-pointer flex-shrink-0"
                   >
                     Validar
                   </button>
@@ -1314,7 +1314,7 @@ export default function GymAdminPanelPage() {
                       {accesoResultado.semaforo === 'amarillo' && <AlertTriangle size={28} className="text-amber-600 flex-shrink-0" />}
                       {accesoResultado.semaforo === 'rojo' && <XCircle size={28} className="text-red-600 flex-shrink-0" />}
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-black uppercase tracking-wider">
+                        <p className="text-xs font-black tracking-wider">
                           {accesoResultado.permitido ? 'Acceso permitido' : 'Acceso restringido'}
                         </p>
                         <h3 className="text-base font-black mt-0.5">{accesoResultado.alumno?.nombre || 'No encontrado'}</h3>
@@ -1743,14 +1743,14 @@ export default function GymAdminPanelPage() {
               <p className="text-sm font-black text-zinc-900">Registrar pago en recepción</p>
               <p className="text-[11px] text-zinc-500">Al registrar el pago, el sistema suma automáticamente los días del plan y actualiza el acceso QR del alumno.</p>
               <div>
-                <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">1. Alumno *</label>
+                <label className="text-[10px] font-bold text-zinc-500 block mb-1">1. Alumno *</label>
                 <select required value={nuevoPago.alumno_id} onChange={(e) => setNuevoPago((p) => ({ ...p, alumno_id: e.target.value }))} className={inputCls}>
                   <option value="">Selecciona un alumno...</option>
                   {alumnos.map((a) => <option key={a.id} value={a.id}>{a.nombre} ({estadoAlumnoBadge(a).label})</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">2. Plan a renovar *</label>
+                <label className="text-[10px] font-bold text-zinc-500 block mb-1">2. Plan a renovar *</label>
                 <select
                   value={nuevoPago.plan_id}
                   onChange={(e) => {
@@ -1765,17 +1765,17 @@ export default function GymAdminPanelPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">3. Valor (COP)</label>
+                  <label className="text-[10px] font-bold text-zinc-500 block mb-1">3. Valor (COP)</label>
                   <input type="number" min={1000} step={1000} placeholder="75000" value={nuevoPago.monto_cop} onChange={(e) => setNuevoPago((p) => ({ ...p, monto_cop: e.target.value }))} className={inputCls} />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">4. Medio de pago</label>
+                  <label className="text-[10px] font-bold text-zinc-500 block mb-1">4. Medio de pago</label>
                   <select value={nuevoPago.metodo} onChange={(e) => setNuevoPago((p) => ({ ...p, metodo: e.target.value }))} className={inputCls}>
                     {METODOS_PAGO_GYM.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                   </select>
                 </div>
               </div>
-              <button type="submit" className="w-full py-2.5 rounded-full bg-zinc-900 text-white text-xs font-black uppercase tracking-wider cursor-pointer">
+              <button type="submit" className="w-full py-2.5 rounded-full bg-zinc-900 text-white text-xs font-black tracking-wider cursor-pointer">
                 Registrar pago y renovar
               </button>
             </form>
@@ -2045,7 +2045,7 @@ export default function GymAdminPanelPage() {
                 <input value={perfilForm.direccion || ''} onChange={(e) => setPerfilForm((f) => ({ ...f, direccion: e.target.value }))} placeholder="Dirección" className={inputCls} />
                 <input value={perfilForm.horario || ''} onChange={(e) => setPerfilForm((f) => ({ ...f, horario: e.target.value }))} placeholder="Horario" className={inputCls} />
                 <input value={perfilForm.whatsapp || ''} onChange={(e) => setPerfilForm((f) => ({ ...f, whatsapp: e.target.value }))} placeholder="WhatsApp" className={inputCls} />
-                <button type="submit" className="w-full py-2.5 rounded-full bg-zinc-900 text-white text-xs font-black uppercase tracking-wider cursor-pointer">
+                <button type="submit" className="w-full py-2.5 rounded-full bg-zinc-900 text-white text-xs font-black tracking-wider cursor-pointer">
                   Guardar cambios
                 </button>
               </form>
@@ -2102,7 +2102,7 @@ export default function GymAdminPanelPage() {
                   <button
                     type="button"
                     onClick={abrirFormSuple}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-wider cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black tracking-wider cursor-pointer"
                   >
                     <Store size={14} /> Activar mi tienda en Suple
                   </button>
@@ -2122,7 +2122,7 @@ export default function GymAdminPanelPage() {
 
                   {!supleForm.usarMismoNombre && (
                     <div>
-                      <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Nombre de tu tienda en Suple *</label>
+                      <label className="text-[10px] font-bold text-zinc-500 block mb-1">Nombre de tu tienda en Suple *</label>
                       <input
                         required
                         value={supleForm.nombre}
@@ -2135,17 +2135,17 @@ export default function GymAdminPanelPage() {
 
                   <div className="grid sm:grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Dirección de despacho</label>
+                      <label className="text-[10px] font-bold text-zinc-500 block mb-1">Dirección de despacho</label>
                       <input value={supleForm.direccion} onChange={(e) => setSupleForm((f) => ({ ...f, direccion: e.target.value }))} className={inputCls} />
                     </div>
                     <div>
-                      <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">WhatsApp de pedidos</label>
+                      <label className="text-[10px] font-bold text-zinc-500 block mb-1">WhatsApp de pedidos</label>
                       <input value={supleForm.whatsapp} onChange={(e) => setSupleForm((f) => ({ ...f, whatsapp: e.target.value }))} className={inputCls} />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Descripción de tu tienda</label>
+                    <label className="text-[10px] font-bold text-zinc-500 block mb-1">Descripción de tu tienda</label>
                     <textarea rows={2} value={supleForm.bio} onChange={(e) => setSupleForm((f) => ({ ...f, bio: e.target.value }))} className={`${inputCls} resize-none`} />
                   </div>
 
@@ -2153,7 +2153,7 @@ export default function GymAdminPanelPage() {
                     <button type="button" onClick={() => setSupleAbierto(false)} className="flex-1 py-2.5 rounded-full border border-zinc-300 bg-white text-zinc-700 text-xs font-bold cursor-pointer">
                       Cancelar
                     </button>
-                    <button type="submit" disabled={supleActivando} className="flex-1 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50">
+                    <button type="submit" disabled={supleActivando} className="flex-1 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-black tracking-wider cursor-pointer disabled:opacity-50">
                       {supleActivando ? 'Activando...' : 'Crear mi tienda en Suple'}
                     </button>
                   </div>

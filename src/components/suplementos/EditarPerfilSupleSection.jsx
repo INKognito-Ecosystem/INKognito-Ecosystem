@@ -9,9 +9,9 @@ import { subirImagenMedia } from '../../lib/mediaUpload'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const BTN = '#3f3f46' // zinc-700, mismo acento que ya usa Suple
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
-const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
+const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
 const cardClass = '-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-2xl px-4 py-5 sm:p-6'
-const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
+const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
 // Formulario de perfil de vendedor — Suple multitenant (2026-09-20). Calco
 // exacto de EditarPerfilTiendaSection.jsx (Store), con cobertura nacional
@@ -157,7 +157,7 @@ export default function EditarPerfilSupleSection({ token, estudio, cloud_name, u
               type="button"
               onClick={usarMiUbicacion}
               disabled={ubicando}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold uppercase tracking-widest transition-all duration-200 disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold transition-all duration-200 disabled:opacity-60"
               style={form.lat ? { borderColor: '#16a34a', color: '#16a34a' } : { borderColor: '#4B5563', color: '#4B5563' }}
             >
               {ubicando ? <LoaderCircle size={14} className="animate-spin" /> : form.lat ? <Check size={14} /> : <Navigation size={14} />}
@@ -209,7 +209,7 @@ export default function EditarPerfilSupleSection({ token, estudio, cloud_name, u
         type="button"
         onClick={guardar}
         disabled={guardando}
-        className="w-full mt-5 py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+        className="w-full mt-5 py-3.5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
         style={{ backgroundColor: BTN }}
       >
         {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}

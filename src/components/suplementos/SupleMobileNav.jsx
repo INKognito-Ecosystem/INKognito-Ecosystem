@@ -36,7 +36,7 @@ export default function SupleMobileNav({ active = null }) {
   )
 
   const itemMenu = 'flex items-center gap-3 px-6 py-4 text-[15px] font-medium text-zinc-800'
-  const etiqueta = 'px-6 pt-5 pb-1 text-[11px] font-black uppercase tracking-[0.15em] text-zinc-400'
+  const etiqueta = 'px-6 pt-5 pb-1 text-[11px] font-black text-zinc-400'
 
   return (
     <>
@@ -107,7 +107,7 @@ export default function SupleMobileNav({ active = null }) {
           <div className="flex-shrink-0 flex items-center px-5 py-4 border-b border-zinc-200">
             <div className="flex items-center gap-2">
               <img src={logoSuple} alt="INKognito Suple" className="w-12 h-12 object-contain" />
-              <span className="text-xs font-black uppercase tracking-widest text-zinc-900">Menú</span>
+              <span className="text-xs font-black text-zinc-900">Menú</span>
             </div>
           </div>
           {/* pb-[70px]: la barra inferior sigue visible encima del menú. */}

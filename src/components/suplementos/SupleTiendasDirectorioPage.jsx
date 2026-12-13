@@ -72,8 +72,8 @@ export default function SupleTiendasDirectorioPage() {
 
       <div className="bg-gray-50 pt-0 md:pt-24 pb-4 px-4 md:px-6">
         <div className="max-w-5xl mx-auto text-center">
-          <p className="uppercase tracking-[0.25em] text-zinc-500 text-xs mb-2">INKognito Suple</p>
-          <h1 className="text-2xl md:text-4xl font-black uppercase leading-tight mb-3 text-gray-900">Tiendas verificadas</h1>
+          <p className="text-zinc-500 text-xs mb-2">INKognito Suple</p>
+          <h1 className="text-2xl md:text-4xl font-black leading-tight mb-3 text-gray-900">Tiendas verificadas</h1>
           <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">
             Suplementos deportivos de vendedores reales, registrados en INKognito Suple.
           </p>
@@ -131,7 +131,7 @@ export default function SupleTiendasDirectorioPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount(c => c + PAGE_SIZE)}
-                      className="px-6 py-2.5 border border-zinc-400 text-zinc-700 text-xs font-bold uppercase tracking-[0.15em] rounded hover:border-zinc-600 hover:bg-zinc-100 transition-all duration-300"
+                      className="px-6 py-2.5 border border-zinc-400 text-zinc-700 text-xs font-bold rounded hover:border-zinc-600 hover:bg-zinc-100 transition-all duration-300"
                     >
                       Ver más ({vendedoresFiltrados.length - visibleCount} más)
                     </button>
@@ -146,7 +146,7 @@ export default function SupleTiendasDirectorioPage() {
           <p className="text-gray-500 text-sm mb-3">¿Vendes suplementos deportivos?</p>
           <Link
             to="/suplementos/proveedores/unete"
-            className="inline-block px-6 py-3 text-white font-bold uppercase tracking-[0.15em] text-xs rounded hover:brightness-90 transition bg-zinc-700"
+            className="inline-block px-6 py-3 text-white font-bold text-xs rounded hover:brightness-90 transition bg-zinc-700"
           >
             Registrar mi catálogo
           </Link>

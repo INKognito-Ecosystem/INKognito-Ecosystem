@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import {
   Search, ShoppingCart, Globe, ArrowRight, X, ChevronDown,
   ChevronLeft, ChevronRight, Dumbbell, QrCode, Activity,
-  Wrench, FileText, MapPin, Share2, ShieldCheck, Building2,
+  Wrench, FileText, MapPin, Share2, ShieldCheck, Building2, Store, FlaskConical,
 } from 'lucide-react'
 import { useGymCart } from '../../contexts/GymCartContext'
 import CartDrawerGym from './CartDrawerGym'
@@ -215,7 +215,7 @@ export default function DesktopHomeGym({
                 GYM <span className="text-zinc-500">SYSTEM</span>
               </div>
               <span className="block text-[9px] font-bold uppercase tracking-[0.22em] text-zinc-400">
-                Software & Equipamiento
+                Gimnasios & Suplementos
               </span>
             </div>
           </Link>
@@ -227,7 +227,7 @@ export default function DesktopHomeGym({
               type="text"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar gimnasios por ciudad, máquinas bajo pedido, planos, tutoriales..."
+              placeholder="Buscar gimnasios por nombre o ciudad..."
               className="w-full pl-11 pr-10 py-2.5 bg-zinc-100 hover:bg-zinc-100/80 focus:bg-white text-zinc-900 text-sm rounded-xl border border-zinc-200 focus:border-zinc-700 focus:ring-4 focus:ring-zinc-900/10 outline-none transition-all placeholder:text-zinc-400"
             />
             <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
@@ -501,7 +501,7 @@ export default function DesktopHomeGym({
                     Encuentra tu gimnasio y entrena con <span className="text-zinc-500">seguimiento real</span>
                   </h1>
                   <p className="text-zinc-600 text-sm lg:text-base leading-relaxed mt-2.5 max-w-xl">
-                    Gimnasios aliados con ingreso rápido por QR, control antropométrico y planes claros — además de máquinas fabricadas bajo pedido y planos técnicos.
+                    Encuentra gimnasios en tu ciudad, revisa planes y horarios, y accede a suplementación deportiva original en un solo lugar.
                   </p>
                   <div className="flex items-center gap-3 mt-5">
                     <Link
@@ -511,10 +511,10 @@ export default function DesktopHomeGym({
                       Explorar gimnasios <ArrowRight size={14} />
                     </Link>
                     <Link
-                      to="/gym/maquinas-pedido"
+                      to="/suplementos"
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs font-semibold transition-colors"
                     >
-                      Máquinas y planos
+                      <FlaskConical size={14} /> Suplementos
                     </Link>
                     <Link
                       to="/gym/para-gimnasios"
@@ -548,7 +548,7 @@ export default function DesktopHomeGym({
                         {[
                           { icon: QrCode, title: 'Ingreso rápido con QR', desc: 'Escanea en la entrada y valida tus días.' },
                           { icon: Activity, title: 'Control antropométrico', desc: 'Peso, medidas y evolución desde tu portal.' },
-                          { icon: Wrench, title: 'Máquinas bajo pedido', desc: 'Acero profesional y planos descargables.' },
+                          { icon: FlaskConical, title: 'Suplementación aliada', desc: 'Proteínas y creatina con stock verificado.' },
                         ].map((f) => {
                           const Icon = f.icon
                           return (
@@ -574,8 +574,8 @@ export default function DesktopHomeGym({
                 {[
                   { icon: QrCode, title: 'Acceso con QR', desc: 'Entrada ágil desde tu celular' },
                   { icon: Activity, title: 'Seguimiento físico', desc: 'Medidas y progreso en tu portal' },
-                  { icon: Wrench, title: 'Máquinas a medida', desc: 'Soldadura profesional y envíos' },
-                  { icon: FileText, title: 'Planos y guías', desc: 'Tutoriales, cursos y PDF técnicos' },
+                  { icon: FlaskConical, title: 'Suplementos Suple', desc: 'Tiendas y gimnasios con stock real' },
+                  { icon: Wrench, title: 'Soporte a gimnasios', desc: 'Reparación y máquinas bajo pedido' },
                 ].map((b) => {
                   const Icon = b.icon
                   return (
@@ -616,13 +616,12 @@ export default function DesktopHomeGym({
 
               {gimnasios.length > 0 ? (
                 <div className="grid grid-cols-3 gap-4">
-                  {gimnasios.slice(0, 3).map((g) => (
-                    <Link
+                  {gimnasios.slice(0, 6).map((g) => (
+                    <div
                       key={g.id}
-                      to={`/gym/club/${encodeURIComponent(g.slug)}`}
                       className="group rounded-xl border border-zinc-200 bg-white hover:border-zinc-900 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
                     >
-                      <div>
+                      <Link to={`/gym/club/${encodeURIComponent(g.slug)}`} className="block">
                         <div className="relative aspect-[16/10] bg-zinc-900 overflow-hidden">
                           {g.foto_portada ? (
                             <img
@@ -644,16 +643,29 @@ export default function DesktopHomeGym({
                           <h3 className="text-sm font-black text-zinc-900 truncate">{g.nombre}</h3>
                           {g.direccion && <p className="text-xs text-zinc-500 truncate mt-0.5">{g.direccion}</p>}
                         </div>
-                      </div>
-                      <div className="px-3.5 py-2.5 border-t border-zinc-100 bg-zinc-50/70 flex items-center justify-between">
+                      </Link>
+                      <div className="px-3.5 py-2.5 border-t border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-2">
                         <span className="text-xs font-black text-zinc-900">
                           {g.precio_desde ? `Desde $${Number(g.precio_desde).toLocaleString('es-CO')}` : 'Ver planes'}
                         </span>
-                        <span className="text-[11px] font-bold text-zinc-700 inline-flex items-center gap-0.5 group-hover:text-black">
-                          Entrar <ChevronRight size={13} />
-                        </span>
+                        <div className="flex items-center gap-2">
+                          {g.suple_slug && (
+                            <Link
+                              to={`/suplementos/${encodeURIComponent(g.suple_slug)}`}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-zinc-300 hover:border-zinc-900 text-[11px] font-bold text-zinc-800 transition-colors"
+                            >
+                              <Store size={11} /> Tienda
+                            </Link>
+                          )}
+                          <Link
+                            to={`/gym/club/${encodeURIComponent(g.slug)}`}
+                            className="text-[11px] font-bold text-zinc-800 inline-flex items-center gap-0.5 hover:text-black hover:underline"
+                          >
+                            Ver gimnasio <ChevronRight size={13} />
+                          </Link>
+                        </div>
                       </div>
-                    </Link>
+                    </div>
                   ))}
                 </div>
               ) : (
@@ -667,10 +679,35 @@ export default function DesktopHomeGym({
             </div>
           </section>
 
-          {/* ── CARRIL COMPACTO DE MÁQUINAS BAJO PEDIDO ── */}
-          <MaquinasCarouselRow maquinas={maquinasCatalogo} onCotizar={onOpenCotizar} />
+          {/* ── PUENTE DESTACADO A SUPLEMENTACIÓN DEPORTIVA (SUPLE) ── */}
+          <section className="max-w-7xl mx-auto px-6">
+            <Link
+              to="/suplementos"
+              className="group rounded-2xl bg-white border border-zinc-200/90 hover:border-zinc-900 shadow-xs p-5 lg:p-6 flex items-center justify-between gap-6 transition-all"
+            >
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-12 h-12 rounded-2xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
+                  <FlaskConical size={22} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+                    INKognito Suple · Nutrición deportiva
+                  </p>
+                  <h2 className="text-lg font-black text-zinc-900 mt-0.5">
+                    Proteínas, creatinas y pre-entrenos de tiendas y gimnasios aliados
+                  </h2>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    Stock verificado en tiempo real, compra segura con Mercado Pago y despacho rápido.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 group-hover:bg-black text-white text-xs font-bold flex-shrink-0 transition-colors">
+                Explorar suplementos <ArrowRight size={14} />
+              </span>
+            </Link>
+          </section>
 
-          {/* ── DOS TARJETAS COMPACTAS EN PARALELO: DUEÑOS DE GYM + FABRICACIÓN A MEDIDA ── */}
+          {/* ── DOS TARJETAS B2B EN PARALELO: DUEÑOS DE GYM + SOPORTE Y EQUIPAMIENTO ── */}
           <section className="max-w-7xl mx-auto px-6">
             <div className="grid grid-cols-2 gap-4">
               {/* Izquierda: Para dueños de gimnasio */}
@@ -683,7 +720,7 @@ export default function DesktopHomeGym({
                     Administra accesos QR, antropometría y mensualidades en un solo panel
                   </h2>
                   <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed">
-                    Controla alumnos activos, entrenadores, renovaciones online con Mercado Pago y alertas de vencimiento.
+                    Controla alumnos activos, entrenadores, renovaciones online con Mercado Pago, tienda en Suple y alertas de vencimiento.
                   </p>
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -702,17 +739,17 @@ export default function DesktopHomeGym({
                 </div>
               </div>
 
-              {/* Derecha: Fabricación bajo pedido */}
+              {/* Derecha: Soporte técnico, reparación y equipamiento para gimnasios */}
               <div className="rounded-2xl bg-white border border-zinc-200/90 p-6 flex flex-col justify-between gap-4">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 inline-flex items-center gap-1.5">
-                    <ShieldCheck size={12} /> Fabricación bajo pedido · Chigorodó, Urabá
+                    <ShieldCheck size={12} /> Taller y soporte para gimnasios · Urabá y Colombia
                   </p>
                   <h2 className="text-lg font-black text-zinc-900 mt-1 leading-snug">
-                    ¿Tienes una máquina en mente para tu espacio?
+                    Soporte técnico, reparación y máquinas bajo pedido para tu gimnasio
                   </h2>
                   <p className="text-xs text-zinc-600 mt-1.5 leading-relaxed">
-                    Equipos con soldadura profesional, acabado en pintura negra o gris, tubo estándar u olímpico y despacho a toda Colombia.
+                    Respaldamos a los gimnasios registrados con mantenimiento, reparación de equipos, fabricación en acero profesional y planos técnicos.
                   </p>
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -720,14 +757,14 @@ export default function DesktopHomeGym({
                     to="/gym/maquinas-pedido"
                     className="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition-colors"
                   >
-                    Ver catálogo y planos
+                    Catálogo y planos
                   </Link>
                   <button
                     type="button"
                     onClick={onOpenCotizar}
                     className="px-4 py-2.5 rounded-xl border border-zinc-300 hover:border-zinc-900 text-zinc-800 text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    Cotizar personalizada
+                    Cotizar equipo o reparación
                   </button>
                 </div>
               </div>

@@ -140,7 +140,7 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
           <p className="uppercase tracking-[0.22em] text-zinc-300 text-[9.5px] font-bold mb-1.5">
             INKognito Suple — Urabá
           </p>
-          <h2 className="text-xl font-black uppercase leading-[1.15] mb-3 max-w-[15rem]">
+          <h2 className="text-xl font-black leading-[1.15] mb-3 max-w-[15rem]">
             Potencia tus{' '}
             <span className="inline-block bg-white text-zinc-950 px-2 py-0.5 rounded-sm mt-0.5">
               Entrenamientos
@@ -166,7 +166,7 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
           <div className="flex items-center justify-between gap-3 pt-1">
             <Link
               to="/suplementos/categorias"
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-white text-zinc-950 text-[11px] font-black uppercase tracking-[0.16em] shadow-sm hover:bg-zinc-100 transition-colors"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-white text-zinc-950 text-[11px] font-black tracking-[0.16em] shadow-sm hover:bg-zinc-100 transition-colors"
             >
               Ver catálogo
             </Link>
@@ -238,7 +238,7 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
                 <button
                   onClick={loadMore}
                   disabled={cargandoMas}
-                  className="px-6 py-2.5 border border-zinc-300 text-zinc-700 text-xs font-bold uppercase tracking-[0.15em] rounded hover:border-zinc-700 transition-all duration-300 disabled:opacity-50"
+                  className="px-6 py-2.5 border border-zinc-300 text-zinc-700 text-xs font-bold rounded hover:border-zinc-700 transition-all duration-300 disabled:opacity-50"
                 >
                   {cargandoMas ? 'Cargando…' : 'Cargar más'}
                 </button>

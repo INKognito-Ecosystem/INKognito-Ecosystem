@@ -109,13 +109,13 @@ export default function VideosTutorialesPage() {
                 Aprende paso a paso cómo construir tus propios equipos caseros con materiales accesibles: discos, mancuernas, racks y accesorios probados en entrenamiento real. Todos los videos son gratuitos y se reproducen directo desde YouTube.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
+                <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                   {VIDEOS.length} videos paso a paso
                 </span>
-                <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
+                <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                   100% gratis
                 </span>
-                <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700">
+                <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                   Sin registro
                 </span>
               </div>

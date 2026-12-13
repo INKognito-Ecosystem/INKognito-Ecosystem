@@ -60,13 +60,13 @@ export default function GymParaGimnasiosPage() {
             <div className="flex flex-wrap items-center gap-3 mt-6">
               <Link
                 to="/gym/registrar"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-black uppercase tracking-wider transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-black tracking-wider transition-colors"
               >
                 Registrar mi gimnasio <ArrowRight size={14} />
               </Link>
               <Link
                 to="/gym/mi-gimnasio"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-white/25 hover:border-white/50 text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-white/25 hover:border-white/50 text-white text-xs font-bold tracking-wider transition-colors"
               >
                 Ya tengo cuenta · Mi Gimnasio
               </Link>

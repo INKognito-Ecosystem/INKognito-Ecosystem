@@ -124,7 +124,7 @@ export default function GymRegistroPage() {
   }
 
   const inputCls = 'w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 transition-colors'
-  const labelCls = 'block text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-1.5'
+  const labelCls = 'block text-[10px] font-bold text-zinc-500 mb-1.5'
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
@@ -343,7 +343,7 @@ export default function GymRegistroPage() {
 
               {error && <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}
 
-              <button type="submit" disabled={enviando || subiendo} className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-widest transition-colors disabled:opacity-50 cursor-pointer">
+              <button type="submit" disabled={enviando || subiendo} className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black transition-colors disabled:opacity-50 cursor-pointer">
                 {enviando ? 'Creando espacio...' : 'Activar mi gimnasio en Gym System'}
               </button>
             </form>

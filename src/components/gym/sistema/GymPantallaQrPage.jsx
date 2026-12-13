@@ -53,7 +53,7 @@ export default function GymPantallaQrPage() {
               <Dumbbell size={28} />
             </div>
           )}
-          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-zinc-400">
+          <p className="text-[11px] font-bold text-zinc-400">
             Control de entrada
           </p>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight">{gym.nombre}</h1>

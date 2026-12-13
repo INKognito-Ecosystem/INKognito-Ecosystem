@@ -35,7 +35,7 @@ export default function SupleCompraResultadoPage() {
           {esFallo ? (
             <>
               <XCircle size={48} className="mx-auto mb-4 text-gray-400" />
-              <h1 className="text-2xl font-black uppercase mb-3">Pago no aprobado</h1>
+              <h1 className="text-2xl font-black mb-3">Pago no aprobado</h1>
               <p className="text-gray-500 text-sm leading-relaxed">
                 Mercado Pago no pudo procesar el pago — no se te cobró nada. Puedes volver al catálogo e intentarlo de nuevo.
               </p>
@@ -47,13 +47,13 @@ export default function SupleCompraResultadoPage() {
               ) : (
                 <Mail size={48} className="mx-auto mb-4 text-zinc-700" />
               )}
-              <h1 className="text-2xl font-black uppercase mb-3">¡Casi listo!</h1>
+              <h1 className="text-2xl font-black mb-3">¡Casi listo!</h1>
               <p className="text-gray-500 text-sm leading-relaxed">
                 Estamos confirmando tu pago con Mercado Pago — en cuanto quede aprobado (normalmente son segundos), el vendedor se pondrá en contacto contigo para coordinar la entrega. Revisa tu correo para el comprobante.
               </p>
             </>
           )}
-          <Link to="/suplementos" className="inline-block mt-6 text-xs font-bold uppercase tracking-widest hover:opacity-80 transition-opacity text-gray-500">
+          <Link to="/suplementos" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-500">
             ← Volver a Suple
           </Link>
         </div>

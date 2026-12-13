@@ -166,7 +166,7 @@ export default function CamaraProgresoModal({ open, onClose, onConfirmFile, subi
                 type="button"
                 disabled={iniciando}
                 onClick={capturar}
-                className="px-7 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="px-7 py-3.5 rounded-full bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-black tracking-wider flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <Camera size={16} /> Tomar foto
               </button>

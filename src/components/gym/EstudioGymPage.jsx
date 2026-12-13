@@ -166,7 +166,7 @@ export default function EstudioGymPage() {
                         href={`https://wa.me/${estudio.whatsapp}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold uppercase tracking-[0.12em] transition-opacity hover:opacity-90"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold transition-opacity hover:opacity-90"
                         style={{ backgroundColor: '#25D366' }}
                       >
                         <FaWhatsapp size={14} /> WhatsApp
@@ -198,7 +198,7 @@ export default function EstudioGymPage() {
                       <button
                         type="button"
                         onClick={compartir}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-zinc-300 bg-white text-zinc-700 hover:text-zinc-900 hover:border-zinc-900 text-xs font-bold uppercase tracking-[0.12em] transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-zinc-300 bg-white text-zinc-700 hover:text-zinc-900 hover:border-zinc-900 text-xs font-bold transition-colors"
                       >
                         <Share2 size={13} /> Compartir tienda
                       </button>
@@ -217,21 +217,21 @@ export default function EstudioGymPage() {
                 <div className="flex items-start gap-3">
                   <ShieldCheck size={17} className="text-zinc-800 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-black uppercase text-zinc-900">Acero Cal. 14</p>
+                    <p className="text-xs font-black text-zinc-900">Acero Cal. 14</p>
                     <p className="text-xs text-zinc-500">Soldadura profesional y pintura negro o gris.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Clock size={17} className="text-zinc-800 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-black uppercase text-zinc-900">~30 días de fabricación</p>
+                    <p className="text-xs font-black text-zinc-900">~30 días de fabricación</p>
                     <p className="text-xs text-zinc-500">Cada máquina se construye bajo pedido.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Truck size={17} className="text-zinc-800 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-black uppercase text-zinc-900">Envío a toda Colombia</p>
+                    <p className="text-xs font-black text-zinc-900">Envío a toda Colombia</p>
                     <p className="text-xs text-zinc-500">Armadas en Urabá · Desarmadas al resto del país.</p>
                   </div>
                 </div>
@@ -246,13 +246,13 @@ export default function EstudioGymPage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6 md:mb-8">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-zinc-400">Catálogo oficial</p>
-              <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-zinc-900 mt-1">
+              <p className="text-[11px] font-bold text-zinc-400">Catálogo oficial</p>
+              <h2 className="text-2xl md:text-3xl font-black tracking-tight text-zinc-900 mt-1">
                 Máquinas disponibles
               </h2>
             </div>
             {maquinas.length > 0 && (
-              <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold uppercase tracking-[0.15em] text-zinc-700">
+              <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
                 {maquinas.length} {maquinas.length === 1 ? 'modelo' : 'modelos'}
               </span>
             )}

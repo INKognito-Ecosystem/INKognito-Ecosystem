@@ -9,7 +9,7 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pro
 const SITE_URL = import.meta.env.VITE_SITE_URL
 const MP_BLUE = '#3483FA'
 const MP_LOGO_URL = 'https://http2.mlstatic.com/frontend-assets/mp-web-navigation/ui-navigation/5.21.0/mercadopago/logo__large@2x.png'
-const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
+const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
 
 const OPCIONES = [
   { key: 'perfil', label: 'Editar mi perfil', icon: Pencil },
@@ -62,7 +62,7 @@ export default function EstudioSupleOwnerPanel({ estudio, token, cloud_name, upl
           ) : (
             <span className="w-5 flex-shrink-0" />
           )}
-          <p className="flex-1 text-sm font-black uppercase tracking-widest text-gray-900">
+          <p className="flex-1 text-sm font-black text-gray-900">
             {vista === 'menu' ? 'Panel de tu catálogo' : TITULOS[vista]}
           </p>
           <button type="button" onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-700 flex-shrink-0"><X size={20} /></button>
@@ -107,7 +107,7 @@ export default function EstudioSupleOwnerPanel({ estudio, token, cloud_name, upl
               ) : (
                 <a
                   href={`${PANEL_URL}/api/estudios-mp-conectar?token=${encodeURIComponent(token)}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-[11px] font-black uppercase tracking-widest shadow-md hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-[11px] font-black shadow-md hover:opacity-90 transition-opacity"
                   style={{ backgroundColor: MP_BLUE }}
                 >
                   Conecta Mercado Pago <ExternalLink size={12} />

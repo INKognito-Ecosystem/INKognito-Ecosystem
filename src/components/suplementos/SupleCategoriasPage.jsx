@@ -334,7 +334,7 @@ export default function SupleCategoriasPage() {
       {/* CONTENIDO PRINCIPAL */}
       {resultados !== null ? (
         <div id="suple-categorias-resultados" className="pt-20 md:pt-24 pb-28 md:pb-16 px-4 md:px-6 max-w-7xl mx-auto">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-500 mb-3">
+          <h2 className="text-sm font-bold tracking-wide text-zinc-500 mb-3">
             {buscando ? 'Buscando…' : `Resultados (${resultadosFiltrados.length})`}
           </h2>
           {!buscando && resultadosFiltrados.length === 0 ? (
@@ -423,7 +423,7 @@ export default function SupleCategoriasPage() {
             </div>
 
             {/* SUBCATEGORÍAS / TIPOS DE LA CATEGORÍA SELECCIONADA */}
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">
+            <p className="text-[11px] font-bold text-zinc-400 mb-3">
               Qué encuentras en {activeCategoryObj.name}
             </p>
 

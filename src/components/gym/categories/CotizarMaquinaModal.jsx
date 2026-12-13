@@ -11,15 +11,24 @@ const MODELOS_BASE = [
   'Banco Multiángulo Profesional',
 ]
 
-export default function CotizarMaquinaModal({ open, onClose, maquinas = [] }) {
+const TIPOS_SOPORTE = [
+  'Reparación y soldadura',
+  'Cambio de guayas / poleas / rodamientos',
+  'Tapicería o pintura industrial',
+  'Mantenimiento preventivo general',
+  'Otro soporte técnico',
+]
+
+export default function CotizarMaquinaModal({ open, onClose, maquinas = [], modoInicial = 'cotizar' }) {
   const opcionesMaquinas = maquinas.length > 0
     ? [...new Set(maquinas.map((m) => m.name).filter(Boolean))]
     : MODELOS_BASE
 
+  const [modo, setModo] = useState(modoInicial === 'soporte' ? 'soporte' : 'cotizar')
   const [form, setForm] = useState({
     maquina_nombre: opcionesMaquinas[0] || '',
     cantidad: 1,
-    uso: 'casa',
+    uso: 'gimnasio',
     pintura: 'Negro mate',
     discos: 'Estándar (1")',
     departamento: 'Antioquia',
@@ -28,6 +37,10 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [] }) {
     cliente_nombre: '',
     cliente_telefono: '',
     cliente_email: '',
+    // Campos de soporte / reparación
+    tipo_soporte: TIPOS_SOPORTE[0],
+    equipo_reparar: '',
+    nombre_gimnasio: '',
   })
   const [enviando, setEnviando] = useState(false)
   const [codigo, setCodigo] = useState(null)
@@ -41,19 +54,56 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [] }) {
   const enviar = async (e) => {
     e.preventDefault()
     setError(null)
-    if (!form.maquina_nombre || !form.cliente_nombre.trim() || !form.cliente_telefono.trim() || !form.cliente_email.trim()) {
-      setError('Selecciona una máquina y completa tu nombre, WhatsApp y correo.')
+    if (!form.cliente_nombre.trim() || !form.cliente_telefono.trim() || !form.cliente_email.trim()) {
+      setError('Completa tu nombre, WhatsApp y correo para poder responderte.')
       return
     }
+    if (modo === 'cotizar' && !form.maquina_nombre) {
+      setError('Selecciona una máquina del catálogo.')
+      return
+    }
+    if (modo === 'soporte' && !form.equipo_reparar.trim()) {
+      setError('Indica qué máquina o equipo necesita soporte o reparación.')
+      return
+    }
+
+    const payload = modo === 'soporte'
+      ? {
+          maquina_nombre: `[SOPORTE] ${form.tipo_soporte} — ${form.equipo_reparar.trim()}`,
+          cantidad: 1,
+          uso: 'gimnasio',
+          pintura: 'N/A',
+          discos: 'N/A',
+          departamento: form.departamento,
+          ciudad: form.ciudad,
+          notas: `${form.nombre_gimnasio.trim() ? `Gimnasio: ${form.nombre_gimnasio.trim()}. ` : ''}${form.notas.trim()}`,
+          cliente_nombre: form.cliente_nombre,
+          cliente_telefono: form.cliente_telefono,
+          cliente_email: form.cliente_email,
+        }
+      : {
+          maquina_nombre: form.maquina_nombre,
+          cantidad: form.cantidad,
+          uso: form.uso,
+          pintura: form.pintura,
+          discos: form.discos,
+          departamento: form.departamento,
+          ciudad: form.ciudad,
+          notas: form.notas,
+          cliente_nombre: form.cliente_nombre,
+          cliente_telefono: form.cliente_telefono,
+          cliente_email: form.cliente_email,
+        }
+
     setEnviando(true)
     try {
       const res = await fetch(`${PANEL_URL}/api/gym-cotizaciones`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'No pudimos enviar tu cotización.')
+      if (!res.ok) throw new Error(data.error || 'No pudimos enviar tu solicitud.')
       setCodigo(data.codigo_corto || 'COT-OK')
     } catch (err) {
       if (import.meta.env.DEV) {
@@ -67,7 +117,7 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [] }) {
   }
 
   const inputCls = 'w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-zinc-900'
-  const labelCls = 'block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1'
+  const labelCls = 'block text-xs font-bold text-zinc-600 mb-1'
 
   return (
     <div className="fixed inset-0 z-[90] bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
@@ -75,9 +125,11 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [] }) {
         <div className="flex items-start justify-between gap-2 pb-3 border-b border-zinc-100 mb-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 flex items-center gap-1">
-              <Wrench size={11} /> INKognito Gym Equipment
+              <Wrench size={11} /> Taller y soporte INKognito Gym
             </p>
-            <h2 className="text-lg font-black text-zinc-900">Cotizar máquina a medida</h2>
+            <h2 className="text-lg font-black text-zinc-900">
+              {modo === 'soporte' ? 'Solicitar soporte o reparación' : 'Cotizar máquina a medida'}
+            </h2>
           </div>
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-500 cursor-pointer">
             <X size={15} />
@@ -90,59 +142,122 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [] }) {
             <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Solicitud registrada</p>
             <h3 className="text-2xl font-black text-zinc-900">{codigo}</h3>
             <p className="text-xs sm:text-sm text-zinc-600 max-w-sm mx-auto leading-relaxed">
-              Recibimos tu cotización para <strong>{form.maquina_nombre} (x{form.cantidad})</strong>. Te enviaremos la propuesta con valor y flete a <strong>{form.cliente_email}</strong>.
+              {modo === 'soporte' ? (
+                <>Recibimos tu solicitud de soporte técnico para <strong>{form.equipo_reparar}</strong>. Te contactaremos por WhatsApp o al correo <strong>{form.cliente_email}</strong>.</>
+              ) : (
+                <>Recibimos tu cotización para <strong>{form.maquina_nombre} (x{form.cantidad})</strong>. Te enviaremos la propuesta con valor y flete a <strong>{form.cliente_email}</strong>.</>
+              )}
             </p>
             <button
               type="button"
               onClick={() => { setCodigo(null); onClose() }}
               className="mt-2 px-6 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold cursor-pointer"
             >
-              Volver al catálogo
+              Volver
             </button>
           </div>
         ) : (
           <form onSubmit={enviar} className="space-y-3">
-            <p className="text-xs text-zinc-500 leading-relaxed">
-              Selecciona una de las máquinas que fabricamos en nuestro taller y personaliza sus especificaciones.
-            </p>
-
-            <div className="grid grid-cols-4 gap-2.5">
-              <div className="col-span-3">
-                <label className={labelCls}>1. Máquina del catálogo *</label>
-                <select required value={form.maquina_nombre} onChange={set('maquina_nombre')} className={inputCls}>
-                  {opcionesMaquinas.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>Cant.</label>
-                <input type="number" min={1} max={50} value={form.cantidad} onChange={set('cantidad')} className={inputCls} />
-              </div>
+            {/* Switch entre Cotizar máquina nueva y Soporte/reparación */}
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-100 border border-zinc-200">
+              <button
+                type="button"
+                onClick={() => { setModo('cotizar'); setError(null) }}
+                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  modo === 'cotizar' ? 'bg-zinc-900 text-white shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                Cotizar máquina nueva
+              </button>
+              <button
+                type="button"
+                onClick={() => { setModo('soporte'); setError(null) }}
+                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  modo === 'soporte' ? 'bg-zinc-900 text-white shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                Soporte o reparación
+              </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              <div>
-                <label className={labelCls}>Uso</label>
-                <select value={form.uso} onChange={set('uso')} className={inputCls}>
-                  <option value="casa">Casa</option>
-                  <option value="gimnasio">Gimnasio</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>Pintura</label>
-                <select value={form.pintura} onChange={set('pintura')} className={inputCls}>
-                  <option value="Negro mate">Negro mate</option>
-                  <option value="Gris industrial">Gris industrial</option>
-                  <option value="Personalizado">Personalizado</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>Tubo discos</label>
-                <select value={form.discos} onChange={set('discos')} className={inputCls}>
-                  <option value='Estándar (1")'>Estándar (1")</option>
-                  <option value='Olímpico (2")'>Olímpico (2")</option>
-                </select>
-              </div>
-            </div>
+            {modo === 'soporte' ? (
+              <>
+                <p className="text-xs text-zinc-500 leading-relaxed">
+                  Cuéntanos qué equipo necesita mantenimiento, soldadura, cambio de guayas/poleas o pintura y coordinamos el soporte con nuestro taller.
+                </p>
+                <div>
+                  <label className={labelCls}>Tipo de servicio *</label>
+                  <select value={form.tipo_soporte} onChange={set('tipo_soporte')} className={inputCls}>
+                    {TIPOS_SOPORTE.map((t) => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label className={labelCls}>Máquina o equipo a revisar *</label>
+                    <input
+                      required
+                      value={form.equipo_reparar}
+                      onChange={set('equipo_reparar')}
+                      placeholder="Ej. Prensa 45°, polea alta, banco"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Nombre del gimnasio (opcional)</label>
+                    <input
+                      value={form.nombre_gimnasio}
+                      onChange={set('nombre_gimnasio')}
+                      placeholder="Ej. Iron Gym Chigorodó"
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-zinc-500 leading-relaxed">
+                  Selecciona una de las máquinas que fabricamos en nuestro taller y personaliza sus especificaciones.
+                </p>
+
+                <div className="grid grid-cols-4 gap-2.5">
+                  <div className="col-span-3">
+                    <label className={labelCls}>1. Máquina del catálogo *</label>
+                    <select required value={form.maquina_nombre} onChange={set('maquina_nombre')} className={inputCls}>
+                      {opcionesMaquinas.map((m) => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Cant.</label>
+                    <input type="number" min={1} max={50} value={form.cantidad} onChange={set('cantidad')} className={inputCls} />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className={labelCls}>Uso</label>
+                    <select value={form.uso} onChange={set('uso')} className={inputCls}>
+                      <option value="gimnasio">Gimnasio</option>
+                      <option value="casa">Casa</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Pintura</label>
+                    <select value={form.pintura} onChange={set('pintura')} className={inputCls}>
+                      <option value="Negro mate">Negro mate</option>
+                      <option value="Gris industrial">Gris industrial</option>
+                      <option value="Personalizado">Personalizado</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Tubo discos</label>
+                    <select value={form.discos} onChange={set('discos')} className={inputCls}>
+                      <option value='Estándar (1")'>Estándar (1")</option>
+                      <option value='Olímpico (2")'>Olímpico (2")</option>
+                    </select>
+                  </div>
+                </div>
+              </>
+            )}
 
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -169,8 +284,18 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [] }) {
             </div>
 
             <div>
-              <label className={labelCls}>Detalles adicionales (opcional)</label>
-              <textarea rows={2} value={form.notas} onChange={set('notas')} placeholder="Ej. espacio disponible, color de tapicería o si necesitas varias unidades..." className={`${inputCls} resize-none`} />
+              <label className={labelCls}>
+                {modo === 'soporte' ? 'Describe la falla o lo que necesitas' : 'Detalles adicionales (opcional)'}
+              </label>
+              <textarea
+                rows={2}
+                value={form.notas}
+                onChange={set('notas')}
+                placeholder={modo === 'soporte'
+                  ? 'Ej. Se partió la soldadura del soporte, necesito cambio de guaya y 2 poleas...'
+                  : 'Ej. espacio disponible, color de tapicería o si necesitas varias unidades...'}
+                className={`${inputCls} resize-none`}
+              />
             </div>
 
             <div className="pt-2 border-t border-zinc-100 space-y-2.5">
@@ -186,9 +311,13 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [] }) {
             <button
               type="submit"
               disabled={enviando}
-              className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black cursor-pointer disabled:opacity-50"
             >
-              {enviando ? 'Enviando solicitud...' : 'Enviar solicitud de cotización'}
+              {enviando
+                ? 'Enviando solicitud...'
+                : modo === 'soporte'
+                  ? 'Enviar solicitud de soporte técnico'
+                  : 'Enviar solicitud de cotización'}
             </button>
           </form>
         )}

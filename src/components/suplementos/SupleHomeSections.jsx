@@ -26,7 +26,7 @@ export function AfiliadosSuple({ afiliados = [] }) {
     <section className="border-t border-zinc-200 bg-zinc-50 px-4 md:px-6 py-10 md:py-14">
       <div className="max-w-7xl mx-auto">
         <p className="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-1">✦ Las marcas que no llegan al local, disponibles para ti</p>
-        <h2 className="text-2xl md:text-3xl font-black uppercase leading-none mb-2 text-zinc-900">
+        <h2 className="text-2xl md:text-3xl font-black leading-none mb-2 text-zinc-900">
           Los suplementos que ya usan los que van en serio
         </h2>
         <p className="text-zinc-500 text-sm mb-8 max-w-lg leading-relaxed">
@@ -46,7 +46,7 @@ export function AfiliadosSuple({ afiliados = [] }) {
                   </div>
                   <div className="p-3 flex flex-col gap-1.5 flex-1">
                     <span className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Recurso externo · {item.plataforma || item.categoria}</span>
-                    <h3 className="text-xs font-black uppercase leading-tight text-zinc-900">{item.name}</h3>
+                    <h3 className="text-xs font-black leading-tight text-zinc-900">{item.name}</h3>
                     {item.descripcion && (
                       <p className="text-zinc-500 text-[10px] leading-relaxed flex-1">{item.descripcion}</p>
                     )}
@@ -71,7 +71,7 @@ export function AfiliadosSuple({ afiliados = [] }) {
             <a
               href={`https://wa.me/${WA}?text=${encodeURIComponent('Hola, quiero que me avisen cuando haya suplementos disponibles en INKognito Suple.')}`}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-700 text-white font-bold uppercase tracking-[0.15em] text-xs rounded hover:bg-zinc-800 transition"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-700 text-white font-bold text-xs rounded hover:bg-zinc-800 transition"
             >
               Avisarme cuando haya stock →
             </a>
@@ -88,7 +88,7 @@ export function CoberturaMovilSuple() {
     <section id="contacto" className="relative overflow-hidden border-t border-zinc-200 bg-white px-4 py-8">
       <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={DOT_PATTERN} />
       <div className="relative z-10">
-        <h2 className="text-2xl font-black uppercase leading-none mb-3 text-zinc-900">Llegamos donde estás</h2>
+        <h2 className="text-2xl font-black leading-none mb-3 text-zinc-900">Llegamos donde estás</h2>
         <p className="text-zinc-500 text-sm leading-relaxed mb-5">
           Entregas respaldadas por Ruta del Golfo, la plataforma que conecta mensajeros y transportadoras locales en toda la región de Urabá.
         </p>
@@ -104,7 +104,7 @@ export function CoberturaMovilSuple() {
         >
           <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-14 h-14 flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-zinc-900 text-xs font-bold uppercase tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
+            <p className="text-zinc-900 text-xs font-bold tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
             <p className="text-zinc-500 text-[10px] mt-0.5">Red logística y envíos regionales</p>
           </div>
           <ExternalLink size={14} className="text-[#0057D9]/60 group-hover:text-[#0057D9] flex-shrink-0 transition-colors" />
@@ -152,12 +152,12 @@ export function LogisticaGarantiasSuple() {
           >
             <img src={rutaDelGolfoLogo} alt="Ruta del Golfo" className="w-14 h-14 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-zinc-900 text-sm font-bold uppercase tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
+              <p className="text-zinc-900 text-sm font-bold tracking-wide leading-tight group-hover:text-[#0057D9] transition-colors">Ruta del Golfo</p>
               <p className="text-zinc-500 text-xs mt-0.5">Red logística y envíos regionales</p>
             </div>
             <ExternalLink size={15} className="text-[#0057D9]/60 group-hover:text-[#0057D9] flex-shrink-0 transition-colors" />
           </a>
-          <h2 className="text-3xl font-black uppercase leading-none mb-6 text-zinc-900">Llegamos donde estás</h2>
+          <h2 className="text-3xl font-black leading-none mb-6 text-zinc-900">Llegamos donde estás</h2>
           <p className="text-zinc-500 text-[10px] uppercase tracking-widest mb-2">Zonas de cobertura</p>
           <div className="flex flex-wrap gap-1.5 mb-5">
             {Object.values(ZONAS_FLETE).map(z => (
@@ -176,7 +176,7 @@ export function LogisticaGarantiasSuple() {
         {/* COL 2: GARANTÍAS */}
         <div>
           <p className="uppercase tracking-[0.25em] text-zinc-500 text-[10px] mb-4">Garantías</p>
-          <h2 className="text-3xl font-black uppercase leading-none mb-6 text-zinc-900">Compra con Confianza</h2>
+          <h2 className="text-3xl font-black leading-none mb-6 text-zinc-900">Compra con Confianza</h2>
           <div className="flex flex-col gap-4">
             {[
               {t:'Productos de calidad verificada',    d:'Selección de suplementos de marcas reconocidas. Sin productos de dudosa procedencia.'},
@@ -188,7 +188,7 @@ export function LogisticaGarantiasSuple() {
               <div key={i} className="flex items-start gap-3">
                 <span className="text-green-600 font-black text-base mt-0.5 flex-shrink-0">✓</span>
                 <div>
-                  <p className="text-zinc-900 text-sm font-bold uppercase tracking-[0.06em]">{g.t}</p>
+                  <p className="text-zinc-900 text-sm font-bold tracking-[0.06em]">{g.t}</p>
                   <p className="text-zinc-500 text-xs mt-0.5 leading-relaxed">{g.d}</p>
                 </div>
               </div>
@@ -199,14 +199,14 @@ export function LogisticaGarantiasSuple() {
         {/* COL 3: CONTACTO */}
         <div>
           <p className="uppercase tracking-[0.25em] text-zinc-500 text-[10px] mb-4">Contacto</p>
-          <h2 className="text-3xl font-black uppercase leading-none mb-6 text-zinc-900">Hablemos</h2>
+          <h2 className="text-3xl font-black leading-none mb-6 text-zinc-900">Hablemos</h2>
           <p className="text-zinc-600 text-base leading-relaxed mb-7">
             ¿Tienes dudas sobre qué suplemento elegir o cómo combinarlo? Escríbenos y te asesoramos en minutos.
           </p>
           <a
             href="https://wa.me/573207911013?text=Hola%2C%20quiero%20asesor%C3%ADa%20sobre%20suplementos%20en%20INKognito%20Suple"
             target="_blank" rel="noopener noreferrer"
-            className="flex items-center justify-center gap-3 w-full py-4 px-6 rounded-xl border border-green-500/40 bg-green-50 text-green-700 uppercase tracking-[0.2em] font-semibold transition-all duration-300 hover:bg-green-100 mb-5"
+            className="flex items-center justify-center gap-3 w-full py-4 px-6 rounded-xl border border-green-500/40 bg-green-50 text-green-700 font-semibold transition-all duration-300 hover:bg-green-100 mb-5"
           >
             <FaWhatsapp size={22} />
             Hablar con INKognito Suple

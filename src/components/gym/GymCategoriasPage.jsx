@@ -320,7 +320,7 @@ export default function GymCategoriasPage() {
             <>
               {resultadosBusqueda.gyms.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">Gimnasios</p>
+                  <p className="text-[11px] font-bold text-zinc-400 mb-3">Gimnasios</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {resultadosBusqueda.gyms.map((g) => (
                       <Link
@@ -348,7 +348,7 @@ export default function GymCategoriasPage() {
 
               {resultadosBusqueda.maquinas.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">Máquinas bajo pedido</p>
+                  <p className="text-[11px] font-bold text-zinc-400 mb-3">Máquinas bajo pedido</p>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
                     {resultadosBusqueda.maquinas.map((item) => (
                       <GymMaquinaCard key={item.name} item={item} />
@@ -359,7 +359,7 @@ export default function GymCategoriasPage() {
 
               {resultadosBusqueda.otros.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">Planos, tutoriales y recursos</p>
+                  <p className="text-[11px] font-bold text-zinc-400 mb-3">Planos, tutoriales y recursos</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                     {resultadosBusqueda.otros.map((item) => {
                       const inner = (
@@ -455,7 +455,7 @@ export default function GymCategoriasPage() {
               </Link>
             </div>
 
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-3">
+            <p className="text-[11px] font-bold text-zinc-400 mb-3">
               Qué encuentras en {activeCategoryObj.name}
             </p>
 
