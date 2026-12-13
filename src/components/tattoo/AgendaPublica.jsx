@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { ChevronLeft, ChevronRight, CheckCircle2, Calendar, ImagePlus, X } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { WHATSAPP } from '../../config/business'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const WA_LINK = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hola Jose, quiero agendar/cotizar un tatuaje')}`
 
@@ -35,14 +36,10 @@ function ColHead({ n, title, sub }) {
 }
 
 async function subirImagenReferencia(file) {
-  const fd = new FormData()
-  fd.append('file', file)
-  fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET)
-  fd.append('folder', 'inkognito-citas-referencias')
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: fd })
-  const data = await res.json()
-  if (!data.secure_url) throw new Error(data.error?.message || 'Error al subir la imagen')
-  return data.secure_url.includes('/upload/') ? data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/') : data.secure_url
+  return subirImagenMedia(file, {
+    folder: 'inkognito-citas-referencias',
+    maxDimension: 1600,
+  })
 }
 
 // Formulario de agendamiento directo desde la web — sin pasar por WhatsApp.

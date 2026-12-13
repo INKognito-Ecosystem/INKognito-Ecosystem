@@ -4,6 +4,7 @@ import {
   CalendarRange, ImagePlus, Trash2, LoaderCircle, CheckCircle2, Wallet, X, ExternalLink, Clock,
 } from 'lucide-react'
 import { cloudinaryFill } from '../../lib/cloudinary'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
@@ -54,22 +55,11 @@ export default function MisStandsEstudioSection({ token, cloud_name: cloudProp, 
     setSubiendoFoto(true)
     setError(null)
     try {
-      let cloudName = cloudProp
-      let uploadPreset = presetProp
-      if (!cloudName || !uploadPreset) {
-        const cfgRes = await fetch(`${PANEL_URL}/api/upload-config`)
-        const cfg = cfgRes.ok ? await cfgRes.json() : {}
-        cloudName = cfg.cloud_name
-        uploadPreset = cfg.upload_preset
-      }
-      if (!cloudName || !uploadPreset) throw new Error('No se pudo preparar la subida de foto.')
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', uploadPreset)
-      const r = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: 'POST', body: fd })
-      const d = await r.json()
-      if (!r.ok || !d.secure_url) throw new Error('No pudimos subir la foto.')
-      setFotoUrl(d.secure_url)
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-stands',
+        maxDimension: 1600,
+      })
+      setFotoUrl(url)
     } catch (err) {
       setError(err.message || 'Error subiendo imagen.')
     } finally {

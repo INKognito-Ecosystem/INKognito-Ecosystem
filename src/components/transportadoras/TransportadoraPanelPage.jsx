@@ -3,6 +3,7 @@ import { useLoaderData, useSearchParams, useNavigate, Link } from 'react-router'
 import { Mail, Camera, LoaderCircle, Package, MapPin, Check, LogOut } from 'lucide-react'
 import ZonasCoberturaCheckboxes from './ZonasCoberturaCheckboxes'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const RDG_TOKEN_KEY = 'rdg_transportadora_token'
 
@@ -124,16 +125,11 @@ function PerfilSection({ token, transportadora, onSaved }) {
     if (!file) return
     setSubiendo(true)
     try {
-      const configRes = await fetch(`${PANEL_URL}/api/upload-config`)
-      const { cloud_name, upload_preset } = await configRes.json()
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      fd.append('folder', 'inkognito-transportadoras')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!data.secure_url) throw new Error(data.error?.message || 'No se pudo subir la imagen')
-      setForm((f) => ({ ...f, logo_url: data.secure_url }))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-transportadoras',
+        maxDimension: 1000,
+      })
+      setForm((f) => ({ ...f, logo_url: url }))
     } catch {
       setError('No pudimos subir esa foto — intenta de nuevo.')
     } finally {

@@ -8,6 +8,7 @@ import NavbarArtistas from './NavbarArtistas'
 import ComboboxBuscable from './ComboboxBuscable'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 import { cloudinaryFill } from '../../lib/cloudinary'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
@@ -134,19 +135,11 @@ export default function PromocionarEventoPage() {
     setLoad(true)
     setError(null)
     try {
-      const cfgRes = await fetch(`${PANEL_URL}/api/upload-config`)
-      if (!cfgRes.ok) throw new Error('No se pudo preparar la subida de la pieza.')
-      const { cloud_name, upload_preset } = await cfgRes.json()
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      const upRes = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, {
-        method: 'POST',
-        body: fd,
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-eventos',
+        maxDimension: 1600,
       })
-      const upData = await upRes.json()
-      if (!upRes.ok || !upData.secure_url) throw new Error('No pudimos subir la imagen.')
-      setForm(f => ({ ...f, [campo]: upData.secure_url }))
+      setForm(f => ({ ...f, [campo]: url }))
     } catch (err) {
       setError(err.message || 'Error subiendo la imagen.')
     } finally {

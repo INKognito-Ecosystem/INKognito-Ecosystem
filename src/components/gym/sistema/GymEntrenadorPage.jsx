@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Dumbbell, Activity, Camera, ImagePlus, Eye, Search, UserCheck, Lock } from 'lucide-react'
 import CamaraProgresoModal from './CamaraProgresoModal'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
+import { subirImagenMedia } from '../../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -108,16 +109,13 @@ export default function GymEntrenadorPage() {
       reader.readAsDataURL(file)
       return
     }
-    if (!uploadCfg.cloud_name || !uploadCfg.upload_preset) return
     setSubiendoFoto(true)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', uploadCfg.upload_preset)
-      fd.append('folder', 'inkognito-gym-progreso')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${uploadCfg.cloud_name}/image/upload`, { method: 'POST', body: fd })
-      const data = await res.json()
-      if (data.secure_url) setForm((f) => ({ ...f, fotos: [...(f.fotos || []), data.secure_url].slice(0, 3) }))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-gym-progreso',
+        maxDimension: 1400,
+      })
+      if (url) setForm((f) => ({ ...f, fotos: [...(f.fotos || []), url].slice(0, 3) }))
     } finally {
       setSubiendoFoto(false)
     }

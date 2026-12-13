@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import { cloudinaryFill, cloudinaryLimit } from '../../lib/cloudinary'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 import { safeHttpUrl } from '../../utils/safeUrl'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -182,25 +183,17 @@ export default function InkNovedadesPage() {
     cargarFeed({ append: false })
   }, [cargarFeed])
 
-  // 3. Subir foto opcional a Cloudinary
+  // 3. Subir foto opcional a Cloudflare R2
   const subirImagen = async (file) => {
     if (!file) return
     setSubiendoImg(true)
     setErrorPost(null)
     try {
-      const cfgRes = await fetch(`${PANEL_URL}/api/upload-config`)
-      if (!cfgRes.ok) throw new Error('No se pudo preparar la subida de imagen.')
-      const { cloud_name, upload_preset } = await cfgRes.json()
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      const upRes = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, {
-        method: 'POST',
-        body: fd,
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-novedades',
+        maxDimension: 1600,
       })
-      const upData = await upRes.json()
-      if (!upRes.ok || !upData.secure_url) throw new Error('No pudimos subir la imagen.')
-      setImagenPost(upData.secure_url)
+      setImagenPost(url)
     } catch (err) {
       setErrorPost(err.message || 'Error subiendo la imagen.')
     } finally {

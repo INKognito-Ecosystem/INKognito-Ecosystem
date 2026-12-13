@@ -10,6 +10,7 @@ import MisRecursosPdfSection from './MisRecursosPdfSection'
 import FidelidadSellosSection from './FidelidadSellosSection'
 import ConsentimientosSection from './ConsentimientosSection'
 import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 import MisStandsEstudioSection from './MisStandsEstudioSection'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 
@@ -423,17 +424,14 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
 
   const elegirFoto = (slot) => fileInputs.current[slot]?.click()
   const subirFoto = async (slot, file) => {
-    if (!file || !cloud_name || !upload_preset) return
+    if (!file) return
     setSubiendo(slot)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      fd.append('folder', 'inkognito-estudios')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!data.secure_url) throw new Error(data.error?.message || 'No se pudo subir la imagen')
-      setForm((f) => ({ ...f, [slot]: data.secure_url }))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-estudios',
+        maxDimension: slot === 'logo_url' ? 800 : 1600,
+      })
+      setForm((f) => ({ ...f, [slot]: url }))
     } catch {
       setError('No pudimos subir esa foto — intenta de nuevo.')
     } finally {

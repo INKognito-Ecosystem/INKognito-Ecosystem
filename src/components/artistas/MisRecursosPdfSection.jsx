@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import {
   FileText, Upload, Trash2, Download, ExternalLink, LoaderCircle, CheckCircle2, X,
 } from 'lucide-react'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
@@ -75,34 +76,8 @@ export default function MisRecursosPdfSection({ token, cloud_name: cloudProp, up
 
     setSubiendoPdf(true)
     try {
-      let cloudName = cloudProp
-      let uploadPreset = presetProp
-      if (!cloudName || !uploadPreset) {
-        const cfgRes = await fetch(`${PANEL_URL}/api/upload-config`)
-        if (!cfgRes.ok) throw new Error('No se pudo preparar la subida del PDF.')
-        const cfg = await cfgRes.json()
-        cloudName = cfg.cloud_name
-        uploadPreset = cfg.upload_preset
-      }
-      if (!cloudName || !uploadPreset) throw new Error('Falta configuración de subida en el panel.')
-
-      const intentarSubida = async (resourceType) => {
-        const fd = new FormData()
-        fd.append('file', file)
-        fd.append('upload_preset', uploadPreset)
-        const r = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`, {
-          method: 'POST',
-          body: fd,
-        })
-        const data = await r.json().catch(() => ({}))
-        return { ok: r.ok && !!data.secure_url, data }
-      }
-
-      let up = await intentarSubida('raw')
-      if (!up.ok) up = await intentarSubida('auto')
-      if (!up.ok) throw new Error(up.data?.error?.message || 'No pudimos subir el PDF en este momento.')
-
-      setArchivoUrl(up.data.secure_url)
+      const url = await subirImagenMedia(file, { folder: 'inkognito-recursos-pdf' })
+      setArchivoUrl(url)
       setArchivoNombre(file.name)
       setTamanoKb(Math.max(1, Math.round(file.size / 1024)))
       if (!titulo.trim()) {

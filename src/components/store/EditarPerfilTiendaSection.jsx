@@ -4,6 +4,7 @@ import PoliticaEnvioCard from '../pedido/PoliticaEnvioCard'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { DEPARTAMENTOS_TIENDA, MUNICIPIOS_URABA_TIENDA } from '../../data/colombiaGeo'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const BTN = '#374151'
@@ -64,17 +65,14 @@ export default function EditarPerfilTiendaSection({ token, estudio, cloud_name, 
 
   const elegirFoto = () => fileInputs.current.logo_url?.click()
   const subirFoto = async (file) => {
-    if (!file || !cloud_name || !upload_preset) return
+    if (!file) return
     setSubiendo(true)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('upload_preset', upload_preset)
-      fd.append('folder', 'inkognito-tienda-estudios')
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!data.secure_url) throw new Error(data.error?.message || 'No se pudo subir la imagen')
-      setForm((f) => ({ ...f, logo_url: data.secure_url }))
+      const url = await subirImagenMedia(file, {
+        folder: 'inkognito-tienda-estudios',
+        maxDimension: 1000,
+      })
+      setForm((f) => ({ ...f, logo_url: url }))
     } catch {
       setError('No pudimos subir esa foto — intenta de nuevo.')
     } finally {

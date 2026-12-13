@@ -9,6 +9,7 @@ import { useStoreCart } from '../../contexts/StoreCartContext'
 import { useGymCart } from '../../contexts/GymCartContext'
 import { useSupleCart } from '../../contexts/SupleCartContext'
 import { WHATSAPP } from '../../config/business'
+import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -68,14 +69,10 @@ function ColHead({ n, title, sub, light = false }) {
 }
 
 async function subirComprobante(file) {
-  const fd = new FormData()
-  fd.append('file', file)
-  fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET)
-  fd.append('folder', 'inkognito-comprobantes-pedido')
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: fd })
-  const data = await res.json()
-  if (!data.secure_url) throw new Error(data.error?.message || 'Error al subir el comprobante')
-  return data.secure_url.includes('/upload/') ? data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/') : data.secure_url
+  return subirImagenMedia(file, {
+    folder: 'inkognito-comprobantes-pedido',
+    maxDimension: 1600,
+  })
 }
 
 const inputCls = 'w-full bg-zinc-900 border border-gray-700 text-white p-3.5 rounded outline-none placeholder:text-gray-600'
