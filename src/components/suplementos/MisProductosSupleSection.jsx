@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Camera, LoaderCircle, Check, Trash2, ChevronDown, CopyPlus, Eye, Plus, Link2, Pencil, X, ExternalLink } from 'lucide-react'
+import { Camera, LoaderCircle, Check, Trash2, ChevronDown, CopyPlus, Eye, Plus, Link2, Pencil, X, ExternalLink, FileSpreadsheet } from 'lucide-react'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { subirImagenMedia } from '../../lib/mediaUpload'
+import ImportarExcelInventarioModal from '../ImportarExcelInventarioModal'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const BTN = '#3f3f46' // zinc-700, mismo acento que ya usa Suple
@@ -13,7 +14,7 @@ const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-
 // (ecosystem, src/data/supleCategoriesOrder.js) — 'Vitaminas y omega', no
 // 'Vitaminas' (ese es solo el slug de la ruta).
 const SUPLE_CATEGORIAS_ESTUDIO = ['Proteínas', 'Creatina', 'Pre-entreno', 'Vitaminas y omega', 'Accesorios']
-const PRODUCTO_VACIO_SUPLE = { product: '', variant: '', price: '', stock: '', categoria: SUPLE_CATEGORIAS_ESTUDIO[0], marca: '', image_url: '', descripcion: '', descripcionAuto: false, master_product_id: null }
+const PRODUCTO_VACIO_SUPLE = { product: '', variant: '', price: '', stock: '', categoria: SUPLE_CATEGORIAS_ESTUDIO[0], marca: '', image_url: '', image_url_2: '', image_url_3: '', descripcion: '', descripcionAuto: false, master_product_id: null }
 
 // "Mis productos en Suple" — Suple multitenant (2026-09-20). Calco exacto
 // de MisProductosTiendaSection.jsx (Store), mismo patrón de CRUD
@@ -37,6 +38,7 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
   const marcaTimer = useRef(null)
   const nameTimer = useRef(null)
   const [formAbierto, setFormAbierto] = useState(false)
+  const [importAbierto, setImportAbierto] = useState(false)
   const [verGrupo, setVerGrupo] = useState(null)
   const [grupoExpandido, setGrupoExpandido] = useState(null)
   const [linkCopiado, setLinkCopiado] = useState(false)
@@ -139,6 +141,17 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
     setFormAbierto(true)
   }
 
+  const buscarMaster = async (value, categoriaOverride) => {
+    const cat = categoriaOverride !== undefined ? categoriaOverride : (nuevo.categoria || '')
+    const q = (value || '').trim()
+    if (q.length < 2 && !cat) { setMasterResults([]); return }
+    try {
+      const res = await fetch(`${PANEL_URL}/api/master-catalog/search?module=suplementos&categoria=${encodeURIComponent(cat)}&q=${encodeURIComponent(q)}`)
+      const data = await res.json()
+      setMasterResults(data.results || [])
+    } catch { setMasterResults([]) }
+  }
+
   const onProductInput = (value) => {
     setNuevo((n) => ({ ...n, product: value, master_product_id: null }))
     clearTimeout(nameTimer.current)
@@ -146,14 +159,7 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
       nameTimer.current = setTimeout(() => prefillDescripcion('Accesorios', nuevo.marca, value.trim()), 350)
     }
     clearTimeout(masterSearchTimer.current)
-    if (value.trim().length < 2) { setMasterResults([]); return }
-    masterSearchTimer.current = setTimeout(async () => {
-      try {
-        const res = await fetch(`${PANEL_URL}/api/master-catalog/search?module=suplementos&categoria=${encodeURIComponent(nuevo.categoria || '')}&q=${encodeURIComponent(value.trim())}`)
-        const data = await res.json()
-        setMasterResults(data.results || [])
-      } catch { setMasterResults([]) }
-    }, 300)
+    masterSearchTimer.current = setTimeout(() => buscarMaster(value), 250)
   }
 
   // Autollenado de la descripción (2026-09-21, Jose: "le quitamos peso a los
@@ -198,6 +204,8 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
       descripcion: item.descripcion || n.descripcion,
       descripcionAuto: item.descripcion ? false : n.descripcionAuto,
       image_url: n.image_url || item.image_url || '',
+      image_url_2: item.image_url_2 || '',
+      image_url_3: item.image_url_3 || '',
       master_product_id: item.id,
     }))
     setMasterResults([])
@@ -304,15 +312,25 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
                   subir productos (2026-09-24, Jose) — ver mismo bloque en
                   MisProductosSupplySection.jsx. Solo bloquea el ALTA. */}
               {mpConectado ? (
-                <button
-                  type="button"
-                  onClick={abrirNuevoProducto}
-                  className="w-full mb-4 py-2.5 flex items-center justify-center gap-1.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity"
-                  style={{ backgroundColor: BTN }}
-                >
-                  <Plus size={14} />
-                  Agregar producto a mi catálogo
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+                  <button
+                    type="button"
+                    onClick={abrirNuevoProducto}
+                    className="w-full py-2.5 flex items-center justify-center gap-1.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity cursor-pointer"
+                    style={{ backgroundColor: BTN }}
+                  >
+                    <Plus size={14} />
+                    Agregar producto
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImportAbierto(true)}
+                    className="w-full py-2.5 flex items-center justify-center gap-1.5 bg-white border border-gray-300 hover:border-gray-900 text-gray-800 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                  >
+                    <FileSpreadsheet size={14} className="text-emerald-600" />
+                    Importar Excel / Treinta
+                  </button>
+                </div>
               ) : (
                 <div className="mb-4 rounded-lg border p-4" style={{ borderColor: MP_BLUE, backgroundColor: '#3483FA0D' }}>
                   <p className="text-sm font-bold mb-1" style={{ color: MP_BLUE }}>Conecta Mercado Pago para poder subir productos</p>
@@ -442,21 +460,45 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
                     )}
                   </button>
 
+                  {(nuevo.image_url_2 || nuevo.image_url_3) && (
+                    <div className="flex items-center gap-2 bg-zinc-100 border border-zinc-200 rounded-lg px-2.5 py-1.5">
+                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                        {[nuevo.image_url, nuevo.image_url_2, nuevo.image_url_3].filter(Boolean).map((u, idx) => (
+                          <img key={idx} src={u} alt="" className="w-8 h-8 rounded object-cover border border-white shadow-xs" />
+                        ))}
+                      </div>
+                      <p className="text-[10px] text-zinc-700 leading-tight">
+                        Fotos precargadas del banco maestro. Puedes cambiar la principal tocando arriba.
+                      </p>
+                    </div>
+                  )}
+
                   <div className="relative">
-                    <input className={`${inputClass} ${varianteDe ? 'bg-gray-100 text-gray-500' : ''}`} placeholder="Nombre del producto" autoComplete="off" readOnly={!!varianteDe} value={nuevo.product} onChange={(e) => onProductInput(e.target.value)} />
+                    <input
+                      className={`${inputClass} ${varianteDe ? 'bg-gray-100 text-gray-500' : ''}`}
+                      placeholder="Nombre del producto (toca para ver sugerencias)"
+                      autoComplete="off"
+                      readOnly={!!varianteDe}
+                      value={nuevo.product}
+                      onFocus={() => { if (!varianteDe && !nuevo.master_product_id) buscarMaster(nuevo.product) }}
+                      onChange={(e) => onProductInput(e.target.value)}
+                    />
                     {masterResults.length > 0 && (
-                      <div className="absolute z-10 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-40 overflow-y-auto">
+                      <div className="absolute z-10 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
                         {masterResults.map((r) => (
-                          <button type="button" key={r.id} onClick={() => seleccionarMaster(r)} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 border-b border-gray-100 last:border-0 flex items-center justify-between gap-2">
-                            <span className="truncate">{r.product}{r.marca && <span className="text-gray-400"> — {r.marca}</span>}</span>
+                          <button type="button" key={r.id} onClick={() => seleccionarMaster(r)} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 border-b border-gray-100 last:border-0 flex items-center justify-between gap-2 cursor-pointer">
+                            <span className="flex items-center gap-2 min-w-0">
+                              {r.image_url && <img src={r.image_url} alt="" className="w-6 h-6 rounded object-cover flex-shrink-0 border border-gray-200" />}
+                              <span className="truncate">{r.product}{r.marca && <span className="text-gray-400"> — {r.marca}</span>}</span>
+                            </span>
                             <span className="text-gray-400 text-[10px] flex-shrink-0">{r.categoria}</span>
                           </button>
                         ))}
                       </div>
                     )}
                   </div>
-                  <p className="text-gray-400 text-[10px] -mt-1.5">Si ya alguien cargó este producto antes, elígelo de la lista para no repetir categoría/marca/descripción.</p>
-                  <input className={inputClass} placeholder='Sabor o presentación — o "Único" si no aplica' value={nuevo.variant} onChange={(e) => setNuevo((n) => ({ ...n, variant: e.target.value }))} />
+                  <p className="text-gray-400 text-[10px] -mt-1.5">Elige del banco maestro para autocompletar fotos, categoría, marca y descripción.</p>
+                  <input className={inputClass} placeholder='Sabor o presentación — ej. Vainilla 2 lb, 300 g o "Único"' value={nuevo.variant} onChange={(e) => setNuevo((n) => ({ ...n, variant: e.target.value }))} />
                   <div className="grid grid-cols-2 gap-2">
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-bold pointer-events-none">$</span>
@@ -577,6 +619,20 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
               </div>
             </div>
           )}
+          <ImportarExcelInventarioModal
+            open={importAbierto}
+            onClose={() => setImportAbierto(false)}
+            token={token}
+            module="suplementos"
+            productosExistentes={productos || []}
+            accentClass="bg-zinc-900 hover:bg-zinc-800 text-white"
+            onImported={() => {
+              fetch(`${PANEL_URL}/api/estudios-inventario-suple-por-token?token=${encodeURIComponent(token)}`)
+                .then((r) => (r.ok ? r.json() : []))
+                .then(setProductos)
+                .catch(() => {})
+            }}
+          />
     </div>
   )
 }

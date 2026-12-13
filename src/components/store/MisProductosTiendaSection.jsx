@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Camera, LoaderCircle, Check, Trash2, ChevronDown, CopyPlus, Eye, Plus, Link2, Pencil, X, ExternalLink } from 'lucide-react'
+import { Camera, LoaderCircle, Check, Trash2, ChevronDown, CopyPlus, Eye, Plus, Link2, Pencil, X, ExternalLink, FileSpreadsheet } from 'lucide-react'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { subirImagenMedia } from '../../lib/mediaUpload'
+import ImportarExcelInventarioModal from '../ImportarExcelInventarioModal'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const BTN = '#374151'
@@ -52,6 +53,7 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
   const prefillSeq = useRef(0)
   const marcaTimer = useRef(null)
   const [formAbierto, setFormAbierto] = useState(false)
+  const [importAbierto, setImportAbierto] = useState(false)
   const [verGrupo, setVerGrupo] = useState(null)
   const [grupoExpandido, setGrupoExpandido] = useState(null)
   const [linkCopiado, setLinkCopiado] = useState(false)
@@ -309,15 +311,25 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
                   subir productos (2026-09-24, Jose) — ver mismo bloque en
                   MisProductosSupplySection.jsx. Solo bloquea el ALTA. */}
               {mpConectado ? (
-                <button
-                  type="button"
-                  onClick={abrirNuevoProducto}
-                  className="w-full mb-4 py-2.5 flex items-center justify-center gap-1.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity"
-                  style={{ backgroundColor: BTN }}
-                >
-                  <Plus size={14} />
-                  Agregar producto a mi tienda
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+                  <button
+                    type="button"
+                    onClick={abrirNuevoProducto}
+                    className="w-full py-2.5 flex items-center justify-center gap-1.5 text-white text-xs font-black rounded-lg hover:opacity-90 transition-opacity cursor-pointer"
+                    style={{ backgroundColor: BTN }}
+                  >
+                    <Plus size={14} />
+                    Agregar producto
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImportAbierto(true)}
+                    className="w-full py-2.5 flex items-center justify-center gap-1.5 bg-white border border-gray-300 hover:border-gray-900 text-gray-800 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                  >
+                    <FileSpreadsheet size={14} className="text-emerald-600" />
+                    Importar Excel / Treinta
+                  </button>
+                </div>
               ) : (
                 <div className="mb-4 rounded-lg border p-4" style={{ borderColor: MP_BLUE, backgroundColor: '#3483FA0D' }}>
                   <p className="text-sm font-bold mb-1" style={{ color: MP_BLUE }}>Conecta Mercado Pago para poder subir productos</p>
@@ -582,6 +594,20 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
               </div>
             </div>
           )}
+          <ImportarExcelInventarioModal
+            open={importAbierto}
+            onClose={() => setImportAbierto(false)}
+            token={token}
+            module="store"
+            productosExistentes={productos || []}
+            accentClass="bg-[#C9A84C] hover:bg-[#b8973d] text-black"
+            onImported={() => {
+              fetch(`${PANEL_URL}/api/estudios-inventario-tienda-por-token?token=${encodeURIComponent(token)}`)
+                .then((r) => (r.ok ? r.json() : []))
+                .then(setProductos)
+                .catch(() => {})
+            }}
+          />
     </div>
   )
 }

@@ -24,7 +24,8 @@
     "react-router": "7.18.1",
     "react-router-dom": "7.18.1",
     "swiper": "^14.0.7",
-    "tailwindcss": "^4.2.2"
+    "tailwindcss": "^4.2.2",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
