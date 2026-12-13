@@ -451,6 +451,7 @@ export default function EstudioSupplyPage() {
             showEstudioBadge={false}
             whatsapp={estudio.whatsapp || undefined}
             light
+            staggeredMobile
           />
         )}
 

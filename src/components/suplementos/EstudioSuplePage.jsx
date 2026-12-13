@@ -389,11 +389,27 @@ export default function EstudioSuplePage() {
         {productosFiltrados.length === 0 ? (
           <p className="text-zinc-400 text-sm text-center py-16">Este vendedor todavía no tiene productos cargados.</p>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {productosFiltrados.map((item) => (
-              <SuplCard key={item.name} item={item} />
-            ))}
-          </div>
+          <>
+            {/* Móvil: 2 columnas escalonadas intercaladas (mismo patrón visual que el Home) */}
+            <div className="md:hidden flex gap-3 items-start">
+              <div className="flex-1 min-w-0 flex flex-col gap-3">
+                {productosFiltrados.filter((_, i) => i % 2 === 0).map((item) => (
+                  <SuplCard key={item.variantes?.[0]?.id ?? `${item.categoria}-${item.name}`} item={item} />
+                ))}
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+                {productosFiltrados.filter((_, i) => i % 2 === 1).map((item) => (
+                  <SuplCard key={item.variantes?.[0]?.id ?? `${item.categoria}-${item.name}`} item={item} />
+                ))}
+              </div>
+            </div>
+            {/* Escritorio: grilla compacta uniforme */}
+            <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
+              {productosFiltrados.map((item) => (
+                <SuplCard key={item.variantes?.[0]?.id ?? `${item.categoria}-${item.name}`} item={item} />
+              ))}
+            </div>
+          </>
         )}
       </div>
 

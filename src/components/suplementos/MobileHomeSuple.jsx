@@ -178,15 +178,14 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
                 ))}
               </div>
             </div>
-            {!resultados && hayMas && (
+            {!resultados && gridItems.length >= 20 && (
               <div className="flex justify-center mt-5">
-                <button
-                  onClick={loadMore}
-                  disabled={cargandoMas}
-                  className="px-6 py-2.5 border border-zinc-300 text-zinc-700 text-xs font-bold rounded hover:border-zinc-700 transition-all duration-300 disabled:opacity-50"
+                <Link
+                  to="/suplementos/tiendas"
+                  className="px-5 py-2.5 border border-zinc-300 text-zinc-800 text-xs font-bold rounded-xl hover:border-zinc-700 hover:bg-zinc-50 transition-all duration-200"
                 >
-                  {cargandoMas ? 'Cargando…' : 'Cargar más'}
-                </button>
+                  Explorar todas las tiendas →
+                </Link>
               </div>
             )}
           </>

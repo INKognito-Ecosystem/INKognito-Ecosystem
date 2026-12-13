@@ -2,19 +2,22 @@ import { useLoaderData } from 'react-router'
 import MobileHomeSuple from './MobileHomeSuple'
 import DesktopHomeSuple from './DesktopHomeSuple'
 import { fetchCatalogCounts, fetchCatalogPage } from '../../hooks/useCatalog'
+import { getVitrinaSeed, seleccionarVitrinaJusta } from '../../lib/homeVitrina'
 
 export async function loader() {
+  const seed = getVitrinaSeed()
   const [counts, afiliadosPage, productosPage] = await Promise.all([
     fetchCatalogCounts('suplementos'),
     fetchCatalogPage('suplementos', { tipo: 'afiliado', limit: 100 }),
-    fetchCatalogPage('suplementos', { tipo: 'fisico', limit: 24 }),
+    fetchCatalogPage('suplementos', { tipo: 'fisico', limit: 120 }),
   ])
+  const vitrinaFisicos = seleccionarVitrinaJusta(productosPage.items, { max: 20, seed })
   return {
     counts,
     afiliados: afiliadosPage.items,
-    products: productosPage.items,
-    nextCursor: productosPage.nextCursor,
-    hasMore: productosPage.hasMore,
+    products: vitrinaFisicos,
+    nextCursor: null,
+    hasMore: false,
   }
 }
 

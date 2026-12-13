@@ -6,6 +6,7 @@ import TechMarquee from '../TechMarquee'
 import FooterSupply from './FooterSupply'
 import { GraduationCap, Package, BookOpen } from 'lucide-react'
 import { fetchCatalogCounts, fetchCatalogPage } from '../../hooks/useCatalog'
+import { getVitrinaSeed, seleccionarVitrinaJusta } from '../../lib/homeVitrina'
 const ogSupply = '/og/supply.webp'
 
 const DOT_PATTERN = {
@@ -20,7 +21,6 @@ const supplyJsonLd = {
   "name": "INKognito Supply",
   "description": "Tienda online de insumos y equipos profesionales para tatuadores, con productos de proveedores locales y nacionales verificados. Máquinas, tintas, cartuchos, agujas y accesorios. Despacho a toda Colombia.",
   "url": `${import.meta.env.VITE_SITE_URL}/supply`,
-  "telephone": "+57-320-791-1013",
   "address": {
     "@type": "PostalAddress",
     "addressLocality": "Chigorodó",
@@ -48,13 +48,21 @@ const supplyJsonLd = {
 // transfiere ni un producto, solo el conteo agregado.
 export async function loader() {
   const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
-  const [counts, imgs, productsInitial] = await Promise.all([
+  const seed = getVitrinaSeed()
+  const [counts, imgs, fisicosPage, afiliadosPage] = await Promise.all([
     fetchCatalogCounts('supply'),
     fetch(`${PANEL_URL}/api/visual/supply`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
-    // Home móvil (MobileHomeSupply) — SSR con 24 ítems para alimentar las
-    // 3 secciones separadas (Descubre nuestros aliados, Equípate bien, Cursos).
-    fetchCatalogPage('supply', { limit: 24 }),
+    // Separar físicos y afiliados evita que importaciones masivas de tiendas
+    // desplacen Selección internacional, Cursos y Recursos del Home.
+    fetchCatalogPage('supply', { tipo: 'fisico', limit: 120 }),
+    fetchCatalogPage('supply', { tipo: 'afiliado', limit: 60 }),
   ])
+  const vitrinaFisicos = seleccionarVitrinaJusta(fisicosPage.items, { max: 20, seed })
+  const productsInitial = {
+    items: [...vitrinaFisicos, ...afiliadosPage.items],
+    nextCursor: null,
+    hasMore: false,
+  }
   return { counts, imgs, productsInitial }
 }
 

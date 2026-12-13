@@ -49,6 +49,7 @@ export default function BrandCatalogSection({
   emptyTitle = null,
   emptyMessage = null,
   hideWhatsapp = false,
+  staggeredMobile = false,
 }) {
   if (products.length === 0) {
     return (
@@ -110,16 +111,54 @@ export default function BrandCatalogSection({
           SupplyCategoriasPage.jsx/SupplyProductDetailPage.jsx. Los demás
           17 consumidores (páginas de marca oscuras) se quedan con el
           carrusel de swipe de siempre. */}
-      <div className={light
-        ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-3.5'
-        : 'flex md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 pb-3 md:pb-0 scrollbar-hide'
-      }>
-        {products.map(item => (
-          <div key={`${item.name}-${item.estudio_id ?? 'x'}`} className={light ? '' : 'snap-start flex-shrink-0 w-[44vw] md:w-auto'}>
-            <SupplyProductCard item={item} categoria={item.categoria} showEstudioBadge={showEstudioBadge} light={light} />
+      {staggeredMobile ? (
+        <>
+          {/* Móvil: 2 columnas escalonadas intercaladas (mismo patrón visual que el Home) */}
+          <div className="md:hidden flex gap-3 items-start">
+            <div className="flex-1 min-w-0 flex flex-col gap-3">
+              {products.filter((_, i) => i % 2 === 0).map(item => (
+                <SupplyProductCard
+                  key={`${item.name}-${item.estudio_id ?? 'x'}`}
+                  item={item}
+                  categoria={item.categoria}
+                  showEstudioBadge={showEstudioBadge}
+                  light={light}
+                />
+              ))}
+            </div>
+            <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+              {products.filter((_, i) => i % 2 === 1).map(item => (
+                <SupplyProductCard
+                  key={`${item.name}-${item.estudio_id ?? 'x'}`}
+                  item={item}
+                  categoria={item.categoria}
+                  showEstudioBadge={showEstudioBadge}
+                  light={light}
+                />
+              ))}
+            </div>
           </div>
-        ))}
-      </div>
+          {/* Escritorio: grilla compacta uniforme */}
+          <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
+            {products.map(item => (
+              <div key={`${item.name}-${item.estudio_id ?? 'x'}`}>
+                <SupplyProductCard item={item} categoria={item.categoria} showEstudioBadge={showEstudioBadge} light={light} />
+              </div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className={light
+          ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-3.5'
+          : 'flex md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 pb-3 md:pb-0 scrollbar-hide'
+        }>
+          {products.map(item => (
+            <div key={`${item.name}-${item.estudio_id ?? 'x'}`} className={light ? '' : 'snap-start flex-shrink-0 w-[44vw] md:w-auto'}>
+              <SupplyProductCard item={item} categoria={item.categoria} showEstudioBadge={showEstudioBadge} light={light} />
+            </div>
+          ))}
+        </div>
+      )}
       {hasMore && onLoadMore && (
         <div className="flex justify-center mt-6">
           <button

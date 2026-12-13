@@ -6,6 +6,7 @@ import FooterStore from './FooterStore'
 import TechMarquee from '../TechMarquee'
 import LlegamosDondeEstas from './LlegamosDondeEstas'
 import { fetchCatalogPage } from '../../hooks/useCatalog'
+import { getVitrinaSeed, seleccionarVitrinaJusta } from '../../lib/homeVitrina'
 
 const ogStore = '/og/store.webp'
 
@@ -23,7 +24,6 @@ const storeJsonLd = {
   "name": "INKognito Store",
   "description": "Tienda online de ropa, zapatos y guayos, con proveedores verificados. Nike, Adidas, Puma y más. Chigorodó, Apartadó, Turbo, Carepa, Antioquia. Envío regional.",
   "url": `${import.meta.env.VITE_SITE_URL}/store`,
-  "telephone": "+57-320-791-1013",
   "address": {
     "@type": "PostalAddress",
     "addressLocality": "Chigorodó",
@@ -34,7 +34,14 @@ const storeJsonLd = {
 }
 
 export async function loader() {
-  return fetchCatalogPage('store', { limit: 24 })
+  const seed = getVitrinaSeed()
+  const page = await fetchCatalogPage('store', { limit: 120 })
+  const vitrina = seleccionarVitrinaJusta(page.items, { max: 20, seed })
+  return {
+    items: vitrina,
+    nextCursor: null,
+    hasMore: false,
+  }
 }
 
 export function meta() {

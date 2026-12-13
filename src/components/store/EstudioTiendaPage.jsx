@@ -366,20 +366,54 @@ export default function EstudioTiendaPage() {
         {productosFiltrados.length === 0 ? (
           <p className="text-gray-400 text-sm text-center py-16">Esta tienda todavía no tiene productos cargados.</p>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {productosFiltrados.map((item) => {
-              const prod = toProdCard(item)
-              const sizes = item.variantes.map((v) => v.variant).filter(Boolean)
-              return (
-                <StoreProductCard
-                  key={item.name}
-                  product={prod}
-                  category={item.categoria}
-                  sizes={sizes.length ? sizes : CLOTHING_SIZES}
-                />
-              )
-            })}
-          </div>
+          <>
+            {/* Móvil: 2 columnas escalonadas intercaladas (mismo patrón visual que el Home) */}
+            <div className="md:hidden flex gap-3 items-start">
+              <div className="flex-1 min-w-0 flex flex-col gap-3">
+                {productosFiltrados.filter((_, i) => i % 2 === 0).map((item) => {
+                  const prod = toProdCard(item)
+                  const sizes = item.variantes.map((v) => v.variant).filter(Boolean)
+                  return (
+                    <StoreProductCard
+                      key={item.name}
+                      product={prod}
+                      category={item.categoria}
+                      sizes={sizes.length ? sizes : CLOTHING_SIZES}
+                    />
+                  )
+                })}
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+                {productosFiltrados.filter((_, i) => i % 2 === 1).map((item) => {
+                  const prod = toProdCard(item)
+                  const sizes = item.variantes.map((v) => v.variant).filter(Boolean)
+                  return (
+                    <StoreProductCard
+                      key={item.name}
+                      product={prod}
+                      category={item.categoria}
+                      sizes={sizes.length ? sizes : CLOTHING_SIZES}
+                    />
+                  )
+                })}
+              </div>
+            </div>
+            {/* Escritorio: grilla compacta uniforme */}
+            <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
+              {productosFiltrados.map((item) => {
+                const prod = toProdCard(item)
+                const sizes = item.variantes.map((v) => v.variant).filter(Boolean)
+                return (
+                  <StoreProductCard
+                    key={item.name}
+                    product={prod}
+                    category={item.categoria}
+                    sizes={sizes.length ? sizes : CLOTHING_SIZES}
+                  />
+                )
+              })}
+            </div>
+          </>
         )}
       </div>
 

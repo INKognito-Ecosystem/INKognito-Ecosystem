@@ -281,16 +281,14 @@ export default function MobileHomeStore({ initialProducts }) {
                 })}
               </div>
             </div>
-            {resultados === null && hasMore && (
+            {resultados === null && gridItems.length >= 20 && (
               <div className="flex justify-center mt-5">
-                <button
-                  type="button"
-                  onClick={loadMore}
-                  disabled={loading}
-                  className="px-6 py-2.5 border border-[#C9A84C]/60 text-[#9A7B2C] text-xs font-bold tracking-[0.15em] rounded hover:border-[#C9A84C] hover:bg-amber-50 transition-all duration-300 disabled:opacity-50"
+                <Link
+                  to="/store/tiendas"
+                  className="px-5 py-2.5 border border-[#C9A84C]/60 text-[#9A7B2C] text-xs font-bold rounded-xl hover:border-[#C9A84C] hover:bg-amber-50 transition-all duration-200"
                 >
-                  {loading ? 'Cargando…' : 'Cargar más'}
-                </button>
+                  Explorar todas las tiendas →
+                </Link>
               </div>
             )}
           </>
