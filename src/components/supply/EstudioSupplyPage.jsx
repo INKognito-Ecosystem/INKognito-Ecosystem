@@ -13,6 +13,7 @@ import { SUPPLY_CATEGORIES_ORDER } from '../../data/supplyCategoriesOrder'
 import { urlGoogleMaps } from '../artistas/mapaUrl'
 import AvatarLightbox from '../artistas/AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
+import { filtrarProductosInteligente } from '../../lib/smartSearch'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const EDIT_TOKEN_KEY_PREFIX = 'supply_edit_token_'
@@ -257,16 +258,16 @@ export default function EstudioSupplyPage() {
   // búsqueda reemplaza el filtro de categoría mientras está activa, no lo
   // combina, para no dejar a alguien buscando "vaselina" con cero
   // resultados solo porque estaba parado en la pestaña Cartuchos).
-  const normaliza = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   const [query, setQuery] = useState('')
-  const queryNorm = normaliza(query.trim())
-  const buscando = queryNorm.length >= 2
-  const resultadosBusqueda = buscando ? products.filter((p) => normaliza(p.name).includes(queryNorm)) : null
+  const buscando = query.trim().length >= 2
+  const resultadosBusqueda = buscando ? filtrarProductosInteligente(products, query) : null
 
   // Mismo link que ya arma EstudioSupplyOwnerPanel.jsx para el dueño
   // (2026-09-15, Jose: "el link debe coincidir con el que se genera
   // cuando se crea") — una sola fórmula, no dos que puedan desviarse.
   const linkTienda = `${import.meta.env.VITE_SITE_URL}/supply/${estudio.slug || `estudio/${estudio.id}`}`
+  const logoSupply = estudio.tipo === 'estudio' ? (estudio.logo_url_supply || estudio.logo_url) : estudio.logo_url
+  const portadaSupply = estudio.tipo === 'estudio' ? (estudio.foto_portada_supply || null) : (estudio.foto_portada || null)
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">
@@ -302,18 +303,88 @@ export default function EstudioSupplyPage() {
           hacía esa división sola). Mismo criterio que en la ficha de
           producto: una línea, no un difuminado. */}
       <div className="bg-gray-50 text-gray-900 pt-20 md:pt-24 pb-5 px-4 md:px-6 border-b border-zinc-200">
-        {/* Logo y burbuja SIEMPRE en una sola fila, incluso en celular
-            (2026-08-09, Jose: "que logo y texto ocupen una línea, y no
-            texto debajo del logo" — v1 apilaba en mobile con flex-col). */}
+        {portadaSupply ? (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center -mr-4 sm:mr-0">
+              <button
+                type="button"
+                onClick={() => logoSupply && setAvatarOpen(true)}
+                aria-label={logoSupply ? `Ver foto de perfil de ${nombreSupply}` : undefined}
+                className={`relative z-10 w-24 h-24 sm:w-32 sm:h-32 rounded-full border-[5px] border-gray-50 bg-white shadow-md overflow-hidden flex-shrink-0 ${logoSupply ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+              >
+                {logoSupply ? (
+                  <img src={logoSupply} alt={nombreSupply} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-gray-300 text-2xl sm:text-4xl font-black">{nombreSupply?.[0]?.toUpperCase() || '?'}</div>
+                )}
+              </button>
+              <div className="flex-1 min-w-0 -ml-12 sm:-ml-16 relative h-24 sm:h-32 rounded-r-none sm:rounded-r-2xl overflow-hidden bg-zinc-200 border-y border-r-0 sm:border-r border-zinc-200/90 shadow-xs">
+                <img src={portadaSupply} alt={`Portada de ${nombreSupply}`} className="w-full h-full object-cover" />
+              </div>
+            </div>
+
+            <div className="mt-3 bg-white border border-zinc-200/90 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h1 className="text-lg sm:text-2xl font-black leading-tight text-zinc-900">{nombreSupply}</h1>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {estudio.distribuidor_oficial && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-black text-[11px] font-bold bg-amber-400">
+                        <Award size={12} /> Distribuidor oficial
+                      </span>
+                    )}
+                    {estudio.municipio && (
+                      <a
+                        href={urlGoogleMaps(estudio)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200 text-[11px] font-semibold text-zinc-600 hover:text-zinc-950 active:scale-95 transition-all whitespace-nowrap"
+                      >
+                        <MapPin size={11} className="flex-shrink-0 text-zinc-400" />
+                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
+                      </a>
+                    )}
+                  </div>
+                </div>
+                {esDueno && (
+                  <div className="relative flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => { setPanelAbierto(true); cerrarTooltip() }}
+                      aria-label="Gestionar mi catálogo"
+                      className="flex items-center justify-center w-9 h-9 rounded-full text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+                    >
+                      <Menu size={20} />
+                    </button>
+                    {tooltipVisible && (
+                      <div className="absolute z-20 top-full right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-gray-900 rounded-xl p-4 shadow-xl text-left">
+                        <span className="absolute -top-1.5 right-3 w-3 h-3 bg-gray-900 rotate-45" />
+                        <p className="text-xs leading-relaxed text-gray-200">
+                          Toca acá para copiar el link de tu catálogo, editar tu perfil, subir productos y ver tus ventas.
+                        </p>
+                        <button
+                          onClick={cerrarTooltip}
+                          className="mt-2.5 text-xs font-bold text-white hover:opacity-80 transition-opacity"
+                        >
+                          Entendido
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="max-w-7xl mx-auto flex items-start gap-3 sm:gap-6">
           <button
             type="button"
-            onClick={() => estudio.logo_url && setAvatarOpen(true)}
-            aria-label={estudio.logo_url ? `Ver foto de perfil de ${nombreSupply}` : undefined}
-            className={`w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-gray-100 bg-gray-100 shadow-md overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+            onClick={() => logoSupply && setAvatarOpen(true)}
+            aria-label={logoSupply ? `Ver foto de perfil de ${nombreSupply}` : undefined}
+            className={`w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-4 border-gray-100 bg-gray-100 shadow-md overflow-hidden flex-shrink-0 ${logoSupply ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
           >
-            {estudio.logo_url ? (
-              <img src={estudio.logo_url} alt={nombreSupply} className="w-full h-full object-cover" />
+            {logoSupply ? (
+              <img src={logoSupply} alt={nombreSupply} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-300 text-2xl sm:text-4xl font-black">{nombreSupply?.[0]?.toUpperCase() || '?'}</div>
             )}
@@ -323,24 +394,12 @@ export default function EstudioSupplyPage() {
             <div className="bg-gray-100 border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <h1 className="text-lg sm:text-2xl font-black leading-tight">{nombreSupply}</h1>
-                {/* Insignia "Distribuidor Oficial" (fase 6, 2026-08-07) —
-                    tarifa fija de patrocinio, no comisión (la venta acá no
-                    necesariamente pasa por el carrito). Color ámbar a
-                    propósito, distinto del azul de toda la identidad de
-                    Supply, para que se lea como un sello aparte. */}
                 {estudio.distribuidor_oficial && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-black text-[10px] font-black uppercase tracking-widest bg-amber-400 mt-2">
-                    <Award size={12} /> Distribuidor Oficial
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-black text-[11px] font-bold bg-amber-400 mt-2">
+                    <Award size={12} /> Distribuidor oficial
                   </span>
                 )}
               </div>
-              {/* Botón hamburguesa (2026-09-12) — SOLO se renderiza si el
-                  loader confirmó que el token de la URL es de este mismo
-                  estudio. Un cliente normal nunca ve esto ni rastro de él
-                  en el HTML. Abre el panel con el link para compartir y
-                  accesos directos a editar perfil/productos/ventas (ya
-                  construidos en /estudio/mi-perfil — este botón no los
-                  duplica, solo los hace fáciles de encontrar desde acá). */}
               {esDueno && (
                 <div className="relative flex-shrink-0">
                   <button
@@ -359,7 +418,7 @@ export default function EstudioSupplyPage() {
                       </p>
                       <button
                         onClick={cerrarTooltip}
-                        className="mt-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:opacity-80 transition-opacity"
+                        className="mt-2.5 text-xs font-bold text-white hover:opacity-80 transition-opacity"
                       >
                         Entendido
                       </button>
@@ -373,7 +432,7 @@ export default function EstudioSupplyPage() {
                 href={urlGoogleMaps(estudio)}
                 target="_blank"
                 rel="noreferrer"
-                className="absolute -bottom-1 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-gray-300 shadow-md text-[10px] font-bold uppercase tracking-widest text-gray-600 hover:text-gray-900 active:scale-95 transition-all whitespace-nowrap"
+                className="absolute -bottom-1 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-gray-300 shadow-md text-[11px] font-semibold text-gray-600 hover:text-gray-900 active:scale-95 transition-all whitespace-nowrap"
               >
                 <MapPin size={11} className="flex-shrink-0" />
                 {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
@@ -381,6 +440,7 @@ export default function EstudioSupplyPage() {
             )}
           </div>
         </div>
+        )}
 
         {/* Redes + WhatsApp (2026-09-13) — mismo bloque que ya usa
             EstudioTiendaPage.jsx en Store; acá nunca se había agregado, así
@@ -523,7 +583,7 @@ export default function EstudioSupplyPage() {
           onEstudioUpdate={(nuevo) => setEstudio((e) => ({ ...e, ...nuevo }))}
         />
       )}
-      <AvatarLightbox src={avatarOpen ? estudio.logo_url : null} alt={nombreSupply} onClose={() => setAvatarOpen(false)} />
+      <AvatarLightbox src={avatarOpen ? logoSupply : null} alt={nombreSupply} onClose={() => setAvatarOpen(false)} />
       <SalidaExternaModal destino={salidaExterna} modulo="supply" onClose={() => setSalidaExterna(null)} />
     </div>
   )

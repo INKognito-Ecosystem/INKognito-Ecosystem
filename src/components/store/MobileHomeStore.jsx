@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import { Search, BedDouble } from 'lucide-react'
+import { Search, X, BedDouble } from 'lucide-react'
 import { categories } from '../../data/storeCategories.jsx'
 import StoreProductCard from './StoreProductCard'
 import StoreMobileNav from './StoreMobileNav'
@@ -123,6 +123,18 @@ export default function MobileHomeStore({ initialProducts }) {
   }, [busqueda])
 
   const gridItems = resultados ?? storeItems
+  const enBusqueda = busqueda.trim().length >= 2 || resultados !== null
+  const normCat = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+  const categoriaResultadoNorm = enBusqueda && resultados?.length ? normCat(resultados[0].categoria) : ''
+  const ribbonRef = useRef(null)
+  useEffect(() => {
+    if (!categoriaResultadoNorm || !ribbonRef.current) return
+    const activo = ribbonRef.current.querySelector('[data-cat-match="true"]')
+    if (!activo) return
+    const lista = ribbonRef.current
+    const izq = activo.getBoundingClientRect().left - lista.getBoundingClientRect().left + lista.scrollLeft
+    lista.scrollTo({ left: Math.max(0, izq - (lista.clientWidth - activo.offsetWidth) / 2), behavior: 'smooth' })
+  }, [categoriaResultadoNorm])
 
   return (
     <div className="md:hidden bg-white text-zinc-900">
@@ -140,6 +152,16 @@ export default function MobileHomeStore({ initialProducts }) {
             placeholder="Buscar ropa, tenis, guayos..."
             className="flex-1 min-w-0 bg-transparent text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
           />
+          {busqueda && (
+            <button
+              type="button"
+              onClick={() => setBusqueda('')}
+              aria-label="Limpiar búsqueda"
+              className="text-zinc-400 hover:text-zinc-700 flex-shrink-0"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -150,8 +172,8 @@ export default function MobileHomeStore({ initialProducts }) {
           hace scroll, solo refleja que no hay búsqueda activa. Texto/borde
           en negro sobre el dorado, no blanco — mismo criterio de contraste
           que ya usa toda la página en sus botones dorados. */}
-      <div className="flex gap-5 overflow-x-auto px-4 py-3" style={{ backgroundColor: GOLD }}>
-        <span className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${!resultados ? 'text-black border-black' : 'text-black/50 border-transparent'}`}>
+      <div ref={ribbonRef} className="flex gap-5 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ backgroundColor: GOLD }}>
+        <span className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${!enBusqueda ? 'text-black border-black' : 'text-black/50 border-transparent'}`}>
           Todos
         </span>
         <Link
@@ -161,24 +183,28 @@ export default function MobileHomeStore({ initialProducts }) {
         >
           <BedDouble size={14} /> Hoteles
         </Link>
-        {categories.map(cat => (
-          <Link
-            key={cat.id}
-            to={cat.link}
-            prefetch="viewport"
-            className="flex-shrink-0 text-[13px] font-extrabold text-black/60 pb-1.5 border-b-2 border-transparent whitespace-nowrap"
-          >
-            {cat.name}
-          </Link>
-        ))}
+        {categories.map(cat => {
+          const coincide = Boolean(categoriaResultadoNorm) && (
+            normCat(cat.name) === categoriaResultadoNorm ||
+            normCat(cat.name).includes(categoriaResultadoNorm) ||
+            categoriaResultadoNorm.includes(normCat(cat.name))
+          )
+          return (
+            <Link
+              key={cat.id}
+              to={cat.link}
+              prefetch="viewport"
+              data-cat-match={coincide ? 'true' : undefined}
+              className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${coincide ? 'text-black border-black' : 'text-black/60 border-transparent'}`}
+            >
+              {cat.name}
+            </Link>
+          )
+        })}
       </div>
 
-      {/* BANNER — Jose terminó subiendo la pieza ya armada completa (ver
-          nota junto a BANNERS más arriba), así que acá solo se coloca: sin
-          overlay de texto/insignias propio, todo eso ya viene horneado en
-          la imagen. Todo el banner es un solo link al catálogo, mismo
-          criterio que cualquier banner promocional clickeable. */}
-      {/* BANNER — ancho completo con separación superior y puntas redondas */}
+      {/* BANNER — oculto mientras hay búsqueda activa (modo Mercado Libre) */}
+      {!enBusqueda && (
       <div className="w-full mt-3">
         <div className="relative rounded-2xl overflow-hidden border border-[#C9A84C]/30 aspect-[480/269] bg-[#1A2024]">
           <div
@@ -212,12 +238,30 @@ export default function MobileHomeStore({ initialProducts }) {
           </div>
         </div>
       </div>
+      )}
 
-      {/* GRID DE PRODUCTOS DE TIENDAS ALIADAS — igual que Supply; se reemplaza
-          por resultados de búsqueda cuando hay una activa. */}
-      <div id="grid-mobile-store" className="px-4 mt-8">
-        {resultados !== null ? (
-          <h2 className="text-lg font-black leading-tight mb-3 text-zinc-900">Resultados</h2>
+      {/* GRID DE PRODUCTOS — en búsqueda aparece directo bajo la tira de categorías */}
+      <div id="grid-mobile-store" className={`px-4 ${enBusqueda ? 'mt-4' : 'mt-8'}`}>
+        {enBusqueda ? (
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="min-w-0">
+              <h2 className="text-base font-black leading-tight text-zinc-900 truncate">
+                Resultados para &ldquo;{busqueda.trim()}&rdquo;
+              </h2>
+              {!buscando && resultados && (
+                <p className="text-[11px] text-zinc-500">
+                  {gridItems.length} producto{gridItems.length !== 1 ? 's' : ''}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setBusqueda('')}
+              className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-700 hover:bg-zinc-200 flex-shrink-0"
+            >
+              Limpiar
+            </button>
+          </div>
         ) : (
           <div className="flex items-end justify-between gap-2 mb-3">
             <div>

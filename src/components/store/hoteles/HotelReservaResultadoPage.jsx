@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, MapPin, ShieldCheck, ExternalLink, BedDouble } fro
 import { FaWhatsapp } from 'react-icons/fa'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
+import FooterStore from '../FooterStore'
 import QrLocalImg from '../../artistas/QrLocalImg'
 import { TEXTO_ESCNNA } from '../../../lib/storeHotel'
 import { safeHttpUrl } from '../../../utils/safeUrl'
@@ -130,6 +131,7 @@ export default function HotelReservaResultadoPage() {
         </div>
       </main>
 
+      <FooterStore />
       <StoreMobileNav active="inicio" />
     </div>
   )

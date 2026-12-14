@@ -246,6 +246,83 @@ export default function EstudioSuplePage() {
       />
 
       <div className="bg-zinc-50 pt-20 md:pt-24 pb-9 px-4 md:px-6">
+        {estudio.foto_portada ? (
+          <div className="max-w-3xl mx-auto">
+            <div className="flex items-center -mr-4 sm:mr-0">
+              <button
+                type="button"
+                onClick={() => estudio.logo_url && setAvatarOpen(true)}
+                aria-label={estudio.logo_url ? `Ver foto de perfil de ${nombreSuple}` : undefined}
+                className={`relative z-10 w-24 h-24 sm:w-32 sm:h-32 rounded-full border-[5px] border-zinc-50 bg-white shadow-md overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+              >
+                {estudio.logo_url ? (
+                  <img src={estudio.logo_url} alt={nombreSuple} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-zinc-300 text-2xl sm:text-4xl font-black">{nombreSuple?.[0]?.toUpperCase() || '?'}</div>
+                )}
+              </button>
+              <div className="flex-1 min-w-0 -ml-12 sm:-ml-16 relative h-24 sm:h-32 rounded-r-none sm:rounded-r-2xl overflow-hidden bg-zinc-200 border-y border-r-0 sm:border-r border-zinc-200/90 shadow-xs">
+                <img src={estudio.foto_portada} alt={`Portada de ${nombreSuple}`} className="w-full h-full object-cover" />
+              </div>
+            </div>
+
+            <div className="mt-3 bg-white border border-zinc-200 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-zinc-400 text-[11px] font-semibold mb-0.5">Catálogo de</p>
+                  <h1 className="text-lg sm:text-2xl font-black leading-tight text-zinc-900">{nombreSuple}</h1>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-white text-[11px] font-bold bg-green-600">
+                      <CheckCircle2 size={12} /> Vendedor verificado
+                    </span>
+                    {estudio.municipio && (
+                      <a
+                        href={urlGoogleMaps(estudio)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200 text-[11px] font-semibold text-zinc-600 hover:text-zinc-900 active:scale-95 transition-all whitespace-nowrap"
+                      >
+                        <MapPin size={11} className="flex-shrink-0 text-zinc-400" />
+                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
+                      </a>
+                    )}
+                  </div>
+                </div>
+                {esDueno && (
+                  <div className="relative flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => { setPanelAbierto(true); cerrarTooltip() }}
+                      aria-label={totalNotif > 0 ? `Gestionar mi catálogo — ${totalNotif} notificación${totalNotif === 1 ? '' : 'es'} nueva${totalNotif === 1 ? '' : 's'}` : 'Gestionar mi catálogo'}
+                      className="relative flex items-center justify-center w-9 h-9 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+                    >
+                      {totalNotif > 0 ? <Bell size={20} className="text-amber-600" /> : <Menu size={20} />}
+                      {totalNotif > 0 && (
+                        <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-red-600 text-white text-[9px] font-black leading-none">
+                          {totalNotif > 9 ? '9+' : totalNotif}
+                        </span>
+                      )}
+                    </button>
+                    {tooltipVisible && (
+                      <div className="absolute z-20 top-full right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-zinc-900 rounded-xl p-4 shadow-xl text-left">
+                        <span className="absolute -top-1.5 right-3 w-3 h-3 bg-zinc-900 rotate-45" />
+                        <p className="text-xs leading-relaxed text-zinc-200">
+                          Toca acá para editar tu perfil, conectar Mercado Pago, subir productos y ver tus ventas — todo desde este mismo botón.
+                        </p>
+                        <button
+                          onClick={cerrarTooltip}
+                          className="mt-2.5 text-xs font-bold text-white hover:opacity-80 transition-opacity"
+                        >
+                          Entendido
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="max-w-3xl mx-auto flex items-start gap-3 sm:gap-6">
           <button
             type="button"
@@ -263,9 +340,9 @@ export default function EstudioSuplePage() {
           <div className="relative max-w-md pb-4 min-w-0 flex-1">
             <div className="bg-white border border-zinc-200 rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="uppercase tracking-[0.25em] text-zinc-400 text-[10px] font-black mb-1">Catálogo de</p>
+                <p className="text-zinc-400 text-[11px] font-semibold mb-0.5">Catálogo de</p>
                 <h1 className="text-lg sm:text-2xl font-black leading-tight">{nombreSuple}</h1>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-white text-[10px] font-black uppercase tracking-widest bg-green-600 mt-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-white text-[11px] font-bold bg-green-600 mt-2">
                   <CheckCircle2 size={12} /> Vendedor verificado
                 </span>
               </div>
@@ -292,7 +369,7 @@ export default function EstudioSuplePage() {
                       </p>
                       <button
                         onClick={cerrarTooltip}
-                        className="mt-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:opacity-80 transition-opacity"
+                        className="mt-2.5 text-xs font-bold text-white hover:opacity-80 transition-opacity"
                       >
                         Entendido
                       </button>
@@ -306,7 +383,7 @@ export default function EstudioSuplePage() {
                 href={urlGoogleMaps(estudio)}
                 target="_blank"
                 rel="noreferrer"
-                className="absolute -bottom-1 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-zinc-300 shadow-md text-[10px] font-bold uppercase tracking-widest text-zinc-600 hover:text-zinc-900 active:scale-95 transition-all whitespace-nowrap"
+                className="absolute -bottom-1 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-zinc-300 shadow-md text-[11px] font-semibold text-zinc-600 hover:text-zinc-900 active:scale-95 transition-all whitespace-nowrap"
               >
                 <MapPin size={11} className="flex-shrink-0" />
                 {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
@@ -314,6 +391,7 @@ export default function EstudioSuplePage() {
             )}
           </div>
         </div>
+        )}
 
         {estudio.bio && (
           <div className="max-w-3xl mx-auto mt-6">

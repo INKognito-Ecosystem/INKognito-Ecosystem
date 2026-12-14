@@ -197,13 +197,13 @@ export default function EstudioRegistroPage() {
             />
           ))}
 
-          <div className="flex items-center gap-3 mb-5">
-            <button type="button" onClick={() => elegirFoto('logo_url')} className="relative w-16 h-16 rounded-full bg-gray-100 border border-gray-300 overflow-hidden flex-shrink-0">
-              {form.logo_url ? <img src={form.logo_url} alt="" className="w-full h-full object-cover" /> : <Camera size={18} className="absolute inset-0 m-auto text-gray-400" />}
+          <div className="flex items-center mb-5">
+            <button type="button" onClick={() => elegirFoto('logo_url')} className="relative z-10 w-24 h-24 rounded-full bg-gray-100 border-[4px] border-white shadow-md ring-1 ring-gray-200 overflow-hidden flex-shrink-0">
+              {form.logo_url ? <img src={form.logo_url} alt="" className="w-full h-full object-cover" /> : <Camera size={20} className="absolute inset-0 m-auto text-gray-400" />}
               {subiendo === 'logo_url' && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-gray-600" />}
             </button>
-            <button type="button" onClick={() => elegirFoto('foto_portada')} className="relative flex-1 h-16 rounded-lg bg-gray-100 border border-gray-300 overflow-hidden">
-              {form.foto_portada ? <img src={form.foto_portada} alt="" className="w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center text-gray-400 text-[11px] font-bold gap-1"><Camera size={13} />Portada</span>}
+            <button type="button" onClick={() => elegirFoto('foto_portada')} className="relative flex-1 -ml-12 h-24 rounded-r-2xl bg-gray-100 border border-gray-200 overflow-hidden">
+              {form.foto_portada ? <img src={form.foto_portada} alt="" className="w-full h-full object-cover" /> : <span className="absolute inset-0 flex items-center justify-center pl-10 text-gray-400 text-xs font-bold gap-1.5"><Camera size={14} />Portada</span>}
               {subiendo === 'foto_portada' && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-gray-600" />}
             </button>
           </div>

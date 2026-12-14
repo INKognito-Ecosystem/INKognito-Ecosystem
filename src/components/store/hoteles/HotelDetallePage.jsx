@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
+import FooterStore from '../FooterStore'
 import HotelOwnerPanel from './HotelOwnerPanel'
 import {
   AMENIDADES_HOTEL, POLITICAS_CANCELACION, TEXTO_ESCNNA,
@@ -671,6 +672,7 @@ export default function HotelDetallePage() {
         />
       )}
 
+      <FooterStore />
       <StoreMobileNav active="inicio" />
     </div>
   )

@@ -398,112 +398,144 @@ export default function ArtistaRegistroPage() {
 
             <div className="grid md:grid-cols-2 gap-8 items-start">
 
-              {/* VISTA PREVIA EN VIVO — mismo patrón visual de la landing
-                  real (portada + avatar), se actualiza al instante con
-                  cada campo y cada foto que se sube. */}
+              {/* VISTA PREVIA EN VIVO — mismo diseño editorial Bento + mosaico 1+2
+                  de la landing real (ArtistaLandingPage.jsx), se actualiza al instante
+                  con cada campo y cada foto que se sube. */}
               <div className="order-2 md:order-1 md:sticky md:top-28">
                 <p className={labelClass}>Así se verá tu perfil</p>
-                <div className="rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
-                  <div className="relative h-28 bg-gray-100">
-                    {form.foto_url_2 && <img src={form.foto_url_2} alt="" className="w-full h-full object-cover" />}
-                    <button
-                      type="button"
-                      onClick={() => elegirFoto('foto_url_2')}
-                      className="absolute bottom-2 right-2 flex items-center gap-1 bg-black/60 text-white text-[10px] font-bold uppercase tracking-wide px-2.5 py-1.5 rounded-full backdrop-blur-sm hover:bg-black/80 transition-colors"
-                    >
-                      {subiendo === 'foto_url_2' ? <LoaderCircle size={11} className="animate-spin" /> : <Camera size={11} />}
-                      Portada
-                    </button>
-                  </div>
-
-                  <div className="px-4 pb-4">
-                    <div className="relative -mt-8 inline-block">
-                      <div className="w-16 h-16 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden">
-                        {form.foto_url ? (
-                          <img src={form.foto_url} alt="" className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-300 text-xl font-black">
-                            {form.nombre?.[0]?.toUpperCase() || '?'}
+                <div className="rounded-2xl border border-gray-200 overflow-hidden shadow-sm bg-white p-3 sm:p-4 space-y-3">
+                  {/* HERO EDITORIAL BENTO EN MINIATURA */}
+                  <div className="grid grid-cols-12 gap-2.5 items-stretch">
+                    <div className="col-span-6 flex flex-col gap-2 min-w-0">
+                      <div className="flex justify-center pt-0.5">
+                        <div className="relative">
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 border-white bg-gray-100 shadow-md ring-1 ring-gray-200/80 overflow-hidden">
+                            {form.foto_url ? (
+                              <img src={form.foto_url} alt="" className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-gray-300 text-xl font-black">
+                                {form.nombre?.[0]?.toUpperCase() || '?'}
+                              </div>
+                            )}
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => elegirFoto('foto_url')}
+                            aria-label="Subir foto de perfil"
+                            className="absolute -bottom-0.5 -right-0.5 flex items-center justify-center w-6 h-6 rounded-full text-white shadow-md bg-zinc-800 hover:bg-black"
+                          >
+                            {subiendo === 'foto_url' ? <LoaderCircle size={11} className="animate-spin" /> : <Camera size={11} />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex-1 bg-zinc-50 border border-zinc-200/90 rounded-xl p-2.5 flex flex-col justify-center gap-1 min-w-0 overflow-hidden">
+                        <p className="font-black text-xs sm:text-sm text-zinc-900 leading-tight truncate">{form.nombre || 'Tu nombre'}</p>
+                        <span className="flex items-start gap-1 text-zinc-600 text-[10px] font-medium">
+                          <MapPin size={10} className="flex-shrink-0 mt-0.5 text-zinc-400" />
+                          <span className="leading-snug break-words">
+                            {form.municipio ? `${form.municipio}${form.departamento ? ', ' + form.departamento : ''}` : 'Municipio'}
+                          </span>
+                        </span>
+                        {form.estilo && (
+                          <span className="flex items-start gap-1 text-zinc-600 text-[10px] font-medium">
+                            <Palette size={10} className="flex-shrink-0 mt-0.5 text-zinc-400" />
+                            <span className="leading-snug break-words">{form.estilo}</span>
+                          </span>
                         )}
                       </div>
+                    </div>
+
+                    <div className="col-span-6 relative min-h-[168px] rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200/90">
+                      {form.foto_url_2 ? (
+                        <img src={form.foto_url_2} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center text-zinc-300 text-[11px] font-semibold">
+                          Portada
+                        </div>
+                      )}
                       <button
                         type="button"
-                        onClick={() => elegirFoto('foto_url')}
-                        aria-label="Subir foto de perfil"
-                        className="absolute -bottom-1 -right-1 flex items-center justify-center w-6 h-6 rounded-full text-white shadow-md bg-gray-600"
+                        onClick={() => elegirFoto('foto_url_2')}
+                        className="absolute bottom-2 right-2 flex items-center gap-1 bg-black/65 text-white text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm hover:bg-black/85 transition-colors"
                       >
-                        {subiendo === 'foto_url' ? <LoaderCircle size={11} className="animate-spin" /> : <Camera size={11} />}
+                        {subiendo === 'foto_url_2' ? <LoaderCircle size={11} className="animate-spin" /> : <Camera size={11} />}
+                        Portada
                       </button>
                     </div>
+                  </div>
 
-                    <p className="font-black text-sm mt-3 leading-tight">{form.nombre || 'Tu nombre'}</p>
-                    <div className="flex items-center gap-3 mt-1 flex-wrap">
-                      <span className="flex items-center gap-1 text-gray-500 text-[10px] uppercase tracking-wide">
-                        <MapPin size={10} />
-                        {form.municipio ? `${form.municipio}${form.departamento ? ', ' + form.departamento : ''}` : 'Municipio'}
-                      </span>
-                      {form.estilo && (
-                        <span className="flex items-center gap-1 text-gray-500 text-[10px] uppercase tracking-wide">
-                          <Palette size={10} />
-                          {form.estilo}
-                        </span>
-                      )}
-                    </div>
-                    {form.bio && (
-                      <div className="mt-2">
-                        <p className="text-gray-400 text-[9px] uppercase tracking-widest mb-0.5">Sobre mí</p>
-                        <p className="text-gray-600 text-xs leading-relaxed">{form.bio}</p>
+                  {form.bio && (
+                    <div className="relative pt-2">
+                      <div className="bg-gray-100 border border-gray-200 rounded-xl rounded-tl-sm px-3 py-2.5 pt-3">
+                        <p className="text-gray-700 text-xs leading-relaxed line-clamp-3">{form.bio}</p>
                       </div>
-                    )}
-                  </div>
-
-                  {/* Redes sociales — mismo componente en miniatura que la
-                      landing real: siempre visibles, deshabilitadas si
-                      falta el link (2026-08-04, pedido de Jose de que la
-                      preview refleje también esto, no solo nombre/
-                      municipio/estilo). */}
-                  <div className="grid grid-cols-2 border-t border-gray-200">
-                    <div className={`flex items-center justify-center gap-1.5 py-2.5 border-r border-gray-200 text-[10px] font-bold uppercase ${form.facebook ? 'text-gray-700' : 'text-gray-300'}`}>
-                      <FaFacebook size={12} /> Facebook
-                    </div>
-                    <div className={`flex items-center justify-center gap-1.5 py-2.5 text-[10px] font-bold uppercase ${form.instagram ? 'text-gray-700' : 'text-gray-300'}`}>
-                      <FaInstagram size={12} /> Instagram
-                    </div>
-                  </div>
-                  {form.whatsapp && (
-                    <div className="flex items-center justify-center gap-1.5 py-2.5 border-t border-gray-200 bg-green-600 text-white text-[10px] font-bold uppercase">
-                      <FaWhatsapp size={12} /> Contactar al artista
+                      <span className="absolute top-0 left-3 px-2 py-0.5 rounded-full bg-white border border-gray-300 shadow-xs text-[9px] font-bold text-gray-600">
+                        Sobre mí
+                      </span>
                     </div>
                   )}
 
-                  {/* aspect-[4/5] (2026-09-22) — igual que la landing real
-                      y "mi perfil editar" (ArtistaLandingPage.jsx,
-                      ArtistaEditarPerfilPage.jsx); esta preview del
-                      registro debe verse tal cual queda publicado. */}
-                  <div className="grid grid-cols-3 gap-0.5 border-t border-gray-200">
-                    {SLOTS.slice(2).map(({ key, label }) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => elegirFoto(key)}
-                        className="relative aspect-[4/5] bg-gray-50 overflow-hidden group"
-                      >
-                        {form[key] ? (
-                          <img src={form[key]} alt={label} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-gray-300 group-hover:text-gray-400 transition-colors">
-                            {subiendo === key ? <LoaderCircle size={16} className="animate-spin" /> : <Camera size={16} />}
-                            <span className="text-[9px] font-bold uppercase tracking-wide">{label}</span>
-                          </div>
-                        )}
-                      </button>
-                    ))}
+                  {/* Redes sociales en miniatura */}
+                  <div className="flex items-center gap-2 pt-1">
+                    {form.whatsapp && (
+                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-600 text-white text-[10px] font-bold">
+                        <FaWhatsapp size={11} /> WhatsApp
+                      </div>
+                    )}
+                    <div className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-semibold ${form.instagram ? 'border-zinc-300 text-zinc-700 bg-white' : 'border-zinc-100 text-zinc-300 bg-zinc-50'}`}>
+                      <FaInstagram size={11} /> Instagram
+                    </div>
+                    <div className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-semibold ${form.facebook ? 'border-zinc-300 text-zinc-700 bg-white' : 'border-zinc-100 text-zinc-300 bg-zinc-50'}`}>
+                      <FaFacebook size={11} /> Facebook
+                    </div>
+                  </div>
+
+                  {/* Mosaico editorial 1+2 — igual que ArtistaLandingPage.jsx */}
+                  <div className="grid grid-cols-12 gap-2 pt-1">
+                    {(() => {
+                      const slot0 = SLOTS[2]
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => elegirFoto(slot0.key)}
+                          className="col-span-7 relative aspect-[4/5] rounded-xl bg-gray-50 border border-gray-200 overflow-hidden group"
+                        >
+                          {form[slot0.key] ? (
+                            <img src={form[slot0.key]} alt={slot0.label} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-gray-300 group-hover:text-gray-400 transition-colors">
+                              {subiendo === slot0.key ? <LoaderCircle size={16} className="animate-spin" /> : <Camera size={16} />}
+                              <span className="text-[10px] font-bold">{slot0.label}</span>
+                            </div>
+                          )}
+                        </button>
+                      )
+                    })()}
+                    <div className="col-span-5 grid grid-rows-2 gap-2">
+                      {SLOTS.slice(3).map(({ key, label }) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => elegirFoto(key)}
+                          className="relative rounded-xl bg-gray-50 border border-gray-200 overflow-hidden group h-full"
+                        >
+                          {form[key] ? (
+                            <img src={form[key]} alt={label} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-gray-300 group-hover:text-gray-400 transition-colors">
+                              {subiendo === key ? <LoaderCircle size={14} className="animate-spin" /> : <Camera size={14} />}
+                              <span className="text-[9.5px] font-bold">{label}</span>
+                            </div>
+                          )}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   {form.no_tatua && (
-                    <div className="px-4 py-3 border-t border-gray-200">
-                      <p className="text-gray-400 text-[9px] uppercase tracking-widest mb-0.5">No tatúa</p>
+                    <div className="pt-2 border-t border-gray-100">
+                      <p className="text-gray-400 text-[10px] font-bold mb-0.5">No tatúa</p>
                       <p className="text-gray-600 text-xs leading-relaxed">{form.no_tatua}</p>
                     </div>
                   )}

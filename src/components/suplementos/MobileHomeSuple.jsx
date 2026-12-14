@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Search, Share2 } from 'lucide-react'
+import { Search, X, Share2 } from 'lucide-react'
 import FooterSuple from './FooterSuple'
 import SupleMobileNav from './SupleMobileNav'
 import { SuplCard } from './SuplCard'
@@ -101,6 +101,16 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
             placeholder="Buscar proteína, creatina, pre-entreno..."
             className="flex-1 min-w-0 bg-transparent text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
           />
+          {busqueda && (
+            <button
+              type="button"
+              onClick={() => setBusqueda('')}
+              aria-label="Limpiar búsqueda"
+              className="text-zinc-400 hover:text-zinc-700 flex-shrink-0"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
         <div className="relative flex-shrink-0">
           <button
@@ -118,20 +128,46 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
         </div>
       </div>
 
-      {/* CATEGORÍAS — listón grafito (SupleCategoryRibbon.jsx, el mismo de
-          las páginas de categoría). "Todos" es solo indicador visual (no
-          navega), igual que en MobileHomeStore.jsx: refleja que no hay
-          búsqueda activa. */}
-      <SupleCategoryRibbon todosActivo={!resultados} />
+      {(() => {
+        const enBusqueda = busqueda.trim().length >= 2 || resultados !== null
+        const catResNorm = enBusqueda && resultados?.length ? normaliza(resultados[0].categoria) : ''
+        const slugResultado = catResNorm
+          ? SUPLE_CATEGORIES_ORDER.find(c =>
+              normaliza(c.name) === catResNorm ||
+              normaliza(c.name).includes(catResNorm) ||
+              catResNorm.includes(normaliza(c.name))
+            )?.slug || null
+          : null
+        return (
+          <>
+            <SupleCategoryRibbon activeSlug={slugResultado} todosActivo={!enBusqueda} />
 
-      {/* BANNER MÓVIL ROTATIVO — ancho completo con separación superior y puntas redondas */}
-      <GymSupleMobileBanner initial="suple" className="mt-3" />
+            {/* BANNER MÓVIL ROTATIVO — oculto mientras hay búsqueda activa (modo Mercado Libre) */}
+            {!enBusqueda && <GymSupleMobileBanner initial="suple" className="mt-3" />}
 
-      {/* GRID DE PRODUCTOS DE TIENDAS ALIADAS — mismo formato intercalado que Supply y Store */}
-      <div id="grid-mobile-suple" className="px-4 mt-8 mb-10">
-        {resultados !== null ? (
-          <h2 className="text-lg font-black leading-tight mb-3 text-zinc-900">Resultados</h2>
-        ) : (
+            {/* GRID DE PRODUCTOS DE TIENDAS ALIADAS */}
+            <div id="grid-mobile-suple" className={`px-4 ${enBusqueda ? 'mt-4' : 'mt-8'} mb-10`}>
+              {enBusqueda ? (
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-black leading-tight text-zinc-900 truncate">
+                      Resultados para &ldquo;{busqueda.trim()}&rdquo;
+                    </h2>
+                    {!buscando && resultados && (
+                      <p className="text-[11px] text-zinc-500">
+                        {gridItems.length} producto{gridItems.length !== 1 ? 's' : ''}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setBusqueda('')}
+                    className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-700 hover:bg-zinc-200 flex-shrink-0"
+                  >
+                    Limpiar
+                  </button>
+                </div>
+              ) : (
           <div className="flex items-end justify-between gap-2 mb-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">
@@ -192,8 +228,15 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
         )}
       </div>
 
-      <AfiliadosSuple afiliados={afiliados} />
-      <CoberturaMovilSuple />
+      {!(busqueda.trim().length >= 2 || resultados !== null) && (
+        <>
+          <AfiliadosSuple afiliados={afiliados} />
+          <CoberturaMovilSuple />
+        </>
+      )}
+          </>
+        )
+      })()}
       <FooterSuple mostrarInfo />
       <SupleMobileNav active="inicio" />
     </div>

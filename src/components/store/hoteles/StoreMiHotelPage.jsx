@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Mail, BedDouble, ArrowLeft } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
+import FooterStore from '../FooterStore'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -84,6 +85,7 @@ export default function StoreMiHotelPage() {
         )}
       </main>
 
+      <FooterStore />
       <StoreMobileNav active="inicio" />
     </div>
   )

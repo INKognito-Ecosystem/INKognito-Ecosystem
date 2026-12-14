@@ -1426,145 +1426,160 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
           angosto que 2xl, así que esto no cambia nada ahí. Ojo: solo esta
           pestaña — "Mis diseños" y "Reservas y agenda" se quedan a lo
           ancho del contenedor como estaban. */}
-      <div className="lg:max-w-3xl">
-      <div className="w-full h-40 sm:h-56 md:h-72 bg-gray-100 overflow-hidden relative">
-        {form.foto_url_2 && <img src={form.foto_url_2} alt="" className="w-full h-full object-cover" />}
-        {/* Botón de secciones incrustado en la esquina de la portada
-            (2026-09-22, Jose: "que quede en esa esquina, pero dentro de la
-            foto de portada, como lo hace Facebook") — antes era una barra
-            gris propia arriba de la portada; ahora vive acá, simétrico al
-            botón "Portada" de la esquina opuesta. */}
-        <BotonMenuSecciones className="absolute top-3 left-3 z-10 bg-black/50 text-white backdrop-blur-sm hover:bg-black/70" />
-        <button
-          type="button"
-          onClick={() => elegirFoto('foto_url_2')}
-          className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/60 text-white text-[11px] font-bold px-3 py-2 rounded-full backdrop-blur-sm hover:bg-black/80 transition-colors"
-        >
-          {subiendo === 'foto_url_2' ? <LoaderCircle size={12} className="animate-spin" /> : <Camera size={12} />}
-          Portada
-        </button>
-      </div>
+      <div className="lg:max-w-3xl px-4">
+        {/* Barra superior de acciones de edición (secciones + editar nombre/estilo/bio) */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <BotonMenuSecciones className="bg-zinc-100 text-zinc-700 hover:bg-zinc-200" />
 
-      <div className="px-4">
-        <div className="relative min-h-16 sm:min-h-[85px] md:min-h-[107px]">
-          <div className="absolute left-0 top-0 -translate-y-1/3">
+          <div className="relative flex-shrink-0">
             <button
               type="button"
-              onClick={() => form.foto_url && setAvatarOpen(true)}
-              aria-label={form.foto_url ? `Ver foto de ${form.nombre}` : undefined}
-              className={`w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden ${form.foto_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+              onClick={() => setEditandoHero((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-200 bg-white hover:border-zinc-400 text-xs font-bold text-zinc-700 transition-colors"
             >
-              {form.foto_url ? (
-                <img src={form.foto_url} alt={form.nombre} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-black">
-                  {form.nombre?.[0]?.toUpperCase() || '?'}
-                </div>
-              )}
+              <Pencil size={11} />
+              {editandoHero ? 'Listo' : 'Editar datos'}
             </button>
-            <button
-              type="button"
-              onClick={() => elegirFoto('foto_url')}
-              aria-label="Subir foto de perfil"
-              className="absolute bottom-1 right-1 flex items-center justify-center w-8 h-8 rounded-full text-white shadow-md bg-gray-600"
-            >
-              {subiendo === 'foto_url' ? <LoaderCircle size={13} className="animate-spin" /> : <Camera size={13} />}
-            </button>
-          </div>
 
-          <div className="min-w-0 pt-2 pl-[108px] sm:pl-[144px] md:pl-[176px] flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                {editandoHero ? (
-                  <input
-                    value={form.nombre}
-                    onChange={set('nombre')}
-                    className="text-base sm:text-xl md:text-2xl font-black leading-tight bg-transparent border-b-2 border-gray-300 focus:outline-none focus:border-gray-600 min-w-0 flex-1"
-                  />
-                ) : (
-                  <h1 className="text-base sm:text-xl md:text-2xl font-black leading-tight truncate">{form.nombre || 'Tu nombre'}</h1>
-                )}
-                <div className="relative flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setEditandoHero((v) => !v)}
-                    className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-gray-700 transition-colors"
-                  >
-                    <Pencil size={10} />
-                    {editandoHero ? 'Listo' : 'Editar'}
-                  </button>
-
-                  {/* Tooltip de onboarding sobre "Editar" (2026-08-19,
-                      corregido 2026-08-26) — antes anclaba al div `relative`
-                      de todo el hero (ancho completo de la columna), así que
-                      la flecha apuntaba lejos del botón real, y peor entre
-                      más ancha la pantalla (PC). Ahora ancla directo a este
-                      wrapper del botón, así la flecha siempre cae sobre
-                      "Editar" sin importar cuánto ocupe el nombre. */}
-                  {tooltipEditarVisible && (
-                    <div className="absolute z-20 top-full right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-gray-900 rounded-xl p-4 shadow-xl text-left">
-                      <span className="absolute -top-1.5 right-3 w-3 h-3 bg-gray-900 rotate-45" />
-                      <p className="text-xs leading-relaxed text-gray-200">
-                        Toca "Editar" para cambiar tu nombre, especialidad, bio y redes — o cualquier foto, para reemplazarla.
-                      </p>
-                      <button
-                        onClick={cerrarTooltipEditar}
-                        className="mt-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:opacity-80 transition-opacity"
-                      >
-                        Entendido
-                      </button>
-                    </div>
-                  )}
-                </div>
+            {tooltipEditarVisible && (
+              <div className="absolute z-20 top-full right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-gray-900 rounded-xl p-4 shadow-xl text-left">
+                <span className="absolute -top-1.5 right-3 w-3 h-3 bg-gray-900 rotate-45" />
+                <p className="text-xs leading-relaxed text-gray-200">
+                  Toca "Editar datos" para cambiar tu nombre, especialidad, bio y redes — o cualquier foto, para reemplazarla.
+                </p>
+                <button
+                  onClick={cerrarTooltipEditar}
+                  className="mt-2.5 text-xs font-bold text-white hover:opacity-80 transition-opacity"
+                >
+                  Entendido
+                </button>
               </div>
-              <div className="mt-1 space-y-1">
-                {(artista.nivel_experiencia === 'aprendiz' || artista.bioseguridad_verificada) && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {artista.nivel_experiencia === 'aprendiz' && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-bold">
-                        Aprendiz en formación
-                      </span>
-                    )}
-                    {artista.bioseguridad_verificada && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-bold">
-                        Bioseguridad verificada ✓
-                      </span>
-                    )}
-                  </div>
-                )}
-                <span className="flex items-center gap-1 text-[11px] sm:text-xs font-medium text-gray-500 truncate">
-                  <MapPin size={11} className="flex-shrink-0" />
-                  <span className="truncate">{form.municipio ? `${form.municipio}${form.departamento ? ', ' + form.departamento : ''}` : 'Municipio (más abajo)'}</span>
-                </span>
-                {editandoHero ? (
-                  <span className="flex items-center gap-1 text-[11px] sm:text-xs font-medium text-gray-500">
-                    <Palette size={11} className="flex-shrink-0" />
-                    <input
-                      value={form.estilo}
-                      onChange={set('estilo')}
-                      placeholder="Ej: Realismo, Blackwork"
-                      className="bg-transparent border-b border-gray-300 focus:outline-none font-medium text-gray-700"
-                    />
-                  </span>
-                ) : (
-                  form.estilo && (
-                    <span className="flex items-center gap-1 text-[11px] sm:text-xs font-medium text-gray-500 truncate">
-                      <Palette size={11} className="flex-shrink-0" />
-                      <span className="truncate">{form.estilo}</span>
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-            {form.precio_nivel && (
-              <span className="flex-shrink-0 text-xs font-bold tracking-widest text-gray-500 pt-0.5">{'$'.repeat(Number(form.precio_nivel))}</span>
             )}
           </div>
         </div>
 
+        {/* HERO EDITORIAL BENTO WYSIWYG — mismo diseño que ArtistaLandingPage.jsx */}
+        <div className="grid grid-cols-12 gap-3 sm:gap-5 items-stretch">
+          {/* COLUMNA IZQUIERDA: AVATAR CIRCULAR + TARJETA DE INFO */}
+          <div className="col-span-6 sm:col-span-5 flex flex-col gap-3 min-w-0">
+            <div className="flex justify-center pt-1">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => form.foto_url && setAvatarOpen(true)}
+                  aria-label={form.foto_url ? `Ver foto de ${form.nombre}` : undefined}
+                  className={`w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full border-4 border-white bg-gray-100 shadow-md ring-1 ring-gray-200/80 overflow-hidden block ${form.foto_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+                >
+                  {form.foto_url ? (
+                    <img src={form.foto_url} alt={form.nombre} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-black">
+                      {form.nombre?.[0]?.toUpperCase() || '?'}
+                    </div>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => elegirFoto('foto_url')}
+                  aria-label="Subir foto de perfil"
+                  className="absolute bottom-1 right-1 flex items-center justify-center w-8 h-8 rounded-full text-white shadow-md bg-zinc-800 hover:bg-black transition-colors"
+                >
+                  {subiendo === 'foto_url' ? <LoaderCircle size={13} className="animate-spin" /> : <Camera size={13} />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 bg-zinc-50 border border-zinc-200/90 rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between gap-2.5 min-w-0 overflow-hidden">
+              <div className="min-w-0">
+                {editandoHero ? (
+                  <input
+                    value={form.nombre}
+                    onChange={set('nombre')}
+                    placeholder="Tu nombre"
+                    className="w-full text-[13px] sm:text-lg font-black leading-tight bg-white border border-zinc-300 rounded-lg px-2 py-1 focus:outline-none focus:border-zinc-600"
+                  />
+                ) : (
+                  <h1 className="text-[13px] sm:text-lg md:text-xl font-black leading-tight text-zinc-900 truncate">
+                    {form.nombre || 'Tu nombre'}
+                  </h1>
+                )}
+
+                <div className="mt-2 flex flex-col gap-1.5 text-[11px] sm:text-xs font-medium text-zinc-600">
+                  <span className="inline-flex items-start gap-1.5 min-w-0">
+                    <MapPin size={12} className="flex-shrink-0 mt-0.5 text-zinc-400" />
+                    <span className="leading-snug break-words">
+                      {form.municipio ? `${form.municipio}${form.departamento ? ', ' + form.departamento : ''}` : 'Municipio (más abajo)'}
+                    </span>
+                  </span>
+
+                  {editandoHero ? (
+                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                      <Palette size={12} className="flex-shrink-0 text-zinc-400" />
+                      <input
+                        value={form.estilo}
+                        onChange={set('estilo')}
+                        placeholder="Ej: Realismo, Blackwork"
+                        className="w-full min-w-0 bg-white border border-zinc-300 rounded px-1.5 py-0.5 text-[11px] sm:text-xs font-medium text-zinc-700 focus:outline-none focus:border-zinc-600"
+                      />
+                    </span>
+                  ) : (
+                    form.estilo && (
+                      <span className="inline-flex items-start gap-1.5 min-w-0">
+                        <Palette size={12} className="flex-shrink-0 mt-0.5 text-zinc-400" />
+                        <span className="leading-snug break-words">{form.estilo}</span>
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+
+              {(artista.nivel_experiencia === 'aprendiz' || artista.bioseguridad_verificada) && (
+                <div className="flex flex-wrap gap-1 pt-2 border-t border-zinc-200/80">
+                  {artista.nivel_experiencia === 'aprendiz' && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[9.5px] font-bold">
+                      Aprendiz
+                    </span>
+                  )}
+                  {artista.bioseguridad_verificada && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[9.5px] font-bold">
+                      Bioseguridad ✓
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* COLUMNA DERECHA: PORTADA VERTICAL A ALTURA COMPLETA */}
+          <div className="col-span-6 sm:col-span-7 relative min-h-[250px] sm:min-h-[320px] rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200/90 shadow-xs">
+            {form.foto_url_2 ? (
+              <img src={form.foto_url_2} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center text-zinc-400 text-xs font-semibold">
+                Portada
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => elegirFoto('foto_url_2')}
+              className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 bg-black/65 text-white text-[11px] font-bold px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-black/85 transition-colors"
+            >
+              {subiendo === 'foto_url_2' ? <LoaderCircle size={12} className="animate-spin" /> : <Camera size={12} />}
+              Portada
+            </button>
+          </div>
+        </div>
+
+        <div>
+
         <div className="mt-6 space-y-2">
           {(form.bio || editandoHero) && (
             <div className="relative max-w-xl">
+              {form.precio_nivel && (
+                <span className="absolute -top-3.5 right-4 z-10 px-2 py-0.5 rounded-full bg-white border border-gray-300 shadow-sm text-[10px] font-black tracking-widest text-gray-700">
+                  {'$'.repeat(Number(form.precio_nivel))}
+                </span>
+              )}
               <div className="bg-gray-100 border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5">
                 {editandoHero ? (
                   <textarea

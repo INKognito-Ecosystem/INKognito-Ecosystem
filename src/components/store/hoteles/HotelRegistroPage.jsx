@@ -3,6 +3,7 @@ import { Link, useLoaderData } from 'react-router'
 import { BedDouble, Camera, CheckCircle2, LoaderCircle, ShieldCheck, ArrowLeft, ImagePlus, X } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
+import FooterStore from '../FooterStore'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
@@ -459,6 +460,7 @@ export default function HotelRegistroPage() {
         )}
       </main>
 
+      <FooterStore />
       <StoreMobileNav active="inicio" />
     </div>
   )

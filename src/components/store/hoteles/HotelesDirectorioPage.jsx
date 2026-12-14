@@ -3,6 +3,7 @@ import { Link, useLoaderData } from 'react-router'
 import { BedDouble, MapPin, ShieldCheck, Search, PlusCircle, Calendar, ChevronDown, X } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
+import FooterStore from '../FooterStore'
 import { AMENIDADES_HOTEL, TEXTO_ESCNNA } from '../../../lib/storeHotel'
 import { DEMO_HOTELES } from '../../../data/demoHoteles'
 
@@ -454,6 +455,7 @@ export default function HotelesDirectorioPage() {
         </p>
       </main>
 
+      <FooterStore />
       <StoreMobileNav active="inicio" />
     </div>
   )

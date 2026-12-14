@@ -26,15 +26,19 @@ const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b bord
 // EstudioSupplyPage.jsx nunca muestra ninguna de las dos para un
 // proveedor nativo).
 export default function EditarPerfilSupplySection({ token, estudio, cloud_name, upload_preset, onSaved }) {
+  const esEstudioTatuajes = estudio.tipo === 'estudio'
   const [form, setForm] = useState({
     nombre: estudio.nombre || '', nombre_supply: estudio.nombre_supply || '',
     departamento: estudio.departamento || '', municipio: estudio.municipio || '',
     lat: estudio.lat ?? null, lng: estudio.lng ?? null,
     instagram: estudio.instagram || '', facebook: estudio.facebook || '', whatsapp: estudio.whatsapp || '',
     logo_url: estudio.logo_url || '',
+    foto_portada: estudio.foto_portada || '',
+    logo_url_supply: estudio.logo_url_supply || '',
+    foto_portada_supply: estudio.foto_portada_supply || '',
     google_maps_url: estudio.google_maps_url || '',
   })
-  const [subiendo, setSubiendo] = useState(false)
+  const [subiendo, setSubiendo] = useState(null)
   const [guardando, setGuardando] = useState(false)
   const [guardado, setGuardado] = useState(false)
   const [error, setError] = useState(null)
@@ -56,20 +60,25 @@ export default function EditarPerfilSupplySection({ token, estudio, cloud_name, 
     )
   }
 
-  const elegirFoto = () => fileInputs.current.logo_url?.click()
-  const subirFoto = async (file) => {
+  const campoLogo = esEstudioTatuajes ? 'logo_url_supply' : 'logo_url'
+  const campoPortada = esEstudioTatuajes ? 'foto_portada_supply' : 'foto_portada'
+  const logoActual = esEstudioTatuajes ? (form.logo_url_supply || form.logo_url) : form.logo_url
+  const portadaActual = esEstudioTatuajes ? form.foto_portada_supply : form.foto_portada
+
+  const elegirFoto = (campo) => fileInputs.current[campo]?.click()
+  const subirFoto = async (campo, file) => {
     if (!file) return
-    setSubiendo(true)
+    setSubiendo(campo)
     try {
       const url = await subirImagenMedia(file, {
         folder: 'inkognito-supply-proveedores',
-        maxDimension: 1000,
+        maxDimension: campo.includes('portada') ? 1400 : 1000,
       })
-      setForm((f) => ({ ...f, logo_url: url }))
+      setForm((f) => ({ ...f, [campo]: url }))
     } catch {
       setError('No pudimos subir esa foto — intenta de nuevo.')
     } finally {
-      setSubiendo(false)
+      setSubiendo(null)
     }
   }
 
@@ -100,54 +109,86 @@ export default function EditarPerfilSupplySection({ token, estudio, cloud_name, 
       <input
         type="file"
         accept="image/*"
-        ref={(el) => { fileInputs.current.logo_url = el }}
+        ref={(el) => { fileInputs.current[campoLogo] = el }}
         style={{ display: 'none' }}
-        onChange={(e) => subirFoto(e.target.files?.[0])}
+        onChange={(e) => subirFoto(campoLogo, e.target.files?.[0])}
+      />
+      <input
+        type="file"
+        accept="image/*"
+        ref={(el) => { fileInputs.current[campoPortada] = el }}
+        style={{ display: 'none' }}
+        onChange={(e) => subirFoto(campoPortada, e.target.files?.[0])}
       />
 
-      <div className="flex flex-col items-center mb-6">
-        <div className="relative w-20 h-20">
-          <div className="w-20 h-20 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden">
-            {form.logo_url ? (
-              <img src={form.logo_url} alt={form.nombre} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-300 text-3xl font-black">{form.nombre?.[0]?.toUpperCase() || '?'}</div>
-            )}
+      <div className="mb-6">
+        <div className="flex items-center gap-3">
+          <div className="relative w-20 h-20 flex-shrink-0">
+            <div className="w-20 h-20 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden">
+              {logoActual ? (
+                <img src={logoActual} alt={form.nombre_supply || form.nombre} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-gray-300 text-3xl font-black">{(form.nombre_supply || form.nombre)?.[0]?.toUpperCase() || '?'}</div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => elegirFoto(campoLogo)}
+              aria-label="Subir logo"
+              className="absolute bottom-0 right-0 flex items-center justify-center w-7 h-7 rounded-full text-white shadow-md bg-gray-700 hover:bg-gray-900"
+            >
+              {subiendo === campoLogo ? <LoaderCircle size={12} className="animate-spin" /> : <Camera size={12} />}
+            </button>
           </div>
+
           <button
             type="button"
-            onClick={elegirFoto}
-            aria-label="Subir logo"
-            className="absolute bottom-0 right-0 flex items-center justify-center w-7 h-7 rounded-full text-white shadow-md bg-gray-600"
+            onClick={() => elegirFoto(campoPortada)}
+            className="relative flex-1 h-20 rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 flex flex-col items-center justify-center gap-0.5 overflow-hidden hover:border-gray-400 transition-colors"
           >
-            {subiendo ? <LoaderCircle size={12} className="animate-spin" /> : <Camera size={12} />}
+            {portadaActual ? (
+              <img src={portadaActual} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            ) : (
+              <>
+                <Camera size={15} className="text-gray-400" />
+                <span className="text-[11px] font-bold text-gray-600">Portada Supply</span>
+                <span className="text-[10px] text-gray-400">Opcional</span>
+              </>
+            )}
+            {subiendo === campoPortada && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-gray-700" />}
           </button>
         </div>
-        <p className="text-gray-400 text-[10px] mt-2">Cuadrado, mínimo 400×400px</p>
+
+        <div className="flex items-center justify-between gap-2 mt-2">
+          <p className="text-gray-400 text-[10px]">Logo cuadrado y portada horizontal opcional</p>
+          {esEstudioTatuajes && (form.logo_url || form.foto_portada) && (
+            <button
+              type="button"
+              onClick={() => setForm((f) => ({ ...f, logo_url_supply: f.logo_url || f.logo_url_supply, foto_portada_supply: f.foto_portada || f.foto_portada_supply }))}
+              className="text-[10px] font-bold text-blue-600 hover:text-blue-700 underline underline-offset-2 flex-shrink-0"
+            >
+              Usar fotos de mi estudio
+            </button>
+          )}
+        </div>
       </div>
 
       {/* CARD 1 — Datos de la tienda */}
       <div className={cardClass}>
         <h2 className={cardTitleClass}>Datos de la tienda</h2>
         <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-      <div className="col-span-2">
-        <label className={labelClass}>Nombre del negocio</label>
-        <input value={form.nombre} onChange={set('nombre')} className={inputClass} />
-      </div>
-
-      {/* Nombre para mostrar en Supply — SOLO tiene sentido para un
-          estudio de tatuaje (tipo='estudio'), que de verdad puede tener
-          dos identidades distintas: su nombre real y el que usa para
-          vender en Supply. Un proveedor/empresa NATIVO de Supply (Jose,
-          2026-09-13: "esto solo se le pide a un estudio, cuando el
-          registro es nativo no puede pedir ese requisito") nunca tuvo una
-          segunda identidad que distinguir — pedirle este campo aparte es
-          redundante, ya escribió su nombre arriba. */}
-      {estudio.tipo === 'estudio' && (
+      {estudio.tipo === 'estudio' ? (
         <div className="col-span-2">
-          <label className={labelClass}>Nombre para mostrar en Supply (opcional)</label>
-          <input value={form.nombre_supply} onChange={set('nombre_supply')} placeholder={form.nombre || 'Nombre del negocio'} className={inputClass} />
-          <p className="text-gray-400 text-[10px] mt-1">Si lo dejas vacío, se muestra el mismo nombre de arriba.</p>
+          <label className={labelClass}>Nombre de tu tienda en Supply</label>
+          <input value={form.nombre_supply} onChange={set('nombre_supply')} placeholder={form.nombre || 'Nombre de tu tienda'} className={inputClass} />
+          <p className="text-gray-400 text-[10px] mt-1">
+            Tu estudio en INK sigue llamándose <strong className="text-gray-600">{form.nombre}</strong>. Si lo dejas vacío, se usa ese mismo nombre.
+          </p>
+        </div>
+      ) : (
+        <div className="col-span-2">
+          <label className={labelClass}>Nombre del negocio</label>
+          <input value={form.nombre} onChange={set('nombre')} className={inputClass} />
         </div>
       )}
 

@@ -60,9 +60,10 @@ export default function EstudioSupleRegistroPage() {
   const [form, setForm] = useState({
     nombre: '', departamento: '', municipio: '', direccion: '', lat: null, lng: null, bio: '', instagram: '', facebook: '', whatsapp: '', email: '',
     logo_url: '',
+    foto_portada: '',
     sitio_web: '', // honeypot
   })
-  const [subiendo, setSubiendo] = useState(false)
+  const [subiendo, setSubiendo] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
   const [error, setError] = useState(null)
@@ -99,22 +100,22 @@ export default function EstudioSupleRegistroPage() {
     )
   }
 
-  const elegirFoto = () => fileInputs.current.logo_url?.click()
-  const subirFoto = async (file) => {
+  const elegirFoto = (campo) => fileInputs.current[campo]?.click()
+  const subirFoto = async (campo, file) => {
     if (!file) return
-    setSubiendo(true)
+    setSubiendo(campo)
     try {
       const url = await subirImagenMedia(file, {
         folder: 'inkognito-suple-vendedores',
         cloud_name,
         upload_preset,
-        maxDimension: 1000,
+        maxDimension: campo === 'foto_portada' ? 1400 : 1000,
       })
-      setForm((f) => ({ ...f, logo_url: url }))
+      setForm((f) => ({ ...f, [campo]: url }))
     } catch {
       setError('No pudimos subir esa foto — intenta de nuevo.')
     } finally {
-      setSubiendo(false)
+      setSubiendo(null)
     }
   }
 
@@ -195,28 +196,56 @@ export default function EstudioSupleRegistroPage() {
               accept="image/*"
               ref={(el) => { fileInputs.current.logo_url = el }}
               style={{ display: 'none' }}
-              onChange={(e) => subirFoto(e.target.files?.[0])}
+              onChange={(e) => subirFoto('logo_url', e.target.files?.[0])}
+            />
+            <input
+              type="file"
+              accept="image/*"
+              ref={(el) => { fileInputs.current.foto_portada = el }}
+              style={{ display: 'none' }}
+              onChange={(e) => subirFoto('foto_portada', e.target.files?.[0])}
             />
 
             <form onSubmit={enviar}>
-              <div className="flex flex-col items-center mb-6">
-                <p className="text-gray-500 text-xs mb-3"><strong className="text-gray-700">Logo:</strong> cuadrado, mínimo 400×400px</p>
-                <button
-                  type="button"
-                  onClick={elegirFoto}
-                  className="relative w-32 h-32 md:w-36 md:h-36 rounded-full border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-1 overflow-hidden hover:border-gray-400 transition-colors flex-shrink-0"
-                >
-                  {form.logo_url ? (
-                    <img src={form.logo_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                  ) : (
-                    <>
-                      <UploadCloud size={20} className="text-gray-400" />
-                      <span className="text-[11px] font-black text-gray-600">Subir logo</span>
-                      <ImageIcon size={14} className="text-gray-300" />
-                    </>
-                  )}
-                  {subiendo && <LoaderCircle size={18} className="animate-spin absolute inset-0 m-auto text-gray-700" />}
-                </button>
+              <div className="mb-6">
+                <p className="text-gray-500 text-xs text-center mb-3">
+                  <strong className="text-gray-700">Logo:</strong> cuadrado · <strong className="text-gray-700">Portada (opcional):</strong> foto horizontal de tu tienda
+                </p>
+                <div className="flex items-center justify-center gap-3 sm:gap-4 max-w-md mx-auto">
+                  <button
+                    type="button"
+                    onClick={() => elegirFoto('logo_url')}
+                    className="relative w-28 h-28 md:w-32 md:h-32 rounded-full border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-1 overflow-hidden hover:border-gray-400 transition-colors flex-shrink-0"
+                  >
+                    {form.logo_url ? (
+                      <img src={form.logo_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    ) : (
+                      <>
+                        <UploadCloud size={18} className="text-gray-400" />
+                        <span className="text-[11px] font-black text-gray-600">Subir logo</span>
+                        <ImageIcon size={13} className="text-gray-300" />
+                      </>
+                    )}
+                    {subiendo === 'logo_url' && <LoaderCircle size={18} className="animate-spin absolute inset-0 m-auto text-gray-700" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => elegirFoto('foto_portada')}
+                    className="relative flex-1 h-28 md:h-32 rounded-2xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-1 overflow-hidden hover:border-gray-400 transition-colors bg-gray-50/70"
+                  >
+                    {form.foto_portada ? (
+                      <img src={form.foto_portada} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    ) : (
+                      <>
+                        <UploadCloud size={18} className="text-gray-400" />
+                        <span className="text-[11px] font-black text-gray-600">Subir portada</span>
+                        <span className="text-[10px] text-gray-400">Opcional</span>
+                      </>
+                    )}
+                    {subiendo === 'foto_portada' && <LoaderCircle size={18} className="animate-spin absolute inset-0 m-auto text-gray-700" />}
+                  </button>
+                </div>
               </div>
 
               {/* CARD 1 — Datos del vendedor */}

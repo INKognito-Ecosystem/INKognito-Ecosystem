@@ -95,13 +95,41 @@ export default function EstudioLandingPage() {
   const [searchParams] = useSearchParams()
   const esVistaPrevia = searchParams.get('preview') === '1'
 
-  const trabajosEstudio = useMemo(() => {
-    return (estudio?.artistas || [])
+  const { trabajosEstudio, totalArtistasConTrabajo } = useMemo(() => {
+    const artistasConFotos = (estudio?.artistas || [])
       .map((a) => {
-        const foto = a.foto_trabajo_1 || a.foto_trabajo_2 || a.foto_trabajo_3 || null
-        return foto ? { artistaId: a.id, artistaNombre: a.nombre, foto } : null
+        const fotos = [a.foto_trabajo_1, a.foto_trabajo_2, a.foto_trabajo_3].filter(Boolean)
+        return fotos.length ? { artistaId: a.id, artistaNombre: a.nombre, fotos } : null
       })
       .filter(Boolean)
+
+    // Si hay 3 o más artistas con trabajos: estrictamente 1 trabajo por artista (con rotación cada 5s si > 3).
+    if (artistasConFotos.length >= 3) {
+      return {
+        trabajosEstudio: artistasConFotos.map((a) => ({
+          artistaId: a.artistaId,
+          artistaNombre: a.artistaNombre,
+          foto: a.fotos[0],
+        })),
+        totalArtistasConTrabajo: artistasConFotos.length,
+      }
+    }
+
+    // Si solo hay 1 o 2 artistas vinculados: completamos hasta 3 fotos en mosaico 1+2
+    // tomando sus trabajos disponibles en ronda para mantener consistencia visual.
+    const lista = []
+    for (let ronda = 0; ronda < 3 && lista.length < 3; ronda++) {
+      for (const a of artistasConFotos) {
+        if (a.fotos[ronda] && lista.length < 3) {
+          lista.push({
+            artistaId: a.artistaId,
+            artistaNombre: a.artistaNombre,
+            foto: a.fotos[ronda],
+          })
+        }
+      }
+    }
+    return { trabajosEstudio: lista, totalArtistasConTrabajo: artistasConFotos.length }
   }, [estudio?.artistas])
 
   useEffect(() => {
@@ -205,10 +233,10 @@ export default function EstudioLandingPage() {
                   type="button"
                   onClick={() => estudio.logo_url && setAvatarOpen(true)}
                   aria-label={estudio.logo_url ? `Ver foto de ${estudio.nombre}` : undefined}
-                  className={`relative z-10 w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full border-[5px] border-white bg-gray-100 shadow-md overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+                  className={`relative z-10 w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full border-[5px] border-white bg-gray-100 shadow-md overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
                 >
                   {estudio.logo_url ? (
-                    <img src={cloudinaryFill(estudio.logo_url, 280, 280)} alt={estudio.nombre} className="w-full h-full object-cover" loading="eager" />
+                    <img src={cloudinaryFill(estudio.logo_url, 320, 320)} alt={estudio.nombre} className="w-full h-full object-cover" loading="eager" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-300 text-3xl sm:text-4xl font-black">
                       {estudio.nombre?.[0]?.toUpperCase() || '?'}
@@ -216,16 +244,16 @@ export default function EstudioLandingPage() {
                   )}
                 </button>
 
-                <div className="flex-1 min-w-0 -ml-12 sm:-ml-16 md:-ml-[72px] relative h-24 sm:h-32 md:h-36 rounded-r-none sm:rounded-r-2xl overflow-hidden bg-zinc-100 border-y border-r-0 sm:border-r border-zinc-200/90 shadow-xs">
+                <div className="flex-1 min-w-0 -ml-14 sm:-ml-[72px] md:-ml-20 relative h-28 sm:h-36 md:h-40 rounded-r-none sm:rounded-r-2xl overflow-hidden bg-zinc-100 border-y border-r-0 sm:border-r border-zinc-200/90 shadow-xs">
                   {estudio.foto_portada ? (
                     <img
-                      src={cloudinaryFill(estudio.foto_portada, 800, 360)}
+                      src={cloudinaryFill(estudio.foto_portada, 850, 380)}
                       alt={`Portada de ${estudio.nombre}`}
                       className="w-full h-full object-cover"
                       loading="eager"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-1 pl-12 sm:pl-16 text-zinc-300">
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-1 pl-14 sm:pl-[72px] text-zinc-300">
                       <Building2 size={24} />
                       <span className="text-[11px] font-semibold">Portada del estudio</span>
                     </div>
@@ -326,9 +354,9 @@ export default function EstudioLandingPage() {
                 <p className="text-xs sm:text-sm font-bold text-zinc-700">
                   {estudio.tipo === 'empresa' ? 'Trabajos de artistas patrocinados' : 'Trabajos del estudio'}
                 </p>
-                {trabajosEstudio.length > 3 && (
+                {totalArtistasConTrabajo > 3 && (
                   <span className="text-[10.5px] font-medium text-zinc-400">
-                    {trabajosEstudio.length} artistas · rotando
+                    {totalArtistasConTrabajo} artistas · rotando
                   </span>
                 )}
               </div>
@@ -396,15 +424,15 @@ export default function EstudioLandingPage() {
               ) : (
                 <Link
                   to={`/artista/${trabajosVisibles[0].artistaId}`}
-                  className="relative aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200/80 group block"
+                  className="relative max-w-[240px] sm:max-w-[280px] aspect-[4/5] rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200/80 group block"
                 >
                   <img
-                    src={cloudinaryFill(trabajosVisibles[0].foto, 900, 520)}
+                    src={cloudinaryFill(trabajosVisibles[0].foto, 560, 700)}
                     alt={`Trabajo elaborado por ${trabajosVisibles[0].artistaNombre}`}
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-8 pb-3 px-3.5">
-                    <p className="text-xs sm:text-sm text-white/90 leading-snug truncate">
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-8 pb-2.5 px-3">
+                    <p className="text-[11px] sm:text-xs text-white/90 leading-snug truncate">
                       Elaborado por <span className="font-bold text-white underline underline-offset-2 decoration-white/50">{trabajosVisibles[0].artistaNombre}</span>
                     </p>
                   </div>

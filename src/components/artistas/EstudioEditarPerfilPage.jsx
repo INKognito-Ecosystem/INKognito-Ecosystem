@@ -348,14 +348,24 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
 
   const [activandoSupply, setActivandoSupply] = useState(false)
   const [errorActivarSupply, setErrorActivarSupply] = useState(null)
+  const [heredarFotosSupply, setHeredarFotosSupply] = useState(false)
+  const [supplyNombreInit, setSupplyNombreInit] = useState(estudio.nombre_supply || '')
+  const [supplyLogoInit, setSupplyLogoInit] = useState(estudio.logo_url_supply || '')
+  const [supplyPortadaInit, setSupplyPortadaInit] = useState(estudio.foto_portada_supply || '')
   const activarSupply = async () => {
     setErrorActivarSupply(null)
     setActivandoSupply(true)
     try {
+      const payload = {
+        token,
+        nombre_supply: supplyNombreInit.trim() || null,
+        logo_url_supply: heredarFotosSupply ? (form.logo_url || null) : (supplyLogoInit || null),
+        foto_portada_supply: heredarFotosSupply ? (form.foto_portada || null) : (supplyPortadaInit || null),
+      }
       const res = await fetch(`${PANEL_URL}/api/estudios-activar-supply-por-token`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error()
       const data = await res.json()
@@ -428,10 +438,12 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
     setSubiendo(slot)
     try {
       const url = await subirImagenMedia(file, {
-        folder: 'inkognito-estudios',
-        maxDimension: slot === 'logo_url' ? 800 : 1600,
+        folder: slot.endsWith('_supply') ? 'inkognito-supply-proveedores' : 'inkognito-estudios',
+        maxDimension: slot === 'logo_url' || slot === 'logo_url_supply' ? 800 : 1600,
       })
-      setForm((f) => ({ ...f, [slot]: url }))
+      if (slot === 'logo_url_supply') setSupplyLogoInit(url)
+      else if (slot === 'foto_portada_supply') setSupplyPortadaInit(url)
+      else setForm((f) => ({ ...f, [slot]: url }))
     } catch {
       setError('No pudimos subir esa foto — intenta de nuevo.')
     } finally {
@@ -591,117 +603,37 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
       )}
 
       <div className={vista === 'perfil' ? 'block' : 'hidden'}>
-      {/* Sin px-4 acá (2026-09-22, Jose: "¿por qué la portada de estudios
-          no ocupa toda la pantalla como sí lo hace artistas?") — mismo
-          criterio que ArtistaEditarPerfilPage.jsx: el padding va después,
-          envolviendo desde el hero en adelante, para que la portada llegue
-          al borde real (o al borde de la columna max-w-3xl en escritorio).
-          rounded-2xl también se quita de la portada — Artista no la tiene
-          redondeada, y ahora que llega al borde no tendría sentido.
-          -mt-4 (2026-09-22, Jose: "en editar estudio la portada no pega
-          contra el navbar como sí lo hace en la vista para los clientes")
-          — el padre (`pt-20 md:pt-24`) despeja el navbar fijo (h-16/h-20)
-          con un colchón extra de 16px de sobra en ambos breakpoints; esto
-          lo cancela, mismo mecanismo que ya usa EditarPerfilTabs.jsx para
-          la portada de Artista. Solo dentro de esta pestaña (perfil) — la
-          barra con flecha de "equipo"/"supply" no lo necesita. */}
-      <div className="max-w-3xl mx-auto lg:mx-0 -mt-4">
-
-      <div className="w-full h-40 sm:h-56 bg-gray-100 overflow-hidden relative">
-        {form.foto_portada && <img src={form.foto_portada} alt="" className="w-full h-full object-cover" />}
-        {/* Botón para llegar a "Mis artistas"/"Tienda en Supply" incrustado
-            en la esquina de la portada (2026-09-22, Jose: "el botón
-            hamburguesa debería aparecer en la zona superior izquierda de
-            la portada... desde allí es que editaré") — mismo lugar y
-            estilo que ArtistaEditarPerfilPage.jsx, simétrico al botón
-            "Portada" de la esquina opuesta. A diferencia de Artista, acá
-            NO hay sidebar propio de escritorio (este dashboard siempre
-            fue el mismo layout en cualquier ancho) — sin `lg:hidden`, o en
-            escritorio quedaría sin ninguna forma de llegar a "Mis
-            artistas"/"Tienda en Supply". */}
-        <button
-          type="button"
-          onClick={() => setVista('menu')}
-          aria-label="Cambiar de sección"
-          className="absolute top-3 left-3 z-10 flex items-center justify-center w-9 h-9 rounded-full bg-black/50 text-white backdrop-blur-sm hover:bg-black/70 transition-colors"
-        >
-          <Menu size={17} />
-        </button>
-        <button
-          type="button"
-          onClick={() => elegirFoto('foto_portada')}
-          className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/60 text-white text-[11px] font-bold px-3 py-2 rounded-full backdrop-blur-sm hover:bg-black/80 transition-colors"
-        >
-          {subiendo === 'foto_portada' ? <LoaderCircle size={12} className="animate-spin" /> : <Camera size={12} />}
-          Portada
-        </button>
-      </div>
-
-      {/* Padding para todo lo que sigue (hero, datos, contacto, guardar) —
-          la portada de arriba queda afuera a propósito, ver comentario de
-          más arriba. */}
-      <div className="px-4">
-
-      <div className="relative min-h-16 sm:min-h-[85px]">
-        <div className="absolute left-0 top-0 -translate-y-1/3">
+      <div className="max-w-3xl mx-auto lg:mx-0 px-4">
+        {/* Barra superior de acciones de edición (menú de secciones + editar nombre/bio) */}
+        <div className="flex items-center justify-between gap-2 mb-3">
           <button
             type="button"
-            onClick={() => form.logo_url && setAvatarOpen(true)}
-            aria-label={form.logo_url ? `Ver foto de ${form.nombre}` : undefined}
-            className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden ${form.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+            onClick={() => setVista('menu')}
+            aria-label="Cambiar de sección"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-bold transition-colors"
           >
-            {form.logo_url ? (
-              <img src={form.logo_url} alt={form.nombre} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-black">{form.nombre?.[0]?.toUpperCase() || '?'}</div>
-            )}
+            <Menu size={15} /> Menú
           </button>
-          <button
-            type="button"
-            onClick={() => elegirFoto('logo_url')}
-            aria-label="Subir logo"
-            className="absolute bottom-1 right-1 flex items-center justify-center w-8 h-8 rounded-full text-white shadow-md bg-gray-600"
-          >
-            {subiendo === 'logo_url' ? <LoaderCircle size={13} className="animate-spin" /> : <Camera size={13} />}
-          </button>
-        </div>
 
-        <div className="pt-2 pl-[108px] sm:pl-[124px] flex items-center justify-between gap-2">
-          <div className="min-w-0 flex items-center gap-2">
-            {editandoHero ? (
-              <input
-                value={form.nombre}
-                onChange={set('nombre')}
-                className="text-base sm:text-xl font-black leading-tight bg-transparent border-b-2 border-gray-300 focus:outline-none focus:border-gray-600 min-w-0 flex-1"
-              />
-            ) : (
-              <h1 className="text-base sm:text-xl font-black leading-tight truncate">{form.nombre || 'Nombre del estudio'}</h1>
-            )}
-          </div>
           <div className="relative flex-shrink-0">
             <button
               type="button"
               onClick={() => setEditandoHero((v) => !v)}
-              className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-gray-700 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-200 bg-white hover:border-zinc-400 text-xs font-bold text-zinc-700 transition-colors"
             >
-              <Pencil size={10} />
-              {editandoHero ? 'Listo' : 'Editar'}
+              <Pencil size={11} />
+              {editandoHero ? 'Listo' : 'Editar datos'}
             </button>
 
-            {/* Tooltip de onboarding sobre "Editar" (2026-08-19, corregido
-                2026-08-26) — mismo fix que ArtistaEditarPerfilPage.jsx: ancla
-                directo al wrapper del botón (no al hero completo), así la
-                flecha siempre apunta a "Editar" sin importar el ancho de
-                pantalla. */}
             {tooltipEditarVisible && (
               <div className="absolute z-20 top-full right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-gray-900 rounded-xl p-4 shadow-xl text-left">
                 <span className="absolute -top-1.5 right-3 w-3 h-3 bg-gray-900 rotate-45" />
                 <p className="text-xs leading-relaxed text-gray-200">
-                  Toca "Editar" para cambiar el nombre o la descripción — la ubicación, redes y fotos ya están siempre listas para editar más abajo.
+                  Toca "Editar datos" para cambiar el nombre o la descripción — la ubicación, redes y fotos ya están siempre listas para editar.
                 </p>
                 <button
                   onClick={cerrarTooltipEditar}
-                  className="mt-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:opacity-80 transition-opacity"
+                  className="mt-2.5 text-xs font-bold text-white hover:opacity-80 transition-opacity"
                 >
                   Entendido
                 </button>
@@ -709,14 +641,73 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
             )}
           </div>
         </div>
-      </div>
 
-      {/* Guía de formato ideal (2026-08-07, Jose: "las fotos tienen mucho
-          zoom... esto debería mostrar el formato ideal en el que el
-          artista debe cargar la foto") — object-cover recorta agresivo
-          cuando la proporción de la foto subida no coincide con la del
-          contenedor (portada muy ancha y baja, logo cuadrado). Solo
-          visible mientras se edita, para no ensuciar la vista normal. */}
+        {/* HERO EDITORIAL WYSIWYG — mismo diseño que EstudioLandingPage.jsx */}
+        <div className="flex items-center -mr-4 sm:mr-0">
+          <div className="relative z-10 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => form.logo_url && setAvatarOpen(true)}
+              aria-label={form.logo_url ? `Ver foto de ${form.nombre}` : undefined}
+              className={`w-28 h-28 sm:w-36 sm:h-36 rounded-full border-[5px] border-white bg-gray-100 shadow-md overflow-hidden block ${form.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+            >
+              {form.logo_url ? (
+                <img src={form.logo_url} alt={form.nombre} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-black">{form.nombre?.[0]?.toUpperCase() || '?'}</div>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => elegirFoto('logo_url')}
+              aria-label="Subir logo"
+              className="absolute bottom-1 right-1 flex items-center justify-center w-8 h-8 rounded-full text-white shadow-md bg-zinc-800 hover:bg-black transition-colors"
+            >
+              {subiendo === 'logo_url' ? <LoaderCircle size={13} className="animate-spin" /> : <Camera size={13} />}
+            </button>
+          </div>
+
+          <div className="flex-1 min-w-0 -ml-14 sm:-ml-[72px] relative h-28 sm:h-36 rounded-r-none sm:rounded-r-2xl overflow-hidden bg-zinc-100 border-y border-r-0 sm:border-r border-zinc-200/90 shadow-xs">
+            {form.foto_portada ? (
+              <img src={form.foto_portada} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center pl-14 text-zinc-400 text-xs font-semibold">
+                Portada del estudio
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => elegirFoto('foto_portada')}
+              className="absolute bottom-2.5 right-3 flex items-center gap-1.5 bg-black/65 text-white text-[11px] font-bold px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-black/85 transition-colors"
+            >
+              {subiendo === 'foto_portada' ? <LoaderCircle size={12} className="animate-spin" /> : <Camera size={12} />}
+              Portada
+            </button>
+          </div>
+        </div>
+
+        {/* Tarjeta de información debajo del hero */}
+        <div className="mt-3 bg-zinc-50 border border-zinc-200/90 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5">
+          {editandoHero ? (
+            <input
+              value={form.nombre}
+              onChange={set('nombre')}
+              placeholder="Nombre del estudio"
+              className="w-full text-base sm:text-xl font-black leading-tight bg-white border border-zinc-300 rounded-lg px-3 py-1.5 focus:outline-none focus:border-zinc-600"
+            />
+          ) : (
+            <h1 className="text-base sm:text-xl font-black leading-tight text-zinc-900">{form.nombre || 'Nombre del estudio'}</h1>
+          )}
+          {form.municipio && (
+            <p className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full bg-white border border-zinc-200/90 text-[11px] font-semibold text-zinc-600">
+              <MapPin size={11} className="text-zinc-400 flex-shrink-0" />
+              {form.municipio}{form.departamento ? `, ${form.departamento}` : ''}
+            </p>
+          )}
+        </div>
+
+        <div>
+
       {editandoHero && (
         <p className="text-gray-400 text-[10px] text-center mt-2 mb-1">
           Portada: horizontal, ideal 1200×400px · Logo: cuadrado, mínimo 400×400px
@@ -724,8 +715,11 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
       )}
 
       <div className="mt-6 space-y-2">
-        <div className="max-w-xl">
-          <div className="bg-gray-100 border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5">
+        <div className="relative max-w-xl">
+          <div className="bg-gray-100 border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5 pt-4">
+            <span className="absolute -top-3 left-4 px-2.5 py-1 rounded-full bg-white border border-gray-300 shadow-sm text-[10px] font-bold text-gray-600">
+              Sobre el estudio
+            </span>
             {editandoHero ? (
               <textarea
                 rows={3}
@@ -957,18 +951,105 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
       {puedeAutoactivarSupply && !estudio.vende_supply && (
       <div className={vista === 'supply' ? 'block' : 'hidden'}>
       <div className="px-4 max-w-3xl mx-auto lg:mx-0">
-        <div className="text-center py-10 max-w-sm mx-auto">
-          <ShoppingBag size={40} className="mx-auto mb-4 text-gray-300" />
-          <h2 className="text-lg font-black mb-2">Activa tu tienda en Supply</h2>
-          <p className="text-gray-500 text-sm leading-relaxed mb-6">
-            Vende insumos de tatuaje directo a otros tatuadores, con tu propio catálogo dentro de INKognito Supply — sin pasar por nadie.
-          </p>
-          {errorActivarSupply && <p className="text-red-600 text-xs mb-3">{errorActivarSupply}</p>}
+        <div className="py-8 max-w-md mx-auto">
+          <div className="text-center mb-6">
+            <ShoppingBag size={36} className="mx-auto mb-3 text-gray-300" />
+            <h2 className="text-lg font-black mb-1.5">Activa tu tienda en Supply</h2>
+            <p className="text-gray-500 text-sm leading-relaxed">
+              Vende insumos de tatuaje directo a otros tatuadores, con tu propio catálogo dentro de INKognito Supply.
+            </p>
+          </div>
+
+          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-4 mb-5">
+            <div>
+              <label className="text-xs font-bold text-gray-600 mb-1.5 block">Nombre para tu tienda en Supply (opcional)</label>
+              <input
+                type="text"
+                value={supplyNombreInit}
+                onChange={(e) => setSupplyNombreInit(e.target.value)}
+                placeholder={form.nombre || 'Ej: Mi Tienda de Insumos'}
+                className="w-full bg-white border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500"
+              />
+              <p className="text-[11px] text-gray-400 mt-1">Si lo dejas vacío, se mostrará el nombre de tu estudio.</p>
+            </div>
+
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-gray-200 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={heredarFotosSupply}
+                onChange={(e) => setHeredarFotosSupply(e.target.checked)}
+                className="mt-0.5 rounded border-gray-300 text-gray-900 focus:ring-gray-500"
+              />
+              <span className="text-xs text-gray-700 leading-snug">
+                <strong className="text-gray-900 block">Usar el mismo logo y portada de mi estudio</strong>
+                Si prefieres una imagen comercial distinta para tu tienda de insumos, déjalo desmarcado y súbelas abajo.
+              </span>
+            </label>
+
+            {heredarFotosSupply ? (
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200">
+                <div className="w-14 h-14 rounded-full bg-gray-100 border border-gray-200 overflow-hidden flex-shrink-0">
+                  {form.logo_url ? (
+                    <img src={form.logo_url} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-300 text-lg font-black">{form.nombre?.[0]?.toUpperCase() || '?'}</div>
+                  )}
+                </div>
+                <div className="flex-1 h-14 rounded-xl bg-gray-100 border border-gray-200 overflow-hidden">
+                  {form.foto_portada ? (
+                    <img src={form.foto_portada} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-400 text-[11px]">Sin portada en el estudio</div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <p className="text-xs font-bold text-gray-600 mb-2">Logo y portada para Supply (opcional)</p>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => elegirFoto('logo_url_supply')}
+                    className="relative w-24 h-24 rounded-full border-2 border-dashed border-gray-300 bg-white flex flex-col items-center justify-center gap-1 overflow-hidden hover:border-gray-400 transition-colors flex-shrink-0"
+                  >
+                    {supplyLogoInit ? (
+                      <img src={supplyLogoInit} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    ) : (
+                      <>
+                        <Camera size={16} className="text-gray-400" />
+                        <span className="text-[10px] font-bold text-gray-600">Subir logo</span>
+                      </>
+                    )}
+                    {subiendo === 'logo_url_supply' && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-gray-700" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => elegirFoto('foto_portada_supply')}
+                    className="relative flex-1 h-24 rounded-2xl border-2 border-dashed border-gray-300 bg-white flex flex-col items-center justify-center gap-1 overflow-hidden hover:border-gray-400 transition-colors"
+                  >
+                    {supplyPortadaInit ? (
+                      <img src={supplyPortadaInit} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    ) : (
+                      <>
+                        <Camera size={16} className="text-gray-400" />
+                        <span className="text-[11px] font-bold text-gray-600">Subir portada</span>
+                        <span className="text-[10px] text-gray-400">Opcional</span>
+                      </>
+                    )}
+                    {subiendo === 'foto_portada_supply' && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-gray-700" />}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {errorActivarSupply && <p className="text-red-600 text-xs mb-3 text-center">{errorActivarSupply}</p>}
           <button
             type="button"
             onClick={activarSupply}
             disabled={activandoSupply}
-            className="w-full py-3.5 text-white font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+            className="w-full py-3.5 text-white font-black rounded-xl hover:opacity-90 transition-opacity disabled:opacity-60 text-sm cursor-pointer"
             style={{ backgroundColor: BTN }}
           >
             {activandoSupply ? 'Activando...' : 'Activar mi tienda en Supply'}
@@ -984,6 +1065,8 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
 const SLOTS_ESTUDIO = [
   { key: 'logo_url' },
   { key: 'foto_portada' },
+  { key: 'logo_url_supply' },
+  { key: 'foto_portada_supply' },
 ]
 
 export default function EstudioEditarPerfilPage() {

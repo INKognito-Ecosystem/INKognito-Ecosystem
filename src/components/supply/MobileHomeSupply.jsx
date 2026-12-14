@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Search, Bell, Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Store, PlusCircle, GraduationCap, BookOpen, Globe, FileText, Shield, UserCircle, Package } from 'lucide-react'
+import { Search, X, Bell, Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Store, PlusCircle, GraduationCap, BookOpen, Globe, FileText, Shield, UserCircle, Package } from 'lucide-react'
 import CategoriesGridIcon from '../CategoriesGridIcon'
 import { categories } from './CategoriesSupply'
 import BrandsMarquee from './BrandsMarquee'
@@ -117,6 +117,19 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
   }, [busqueda])
 
   const gridItems = resultados ?? items
+  const enBusqueda = busqueda.trim().length >= 2 || resultados !== null
+  const normCat = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+  const categoriaResultadoNorm = enBusqueda && resultados?.length ? normCat(resultados[0].categoria) : ''
+  const ribbonRef = useRef(null)
+  useEffect(() => {
+    if (!categoriaResultadoNorm || !ribbonRef.current) return
+    const activo = ribbonRef.current.querySelector('[data-cat-match="true"]')
+    if (!activo) return
+    const lista = ribbonRef.current
+    const izq = activo.getBoundingClientRect().left - lista.getBoundingClientRect().left + lista.scrollLeft
+    lista.scrollTo({ left: Math.max(0, izq - (lista.clientWidth - activo.offsetWidth) / 2), behavior: 'smooth' })
+  }, [categoriaResultadoNorm])
+
   const aliadosItems = items.filter(i => i.tipo !== 'afiliado')
   const kitItems = items.filter(i => i.tipo === 'afiliado' && i.categoria === 'Kit Externo')
   const cursosItems = items.filter(i => i.tipo === 'afiliado' && i.categoria === 'Cursos')
@@ -157,6 +170,16 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
             placeholder="Buscar tintas, agujas, máquinas..."
             className="flex-1 min-w-0 bg-transparent text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
           />
+          {busqueda && (
+            <button
+              type="button"
+              onClick={() => setBusqueda('')}
+              aria-label="Limpiar búsqueda"
+              className="text-zinc-400 hover:text-zinc-700 flex-shrink-0"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
         {/* Campana visual por ahora — Supply no tiene notificaciones todavía */}
         <button className="flex-shrink-0 w-9 h-9 rounded-full bg-zinc-50 border border-zinc-200 flex items-center justify-center text-zinc-500">
@@ -169,54 +192,50 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           las categorías pasa a azul"). Ya llega borde a borde sola (esta
           página no envuelve sus secciones en un contenedor con padding
           propio), sin necesitar el truco -mx/px de allá. */}
-      <div id="categorias-mobile" className="flex items-center gap-5 overflow-x-auto px-4 py-3 bg-blue-500 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <span className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${!resultados ? 'text-white border-white' : 'text-blue-100 border-transparent'}`}>
+      <div ref={ribbonRef} id="categorias-mobile" className="flex items-center gap-5 overflow-x-auto px-4 py-3 bg-blue-500 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <span className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${!enBusqueda ? 'text-white border-white' : 'text-blue-100 border-transparent'}`}>
           Todos
         </span>
         <Link
           to="/supply/aprende/cursos"
           prefetch="viewport"
-          className="flex-shrink-0 text-[13px] font-extrabold text-blue-100 hover:text-white pb-1.5 border-b-2 border-transparent whitespace-nowrap"
+          data-cat-match={categoriaResultadoNorm === 'cursos' ? 'true' : undefined}
+          className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${categoriaResultadoNorm === 'cursos' ? 'text-white border-white' : 'text-blue-100 hover:text-white border-transparent'}`}
         >
           Cursos
         </Link>
         <Link
           to="/supply/aprende/recursos"
           prefetch="viewport"
-          className="flex-shrink-0 text-[13px] font-extrabold text-blue-100 hover:text-white pb-1.5 border-b-2 border-transparent whitespace-nowrap"
+          data-cat-match={categoriaResultadoNorm === 'recursos' ? 'true' : undefined}
+          className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${categoriaResultadoNorm === 'recursos' ? 'text-white border-white' : 'text-blue-100 hover:text-white border-transparent'}`}
         >
           Recursos
         </Link>
         <span className="flex-shrink-0 w-px h-3.5 bg-white/30 mb-1.5" aria-hidden="true" />
-        {categories.map(cat => (
-          <Link
-            key={cat.name}
-            to={cat.path}
-            prefetch="viewport"
-            className="flex-shrink-0 text-[13px] font-extrabold text-blue-100 hover:text-white pb-1.5 border-b-2 border-transparent whitespace-nowrap"
-          >
-            {cat.name}
-          </Link>
-        ))}
+        {categories.map(cat => {
+          const coincide = Boolean(categoriaResultadoNorm) && (
+            normCat(cat.name) === categoriaResultadoNorm ||
+            normCat(cat.cat) === categoriaResultadoNorm ||
+            normCat(cat.name).includes(categoriaResultadoNorm) ||
+            categoriaResultadoNorm.includes(normCat(cat.name))
+          )
+          return (
+            <Link
+              key={cat.name}
+              to={cat.path}
+              prefetch="viewport"
+              data-cat-match={coincide ? 'true' : undefined}
+              className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${coincide ? 'text-white border-white' : 'text-blue-100 hover:text-white border-transparent'}`}
+            >
+              {cat.name}
+            </Link>
+          )
+        })}
       </div>
 
-      {/* BANNER — más ancho que el resto, texto igual al de HeroSupply.jsx.
-          Compacto sin botón CTA (2026-09-14); un poco más alto (2026-09-15).
-          Sigue igual, con su azul traslúcido (2026-09-15, Jose, al pasar
-          el resto de la página a blanco) — text-white explícito acá
-          porque el título ("Professional"/"Equipment") no tiene color
-          propio, hereda del contenedor; sin esto quedaba negro-sobre-negro
-          en cuanto la raíz de la página pasó a texto oscuro.
-          Foto de fondo (2026-09-15, Jose subió "referencia banner" a
-          Obsidian) — imagen vertical original, rotada 90° para que su
-          lado largo quede horizontal y encaje en un banner ancho, no
-          alto. opacity-35 (subido desde 20, Jose: "pon más opacidad...
-          para que se vea más opaco") para que quede más presente sin
-          dejar de ser textura de fondo — el degradado azul y el fondo
-          oscuro de antes se quedan ENCIMA de la foto (no al revés), para
-          que el resplandor siga leyéndose igual de claro. "Tattoo" y
-          "Colombia" probaron rojo/amarillo y volvieron a su azul de
-          siempre (Jose, misma sesión: "restaura el color"). */}
+      {!enBusqueda && (
+        <>
       <div
         className="w-full mt-3 rounded-2xl border border-blue-500/30 px-4 py-6 relative overflow-hidden text-white"
         style={{ background: 'linear-gradient(145deg,#0e1626,#07090d)' }}
@@ -348,16 +367,39 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           </div>
         </div>
       </div>
+        </>
+      )}
 
-      {/* SECCIONES DE PRODUCTOS — separadas por origen (Aliados, Equípate bien, Cursos) */}
-      <div id="grid-mobile" className="px-4 mt-8">
-        {resultados !== null ? (
+      {/* SECCIONES DE PRODUCTOS — en búsqueda aparecen directo bajo la tira de categorías */}
+      <div id="grid-mobile" className={`px-4 ${enBusqueda ? 'mt-4' : 'mt-8'}`}>
+        {enBusqueda ? (
           <>
-            <h2 className="text-lg font-black mb-3">Resultados</h2>
-            {buscando ? (
-              <p className="text-zinc-500 text-xs">Buscando…</p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="min-w-0">
+                <h2 className="text-base font-black text-zinc-900 truncate">
+                  Resultados para &ldquo;{busqueda.trim()}&rdquo;
+                </h2>
+                {!buscando && resultados && (
+                  <p className="text-[11px] text-zinc-500">
+                    {gridItems.length} producto{gridItems.length !== 1 ? 's' : ''}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setBusqueda('')}
+                className="text-[11px] font-bold px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-700 hover:bg-zinc-200 flex-shrink-0"
+              >
+                Limpiar
+              </button>
+            </div>
+            {buscando || resultados === null ? (
+              <p className="text-zinc-500 text-xs py-6 text-center">Buscando…</p>
             ) : gridItems.length === 0 ? (
-              <p className="text-zinc-500 text-xs">Ningún producto coincide con tu búsqueda.</p>
+              <div className="border border-zinc-200 rounded-xl p-6 text-center bg-zinc-50">
+                <p className="text-zinc-700 text-xs font-bold mb-1">Ningún producto coincide con tu búsqueda.</p>
+                <p className="text-zinc-500 text-[11px]">Prueba con otro término o revisa las categorías arriba.</p>
+              </div>
             ) : (
               renderStaggeredGrid(gridItems)
             )}

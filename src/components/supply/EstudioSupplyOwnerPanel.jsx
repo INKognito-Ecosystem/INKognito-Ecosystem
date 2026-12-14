@@ -55,7 +55,7 @@ export default function EstudioSupplyOwnerPanel({ estudio, token, cloud_name, up
               titulo="Panel de tu catálogo"
               tipo="supply"
               nombre={estudio.nombre_supply || estudio.nombre || ''}
-              foto={estudio.logo_url || null}
+              foto={estudio.tipo === 'estudio' ? (estudio.logo_url_supply || estudio.logo_url || null) : (estudio.logo_url || null)}
               perfilPublicoPath={rutaPublica}
               perfilPublicoUrl={linkPublico}
               mpConectado={!!estudio.mp_conectado}

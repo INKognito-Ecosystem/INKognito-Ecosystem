@@ -334,7 +334,7 @@ export default function SupleCategoriasPage() {
 
       {/* CONTENIDO PRINCIPAL */}
       {resultados !== null ? (
-        <div id="suple-categorias-resultados" className="pt-20 md:pt-24 pb-28 md:pb-16 px-4 md:px-6 max-w-7xl mx-auto">
+        <div id="suple-categorias-resultados" className="flex-1 pt-20 md:pt-24 pb-8 md:pb-12 px-4 md:px-6 max-w-7xl mx-auto w-full">
           <h2 className="text-sm font-bold tracking-wide text-zinc-500 mb-3">
             {buscando ? 'Buscando…' : `Resultados (${resultadosFiltrados.length})`}
           </h2>
@@ -350,11 +350,11 @@ export default function SupleCategoriasPage() {
         </div>
       ) : (
         /* LAYOUT 2 COLUMNAS ESTILO MERCADO LIBRE (mismo formato que Supply y Store) */
-        <div className="pt-16 md:pt-20 h-[100dvh] flex max-w-7xl mx-auto">
+        <div className="pt-16 md:pt-20 flex-1 flex max-w-7xl mx-auto w-full">
           {/* COLUMNA IZQUIERDA: CATEGORÍAS PRINCIPALES */}
           <aside
             aria-label="Categorías de Suple"
-            className="w-[104px] sm:w-[144px] md:w-[230px] flex-shrink-0 bg-zinc-100/90 border-r border-zinc-200 overflow-y-auto pb-24 md:pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="w-[104px] sm:w-[144px] md:w-[230px] flex-shrink-0 bg-zinc-100/90 border-r border-zinc-200 overflow-y-auto pb-4 md:pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {SUPLE_CATEGORIES.map((cat) => {
               const Icon = cat.icon
@@ -401,7 +401,7 @@ export default function SupleCategoriasPage() {
           {/* PANEL DERECHO: SUBCATEGORÍAS Y PRODUCTOS DE LA CATEGORÍA ACTIVA */}
           <main
             ref={rightPaneRef}
-            className="flex-1 min-w-0 bg-white overflow-y-auto px-3.5 sm:px-5 md:px-8 pt-4 md:pt-6 pb-28 md:pb-12"
+            className="flex-1 min-w-0 bg-white overflow-y-auto px-3.5 sm:px-5 md:px-8 pt-4 md:pt-6 pb-6 md:pb-10"
           >
             {/* ENCABEZADO DE LA CATEGORÍA ACTIVA */}
             <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-100">
