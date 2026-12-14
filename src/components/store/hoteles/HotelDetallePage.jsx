@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import {
   MapPin, ShieldCheck, Clock, Users, BedDouble, ArrowLeft, Settings,
@@ -81,6 +81,7 @@ export default function HotelDetallePage() {
   const [huespedes, setHuespedes] = useState(Number(searchParams.get('huespedes')) || 2)
 
   const [habReserva, setHabReserva] = useState(null)
+  const autoAbiertoRef = useRef(false)
   const [modalidadPago, setModalidadPago] = useState('anticipo')
   const [unidadesRes, setUnidadesRes] = useState(1)
   const [cliente, setCliente] = useState({ nombre: '', documento: '', telefono: '', email: '', notas: '' })
@@ -140,6 +141,28 @@ export default function HotelDetallePage() {
     if (hotel && noches > 0) refrescar(checkin, checkout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkin, checkout])
+
+  // Si el usuario viene de validar disponibilidad en el directorio y tocó
+  // "Elegir habitación y reservar" (?reservar=1), abre el modal de pago con
+  // selector de habitación inmediatamente sin obligarlo a hacer doble clic.
+  useEffect(() => {
+    if (autoAbiertoRef.current) return
+    if (searchParams.get('reservar') !== '1') return
+    if (!hotel || !hotel.mp_conectado || noches < 1 || !habitaciones.length) return
+    const disponibles = habitaciones.filter((hab) => {
+      const disp = Number(hab.unidades_disponibles ?? hab.unidades_totales ?? 1)
+      const cap = Math.max(1, Number(hab.capacidad_personas) || 1)
+      return disp >= Math.ceil(huespedes / cap)
+    })
+    if (!disponibles.length) return
+    autoAbiertoRef.current = true
+    const primera = disponibles[0]
+    const cap = Math.max(1, Number(primera.capacidad_personas) || 1)
+    setHabReserva(primera)
+    setUnidadesRes(Math.max(1, Math.ceil(huespedes / cap)))
+    setModalidadPago((hotel.modalidad_cobro || 'ambas') === 'total' ? 'total' : 'anticipo')
+    setErrorPago(null)
+  }, [hotel, habitaciones, huespedes, noches, searchParams])
 
   if (!hotel) {
     return (

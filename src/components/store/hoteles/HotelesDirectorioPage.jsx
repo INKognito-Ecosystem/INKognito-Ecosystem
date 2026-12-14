@@ -426,7 +426,7 @@ export default function HotelesDirectorioPage() {
                                 {cardResultados[h.id].totalCupos} {cardResultados[h.id].totalCupos === 1 ? 'cupo disponible' : 'cupos disponibles'} ({cardResultados[h.id].tiposDisponibles} {cardResultados[h.id].tiposDisponibles === 1 ? 'tipo de habitación' : 'tipos de habitación'}) · Total desde <strong>${cardResultados[h.id].totalDesde.toLocaleString('es-CO')} COP</strong>
                               </p>
                               <Link
-                                to={toConConsulta}
+                                to={`${toConConsulta}&reservar=1`}
                                 className="block w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold text-center transition-colors"
                               >
                                 Elegir habitación y reservar →
