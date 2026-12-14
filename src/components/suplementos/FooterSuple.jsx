@@ -7,12 +7,13 @@ const GRID_PATTERN = {
     'repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(24,24,27,1) 39px,rgba(24,24,27,1) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(24,24,27,1) 39px,rgba(24,24,27,1) 40px)',
 }
 
-export default function FooterSuple({ mostrarInfo = false }) {
+export default function FooterSuple({ mostrarInfo = false, conTabBar = true }) {
   const [legalOpen, setLegalOpen] = useState(null)
+  const padBottom = 'pb-3.5'
 
   return (
     <>
-      <footer className={`relative overflow-hidden border-t border-zinc-200 bg-white px-6 ${mostrarInfo ? 'pt-7 pb-5 md:py-9' : 'py-5'}`}>
+      <footer className={`relative overflow-hidden border-t border-zinc-200 bg-white px-4 sm:px-6 ${mostrarInfo ? `pt-6 md:pt-8 ${padBottom}` : `pt-3.5 ${padBottom}`}`}>
         <div className="absolute inset-0 opacity-[0.04]" style={GRID_PATTERN} />
         <div className="relative z-10 max-w-7xl mx-auto">
 
@@ -46,11 +47,11 @@ export default function FooterSuple({ mostrarInfo = false }) {
           )}
 
           {/* LÍNEA INFERIOR / COPYRIGHT */}
-          <div className={`${mostrarInfo ? 'border-t border-zinc-200 mt-6 pt-5' : ''} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3`}>
-            <p className="text-zinc-500 text-[9.5px] sm:text-[12px] text-center sm:text-left whitespace-nowrap">
+          <div className={`${mostrarInfo ? 'border-t border-zinc-200 mt-5 pt-3.5' : ''} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2`}>
+            <p className="text-zinc-500 text-[10.5px] sm:text-xs text-center sm:text-left whitespace-nowrap">
               © {new Date().getFullYear()} INKognito Suple. Todos los derechos reservados.
             </p>
-            <div className="flex flex-wrap justify-center sm:justify-end items-center gap-x-6 gap-y-2 text-[12px]">
+            <div className="flex flex-wrap justify-center sm:justify-end items-center gap-x-5 gap-y-1 text-[11px] sm:text-xs">
               <button
                 type="button"
                 onClick={() => setLegalOpen('terminos')}

@@ -95,7 +95,6 @@ export default function StoreMiTiendaPage() {
       </div>
 
       <FooterStore />
-      <div className="h-16 md:hidden bg-white" />
       <StoreMobileNav active={null} />
     </div>
   )

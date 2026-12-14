@@ -3,6 +3,7 @@ import { Camera, LoaderCircle, Check, Trash2, ChevronDown, CopyPlus, Eye, Plus, 
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import ImportarExcelInventarioModal from '../ImportarExcelInventarioModal'
+import { EnvioGratisSelector } from '../pedido/EnvioGratisBadge'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const BTN = '#3f3f46' // zinc-700, mismo acento que ya usa Suple
@@ -99,7 +100,7 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
     setEditando(p.id)
     setVarianteDe(null)
     setMasterResults([])
-    setNuevo({ product: p.product, variant: p.variant || '', price: p.price, stock: p.stock, categoria: p.categoria, marca: p.marca || '', image_url: p.image_url || '', descripcion: p.descripcion || '', descripcionAuto: false, master_product_id: null })
+    setNuevo({ product: p.product, variant: p.variant || '', price: p.price, stock: p.stock, categoria: p.categoria, marca: p.marca || '', image_url: p.image_url || '', descripcion: p.descripcion || '', descripcionAuto: false, master_product_id: null, envio_gratis_tipo: p.envio_gratis_tipo || 'ninguno' })
     setFormAbierto(true)
     detectarDescripcionAuto(p, mio)
   }
@@ -545,6 +546,11 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
                     </div>
                   )}
                   <textarea rows={2} className={inputClass} placeholder="Descripción (opcional)" value={nuevo.descripcion} onChange={(e) => setNuevo((n) => ({ ...n, descripcion: e.target.value, descripcionAuto: false }))} />
+
+                  <EnvioGratisSelector
+                    value={nuevo.envio_gratis_tipo || 'ninguno'}
+                    onChange={(envio_gratis_tipo) => setNuevo((n) => ({ ...n, envio_gratis_tipo }))}
+                  />
 
                   {error && <p className="text-red-600 text-xs">{error}</p>}
 

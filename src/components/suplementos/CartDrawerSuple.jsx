@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowLeft, Share2, Minus, Plus, Trash2, Check, Package } from 'lucide-react'
+import { ArrowLeft, Share2, Minus, Plus, Trash2, Check, Package, Store, ArrowRight } from 'lucide-react'
 import { useSupleCart } from '../../contexts/SupleCartContext'
 import EnvioGratisBar from '../pedido/EnvioGratisBar'
+import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import GuardarDireccionButton from '../pedido/GuardarDireccionButton'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -17,8 +18,9 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pro
 export default function CartDrawerSuple({ open, onClose }) {
   const {
     items, removeItem, changeQty, count, total,
-    selectedKeys, toggleSelected, setAllSelected, allSelected, selectedCount, selectedTotal, vendorLock,
+    selectedKeys, toggleSelected, setAllSelected, allSelected, selectedCount, selectedTotal, vendorLock, vendorGroups = [],
   } = useSupleCart()
+  const multiTienda = vendorGroups.length > 1
 
   useEffect(() => {
     if (!open) return
@@ -153,144 +155,206 @@ export default function CartDrawerSuple({ open, onClose }) {
               <p className="text-zinc-400 text-sm">Tu carrito está vacío</p>
             </div>
           ) : (
-            <ul>
-              {items.map(item => {
-                const unitPrice = parseInt(String(item.price).replace(/[^0-9]/g, ''), 10) || 0
-                const subtotal = unitPrice * item.qty
-                const isSelected = selectedKeys.has(item.key)
-                // Cae al stock ya conocido desde que se agregó (item.stock)
-                // mientras el fetch fresco no responde todavía.
-                const stockReal = item.inventoryId
-                  ? (item.inventoryId in stockMap ? stockMap[item.inventoryId] : (typeof item.stock === 'number' ? item.stock : undefined))
-                  : undefined
-                const sinStock = stockReal === 0
-                const noDisponible = stockReal === null
-                const atMax = typeof stockReal === 'number' && item.qty >= stockReal
-                const mostrarQuedan = typeof stockReal === 'number' && stockReal > 0 && stockReal <= 10
+            <>
+              {multiTienda && (
+                <div className="mb-4 rounded-xl px-3.5 py-2.5 text-xs leading-snug border bg-zinc-100 border-zinc-200 text-zinc-800">
+                  Tienes productos de <span className="font-bold">{vendorGroups.length} tiendas</span>. Cada tienda se paga y despacha por separado.
+                </div>
+              )}
+
+              <div className={multiTienda ? 'space-y-6' : ''}>
+              {vendorGroups.map((group) => {
+                const groupPayTotal = group.selectedCount > 0 ? group.selectedTotal : group.total
+                const groupPayCount = group.selectedCount > 0 ? group.selectedCount : group.count
+                const checkoutHref = group.estudioId != null
+                  ? `/pedido/suplementos?tienda=${encodeURIComponent(group.estudioId)}`
+                  : '/pedido/suplementos'
 
                 return (
-                  <li key={item.key} className="flex items-start gap-3 py-3 border-b border-zinc-200 -mx-6 px-6">
+                  <div key={group.groupKey} className={multiTienda ? 'rounded-2xl border border-zinc-200 bg-white overflow-hidden' : ''}>
+                    {group.estudioNombre && (
+                      <div className={multiTienda
+                        ? 'flex items-center justify-between gap-2 px-4 py-2.5 border-b border-zinc-200 bg-zinc-50'
+                        : 'flex items-center gap-1.5 text-xs font-medium text-zinc-500 -mx-6 px-6 pb-3 border-b border-zinc-200'
+                      }>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-900 truncate">
+                          <Store size={13} className="text-zinc-600 flex-shrink-0" />
+                          {multiTienda ? group.estudioNombre : `Productos de ${group.estudioNombre}`}
+                        </span>
+                        {multiTienda && (
+                          <span className="text-[11px] font-medium text-zinc-500 flex-shrink-0">
+                            {group.count} {group.count === 1 ? 'ud.' : 'uds.'}
+                          </span>
+                        )}
+                      </div>
+                    )}
 
-                    {/* CASILLA */}
-                    <button
-                      onClick={() => toggleSelected(item.key)}
-                      aria-label={isSelected ? 'Quitar de la selección' : 'Agregar a la selección'}
-                      className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center transition-colors flex-shrink-0 ${
-                        isSelected ? 'border-transparent bg-zinc-700' : 'border-zinc-300'
-                      }`}
-                    >
-                      {isSelected && <Check size={10} className="text-white" strokeWidth={3} />}
-                    </button>
+                    <ul>
+                      {group.items.map(item => {
+                        const unitPrice = parseInt(String(item.price).replace(/[^0-9]/g, ''), 10) || 0
+                        const subtotal = unitPrice * item.qty
+                        const isSelected = selectedKeys.has(item.key)
+                        const stockReal = item.inventoryId
+                          ? (item.inventoryId in stockMap ? stockMap[item.inventoryId] : (typeof item.stock === 'number' ? item.stock : undefined))
+                          : undefined
+                        const sinStock = stockReal === 0
+                        const noDisponible = stockReal === null
+                        const atMax = typeof stockReal === 'number' && item.qty >= stockReal
+                        const mostrarQuedan = typeof stockReal === 'number' && stockReal > 0 && stockReal <= 10
 
-                    {/* FOTO */}
-                    <div className="relative flex-shrink-0">
-                      <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-zinc-200 bg-zinc-50">
-                        {item.image ? (
-                          <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <Package size={22} className="text-zinc-300" />
+                        return (
+                          <li key={item.key} className={`flex items-start gap-3 py-3 border-b border-zinc-200 ${multiTienda ? 'px-4' : '-mx-6 px-6'}`}>
+                            <button
+                              onClick={() => toggleSelected(item.key)}
+                              aria-label={isSelected ? 'Quitar de la selección' : 'Agregar a la selección'}
+                              className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center transition-colors flex-shrink-0 ${
+                                isSelected ? 'border-transparent bg-zinc-700' : 'border-zinc-300'
+                              }`}
+                            >
+                              {isSelected && <Check size={10} className="text-white" strokeWidth={3} />}
+                            </button>
+
+                            <div className="relative flex-shrink-0">
+                              <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-zinc-200 bg-zinc-50">
+                                {item.image ? (
+                                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center">
+                                    <Package size={22} className="text-zinc-300" />
+                                  </div>
+                                )}
+                                {mostrarQuedan && (
+                                  <span className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[9px] font-medium text-center py-1 leading-none">
+                                    Quedan {stockReal}
+                                  </span>
+                                )}
+                                {sinStock && (
+                                  <span className="absolute bottom-0 inset-x-0 bg-red-600 text-white text-[9px] font-medium text-center py-1 leading-none">
+                                    Sin stock
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-sm leading-snug text-gray-900 line-clamp-2">
+                                    {item.name}
+                                  </p>
+                                  {item.brand && (
+                                    <p className="text-zinc-400 text-xs mt-0.5 truncate">{item.brand}</p>
+                                  )}
+                                  <EnvioGratisBadge tipo={item.envioGratisTipo} ciudad={item.estudioMunicipio} variant="cart" />
+                                </div>
+                                <button
+                                  onClick={() => removeItem(item.key)}
+                                  aria-label="Quitar del carrito"
+                                  className="text-zinc-400 hover:text-red-500 transition-colors duration-200 flex-shrink-0 mt-0.5"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+
+                              {noDisponible && (
+                                <p className="text-red-500 text-xs mt-1">Ya no está disponible — quítalo del carrito.</p>
+                              )}
+
+                              <div className="flex items-center justify-between mt-3">
+                                <div className="flex items-center gap-0 border border-zinc-300 rounded">
+                                  <button
+                                    onClick={() => changeQty(item.key, item.qty - 1)}
+                                    aria-label="Restar unidad"
+                                    className="px-2 py-1 text-zinc-500 hover:text-black hover:bg-zinc-100 transition-all duration-200"
+                                  >
+                                    <Minus size={10} />
+                                  </button>
+                                  <span className="px-2 py-1 text-xs font-medium text-gray-900 border-x border-zinc-300 min-w-[1.5rem] text-center">
+                                    {item.qty}
+                                  </span>
+                                  <button
+                                    onClick={() => !atMax && changeQty(item.key, item.qty + 1)}
+                                    disabled={atMax}
+                                    aria-label="Sumar unidad"
+                                    className="px-2 py-1 text-zinc-500 hover:text-black hover:bg-zinc-100 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                                  >
+                                    <Plus size={10} />
+                                  </button>
+                                </div>
+
+                                <p className="font-semibold text-gray-900 text-sm">
+                                  ${subtotal.toLocaleString('es-CO')}
+                                </p>
+                              </div>
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+
+                    {multiTienda && (
+                      <>
+                        <EnvioGratisBar vendorLock={group} subtotal={groupPayTotal} />
+                        <div className="px-4 py-3 flex items-center justify-between gap-3 bg-zinc-50/70">
+                          <div>
+                            <p className="text-[10px] font-medium text-zinc-500">Subtotal tienda</p>
+                            <p className="text-sm font-bold text-zinc-900">${groupPayTotal.toLocaleString('es-CO')}</p>
                           </div>
-                        )}
-                        {mostrarQuedan && (
-                          <span className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[9px] font-medium text-center py-1 leading-none">
-                            Quedan {stockReal}
-                          </span>
-                        )}
-                        {sinStock && (
-                          <span className="absolute bottom-0 inset-x-0 bg-red-600 text-white text-[9px] font-medium text-center py-1 leading-none">
-                            Sin stock
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* NOMBRE + ELIMINAR */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="font-semibold text-sm leading-snug text-gray-900 line-clamp-2">
-                            {item.name}
-                          </p>
-                          {item.brand && (
-                            <p className="text-zinc-400 text-xs mt-0.5 truncate">{item.brand}</p>
-                          )}
-                        </div>
-                        <button
-                          onClick={() => removeItem(item.key)}
-                          aria-label="Quitar del carrito"
-                          className="text-zinc-400 hover:text-red-500 transition-colors duration-200 flex-shrink-0 mt-0.5"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-
-                      {noDisponible && (
-                        <p className="text-red-500 text-xs mt-1">Ya no está disponible — quítalo del carrito.</p>
-                      )}
-
-                      <div className="flex items-center justify-between mt-3">
-                        {/* CANTIDAD */}
-                        <div className="flex items-center gap-0 border border-zinc-300 rounded">
-                          <button
-                            onClick={() => changeQty(item.key, item.qty - 1)}
-                            aria-label="Restar unidad"
-                            className="px-2 py-1 text-zinc-500 hover:text-black hover:bg-zinc-100 transition-all duration-200"
+                          <Link
+                            to={checkoutHref}
+                            onClick={onClose}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-semibold transition-colors"
                           >
-                            <Minus size={10} />
-                          </button>
-                          <span className="px-2 py-1 text-xs font-medium text-gray-900 border-x border-zinc-300 min-w-[1.5rem] text-center">
-                            {item.qty}
-                          </span>
-                          <button
-                            onClick={() => !atMax && changeQty(item.key, item.qty + 1)}
-                            disabled={atMax}
-                            aria-label="Sumar unidad"
-                            className="px-2 py-1 text-zinc-500 hover:text-black hover:bg-zinc-100 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
-                          >
-                            <Plus size={10} />
-                          </button>
+                            Continuar ({groupPayCount}) <ArrowRight size={13} />
+                          </Link>
                         </div>
-
-                        {/* SUBTOTAL */}
-                        <p className="font-semibold text-gray-900 text-sm">
-                          ${subtotal.toLocaleString('es-CO')}
-                        </p>
-                      </div>
-                    </div>
-
-                  </li>
+                      </>
+                    )}
+                  </div>
                 )
               })}
-            </ul>
+              </div>
+            </>
           )}
 
         </div>
 
-        {/* Envío gratis (2026-09-22, Ruta del Golfo) — mismo criterio que
-            CartDrawerStore.jsx. */}
-        {items.length > 0 && <EnvioGratisBar vendorLock={vendorLock} subtotal={selectedCount > 0 ? selectedTotal : total} />}
+        {/* Envío gratis — solo en modo 1 tienda (en multi-tienda cada bloque trae el suyo) */}
+        {items.length > 0 && !multiTienda && <EnvioGratisBar vendorLock={vendorLock} subtotal={selectedCount > 0 ? selectedTotal : total} />}
 
-        {/* FOOTER — Total + Continuar (2-col, como CartDrawerStore.jsx). */}
+        {/* FOOTER */}
         {items.length > 0 && (
-          <div className="border-t border-zinc-200 px-6 py-5 flex-shrink-0">
-
-            <div className="grid grid-cols-2 gap-3 items-stretch">
-              <div className="flex flex-col justify-center">
-                <p className="text-xs text-zinc-400">Total</p>
-                <p className="font-bold text-xl text-gray-900">
-                  ${(selectedCount > 0 ? selectedTotal : total).toLocaleString('es-CO')}
+          <div className="border-t border-zinc-200 px-6 py-4 flex-shrink-0">
+            {multiTienda ? (
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs text-zinc-500">Total acumulado ({vendorGroups.length} tiendas)</p>
+                  <p className="font-bold text-lg text-gray-900">
+                    ${(selectedCount > 0 ? selectedTotal : total).toLocaleString('es-CO')}
+                  </p>
+                </div>
+                <p className="text-[11px] text-zinc-500 text-right max-w-[165px] leading-snug">
+                  Elige arriba con cuál tienda continuar primero
                 </p>
               </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3 items-stretch">
+                <div className="flex flex-col justify-center">
+                  <p className="text-xs text-zinc-400">Total</p>
+                  <p className="font-bold text-xl text-gray-900">
+                    ${(selectedCount > 0 ? selectedTotal : total).toLocaleString('es-CO')}
+                  </p>
+                </div>
 
-              <Link
-                to="/pedido/suplementos"
-                onClick={onClose}
-                className="flex items-center justify-center rounded-xl bg-zinc-700 text-white font-semibold text-sm transition-colors duration-200 hover:bg-zinc-800"
-              >
-                Continuar ({selectedCount > 0 ? selectedCount : count})
-              </Link>
-            </div>
+                <Link
+                  to={vendorGroups[0]?.estudioId != null ? `/pedido/suplementos?tienda=${encodeURIComponent(vendorGroups[0].estudioId)}` : '/pedido/suplementos'}
+                  onClick={onClose}
+                  className="flex items-center justify-center rounded-xl bg-zinc-700 text-white font-semibold text-sm transition-colors duration-200 hover:bg-zinc-800"
+                >
+                  Continuar ({selectedCount > 0 ? selectedCount : count})
+                </Link>
+              </div>
+            )}
           </div>
         )}
 

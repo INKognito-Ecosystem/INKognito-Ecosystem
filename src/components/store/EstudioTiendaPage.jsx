@@ -345,7 +345,7 @@ export default function EstudioTiendaPage() {
         )}
       </div>
 
-      <div className="pt-8 pb-16 md:pb-20 px-4 md:px-6 max-w-7xl mx-auto bg-gray-50">
+      <div className="pt-6 pb-8 md:pb-10 px-4 md:px-6 max-w-7xl mx-auto bg-gray-50 flex-1 w-full">
         {categoriasEnCatalogo.length > 1 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-6 scrollbar-hide">
             {['todos', ...categoriasEnCatalogo].map((c) => (
@@ -418,13 +418,6 @@ export default function EstudioTiendaPage() {
       </div>
 
       <FooterStore paginaTienda />
-
-      {/* Espacio para que el tab bar fijo de StoreMobileNav no tape el
-          footer — el navbar de arriba ya no muestra carrito/menú en móvil
-          (hideMobileActions), ahora viven acá. El botón de gestión del
-          dueño (hero, arriba) es independiente de esto. */}
-      <div className="h-16 md:hidden bg-white" />
-
       <StoreMobileNav active={null} />
 
       {panelAbierto && esDueno && (

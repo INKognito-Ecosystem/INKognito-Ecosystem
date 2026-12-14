@@ -298,7 +298,6 @@ export default function GymPage() {
         </section>
 
         <FooterGym mostrarInfo />
-        <div className="h-16" />
         <GymMobileNav active="inicio" />
       </div>
 

@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { agruparCarritoPorTienda } from '../lib/cartGroups'
 
 const SupleCartContext = createContext(null)
 const STORAGE_KEY = 'inkognito-cart-suplementos'
@@ -43,25 +44,11 @@ export function SupleCartProvider({ children }) {
     })
   }, [items])
 
-  // La key es `${category}-${product.id}` — el llamador arma `product.id`
-  // con el nombre del producto + la variante (mismo patrón que Supply), así
-  // cada presentación es su propia fila y la card y la ficha coinciden.
-  // vendorLock (2026-09-20, Suple multitenant) — mismo criterio exacto que
-  // SupplyCartContext.jsx/StoreCartContext.jsx: un carrito solo puede tener
-  // productos de UN vendedor (conectado a MP o no) a la vez, o todos
-  // directos de INKognito (sin estudio_id), nunca mezclados —
-  // si se mezcla, el checkout genérico de Nequi/contraentrega le pagaría A
-  // INKOGNITO por un producto que no es suyo (ver PedidoOnlinePage.jsx).
+  // Carrito multi-tienda agrupado: permite agregar productos de varias tiendas
+  // sin bloqueo. La key incluye estudioId para evitar colisiones entre tiendas.
   const addItem = useCallback((product, category, opts = {}) => {
-    // politicaEnvio/envioGratisMonto (2026-09-22, Ruta del Golfo) — mismo
-    // mecanismo que estudioId/mpConectado, ver comentario gemelo en
-    // StoreCartContext.jsx.
     const { estudioId = null, estudioNombre = null, mpConectado = false, politicaEnvio = 'cliente_paga', envioGratisMonto = null } = opts
-    const primero = items[0]
-    if (primero && (primero.estudioId || null) !== estudioId) {
-      return { ok: false, motivo: 'otro_proveedor', nombreActual: primero.estudioNombre || 'el vendedor general' }
-    }
-    const key = `${category}-${product.id}`
+    const key = `${estudioId ?? 'x'}-${category}-${product.id}`
     setItems(prev => {
       const existing = prev.find(i => i.key === key)
       if (existing) {
@@ -70,18 +57,19 @@ export function SupleCartProvider({ children }) {
       return [...prev, { key, ...product, category, qty: 1, estudioId, estudioNombre, mpConectado, politicaEnvio, envioGratisMonto }]
     })
     return { ok: true }
-  }, [items])
+  }, [])
 
   // Reemplaza TODO el carrito por un único producto (2026-09-11) — ver
   // comentario en StoreCartContext.jsx (mismo motivo).
   const setSingleItem = useCallback((product, category, opts = {}) => {
     const { estudioId = null, estudioNombre = null, mpConectado = false, politicaEnvio = 'cliente_paga', envioGratisMonto = null } = opts
-    const key = `${category}-${product.id}`
+    const key = `${estudioId ?? 'x'}-${category}-${product.id}`
     setItems([{ key, ...product, category, qty: 1, estudioId, estudioNombre, mpConectado, politicaEnvio, envioGratisMonto }])
     return { ok: true }
   }, [])
 
-  const vendorLock = items.find(i => i.estudioId) || null
+  const vendorGroups = agruparCarritoPorTienda(items, selectedKeys)
+  const vendorLock = vendorGroups.length === 1 ? (items.find(i => i.estudioId) || null) : null
 
   const removeItem = useCallback((key) => {
     setItems(prev => prev.filter(i => i.key !== key))
@@ -132,7 +120,7 @@ export function SupleCartProvider({ children }) {
 
   return (
     <SupleCartContext.Provider value={{
-      items, addItem, setSingleItem, removeItem, removeItems, changeQty, clearCart, count, total, vendorLock,
+      items, addItem, setSingleItem, removeItem, removeItems, changeQty, clearCart, count, total, vendorLock, vendorGroups,
       selectedKeys, toggleSelected, setAllSelected, allSelected, selectedItems, selectedCount, selectedTotal,
     }}>
       {children}

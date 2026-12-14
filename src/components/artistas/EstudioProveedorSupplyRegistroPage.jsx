@@ -370,7 +370,7 @@ export default function EstudioProveedorSupplyRegistroPage() {
         </div>
       )}
 
-      <footer className="border-t border-gray-200 py-6 px-4">
+      <footer className="border-t border-gray-200 py-3.5 px-4">
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-3">
           <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} INKognito Supply — Todos los derechos reservados.</p>
           <span className="text-gray-300">Desarrollado por INKognito</span>
@@ -378,7 +378,6 @@ export default function EstudioProveedorSupplyRegistroPage() {
       </footer>
       {/* h-16 (64px) — mismo ajuste medido de 2026-09-15 en
           EstudioSupplyPage.jsx/SupplyPage.jsx/SupplyCategoryPage.jsx. */}
-      <div className="h-16 md:hidden" />
       <SupplyMobileNav active={null} light />
     </div>
   )

@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { agruparCarritoPorTienda } from '../lib/cartGroups'
 
 const SupplyCartContext = createContext(null)
 const STORAGE_KEY = 'inkognito-cart-supply'
@@ -49,47 +50,34 @@ export function SupplyCartProvider({ children }) {
     })
   }, [items])
 
-  // Un solo dueño por carrito a la vez — generalizado 2026-08-30 (Jose:
-  // "esos pedidos como sabrá la tienda cuando alguien agendó en línea").
-  // Antes solo bloqueaba mezclar proveedores CONECTADOS a Mercado Pago;
-  // un proveedor SIN conectar igual necesita quedar solo en el carrito —
-  // si se mezcla con productos directos de INKognito (o de otro
-  // proveedor), el checkout cae al flujo genérico de Nequi/contraentrega,
-  // que le pagaría A INKOGNITO por un producto que no es suyo, y el
-  // proveedor real nunca se entera del pedido (ver PedidoOnlinePage.jsx,
-  // que ahora bloquea el checkout en vez de dejarlo caer a ese flujo
-  // cuando detecta un proveedor sin conectar). Regla simple: el carrito
-  // solo puede tener productos de UN dueño — todos de un mismo
-  // proveedor (conectado o no), o todos directos de INKognito, nunca
-  // mezclados.
+  // Carrito multi-tienda agrupado: permite agregar productos de varias tiendas
+  // sin bloqueo. La key incluye estudioId para evitar colisiones si dos tiendas
+  // venden el mismo producto; cada tienda se paga en su propio bloque del drawer.
   const addItem = useCallback((product, category, opts = {}) => {
-    const { estudioId = null, estudioNombre = null, mpConectado = false } = opts
-    const primero = items[0]
-    if (primero && (primero.estudioId || null) !== estudioId) {
-      return { ok: false, motivo: 'otro_proveedor', nombreActual: primero.estudioNombre || 'la tienda general' }
-    }
-    const key = `${category}-${product.id}`
+    const { estudioId = null, estudioNombre = null, mpConectado = false, politicaEnvio = 'cliente_paga', envioGratisMonto = null } = opts
+    const key = `${estudioId ?? 'x'}-${category}-${product.id}`
     setItems(prev => {
       const existing = prev.find(i => i.key === key)
       if (existing) {
         return prev.map(i => i.key === key ? { ...i, qty: i.qty + 1 } : i)
       }
-      return [...prev, { key, ...product, category, qty: 1, estudioId, estudioNombre, mpConectado }]
+      return [...prev, { key, ...product, category, qty: 1, estudioId, estudioNombre, mpConectado, politicaEnvio, envioGratisMonto }]
     })
     return { ok: true }
-  }, [items])
+  }, [])
 
   // Reemplaza TODO el carrito por un único producto (2026-09-11) — ver
   // comentario gemelo en StoreCartContext.jsx (mismo motivo, mismo bug
   // corregido en ProductLandingPage.jsx).
   const setSingleItem = useCallback((product, category, opts = {}) => {
-    const { estudioId = null, estudioNombre = null, mpConectado = false } = opts
-    const key = `${category}-${product.id}`
-    setItems([{ key, ...product, category, qty: 1, estudioId, estudioNombre, mpConectado }])
+    const { estudioId = null, estudioNombre = null, mpConectado = false, politicaEnvio = 'cliente_paga', envioGratisMonto = null } = opts
+    const key = `${estudioId ?? 'x'}-${category}-${product.id}`
+    setItems([{ key, ...product, category, qty: 1, estudioId, estudioNombre, mpConectado, politicaEnvio, envioGratisMonto }])
     return { ok: true }
   }, [])
 
-  const vendorLock = items.find(i => i.estudioId) || null
+  const vendorGroups = agruparCarritoPorTienda(items, selectedKeys)
+  const vendorLock = vendorGroups.length === 1 ? (items.find(i => i.estudioId) || null) : null
 
   const removeItem = useCallback((key) => {
     setItems(prev => prev.filter(i => i.key !== key))
@@ -143,7 +131,7 @@ export function SupplyCartProvider({ children }) {
 
   return (
     <SupplyCartContext.Provider value={{
-      items, addItem, setSingleItem, removeItem, removeItems, changeQty, clearCart, count, total, vendorLock,
+      items, addItem, setSingleItem, removeItem, removeItems, changeQty, clearCart, count, total, vendorLock, vendorGroups,
       selectedKeys, toggleSelected, setAllSelected, allSelected, selectedItems, selectedCount, selectedTotal,
     }}>
       {children}

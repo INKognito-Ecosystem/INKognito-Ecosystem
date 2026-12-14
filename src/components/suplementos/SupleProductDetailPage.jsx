@@ -6,8 +6,11 @@ import ProductImageThumbs from '../ProductImageThumbs'
 import { VariantSelectorSupl } from './SuplCard'
 import NavbarSuple from './NavbarSuple'
 import SupleMobileNav from './SupleMobileNav'
+import FooterSuple from './FooterSuple'
+import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import { useSupleCart } from '../../contexts/SupleCartContext'
-import { fetchCatalogPage } from '../../hooks/useCatalog'
+import { fetchCatalogEstudio, fetchCatalogPage } from '../../hooks/useCatalog'
+import { seleccionarMuestraDinamica } from '../../lib/homeVitrina'
 import { getSupleCategoryByCategoria } from '../../data/supleCategoriesOrder'
 import { SUPLE_CART_CATEGORY, supleCartKey, supleCartItem, supleFormatPrice } from '../../lib/supleCart'
 import { cloudinaryFill } from '../../lib/cloudinary'
@@ -51,16 +54,21 @@ export async function loader({ params }) {
     const data = await res.json()
     if (data.error) return { product: null, otrosProductos: [], tienda: null }
 
-    // "Más de {categoría}" — 2 productos de la misma categoría, con su
-    // propia foto (fetchCatalogPage, paginado, nunca el catálogo completo).
-    // Los afiliados no llevan este bloque (no son productos propios).
+    // Muestra dinámica de 2 productos de la misma tienda (o categoría si no
+    // tiene estudio_id) — rota en cada visita para no repetir siempre los 2 últimos.
     let otrosProductos = []
-    if (data.tipo !== 'afiliado' && data.categoria) {
+    if (data.tipo !== 'afiliado') {
       try {
-        const page = await fetchCatalogPage('suplementos', { categoria: data.categoria, tipo: 'fisico', limit: 6 })
-        otrosProductos = page.items
-          .filter(p => p.name !== data.name)
-          .slice(0, 2)
+        const pool = data.estudio_id
+          ? (await fetchCatalogEstudio('suplementos', data.estudio_id, { limit: 30 })).products
+          : data.categoria
+            ? (await fetchCatalogPage('suplementos', { categoria: data.categoria, tipo: 'fisico', limit: 24 })).items
+            : []
+        otrosProductos = seleccionarMuestraDinamica(pool, {
+          count: 2,
+          excludeName: data.name,
+          seed: Date.now(),
+        })
           .map(p => ({
             id: p.variantes?.[0]?.id ?? null,
             name: p.name,
@@ -187,19 +195,30 @@ export default function SupleProductDetailPage() {
   // Misma key que SuplCard.jsx (ver src/lib/supleCart.js) — el estado "en
   // carrito" y el "1" del botón coinciden con la card sin importar desde
   // dónde se agregó.
-  const cartKey = supleCartKey(product.name, sel.variant)
-  const enCarrito = cartItems.some(i => i.key === cartKey)
+  const legacyCartKey = supleCartKey(product.name, sel.variant)
+  const cartKey = `${proveedorId ?? 'x'}-${legacyCartKey}`
+  const enCarrito = cartItems.some(i => i.key === cartKey || i.key === legacyCartKey)
 
-  const armarItem = () => supleCartItem({
-    nombre: product.name,
-    variant: sel.variant,
-    price: resolvedPrice || 'Consultar precio',
-    inventoryId: sel.id,
-    categoria: product.categoria,
-    image: images[0],
-    stock: sel.stock,
+  const armarItem = () => ({
+    ...supleCartItem({
+      nombre: product.name,
+      variant: sel.variant,
+      price: resolvedPrice || 'Consultar precio',
+      inventoryId: sel.id,
+      categoria: product.categoria,
+      image: images[0],
+      stock: sel.stock,
+    }),
+    envioGratisTipo: product.envio_gratis_tipo || 'ninguno',
+    estudioMunicipio: tienda?.municipio || product.estudio_municipio || null,
   })
-  const opts = { estudioId: proveedorId, estudioNombre: proveedorNombre, mpConectado: !!proveedorMp }
+  const opts = {
+    estudioId: proveedorId,
+    estudioNombre: proveedorNombre,
+    mpConectado: !!proveedorMp,
+    politicaEnvio: product.estudio_politica_envio || 'cliente_paga',
+    envioGratisMonto: product.estudio_envio_gratis_monto ?? null,
+  }
 
   // Parpadeo del botón al agregar (mismo criterio que
   // SupplyProductDetailPage.jsx) — feedback visual corto, no cambia el
@@ -245,6 +264,7 @@ export default function SupleProductDetailPage() {
     <div className="flex flex-col gap-3">
       <h1 className="text-sm font-medium leading-snug text-zinc-900">{product.name}</h1>
       {resolvedPrice && <p className="text-zinc-900 font-bold text-2xl">{resolvedPrice}</p>}
+      {!esAfiliado && <EnvioGratisBadge tipo={product.envio_gratis_tipo} ciudad={tienda?.municipio || product.estudio_municipio} variant="detail" />}
       {/* Medio de pago — solo si ESTE vendedor está conectado (proveedorMp):
           si no, el cobro real no pasa por Mercado Pago, mostrar el logo
           igual sería prometer algo que no aplica para este producto. */}
@@ -454,7 +474,7 @@ export default function SupleProductDetailPage() {
           </div>
         )}
 
-        <div className="px-5 py-6 pb-28 flex flex-col gap-6">
+        <div className="px-5 py-6 pb-6 flex flex-col gap-6">
           <ProductImageThumbs images={images} activeIndex={imgIdx} onSelect={setImgIdx} />
           {infoBlock}
           {ctaButtons}
@@ -468,7 +488,7 @@ export default function SupleProductDetailPage() {
       {/* ===== ESCRITORIO — Ficha de producto estilo Mercado Libre PC ===== */}
       <div className="hidden md:block min-h-screen bg-zinc-100">
         <NavbarSuple pageName={product.categoria || 'Producto'} hideMenu />
-        <div className="pt-24 pb-16 max-w-6xl mx-auto px-6 space-y-5">
+        <div className="pt-24 pb-8 max-w-6xl mx-auto px-6 space-y-5">
           {/* Breadcrumb + Compartir */}
           <div className="flex items-center justify-between gap-4 text-xs text-zinc-500">
             <div className="flex items-center gap-2 min-w-0">
@@ -563,6 +583,7 @@ export default function SupleProductDetailPage() {
         </div>
       </div>
 
+      <FooterSuple />
     </div>
   )
 }

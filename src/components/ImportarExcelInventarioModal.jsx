@@ -111,7 +111,7 @@ export default function ImportarExcelInventarioModal({
   const [archivoNombre, setArchivoNombre] = useState('')
   const [headers, setHeaders] = useState([])
   const [rawRows, setRawRows] = useState([])
-  const [colMap, setColMap] = useState({ product: '', variant: '', price: '', stock: '', categoria: '', marca: '' })
+  const [colMap, setColMap] = useState({ product: '', variant: '', price: '', stock: '', categoria: '', marca: '', envioGratis: '' })
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
   const [resultado, setResultado] = useState(null)
@@ -177,6 +177,7 @@ export default function ImportarExcelInventarioModal({
         stock: detectColumn(cols, ['stock', 'cantidad', 'cantidad disponible', 'inventario', 'disponible', 'existencias', 'qty', 'unidades']),
         categoria: detectColumn(cols, ['categoria', 'category', 'linea', 'grupo', 'departamento']),
         marca: detectColumn(cols, ['marca', 'brand', 'fabricante', 'laboratorio']),
+        envioGratis: detectColumn(cols, ['envio gratis', 'envio_gratis', 'envio_gratis_tipo', 'free shipping']),
       })
     } catch (e) {
       setError(e.message || 'No pudimos leer este archivo. Usa formato .xlsx, .xls o .csv.')
@@ -201,6 +202,7 @@ export default function ImportarExcelInventarioModal({
         const stock = colMap.stock ? parseStock(r[colMap.stock]) : 1
         const categoria = colMap.categoria ? String(r[colMap.categoria] ?? '').trim() : ''
         const marca = colMap.marca ? String(r[colMap.marca] ?? '').trim() : ''
+        const envioGratis = colMap.envioGratis ? String(r[colMap.envioGratis] ?? '').trim() : ''
         if (!product || !Number.isFinite(price) || price <= 0) return null
         const matched = matchMaster(product, masterList)
         const finalProduct = matched?.product || product
@@ -214,6 +216,7 @@ export default function ImportarExcelInventarioModal({
           stock,
           categoria: matched?.categoria || categoria,
           marca: matched?.marca || marca,
+          envio_gratis_tipo: envioGratis || undefined,
           master_product_id: matched?.id || null,
           image_url: matched?.image_url || null,
           photosCount: [matched?.image_url, matched?.image_url_2, matched?.image_url_3].filter(Boolean).length,
@@ -256,6 +259,7 @@ export default function ImportarExcelInventarioModal({
             stock: p.stock,
             categoria: p.categoria,
             marca: p.marca,
+            envio_gratis_tipo: p.envio_gratis_tipo,
             master_product_id: p.master_product_id,
           })),
         }),

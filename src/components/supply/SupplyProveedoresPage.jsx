@@ -216,9 +216,6 @@ export default function SupplyProveedoresPage() {
       </div>
 
       <FooterSupply light />
-      {/* h-16 (64px), no h-20 — mismo ajuste medido de 2026-09-15 en
-          EstudioSupplyPage.jsx/SupplyPage.jsx/SupplyCategoryPage.jsx. */}
-      <div className="h-16 md:hidden" />
       <SupplyMobileNav active={null} light />
     </div>
   )

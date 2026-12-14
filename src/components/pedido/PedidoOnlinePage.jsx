@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { CheckCircle2, ImagePlus, X, ShoppingBag, Landmark } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
@@ -10,6 +10,7 @@ import { useGymCart } from '../../contexts/GymCartContext'
 import { useSupleCart } from '../../contexts/SupleCartContext'
 import { WHATSAPP } from '../../config/business'
 import { subirImagenMedia } from '../../lib/mediaUpload'
+import { agruparCarritoPorTienda } from '../../lib/cartGroups'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -83,7 +84,7 @@ const inputClsLight = 'w-full bg-zinc-50 border border-zinc-300 text-zinc-900 p-
 // objetivo de la página). Antes faltaba acá del todo — se notó al probar.
 function MiniFooter({ moduleLabel, light = false }) {
   return (
-    <footer className={`border-t py-6 px-4 ${light ? 'border-zinc-200 bg-white' : 'border-white/10 bg-black'}`}>
+    <footer className={`border-t py-3.5 px-4 ${light ? 'border-zinc-200 bg-white' : 'border-white/10 bg-black'}`}>
       <div className={`max-w-7xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-[12px] gap-3 ${light ? 'text-zinc-500' : 'text-gray-500'}`}>
         <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} {moduleLabel || 'INKognito'}. Todos los derechos reservados.</p>
         <div className="flex flex-wrap justify-center gap-6">
@@ -103,6 +104,8 @@ function MiniFooter({ moduleLabel, light = false }) {
 // no hace falta serializar nada al navegar aquí desde el drawer.
 export default function PedidoOnlinePage() {
   const { module } = useParams()
+  const [searchParams] = useSearchParams()
+  const tiendaParam = searchParams.get('tienda')
   // Todos los módulos van en claro (2026-09-22) — ver comentario arriba.
   const light = true
   const c = (dark, lite) => (light ? lite : dark)
@@ -125,53 +128,45 @@ export default function PedidoOnlinePage() {
   const [pagarProductoAhora, setPagarProductoAhora] = useState(false)
   const submitted = useRef(false)
 
-  // Verificación EN VIVO del proveedor (fase 5, 2026-08-07; ampliada
-  // 2026-08-30) — bug real original: SupplyCartContext guarda si el
-  // proveedor tenía Mercado Pago conectado en el momento exacto de
-  // agregar el producto, así que ese dato podía quedar "congelado" en
-  // falso. Se revalida acá, justo antes del checkout, contra
-  // /api/estudios/:id (siempre fresco, sin caché). `vendorInfo` guarda
-  // la respuesta completa (no solo cuando ya está conectado) — hace
-  // falta para poder BLOQUEAR el checkout cuando el proveedor existe
-  // pero todavía no conecta su cuenta (ver más abajo), en vez de dejarlo
-  // caer al formulario genérico de Nequi/contraentrega — ese pago
-  // llegaría a la cuenta de INKognito por un producto que no es suyo, y
-  // el proveedor real nunca se entera del pedido (Jose, 2026-08-30).
-  // Store multitenant (2026-08-29) — mismo mecanismo de revalidación en
-  // vivo que ya tenía Supply, extendido a Store: ambos módulos permiten
-  // un carrito bloqueado a un proveedor con Mercado Pago propio. Suple
-  // multitenant (2026-09-20) se suma con el mismo criterio exacto.
-  // Se calcula ANTES de los useState de abajo (no después) porque
-  // vendorChecking necesita este valor para su estado inicial.
-  const estudioIdsEnCarrito = VENDOR_LOCK_MODULES.includes(module)
-    ? [...new Set(cart?.items.map(i => i.estudioId).filter(Boolean))]
+  // Carrito multi-tienda agrupado: selecciona la tienda indicada en `?tienda=ID`
+  // (o la primera tienda con productos en el carrito). Así cada tienda cobra
+  // directo por su propio Mercado Pago y las demás quedan intactas esperando.
+  const rawCartItems = (cart?.selectedItems?.length ? cart.selectedItems : cart?.items) || []
+  const vendorGroups = VENDOR_LOCK_MODULES.includes(module)
+    ? agruparCarritoPorTienda(rawCartItems)
     : []
+  const activeGroup = vendorGroups.find((g) => g.estudioId != null && String(g.estudioId) === String(tiendaParam))
+    || vendorGroups[0]
+    || null
+  const otrasTiendas = activeGroup
+    ? vendorGroups.filter((g) => g.groupKey !== activeGroup.groupKey && g.estudioId != null)
+    : []
+  const targetEstudioId = activeGroup?.estudioId ?? null
+  const estudioIdsEnCarrito = targetEstudioId != null ? [targetEstudioId] : []
+
+  // Guarda el resultado de la última tienda pagada para que, al vaciar sus ítems
+  // del carrito tras aprobarse el pago, la pantalla de confirmación no desaparezca
+  // y muestre el botón directo para continuar con la siguiente tienda pendiente.
+  const [ultimoPago, setUltimoPago] = useState(null)
+  useEffect(() => {
+    setUltimoPago(null)
+  }, [tiendaParam, module])
+
   const [vendorInfo, setVendorInfo] = useState(null)
   const [gymPintura, setGymPintura] = useState('Negro')
   const [gymDiscos, setGymDiscos] = useState('Estándar (1")')
-  // Arranca en `true` cuando el carrito YA llega bloqueado a un proveedor
-  // (el caso normal de "Continuar" desde un carrito de una sola tienda) —
-  // corrige un flash real (Jose, 2026-09-22: "siempre que le doy continuar
-  // a algún carrito... primero espabila intentando mostrar otra pestaña").
-  // Antes arrancaba en `false`: el primer render caía derecho al
-  // formulario genérico de Nequi/contraentrega (¡la "otra pestaña"!) porque
-  // ni vendorChecking ni vendorInfo se habían actualizado todavía — recién
-  // en el segundo render (una vez el useEffect de abajo alcanzaba a
-  // correr) aparecía "Cargando...", y en el tercero el checkout real de
-  // Mercado Pago. Con el estado inicial ya calculado en el primer render,
-  // ese primer frame equivocado desaparece.
-  const [vendorChecking, setVendorChecking] = useState(() => estudioIdsEnCarrito.length === 1)
+  const [vendorChecking, setVendorChecking] = useState(() => targetEstudioId != null)
   useEffect(() => {
-    if (estudioIdsEnCarrito.length !== 1) { setVendorInfo(null); return }
+    if (targetEstudioId == null) { setVendorInfo(null); setVendorChecking(false); return }
     let active = true
     setVendorChecking(true)
-    fetch(`${PANEL_URL}/api/estudios/${estudioIdsEnCarrito[0]}`)
+    fetch(`${PANEL_URL}/api/estudios/${targetEstudioId}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (active) setVendorInfo(d || null) })
       .catch(() => { if (active) setVendorInfo(null) })
       .finally(() => { if (active) setVendorChecking(false) })
     return () => { active = false }
-  }, [estudioIdsEnCarrito.join(',')])
+  }, [targetEstudioId])
 
   const vendorNombreVivo = vendorInfo ? ((module === 'store' ? vendorInfo.nombre_tienda : module === 'suplementos' ? vendorInfo.nombre_suple : vendorInfo.nombre_supply) || vendorInfo.nombre) : null
   // Ruta del Golfo (2026-09-22) — municipio/politica_envio/envio_gratis_monto/
@@ -357,7 +352,7 @@ export default function PedidoOnlinePage() {
         <section className={`min-h-[60vh] flex items-center justify-center py-16 px-4 ${c('bg-black', 'bg-white')}`}>
           <div className="max-w-md mx-auto text-center">
             <CheckCircle2 size={48} className="text-green-500 mx-auto mb-4" />
-            <h3 className={`text-2xl font-black uppercase italic mb-3 ${c('text-white', 'text-zinc-900')}`}>¡Pedido recibido!</h3>
+            <h3 className={`text-2xl font-black tracking-tight mb-3 ${c('text-white', 'text-zinc-900')}`}>¡Pedido recibido!</h3>
             <p className={`leading-relaxed ${c('text-gray-400', 'text-zinc-600')}`}>
               {metodoPago === 'contraentrega'
                 ? `${module === 'supply' ? 'El proveedor y Ruta del Golfo' : 'El proveedor y Ruta del Golfo'} coordinarán la entrega de tu paquete. Te contactamos por WhatsApp para confirmar los últimos detalles.`
@@ -365,6 +360,61 @@ export default function PedidoOnlinePage() {
             </p>
             <Link to={`/${module}`} className={`inline-block mt-6 text-sm font-semibold ${c('text-green-500 hover:text-green-400', 'text-zinc-700 hover:text-zinc-900')}`}>
               Volver a {MODULE_LABELS[module]}
+            </Link>
+          </div>
+        </section>
+        <MiniFooter moduleLabel={MODULE_LABELS[module]} light={light} />
+      </>
+    )
+  }
+
+  if (ultimoPago && VENDOR_LOCK_MODULES.includes(module)) {
+    const pendientes = vendorGroups.filter((g) => g.estudioId != null)
+    const siguiente = pendientes[0] || null
+    return (
+      <>
+        <section className="min-h-[75vh] flex items-center justify-center py-12 px-4 bg-zinc-50">
+          <div className="max-w-md w-full mx-auto bg-white border border-zinc-200 rounded-2xl p-7 text-center shadow-xs">
+            <div className={`w-14 h-14 rounded-full border flex items-center justify-center mx-auto mb-4 ${
+              ultimoPago.status === 'approved'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
+                : 'bg-amber-50 border-amber-200 text-amber-600'
+            }`}>
+              <CheckCircle2 size={30} />
+            </div>
+            <h2 className="text-xl font-black tracking-tight text-zinc-900 mb-2">
+              {ultimoPago.status === 'approved' ? '¡Pago aprobado!' : 'Pago en revisión'}
+            </h2>
+            <p className="text-sm text-zinc-600 leading-relaxed mb-6">
+              {ultimoPago.status === 'approved'
+                ? `Pagaste $${ultimoPago.total.toLocaleString('es-CO')} a ${ultimoPago.vendorNombre}. Ya recibió tu pedido por correo para despacharlo y te escribirá por WhatsApp.`
+                : `Mercado Pago está verificando tu pago de $${ultimoPago.total.toLocaleString('es-CO')} a ${ultimoPago.vendorNombre}. Te llegará un correo apenas se confirme.`}
+            </p>
+
+            {siguiente ? (
+              <div className="rounded-xl bg-zinc-50 border border-zinc-200 p-4 mb-5 text-left">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">
+                  Siguiente pedido en tu carrito ({pendientes.length} {pendientes.length === 1 ? 'tienda pendiente' : 'tiendas pendientes'})
+                </p>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <p className="text-sm font-bold text-zinc-900 truncate">{siguiente.estudioNombre}</p>
+                  <p className="text-sm font-black text-zinc-900 flex-shrink-0">${siguiente.total.toLocaleString('es-CO')}</p>
+                </div>
+                <p className="text-xs text-zinc-500 mb-3">
+                  Tus datos de entrega ya quedaron guardados para pagar en segundos.
+                </p>
+                <Link
+                  to={`/pedido/${module}?tienda=${encodeURIComponent(siguiente.estudioId)}`}
+                  onClick={() => setUltimoPago(null)}
+                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-bold transition-colors"
+                >
+                  Pagar ahora a {siguiente.estudioNombre} →
+                </Link>
+              </div>
+            ) : null}
+
+            <Link to={`/${module}`} className="text-xs font-semibold text-zinc-600 hover:text-zinc-900">
+              ← Volver a {MODULE_LABELS[module]}
             </Link>
           </div>
         </section>
@@ -427,10 +477,29 @@ export default function PedidoOnlinePage() {
     )
   }
 
-  if (VENDOR_LOCK_MODULES.includes(module) && vendorLive) {
+  if (VENDOR_LOCK_MODULES.includes(module) && vendorLive && activeGroup) {
+    const groupCart = {
+      ...cart,
+      items: activeGroup.items,
+      selectedItems: activeGroup.items,
+      total: activeGroup.total,
+      selectedTotal: activeGroup.total,
+      vendorLock: vendorLive,
+    }
     return (
       <>
-        <PedidoSupplyVendorCheckout cart={{ ...cart, vendorLock: vendorLive }} module={module} fleteTabla={fleteTabla} fleteOrigen={fleteOrigen} />
+        <PedidoSupplyVendorCheckout
+          key={vendorLive.estudioId}
+          cart={groupCart}
+          module={module}
+          fleteTabla={fleteTabla}
+          fleteOrigen={fleteOrigen}
+          otrasTiendas={otrasTiendas}
+          onPagoExitoso={(status) => {
+            setUltimoPago({ status, vendorNombre: vendorLive.estudioNombre, total: activeGroup.total })
+            if (removeItems) removeItems(activeGroup.items.map(i => i.key))
+          }}
+        />
         <MiniFooter moduleLabel={MODULE_LABELS[module]} light={light} />
       </>
     )
@@ -466,25 +535,23 @@ export default function PedidoOnlinePage() {
       : `/supply/${vendorInfo.slug || `estudio/${vendorInfo.id}`}`
     return (
       <>
-        <section className={`min-h-[60vh] flex items-center justify-center py-16 px-4 ${c('bg-black', 'bg-white')}`}>
-          <div className="max-w-md mx-auto text-center">
-            <Landmark size={40} className={`mx-auto mb-4 ${c('text-amber-500', 'text-amber-600')}`} />
-            <h3 className={`text-xl font-black uppercase italic mb-3 ${c('text-white', 'text-zinc-900')}`}>Pago en línea no disponible todavía</h3>
-            <p className={`leading-relaxed mb-6 ${c('text-gray-400', 'text-zinc-600')}`}>
+        <section className="min-h-[70vh] flex items-center justify-center py-16 px-4 bg-zinc-50">
+          <div className="max-w-md w-full mx-auto bg-white border border-zinc-200 rounded-2xl p-7 text-center shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-4 text-amber-600">
+              <Landmark size={24} />
+            </div>
+            <h3 className="text-lg font-black tracking-tight text-zinc-900 mb-2">
+              Pago en línea no disponible todavía
+            </h3>
+            <p className="text-sm leading-relaxed text-zinc-600 mb-6">
               {vendorNombreVivo || 'Este vendedor'} todavía no conecta su cuenta de pago, así que no podemos procesar este pedido en línea por ahora.
             </p>
-            <div className="mt-6">
-              {/* 2026-08-30 (Jose: "me mandó al ecosistema, y no a la
-                  tienda en la que estaba parado") — antes volvía siempre
-                  al módulo genérico (/store, /supply); ahora vuelve al
-                  perfil del proveedor específico del que venía el carrito. */}
-              <Link
-                to={vendorHref}
-                className={c('text-gray-500 hover:text-gray-300', 'text-zinc-500 hover:text-zinc-800') + ' text-xs'}
-              >
-                ← Volver a {vendorNombreVivo || MODULE_LABELS[module]}
-              </Link>
-            </div>
+            <Link
+              to={vendorHref}
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-bold transition-colors"
+            >
+              ← Volver a {vendorNombreVivo || MODULE_LABELS[module]}
+            </Link>
           </div>
         </section>
         <MiniFooter moduleLabel={MODULE_LABELS[module]} light={light} />
@@ -504,13 +571,15 @@ export default function PedidoOnlinePage() {
     <>
     <section className={`py-10 md:py-16 px-4 border-t ${c('bg-black border-white/5', 'bg-white border-zinc-200')}`}>
       <div className="max-w-[1320px] mx-auto">
-        <p className={`text-xs uppercase tracking-[0.25em] text-center mb-2 ${c('text-gray-500', 'text-zinc-500')}`}>{MODULE_LABELS[module]}</p>
-        <h2 className={`text-3xl md:text-5xl font-black uppercase italic mb-3 text-center ${c('text-white', 'text-zinc-900')}`}>
-          Agenda tu <span className={c('text-zinc-600', 'text-zinc-400')}>Pedido</span>
-        </h2>
-        <p className={`text-sm text-center max-w-md mx-auto mb-8 ${c('text-gray-500', 'text-zinc-500')}`}>
-          Sin pasar por WhatsApp — tú pones tus datos, nosotros coordinamos el resto.
-        </p>
+        <div className="mb-6">
+          <p className="text-xs font-semibold text-zinc-500 mb-1">{MODULE_LABELS[module]}</p>
+          <h2 className="text-2xl md:text-3xl font-black tracking-tight text-zinc-900">
+            Finalizar pedido
+          </h2>
+          <p className="text-sm text-zinc-500 mt-1">
+            Completa tus datos de contacto y entrega para coordinar tu pedido.
+          </p>
+        </div>
 
         <form onSubmit={enviar} className={`border rounded-xl p-6 md:p-10 ${c('bg-zinc-950 border-gray-800', 'bg-white border-zinc-200 shadow-sm')}`}>
           <div className={`grid grid-cols-1 lg:grid-cols-4 gap-y-8 lg:gap-y-0 divide-y divide-dashed ${dividers} lg:divide-y-0 lg:divide-x ${dividersLg}`}>

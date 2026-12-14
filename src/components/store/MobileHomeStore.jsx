@@ -295,8 +295,8 @@ export default function MobileHomeStore({ initialProducts }) {
         )}
       </div>
 
-      {/* espacio para que el tab bar fijo no tape el último contenido */}
-      <div className="h-20" />
+      {/* Pequeño respiro antes de la siguiente sección */}
+      <div className="h-6" />
 
       <StoreMobileNav active="inicio" />
     </div>

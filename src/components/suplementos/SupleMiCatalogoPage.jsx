@@ -93,7 +93,6 @@ export default function SupleMiCatalogoPage() {
       </div>
 
       <FooterSuple />
-      <div className="h-16 md:hidden" />
       <SupleMobileNav active={null} />
     </div>
   )

@@ -1236,7 +1236,7 @@ export default function ArtistasColombiaPage() {
         </div>
       </section>
 
-      <section ref={listadoRef} className="flex-1 px-4 md:px-6 pb-16 max-w-3xl mx-auto scroll-mt-20 w-full">
+      <section ref={listadoRef} className="flex-1 px-4 md:px-6 pb-6 max-w-3xl mx-auto scroll-mt-20 w-full">
 
         {/* CONTADOR — con búsqueda de 2+ caracteres o "Cerca de ti" activo
             (2026-08-11, antes también con `mostrarTodos`, eliminado junto
@@ -1475,8 +1475,8 @@ export default function ArtistasColombiaPage() {
         )}
       </section>
 
-      <footer className="border-t border-gray-200 pt-6 pb-20 md:pb-6 px-4">
-        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-3">
+      <footer className="border-t border-gray-200 py-3.5 px-4">
+        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-1.5 sm:gap-3">
           <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} Tattoo Artist Colombia — Todos los derechos reservados.</p>
           <div className="flex items-center gap-4">
             {/* Botones, no Links (2026-09-15) — abren el modal en vez de

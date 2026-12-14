@@ -807,7 +807,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
 
         {/* ACORDEONES — guía de compra y FAQ */}
         {(guide?.length > 0 || faqs?.length > 0) && (
-          <motion.div {...REVEAL} className="px-6 pb-16 max-w-7xl mx-auto flex flex-col gap-4">
+          <motion.div {...REVEAL} className="px-6 pb-8 max-w-7xl mx-auto flex flex-col gap-4">
 
             {guide?.length > 0 && (
               <AccordionCard

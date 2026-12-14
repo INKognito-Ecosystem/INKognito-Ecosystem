@@ -154,9 +154,6 @@ export default function SupleTiendasDirectorioPage() {
       </div>
 
       <FooterSuple />
-
-      <div className="h-16 md:hidden bg-white" />
-
       <SupleMobileNav active={null} />
     </div>
   )

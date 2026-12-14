@@ -619,7 +619,7 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
       )}
 
       <TechMarquee light />
-      <FooterSupply light />
+      <FooterSupply light mostrarInfo conTabBar={false} />
 
       <CartDrawerSupply open={drawerOpen} onClose={() => setDrawerOpen(false)} light />
       <MisComprasPanel open={comprasOpen} onClose={() => setComprasOpen(false)} />

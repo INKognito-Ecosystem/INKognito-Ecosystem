@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { agruparCarritoPorTienda } from '../lib/cartGroups'
 
 const StoreCartContext = createContext(null)
 const STORAGE_KEY = 'inkognito-cart-store'
@@ -44,28 +45,11 @@ export function StoreCartProvider({ children }) {
     })
   }, [items])
 
-  // Un solo dueño por carrito a la vez — generalizado 2026-08-30 (Jose:
-  // "esos pedidos como sabrá la tienda cuando alguien agendó en línea"),
-  // mismo criterio exacto que SupplyCartContext.jsx. Antes solo
-  // bloqueaba mezclar tiendas CONECTADAS a Mercado Pago; una tienda SIN
-  // conectar igual necesita quedar sola en el carrito — mezclada con
-  // productos directos de INKognito, el checkout caía al flujo genérico
-  // de Nequi/contraentrega, que le pagaría A INKOGNITO por un producto
-  // que no es suyo. `opts` va como 4to parámetro (no reemplaza `size`)
-  // para que todo llamador existente (productos de Store sin tienda)
-  // siga funcionando igual, sin lock.
+  // Carrito multi-tienda agrupado: permite agregar productos de varias tiendas
+  // sin bloqueo. La key incluye estudioId para evitar colisiones entre tiendas.
   const addItem = useCallback((product, category, size = '', opts = {}) => {
-    // politicaEnvio/envioGratisMonto (2026-09-22, Ruta del Golfo) — mismo
-    // mecanismo que estudioId/mpConectado: viaja desde el JOIN del
-    // catálogo (ver StoreProductCard.jsx) hasta el ítem del carrito, sin
-    // ningún fetch nuevo. CartDrawerStore.jsx los lee de vendorLock para
-    // la barra de envío gratis.
     const { estudioId = null, estudioNombre = null, mpConectado = false, politicaEnvio = 'cliente_paga', envioGratisMonto = null } = opts
-    const primero = items[0]
-    if (primero && (primero.estudioId || null) !== estudioId) {
-      return { ok: false, motivo: 'otro_proveedor', nombreActual: primero.estudioNombre || 'la tienda general' }
-    }
-    const key = `${category}-${product.id}-${size}`
+    const key = `${estudioId ?? 'x'}-${category}-${product.id}-${size}`
     setItems(prev => {
       const existing = prev.find(i => i.key === key)
       if (existing) {
@@ -74,23 +58,18 @@ export function StoreCartProvider({ children }) {
       return [...prev, { key, ...product, category, size, qty: 1, estudioId, estudioNombre, mpConectado, politicaEnvio, envioGratisMonto }]
     })
     return { ok: true }
-  }, [items])
+  }, [])
 
-  // Reemplaza TODO el carrito por un único producto (2026-09-11) — la usa
-  // la landing de un solo producto (ProductLandingPage, pensada para
-  // publicidad/links directos): a diferencia de addItem, no hereda ni
-  // consulta nada del carrito anterior (ni el vendor-lock contra lo viejo,
-  // ni cantidad acumulada de clics repetidos) — siempre deja el carrito en
-  // exactamente 1 unidad de este producto. Ver comentario en
-  // ProductLandingPage.jsx para el bug real que esto corrige.
+  // Reemplaza TODO el carrito por un único producto (2026-09-11)
   const setSingleItem = useCallback((product, category, size = '', opts = {}) => {
     const { estudioId = null, estudioNombre = null, mpConectado = false, politicaEnvio = 'cliente_paga', envioGratisMonto = null } = opts
-    const key = `${category}-${product.id}-${size}`
+    const key = `${estudioId ?? 'x'}-${category}-${product.id}-${size}`
     setItems([{ key, ...product, category, size, qty: 1, estudioId, estudioNombre, mpConectado, politicaEnvio, envioGratisMonto }])
     return { ok: true }
   }, [])
 
-  const vendorLock = items.find(i => i.estudioId) || null
+  const vendorGroups = agruparCarritoPorTienda(items, selectedKeys)
+  const vendorLock = vendorGroups.length === 1 ? (items.find(i => i.estudioId) || null) : null
 
   const removeItem = useCallback((key) => {
     setItems(prev => prev.filter(i => i.key !== key))
@@ -143,7 +122,7 @@ export function StoreCartProvider({ children }) {
 
   return (
     <StoreCartContext.Provider value={{
-      items, addItem, setSingleItem, removeItem, removeItems, changeQty, clearCart, count, total, vendorLock,
+      items, addItem, setSingleItem, removeItem, removeItems, changeQty, clearCart, count, total, vendorLock, vendorGroups,
       selectedKeys, toggleSelected, setAllSelected, allSelected, selectedItems, selectedCount, selectedTotal,
     }}>
       {children}

@@ -271,7 +271,6 @@ export default function EstudioGymPage() {
       </section>
 
       <FooterGym />
-      <div className="h-16 md:hidden bg-white" />
       <GymMobileNav active={null} />
       <AvatarLightbox src={avatarOpen ? (estudio.logo_url || logoGym) : null} alt={estudio.nombre} onClose={() => setAvatarOpen(false)} />
     </div>

@@ -5,6 +5,7 @@ import ProductImageGallery from '../ProductImageGallery'
 import ProductImageThumbs from '../ProductImageThumbs'
 import NavbarGym from './NavbarGym'
 import GymMobileNav from './GymMobileNav'
+import FooterGym from './FooterGym'
 import { useGymCart } from '../../contexts/GymCartContext'
 import { fetchCatalogPage } from '../../hooks/useCatalog'
 import { GYM_CART_CATEGORY, gymCartKey, gymCartItem, gymFormatPrice } from '../../lib/gymCart'
@@ -380,7 +381,7 @@ export default function GymProductDetailPage() {
           </div>
         )}
 
-        <div className="px-5 py-6 pb-28 flex flex-col gap-6">
+        <div className="px-5 py-6 pb-6 flex flex-col gap-6">
           <ProductImageThumbs images={images} activeIndex={imgIdx} onSelect={setImgIdx} />
           {infoBlock}
           {ctaButtons}
@@ -394,7 +395,7 @@ export default function GymProductDetailPage() {
       {/* ===== ESCRITORIO — layout simple de 2 columnas ===== */}
       <div className="hidden md:block">
         <NavbarGym />
-        <div className="pt-24 pb-16 max-w-5xl mx-auto px-6">
+        <div className="pt-24 pb-8 max-w-5xl mx-auto px-6">
           <div className="grid md:grid-cols-2 gap-12 items-start">
             <div className="flex flex-col gap-3">
             <div className="aspect-square w-full bg-zinc-50 rounded-2xl overflow-hidden border border-zinc-200">
@@ -426,6 +427,7 @@ export default function GymProductDetailPage() {
         </div>
       </div>
 
+      <FooterGym />
     </div>
   )
 }

@@ -45,7 +45,7 @@ export default function InkFavoritosPage() {
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       <NavbarArtistas />
 
-      <main className="flex-1 pt-20 md:pt-24 pb-10 px-4 md:px-6 max-w-3xl mx-auto w-full">
+      <main className="flex-1 pt-20 md:pt-24 pb-6 px-4 md:px-6 max-w-3xl mx-auto w-full">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div>
             <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Tu colección guardada</p>
@@ -279,7 +279,7 @@ export default function InkFavoritosPage() {
         )}
       </main>
 
-      <footer className="border-t border-gray-200 pt-6 pb-20 md:pb-6 px-4 mt-8">
+      <footer className="border-t border-gray-200 py-3.5 px-4">
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-3">
           <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} Tattoo Artist Colombia — Todos los derechos reservados.</p>
           <span className="text-gray-300">Desarrollado por INKognito</span>

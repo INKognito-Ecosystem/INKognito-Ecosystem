@@ -368,7 +368,7 @@ export default function EstudioSuplePage() {
         )}
       </div>
 
-      <div className="pt-8 pb-16 md:pb-20 px-4 md:px-6 max-w-7xl mx-auto bg-zinc-50">
+      <div className="pt-6 pb-8 md:pb-10 px-4 md:px-6 max-w-7xl mx-auto bg-zinc-50 flex-1 w-full">
         {categoriasEnCatalogo.length > 1 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-6 scrollbar-hide">
             {['todos', ...categoriasEnCatalogo].map((c) => (
@@ -414,9 +414,6 @@ export default function EstudioSuplePage() {
       </div>
 
       <FooterSuple />
-
-      <div className="h-16 md:hidden bg-white" />
-
       <SupleMobileNav active={null} />
 
       {panelAbierto && esDueno && (

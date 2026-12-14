@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowLeft, Share2, Minus, Plus, Trash2, Check, Package } from 'lucide-react'
+import { ArrowLeft, Share2, Minus, Plus, Trash2, Check, Package, Store, ArrowRight } from 'lucide-react'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
 import GuardarDireccionButton from '../pedido/GuardarDireccionButton'
+import EnvioGratisBar from '../pedido/EnvioGratisBar'
+import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -48,8 +50,9 @@ function partirNombre(nombre) {
 export default function CartDrawerSupply({ open, onClose, light = false }) {
   const {
     items, removeItem, changeQty, count,
-    selectedKeys, toggleSelected, setAllSelected, allSelected, selectedCount, selectedTotal, total,
+    selectedKeys, toggleSelected, setAllSelected, allSelected, selectedCount, selectedTotal, total, vendorLock, vendorGroups = [],
   } = useSupplyCart()
+  const multiTienda = vendorGroups.length > 1
   // bg gris claro, no blanco (2026-09-15, Jose) — solo el fondo del
   // drawer cambia de tono; sin tarjeta/burbuja propia para el grupo de
   // productos (Jose: "no te pedí agregar los productos en una especie
@@ -235,161 +238,167 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
             // drawer (contenedor ITEMS con px-6), como antes de la
             // burbuja.
             <>
-              {items[0]?.estudioNombre && (
-                <p className={`text-xs font-medium ${t.textMuted} -mx-6 px-6 pb-3 border-b ${t.border}`}>
-                  Productos de {items[0].estudioNombre}
-                </p>
+              {multiTienda && (
+                <div className={`mb-4 rounded-xl px-3.5 py-2.5 text-xs leading-snug border ${light ? 'bg-blue-50/70 border-blue-200/80 text-blue-900' : 'bg-blue-950/40 border-blue-900 text-blue-200'}`}>
+                  Tienes productos de <span className="font-bold">{vendorGroups.length} tiendas</span>. Cada tienda se paga y despacha por separado.
+                </div>
               )}
-              {/* border-b por <li> en vez de divide-y en el <ul> — el
-                  divide-y no estaba pintando su borde en absoluto en el
-                  panel de escritorio (0px de ancho, comprobado con
-                  getComputedStyle), aunque en móvil sí se veía; en vez de
-                  perseguir esa inconsistencia, border-b directo en cada
-                  fila es el mismo mecanismo ya probado en el resto del
-                  componente (Jose, 2026-09-15: "la línea... no puede ser
-                  más oscura, y no debe dejar espacio en sus extremos"). El
-                  -mx-6 px-6 vive en cada <li> (no en el <ul>): el border-b
-                  real está en el <li>, un nivel más adentro que el <ul> —
-                  ponerlo en el <ul> solo estiraba el <ul> mismo, pero su
-                  propio px-6 volvía a encoger a cada <li> hijo antes de
-                  llegar al borde real (bug reportado por Jose: "no están
-                  ocupando todo el ancho en móvil"). */}
-              <ul>
-              {items.map(item => {
-                const unitPrice = parseInt(String(item.price).replace(/[^0-9]/g, ''), 10) || 0
-                const subtotal = unitPrice * item.qty
-                const isSelected = selectedKeys.has(item.key)
-                const { base: nombreBase, variante: refVariante } = partirNombre(item.name)
-                // stockReal: undefined = todavía no se consultó, null = no
-                // se pudo verificar (producto de baja), número = stock real.
-                // Mientras el fetch fresco de abajo no responde, cae al
-                // stock ya conocido desde que se agregó (item.stock) —
-                // sin esto la insignia "Quedan X" aparecía vacía y saltaba
-                // un segundo después de abrir el carrito (Jose, 2026-09-16).
-                const stockReal = item.inventoryId
-                  ? (item.inventoryId in stockMap ? stockMap[item.inventoryId] : (typeof item.stock === 'number' ? item.stock : undefined))
-                  : undefined
-                const sinStock = stockReal === 0
-                const noDisponible = stockReal === null
-                const atMax = typeof stockReal === 'number' && item.qty >= stockReal
-                const mostrarQuedan = typeof stockReal === 'number' && stockReal > 0 && stockReal <= 10
+
+              <div className={multiTienda ? 'space-y-6' : ''}>
+              {vendorGroups.map((group) => {
+                const groupPayTotal = group.selectedCount > 0 ? group.selectedTotal : group.total
+                const groupPayCount = group.selectedCount > 0 ? group.selectedCount : group.count
+                const checkoutHref = group.estudioId != null
+                  ? `/pedido/supply?tienda=${encodeURIComponent(group.estudioId)}`
+                  : '/pedido/supply'
 
                 return (
-                  // Sin card con borde/fondo propio (2026-09-15, Jose: "no
-                  // debe tener borde en los laterales... más compacto") —
-                  // ahora es una fila plana separada por una línea, mismo
-                  // criterio que una lista de marketplace. border-b en
-                  // TODAS las filas (incluida la última, "falta la de
-                  // abajo del producto") — mismo t.border que ya funciona
-                  // en el resto del componente.
-                  <li key={item.key} className={`flex items-start gap-3 py-3 border-b ${t.border} -mx-6 px-6`}>
+                  <div key={group.groupKey} className={multiTienda ? `rounded-2xl border ${t.border} ${light ? 'bg-white' : 'bg-zinc-900/40'} overflow-hidden` : ''}>
+                    {group.estudioNombre && (
+                      <div className={multiTienda
+                        ? `flex items-center justify-between gap-2 px-4 py-2.5 border-b ${t.border} ${light ? 'bg-zinc-50' : 'bg-zinc-900/70'}`
+                        : `flex items-center gap-1.5 text-xs font-medium ${t.textMuted} -mx-6 px-6 pb-3 border-b ${t.border}`
+                      }>
+                        <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${t.text} truncate`}>
+                          <Store size={13} className="text-blue-500 flex-shrink-0" />
+                          {multiTienda ? group.estudioNombre : `Productos de ${group.estudioNombre}`}
+                        </span>
+                        {multiTienda && (
+                          <span className={`text-[11px] font-medium ${t.textMuted} flex-shrink-0`}>
+                            {group.count} {group.count === 1 ? 'ud.' : 'uds.'}
+                          </span>
+                        )}
+                      </div>
+                    )}
 
-                    {/* CASILLA — aparte de la foto, sin superponerse
-                        (2026-09-15, Jose, decisión final tras probar la
-                        versión "detrás de la imagen": mejor un elemento
-                        propio a la izquierda, alineado con el borde
-                        superior de la foto, sin trucos de z-index/
-                        pointer-events). */}
-                    <button
-                      onClick={() => toggleSelected(item.key)}
-                      aria-label={isSelected ? 'Quitar de la selección' : 'Agregar a la selección'}
-                      className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center transition-colors flex-shrink-0 ${
-                        isSelected ? 'bg-blue-500 border-blue-500' : t.checkboxBorder
-                      }`}
-                    >
-                      {isSelected && <Check size={10} className="text-white" strokeWidth={3} />}
-                    </button>
+                    <ul>
+                    {group.items.map(item => {
+                      const unitPrice = parseInt(String(item.price).replace(/[^0-9]/g, ''), 10) || 0
+                      const subtotal = unitPrice * item.qty
+                      const isSelected = selectedKeys.has(item.key)
+                      const { base: nombreBase, variante: refVariante } = partirNombre(item.name)
+                      const stockReal = item.inventoryId
+                        ? (item.inventoryId in stockMap ? stockMap[item.inventoryId] : (typeof item.stock === 'number' ? item.stock : undefined))
+                        : undefined
+                      const sinStock = stockReal === 0
+                      const noDisponible = stockReal === null
+                      const atMax = typeof stockReal === 'number' && item.qty >= stockReal
+                      const mostrarQuedan = typeof stockReal === 'number' && stockReal > 0 && stockReal <= 10
 
-                    {/* FOTO */}
-                    <div className="relative flex-shrink-0">
-                      <div className={`relative w-20 h-20 rounded-lg overflow-hidden border ${t.itemBorder} ${t.imgBg}`}>
-                        {item.image ? (
-                          <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <Package size={22} className={t.textMuted2} />
+                      return (
+                        <li key={item.key} className={`flex items-start gap-3 py-3 border-b ${t.border} ${multiTienda ? 'px-4' : '-mx-6 px-6'}`}>
+                          <button
+                            onClick={() => toggleSelected(item.key)}
+                            aria-label={isSelected ? 'Quitar de la selección' : 'Agregar a la selección'}
+                            className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center transition-colors flex-shrink-0 ${
+                              isSelected ? 'bg-blue-500 border-blue-500' : t.checkboxBorder
+                            }`}
+                          >
+                            {isSelected && <Check size={10} className="text-white" strokeWidth={3} />}
+                          </button>
+
+                          <div className="relative flex-shrink-0">
+                            <div className={`relative w-20 h-20 rounded-lg overflow-hidden border ${t.itemBorder} ${t.imgBg}`}>
+                              {item.image ? (
+                                <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center">
+                                  <Package size={22} className={t.textMuted2} />
+                                </div>
+                              )}
+                              {mostrarQuedan && (
+                                <span className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[9px] font-medium text-center py-1 leading-none">
+                                  Quedan {stockReal}
+                                </span>
+                              )}
+                              {sinStock && (
+                                <span className="absolute bottom-0 inset-x-0 bg-red-600 text-white text-[9px] font-medium text-center py-1 leading-none">
+                                  Sin stock
+                                </span>
+                              )}
+                            </div>
                           </div>
-                        )}
-                        {mostrarQuedan && (
-                          <span className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[9px] font-medium text-center py-1 leading-none">
-                            Quedan {stockReal}
-                          </span>
-                        )}
-                        {sinStock && (
-                          <span className="absolute bottom-0 inset-x-0 bg-red-600 text-white text-[9px] font-medium text-center py-1 leading-none">
-                            Sin stock
-                          </span>
-                        )}
-                      </div>
-                    </div>
 
-                    {/* NOMBRE + ELIMINAR — sin el nombre de categoría
-                        arriba (Jose: "quita el nombre de la categoría"),
-                        tipografía limpia (sin /font-black — ver
-                        comentario arriba del componente), variante en
-                        una línea propia debajo del nombre. */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className={`font-semibold text-sm leading-snug truncate ${t.text}`}>
-                            {nombreBase}
-                          </p>
-                          {refVariante && (
-                            <p className={`${t.textMuted} text-xs mt-0.5 truncate`}>{refVariante}</p>
-                          )}
-                          {item.mixLabel && (
-                            <p className={`${t.textMuted} text-xs mt-0.5 truncate`}>{item.mixLabel}</p>
-                          )}
-                        </div>
-                        <button
-                          onClick={() => removeItem(item.key)}
-                          className={`${light ? 'text-zinc-400' : 'text-zinc-600'} hover:text-red-500 transition-colors duration-200 flex-shrink-0 mt-0.5`}
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className={`font-semibold text-sm leading-snug truncate ${t.text}`}>
+                                  {nombreBase}
+                                </p>
+                                {refVariante && (
+                                  <p className={`${t.textMuted} text-xs mt-0.5 truncate`}>{refVariante}</p>
+                                )}
+                                {item.mixLabel && (
+                                  <p className={`${t.textMuted} text-xs mt-0.5 truncate`}>{item.mixLabel}</p>
+                                )}
+                                <EnvioGratisBadge tipo={item.envioGratisTipo} ciudad={item.estudioMunicipio} variant="cart" />
+                              </div>
+                              <button
+                                onClick={() => removeItem(item.key)}
+                                className={`${light ? 'text-zinc-400' : 'text-zinc-600'} hover:text-red-500 transition-colors duration-200 flex-shrink-0 mt-0.5`}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
 
-                      {noDisponible && (
-                        <p className="text-red-500 text-xs mt-1">Ya no está disponible — quítalo del carrito.</p>
-                      )}
+                            {noDisponible && (
+                              <p className="text-red-500 text-xs mt-1">Ya no está disponible — quítalo del carrito.</p>
+                            )}
 
-                      <div className="flex items-center justify-between mt-3">
-                        {/* CANTIDAD — más compacta que antes (Jose: "el
-                            selector de cantidad... está demasiado
-                            grande"), topada al stock real. */}
-                        <div className={`flex items-center gap-0 border ${t.qtyBorder} rounded`}>
-                          <button
-                            onClick={() => changeQty(item.key, item.qty - 1)}
-                            aria-label="Restar unidad"
-                            className={`px-2 py-1 ${t.qtyText} hover:${light ? 'text-black hover:bg-zinc-100' : 'text-white hover:bg-zinc-800'} transition-all duration-200`}
+                            <div className="flex items-center justify-between mt-3">
+                              <div className={`flex items-center gap-0 border ${t.qtyBorder} rounded`}>
+                                <button
+                                  onClick={() => changeQty(item.key, item.qty - 1)}
+                                  aria-label="Restar unidad"
+                                  className={`px-2 py-1 ${t.qtyText} hover:${light ? 'text-black hover:bg-zinc-100' : 'text-white hover:bg-zinc-800'} transition-all duration-200`}
+                                >
+                                  <Minus size={10} />
+                                </button>
+                                <span className={`px-2 py-1 text-xs font-medium ${t.text} border-x ${t.qtyBorder} min-w-[1.5rem] text-center`}>
+                                  {item.qty}
+                                </span>
+                                <button
+                                  onClick={() => !atMax && changeQty(item.key, item.qty + 1)}
+                                  disabled={atMax}
+                                  aria-label="Sumar unidad"
+                                  className={`px-2 py-1 ${t.qtyText} transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed ${!atMax && (light ? 'hover:text-black hover:bg-zinc-100' : 'hover:text-white hover:bg-zinc-800')}`}
+                                >
+                                  <Plus size={10} />
+                                </button>
+                              </div>
+
+                              <p className={`font-semibold ${t.text} text-sm`}>
+                                ${subtotal.toLocaleString('es-CO')}
+                              </p>
+                            </div>
+                          </div>
+                        </li>
+                      )
+                    })}
+                    </ul>
+
+                    {multiTienda && (
+                      <>
+                        <EnvioGratisBar vendorLock={group} subtotal={groupPayTotal} />
+                        <div className={`px-4 py-3 flex items-center justify-between gap-3 ${light ? 'bg-zinc-50/70' : 'bg-zinc-900/50'}`}>
+                          <div>
+                            <p className={`text-[10px] font-medium ${t.textMuted}`}>Subtotal tienda</p>
+                            <p className={`text-sm font-bold ${t.text}`}>${groupPayTotal.toLocaleString('es-CO')}</p>
+                          </div>
+                          <Link
+                            to={checkoutHref}
+                            onClick={onClose}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold transition-colors"
                           >
-                            <Minus size={10} />
-                          </button>
-                          <span className={`px-2 py-1 text-xs font-medium ${t.text} border-x ${t.qtyBorder} min-w-[1.5rem] text-center`}>
-                            {item.qty}
-                          </span>
-                          <button
-                            onClick={() => !atMax && changeQty(item.key, item.qty + 1)}
-                            disabled={atMax}
-                            aria-label="Sumar unidad"
-                            className={`px-2 py-1 ${t.qtyText} transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed ${!atMax && (light ? 'hover:text-black hover:bg-zinc-100' : 'hover:text-white hover:bg-zinc-800')}`}
-                          >
-                            <Plus size={10} />
-                          </button>
+                            Continuar ({groupPayCount}) <ArrowRight size={13} />
+                          </Link>
                         </div>
-
-                        {/* SUBTOTAL — solo el valor, sin el "c/u" (Jose,
-                            2026-09-15). */}
-                        <p className={`font-semibold ${t.text} text-sm`}>
-                          ${subtotal.toLocaleString('es-CO')}
-                        </p>
-                      </div>
-                    </div>
-
-                  </li>
+                      </>
+                    )}
+                  </div>
                 )
               })}
-            </ul>
+              </div>
             </>
           )}
 
@@ -400,28 +409,46 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
             Precio y "Continuar" en una sola fila de 2 columnas, azul en
             vez del verde de antes; el botón de WhatsApp se quitó (Jose,
             2026-09-15). */}
-        {items.length > 0 && (
-          <div className={`border-t ${t.border} px-6 py-5 flex-shrink-0`}>
+        {items.length > 0 && !multiTienda && (
+          <EnvioGratisBar vendorLock={vendorLock} subtotal={selectedCount > 0 ? selectedTotal : total} />
+        )}
 
-            <div className="grid grid-cols-2 gap-3 items-stretch">
-              <div className="flex flex-col justify-center">
-                <p className={`text-xs ${t.textMuted}`}>
-                  Total
-                </p>
-                <p className={`font-bold text-xl ${t.text}`}>
-                  ${(selectedCount > 0 ? selectedTotal : total).toLocaleString('es-CO')}
+        {items.length > 0 && (
+          <div className={`border-t ${t.border} px-6 py-4 flex-shrink-0`}>
+            {multiTienda ? (
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className={`text-xs ${t.textMuted}`}>
+                    Total acumulado ({vendorGroups.length} tiendas)
+                  </p>
+                  <p className={`font-bold text-lg ${t.text}`}>
+                    ${(selectedCount > 0 ? selectedTotal : total).toLocaleString('es-CO')}
+                  </p>
+                </div>
+                <p className={`text-[11px] text-right max-w-[165px] leading-snug ${t.textMuted}`}>
+                  Elige arriba con cuál tienda continuar primero
                 </p>
               </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3 items-stretch">
+                <div className="flex flex-col justify-center">
+                  <p className={`text-xs ${t.textMuted}`}>
+                    Total
+                  </p>
+                  <p className={`font-bold text-xl ${t.text}`}>
+                    ${(selectedCount > 0 ? selectedTotal : total).toLocaleString('es-CO')}
+                  </p>
+                </div>
 
-              <Link
-                to="/pedido/supply"
-                onClick={onClose}
-                className="flex items-center justify-center rounded-xl bg-blue-500 text-white font-semibold text-sm transition-colors duration-200 hover:bg-blue-600"
-              >
-                Continuar ({selectedCount > 0 ? selectedCount : count})
-              </Link>
-            </div>
-
+                <Link
+                  to={vendorGroups[0]?.estudioId != null ? `/pedido/supply?tienda=${encodeURIComponent(vendorGroups[0].estudioId)}` : '/pedido/supply'}
+                  onClick={onClose}
+                  className="flex items-center justify-center rounded-xl bg-blue-500 text-white font-semibold text-sm transition-colors duration-200 hover:bg-blue-600"
+                >
+                  Continuar ({selectedCount > 0 ? selectedCount : count})
+                </Link>
+              </div>
+            )}
           </div>
         )}
 

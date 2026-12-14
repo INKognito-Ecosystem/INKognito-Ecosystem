@@ -267,7 +267,7 @@ export default function EstudioSupplyPage() {
   const linkTienda = `${import.meta.env.VITE_SITE_URL}/supply/${estudio.slug || `estudio/${estudio.id}`}`
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-white text-zinc-900">
       <NavbarCategory
         pageName={nombreSupply}
         hideMenu={esDueno}
@@ -406,7 +406,7 @@ export default function EstudioSupplyPage() {
         )}
       </div>
 
-      <div className="pt-4 pb-16 md:pb-20 px-4 md:px-6 max-w-7xl mx-auto">
+      <div className="flex-1 w-full pt-4 pb-8 md:pb-10 px-4 md:px-6 max-w-7xl mx-auto">
         {!buscando && categoriasEnCatalogo.length > 1 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-6 scrollbar-hide">
             {['todos', ...categoriasEnCatalogo].map((c) => (
@@ -477,15 +477,6 @@ export default function EstudioSupplyPage() {
       </div>
 
       <FooterSupply light />
-      {/* Espacio para que el tab bar fijo de abajo no tape el footer
-          (2026-09-15, mismo patrón que MobileHomeSupply.jsx) — carrito y
-          menú migran acá, NavbarCategory de arriba ya no los muestra en
-          móvil (ver hideMobileActions). h-16 (64px), no h-20 (80px):
-          medido con Playwright, el tab bar real mide ~58px — el
-          reservado de 80px dejaba el copyright "lejos" del navbar
-          (Jose, 2026-09-15), 64px es el paso de Tailwind más cercano al
-          alto real sin volver a quedar corto. */}
-      <div className="h-16 md:hidden" />
       <SupplyMobileNav active={null} light />
 
       {searchParams.get('preview') === '1' && (

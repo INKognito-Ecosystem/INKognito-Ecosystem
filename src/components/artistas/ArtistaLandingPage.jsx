@@ -1333,7 +1333,7 @@ export default function ArtistaLandingPage() {
       {/* Enlaces legales (2026-08-06, Jose) — el módulo de artistas era el
           único sin enlace a /terminos ni /privacidad, aunque esas páginas
           ya existen y ahora /terminos cubre el directorio (sección 6). */}
-      <footer className="border-t border-gray-200 pt-6 pb-20 md:pb-6 px-4 mt-8">
+      <footer className="border-t border-gray-200 py-3.5 px-4">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-3">
           <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} Tattoo Artist Colombia — Todos los derechos reservados.</p>
           <div className="flex items-center gap-4">

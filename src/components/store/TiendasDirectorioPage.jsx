@@ -166,13 +166,6 @@ export default function TiendasDirectorioPage() {
       </div>
 
       <FooterStore />
-
-      {/* Espacio para que el tab bar fijo de StoreMobileNav no tape el
-          footer (2026-09-16, mismo ajuste ya hecho en las páginas de
-          categoría) — el navbar de arriba ya no muestra carrito/menú en
-          móvil (hideMobileActions), ahora viven acá. */}
-      <div className="h-16 md:hidden bg-white" />
-
       <StoreMobileNav active={null} />
     </div>
   )

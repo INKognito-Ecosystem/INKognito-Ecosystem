@@ -6,8 +6,11 @@ import ProductImageThumbs from '../ProductImageThumbs'
 import { SizeSelector } from './StoreProductCard'
 import NavbarCategoryStore from './NavbarCategoryStore'
 import StoreMobileNav from './StoreMobileNav'
+import FooterStore from './FooterStore'
+import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import { useStoreCart } from '../../contexts/StoreCartContext'
 import { fetchCatalogEstudio } from '../../hooks/useCatalog'
+import { seleccionarMuestraDinamica } from '../../lib/homeVitrina'
 import { cloudinaryFill } from '../../lib/cloudinary'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL
@@ -56,12 +59,14 @@ export async function loader({ params }) {
     let tienda = null
     if (data.estudio_id) {
       const [catalogoRes, estudioRes] = await Promise.all([
-        fetchCatalogEstudio('store', data.estudio_id, { limit: 6 }),
+        fetchCatalogEstudio('store', data.estudio_id, { limit: 30 }),
         fetch(`${PANEL_URL}/api/estudios/${data.estudio_id}`).then(r => r.ok ? r.json() : null).catch(() => null),
       ])
-      otrosProductos = catalogoRes.products
-        .filter(p => p.name !== data.name)
-        .slice(0, 2)
+      otrosProductos = seleccionarMuestraDinamica(catalogoRes.products, {
+        count: 2,
+        excludeName: data.name,
+        seed: Date.now(),
+      })
         .map(p => ({
           id: p.variantes?.[0]?.id ?? null,
           name: p.name,
@@ -187,10 +192,14 @@ export default function StoreProductDetailPage() {
       price: resolvedPrice || '—',
       image: images[0] || '',
       stock: sel.stock ?? null,
+      envioGratisTipo: product.envio_gratis_tipo || 'ninguno',
+      estudioMunicipio: tienda?.municipio || product.estudio_municipio || null,
     }, product.categoria, sel.variant || '', {
       estudioId: proveedorId,
       estudioNombre: proveedorNombre,
       mpConectado: !!proveedorMp,
+      politicaEnvio: product.estudio_politica_envio || 'cliente_paga',
+      envioGratisMonto: product.estudio_envio_gratis_monto ?? null,
     })
     if (resultado && !resultado.ok) {
       setBloqueoMsg(`Ya tienes productos de ${resultado.nombreActual} en tu carrito — termina esa compra antes de agregar de otra tienda.`)
@@ -223,10 +232,14 @@ export default function StoreProductDetailPage() {
       price: resolvedPrice || '—',
       image: images[0] || '',
       stock: sel.stock ?? null,
+      envioGratisTipo: product.envio_gratis_tipo || 'ninguno',
+      estudioMunicipio: tienda?.municipio || product.estudio_municipio || null,
     }, product.categoria, sel.variant || '', {
       estudioId: proveedorId,
       estudioNombre: proveedorNombre,
       mpConectado: !!proveedorMp,
+      politicaEnvio: product.estudio_politica_envio || 'cliente_paga',
+      envioGratisMonto: product.estudio_envio_gratis_monto ?? null,
     })
     if (resultado && !resultado.ok) {
       setBloqueoMsg(`Ya tienes productos de ${resultado.nombreActual} en tu carrito — termina esa compra antes de agregar de otra tienda.`)
@@ -253,6 +266,7 @@ export default function StoreProductDetailPage() {
     <div className="flex flex-col gap-3">
       <h1 className="text-sm font-medium leading-snug text-zinc-900">{product.name}</h1>
       {resolvedPrice && <p className="text-zinc-900 font-bold text-2xl">{resolvedPrice}</p>}
+      <EnvioGratisBadge tipo={product.envio_gratis_tipo} ciudad={tienda?.municipio || product.estudio_municipio} variant="detail" />
       {/* Medio de pago — solo si ESTE proveedor está conectado
           (proveedorMp): si no, el cobro real no pasa por Mercado Pago (cae
           al flujo manual de WhatsApp/contraentrega), mostrar el logo igual
@@ -439,7 +453,7 @@ export default function StoreProductDetailPage() {
           </div>
         )}
 
-        <div className="px-5 py-6 pb-28 flex flex-col gap-6">
+        <div className="px-5 py-6 pb-6 flex flex-col gap-6">
           <ProductImageThumbs images={images} activeIndex={imgIdx} onSelect={setImgIdx} />
           {infoBlock}
           {ctaButtons}
@@ -453,7 +467,7 @@ export default function StoreProductDetailPage() {
       {/* ===== ESCRITORIO — Ficha de producto estilo Mercado Libre PC ===== */}
       <div className="hidden md:block min-h-screen bg-zinc-100">
         <NavbarCategoryStore pageName={product.categoria || 'Producto'} hideMenu />
-        <div className="pt-24 pb-16 max-w-6xl mx-auto px-6 space-y-5">
+        <div className="pt-24 pb-8 max-w-6xl mx-auto px-6 space-y-5">
           {/* Breadcrumb + Compartir */}
           <div className="flex items-center justify-between gap-4 text-xs text-zinc-500">
             <div className="flex items-center gap-2 min-w-0">
@@ -548,6 +562,7 @@ export default function StoreProductDetailPage() {
         </div>
       </div>
 
+      <FooterStore />
     </div>
   )
 }

@@ -91,9 +91,6 @@ export default function StorePage() {
         </motion.section>
 
         <FooterStore mostrarInfo />
-
-        {/* Espacio para que la tab bar fija de MobileHomeStore no tape el footer */}
-        <div className="h-16 bg-white" />
       </div>
     </main>
   )

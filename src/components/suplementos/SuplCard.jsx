@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { ShoppingCart, Check } from 'lucide-react'
 import ProductImageGallery from '../ProductImageGallery'
 import { useSupleCart } from '../../contexts/SupleCartContext'
+import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import { SUPLE_CART_CATEGORY, supleCartKey, supleCartItem, supleFormatPrice } from '../../lib/supleCart'
 
 const VAR_THRESHOLD = 3
@@ -114,35 +115,37 @@ export function SuplCard({ item }) {
 
   const description = sel.descripcion || item.descripcion
 
-  const cartKey = supleCartKey(nombre, sel.variant)
-  const enCarrito = cartItems.some(i => i.key === cartKey)
-
-  // Dueño real de la variante seleccionada (2026-09-20, Suple multitenant)
-  // — mismo criterio que SupplyProductCard.jsx: `estudio_nombre_display` ya
-  // resuelve nombre_suple vs nombre a nivel de backend (server.js), no hace
-  // falta elegir entre varios campos acá.
   const proveedorId = sel.estudio_id ?? item.estudio_id ?? null
   const proveedorNombre = sel.estudio_nombre_display || item.estudio_nombre_display || null
   const proveedorMp = sel.estudio_mp_conectado ?? item.estudio_mp_conectado ?? false
-  // Ruta del Golfo (2026-09-22) — política de envío del vendedor, mismo
-  // fallback variante→producto que los 3 campos de arriba.
+  const proveedorMunicipio = sel.estudio_municipio || item.estudio_municipio || null
   const proveedorPoliticaEnvio = sel.estudio_politica_envio ?? item.estudio_politica_envio ?? 'cliente_paga'
   const proveedorEnvioGratisMonto = sel.estudio_envio_gratis_monto ?? item.estudio_envio_gratis_monto ?? null
+  const envioGratisTipo = sel.envio_gratis_tipo || item.envio_gratis_tipo || 'ninguno'
+
+  const legacyCartKey = supleCartKey(nombre, sel.variant)
+  const cartKey = `${proveedorId ?? 'x'}-${legacyCartKey}`
+  const enCarrito = cartItems.some(i => i.key === cartKey || i.key === legacyCartKey)
 
   const handleToggle = () => {
     if (enCarrito) {
       removeItem(cartKey)
+      removeItem(legacyCartKey)
       return
     }
-    const resultado = addItem(supleCartItem({
-      nombre,
-      variant: sel.variant,
-      price: precio,
-      inventoryId: sel.id,
-      categoria: item.categoria,
-      image: fuenteImagen?.image_url || item.image_url,
-      stock: sel.stock,
-    }), SUPLE_CART_CATEGORY, {
+    const resultado = addItem({
+      ...supleCartItem({
+        nombre,
+        variant: sel.variant,
+        price: precio,
+        inventoryId: sel.id,
+        categoria: item.categoria,
+        image: fuenteImagen?.image_url || item.image_url,
+        stock: sel.stock,
+      }),
+      envioGratisTipo,
+      estudioMunicipio: proveedorMunicipio,
+    }, SUPLE_CART_CATEGORY, {
       estudioId: proveedorId,
       estudioNombre: proveedorNombre,
       mpConectado: !!proveedorMp,
@@ -200,6 +203,7 @@ export function SuplCard({ item }) {
       <div className="p-3 flex flex-col flex-1 gap-1.5 min-h-0">
         <h3 className="text-xs md:text-sm font-black leading-tight text-zinc-900">{nombre}</h3>
         <span className="text-zinc-900 font-bold text-sm">{precio}</span>
+        <EnvioGratisBadge tipo={envioGratisTipo} ciudad={proveedorMunicipio} variant="card" />
         {ultimas && (
           <span className="text-[10px] font-bold text-amber-700">Últimas {sel.stock}</span>
         )}

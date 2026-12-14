@@ -7,6 +7,7 @@ import {
 import { matchSupleProductsToSubcategories } from '../../data/supleSubcategories'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
 import SupleMobileNav from './SupleMobileNav'
+import FooterSuple from './FooterSuple'
 import { SuplCard } from './SuplCard'
 import { fetchCatalogCounts, fetchCatalogPage } from '../../hooks/useCatalog'
 import logoSuple from '../../assets/milogo/gym.webp'
@@ -206,7 +207,7 @@ export default function SupleCategoriasPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-white text-zinc-900">
       {/* HEADER FIJO: logo Suple + buscador global + compartir */}
       <div className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-zinc-200">
         <div className="h-16 md:h-20 max-w-7xl mx-auto px-3 md:px-6 flex items-center gap-2">
@@ -493,6 +494,7 @@ export default function SupleCategoriasPage() {
         </div>
       )}
 
+      <FooterSuple />
       <SupleMobileNav active="categorias" />
     </div>
   )

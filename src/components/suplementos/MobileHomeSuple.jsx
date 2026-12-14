@@ -195,10 +195,6 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
       <AfiliadosSuple afiliados={afiliados} />
       <CoberturaMovilSuple />
       <FooterSuple mostrarInfo />
-
-      {/* espacio para que el tab bar fijo no tape el último contenido */}
-      <div className="h-16" />
-
       <SupleMobileNav active="inicio" />
     </div>
   )

@@ -4,6 +4,7 @@ import { Search, MapPin, SlidersHorizontal, Share2, ChevronRight } from 'lucide-
 import { categories, catKey } from './CategoriesSupply'
 import { CATEGORY_PRIORITY_IMG, getEffectiveSupplyCategory, matchProductsToSubcategories } from '../../data/supplySubcategories'
 import SupplyMobileNav from './SupplyMobileNav'
+import FooterSupply from './FooterSupply'
 import SupplyProductCard from './SupplyProductCard'
 import { fetchCatalogCounts, fetchCatalogPage } from '../../hooks/useCatalog'
 import logoSupply from '../../assets/milogo/supply.webp'
@@ -175,7 +176,7 @@ export default function SupplyCategoriasPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-white text-zinc-900">
       {/* NAVBAR SUPERIOR CON BUSCADOR */}
       <div className="fixed top-0 inset-x-0 z-50 bg-white border-b border-zinc-200">
         <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center gap-2 md:gap-3">
@@ -469,6 +470,7 @@ export default function SupplyCategoriasPage() {
         </div>
       )}
 
+      <FooterSupply light />
       <SupplyMobileNav active="categorias" light />
     </div>
   )

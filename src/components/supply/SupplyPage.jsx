@@ -178,8 +178,7 @@ export default function SupplyPage() {
         )}
 
         <TechMarquee light />
-        <FooterSupply light />
-        <div className="h-16 bg-white" />
+        <FooterSupply light mostrarInfo />
       </div>
     </main>
   )

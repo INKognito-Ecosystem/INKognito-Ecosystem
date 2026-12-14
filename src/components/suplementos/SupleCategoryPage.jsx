@@ -183,7 +183,6 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
         <FooterSuple />
       </div>
 
-      <div className="h-16 md:hidden" />
       <SupleMobileNav active={null} />
 
       {/* Hoja inferior con la descripción — misma que la de Supply y Store

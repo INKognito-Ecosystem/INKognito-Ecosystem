@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ShoppingCart, Check, ExternalLink, GraduationCap, Star, Flame } from 'lucide-react'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
+import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import ProductImageGallery from '../ProductImageGallery'
 import { getAffiliateMeta } from '../../data/affiliateMeta'
 
@@ -139,10 +140,14 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
   const proveedorNombre  = sel.estudio_nombre_supply || sel.estudio_nombre || item.estudio_nombre_supply || item.estudio_nombre || null
   const proveedorSlug    = sel.estudio_slug || item.estudio_slug || null
   const proveedorMp      = sel.estudio_mp_conectado ?? item.estudio_mp_conectado ?? false
+  const proveedorMunicipio = sel.estudio_municipio || item.estudio_municipio || null
+  const proveedorPoliticaEnvio = sel.estudio_politica_envio ?? item.estudio_politica_envio ?? 'cliente_paga'
+  const proveedorEnvioGratisMonto = sel.estudio_envio_gratis_monto ?? item.estudio_envio_gratis_monto ?? null
+  const envioGratisTipo = sel.envio_gratis_tipo || item.envio_gratis_tipo || 'ninguno'
 
   const productId = item.name + (sel.variant ? '-' + sel.variant : '')
-  const cartKey = `${categoria}-${productId}`
-  const enCarrito = cartItems.some(i => i.key === cartKey)
+  const cartKey = `${proveedorId ?? 'x'}-${categoria}-${productId}`
+  const enCarrito = cartItems.some(i => i.key === cartKey || i.key === `${categoria}-${productId}`)
 
   // Cursos/productos afiliados (Hotmart, etc.) — 2026-09-15, Jose: "en
   // destacados están apareciendo cursos de hotmar, pero dice agregar al
@@ -169,10 +174,14 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
       brand:       item.categoria || '',
       image:       activeImage || '',
       stock:       sel.stock ?? null,
+      envioGratisTipo,
+      estudioMunicipio: proveedorMunicipio,
     }, categoria, {
       estudioId:      proveedorId,
       estudioNombre:  proveedorNombre,
       mpConectado:    !!proveedorMp,
+      politicaEnvio:  proveedorPoliticaEnvio,
+      envioGratisMonto: proveedorEnvioGratisMonto,
     })
     if (!resultado.ok) {
       setBloqueoMsg(`Ya tienes productos de ${resultado.nombreActual} en tu carrito — termina esa compra antes de agregar de otro proveedor.`)
@@ -316,6 +325,7 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
           </div>
         )}
         {resolvedPrice && <p className={`${t.text} font-bold text-sm`}>{resolvedPrice}</p>}
+        {!esAfiliado && <EnvioGratisBadge tipo={envioGratisTipo} ciudad={proveedorMunicipio} variant="card" />}
         {totalStock <= 3 && totalStock > 0 && (
           <p className="text-yellow-500 text-[9px] font-bold">⚠️ Últimas {totalStock}</p>
         )}

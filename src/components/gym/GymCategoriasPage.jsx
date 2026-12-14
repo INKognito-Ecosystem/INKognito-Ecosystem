@@ -5,6 +5,7 @@ import {
   PlayCircle, GraduationCap, BookOpen, FlaskConical, MapPin, ExternalLink,
 } from 'lucide-react'
 import GymMobileNav from './GymMobileNav'
+import FooterGym from './FooterGym'
 import GymMaquinaCard from './GymMaquinaCard'
 import { fetchCatalogPage } from '../../hooks/useCatalog'
 import { resolveGymMachineImage } from '../../lib/gymImages'
@@ -261,7 +262,7 @@ export default function GymCategoriasPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-white text-zinc-900">
       {/* HEADER FIJO: logo Gym + buscador global + compartir */}
       <div className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-zinc-200">
         <div className="h-16 md:h-20 max-w-7xl mx-auto px-3 md:px-6 flex items-center gap-2">
@@ -518,6 +519,7 @@ export default function GymCategoriasPage() {
         </div>
       )}
 
+      <FooterGym />
       <GymMobileNav active="categorias" />
     </div>
   )

@@ -469,8 +469,8 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
         )}
       </div>
 
-      {/* espacio para que el tab bar fijo no tape el último contenido */}
-      <div className="h-20" />
+      {/* Pequeño respiro antes de la siguiente sección */}
+      <div className="h-6" />
 
       {/* TAB BAR INFERIOR — Inicio / Categorías / Carrito / Menú. Blanco
           (2026-09-15) — mismos tokens que ya usa SupplyMobileNav.jsx en su

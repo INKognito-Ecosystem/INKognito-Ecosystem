@@ -125,3 +125,24 @@ export function seleccionarVitrinaJusta(items = [], { max = 20, seed = getVitrin
 
   return vitrina
 }
+
+/**
+ * Selecciona `count` (por defecto 2) productos dinámicos de una tienda para
+ * mostrarlos en el bloque "Más de esta tienda" de la ficha de producto.
+ * Usa `seed` (p. ej. `Date.now()` dentro del loader) para que cada vez que el
+ * usuario salga y vuelva a entrar aparezcan referencias distintas sin romper
+ * la hidratación SSR.
+ */
+export function seleccionarMuestraDinamica(items = [], { count = 2, excludeName = null, seed = Date.now() } = {}) {
+  if (!Array.isArray(items) || items.length === 0) return []
+  const candidatos = excludeName
+    ? items.filter((p) => p?.name !== excludeName)
+    : items
+  if (candidatos.length <= count) return candidatos
+  return deterministicShuffle(
+    candidatos,
+    seed,
+    (it) => `${it.variantes?.[0]?.id ?? it.id ?? ''}:${it.name ?? ''}`,
+  ).slice(0, count)
+}
+

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { matchStoreProductsToSubcategories } from '../../data/storeSubcategories'
 import StoreMobileNav from './StoreMobileNav'
+import FooterStore from './FooterStore'
 import StoreProductCard from './StoreProductCard'
 import { fetchCatalogCounts, fetchCatalogPage, toProdCard } from '../../hooks/useCatalog'
 import logoStore from '../../assets/milogo/store.webp'
@@ -198,7 +199,7 @@ export default function StoreCategoriasPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-white text-zinc-900">
       {/* NAVBAR SUPERIOR CON BUSCADOR — mismo diseño que SupplyCategoriasPage */}
       <div className="fixed top-0 inset-x-0 z-50 bg-white border-b border-zinc-200">
         <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center gap-2 md:gap-3">
@@ -497,6 +498,7 @@ export default function StoreCategoriasPage() {
         </div>
       )}
 
+      <FooterStore />
       <StoreMobileNav active="categorias" />
     </div>
   )

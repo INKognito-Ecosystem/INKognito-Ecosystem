@@ -6,8 +6,11 @@ import ProductImageThumbs from '../ProductImageThumbs'
 import { VariantSelectorSupply } from './SupplyProductCard'
 import NavbarCategory from './NavbarCategory'
 import SupplyMobileNav from './SupplyMobileNav'
+import FooterSupply from './FooterSupply'
+import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
 import { fetchCatalogEstudio } from '../../hooks/useCatalog'
+import { seleccionarMuestraDinamica } from '../../lib/homeVitrina'
 import { cloudinaryFill } from '../../lib/cloudinary'
 import { getAffiliateMeta } from '../../data/affiliateMeta'
 
@@ -88,12 +91,14 @@ export async function loader({ params }) {
       } catch {}
     } else if (data.estudio_id) {
       const [catalogoRes, estudioRes] = await Promise.all([
-        fetchCatalogEstudio('supply', data.estudio_id, { limit: 6 }),
+        fetchCatalogEstudio('supply', data.estudio_id, { limit: 30 }),
         fetch(`${PANEL_URL}/api/estudios/${data.estudio_id}`).then(r => r.ok ? r.json() : null).catch(() => null),
       ])
-      otrosProductos = catalogoRes.products
-        .filter(p => p.name !== data.name)
-        .slice(0, 2)
+      otrosProductos = seleccionarMuestraDinamica(catalogoRes.products, {
+        count: 2,
+        excludeName: data.name,
+        seed: Date.now(),
+      })
         .map(p => ({
           id: p.variantes?.[0]?.id ?? null,
           name: p.name,
@@ -278,10 +283,14 @@ export default function SupplyProductDetailPage() {
       price: resolvedPrice || '—',
       brand: product.categoria || '',
       image: images[0] || '',
+      envioGratisTipo: product.envio_gratis_tipo || 'ninguno',
+      estudioMunicipio: tienda?.municipio || product.estudio_municipio || null,
     }, product.categoria, {
       estudioId: proveedorId,
       estudioNombre: proveedorNombre,
       mpConectado: !!proveedorMp,
+      politicaEnvio: product.estudio_politica_envio || 'cliente_paga',
+      envioGratisMonto: product.estudio_envio_gratis_monto ?? null,
     })
     if (!resultado.ok) {
       setBloqueoMsg(`Ya tienes productos de ${resultado.nombreActual} en tu carrito — termina esa compra antes de agregar de otro proveedor.`)
@@ -315,10 +324,14 @@ export default function SupplyProductDetailPage() {
       price: resolvedPrice || '—',
       brand: product.categoria || '',
       image: images[0] || '',
+      envioGratisTipo: product.envio_gratis_tipo || 'ninguno',
+      estudioMunicipio: tienda?.municipio || product.estudio_municipio || null,
     }, product.categoria, {
       estudioId: proveedorId,
       estudioNombre: proveedorNombre,
       mpConectado: !!proveedorMp,
+      politicaEnvio: product.estudio_politica_envio || 'cliente_paga',
+      envioGratisMonto: product.estudio_envio_gratis_monto ?? null,
     })
     if (!resultado.ok) {
       setBloqueoMsg(`Ya tienes productos de ${resultado.nombreActual} en tu carrito — termina esa compra antes de agregar de otro proveedor.`)
@@ -390,6 +403,7 @@ export default function SupplyProductDetailPage() {
           {/* Precio con el peso estándar de marketplace, no font-black (Jose:
               "la tipografía de los precios está algo gruesa"). */}
           {resolvedPrice && <p className="text-zinc-900 font-bold text-2xl">{resolvedPrice}</p>}
+          <EnvioGratisBadge tipo={product.envio_gratis_tipo} ciudad={tienda?.municipio || product.estudio_municipio} variant="detail" />
           {/* Medio de pago (2026-09-15, Jose: "debajo del precio, por el
               método de pago, que es Mercado Pago") — solo si ESTE proveedor
               está conectado (proveedorMp): si no, el cobro real no pasa por
@@ -682,7 +696,7 @@ export default function SupplyProductDetailPage() {
           </div>
         )}
 
-        <div className="px-5 py-6 pb-28 flex flex-col gap-6">
+        <div className="px-5 py-6 pb-6 flex flex-col gap-6">
           <ProductImageThumbs images={images} activeIndex={imgIdx} onSelect={setImgIdx} />
           {infoBlock}
           {ctaButtons}
@@ -697,7 +711,7 @@ export default function SupplyProductDetailPage() {
       {/* ===== ESCRITORIO — Ficha de producto estilo Mercado Libre PC ===== */}
       <div className="hidden md:block min-h-screen bg-zinc-100">
         <NavbarCategory pageName={product.categoria || 'Producto'} hideMenu light />
-        <div className="pt-24 pb-16 max-w-6xl mx-auto px-6 space-y-5">
+        <div className="pt-24 pb-8 max-w-6xl mx-auto px-6 space-y-5">
           {/* Breadcrumb + Compartir */}
           <div className="flex items-center justify-between gap-4 text-xs text-zinc-500">
             <div className="flex items-center gap-2 min-w-0">
@@ -798,6 +812,7 @@ export default function SupplyProductDetailPage() {
         </div>
       </div>
 
+      <FooterSupply light />
     </div>
   )
 }

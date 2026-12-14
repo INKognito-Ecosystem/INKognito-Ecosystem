@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ShoppingCart, Check } from 'lucide-react'
 import { useStoreCart } from '../../contexts/StoreCartContext'
+import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import ProductImageGallery from '../ProductImageGallery'
 
 const VAR_THRESHOLD = 3
@@ -86,12 +87,6 @@ export default function StoreProductCard({ product, category, sizes }) {
   const [bloqueoMsg, setBloqueoMsg] = useState(null)
 
   const selectedSize = sizes?.[selIdx] || ''
-  // El botón refleja el carrito real, no un timer — antes decía "Agregado"
-  // por 1.5s y volvía a "Agregar al carrito" aunque el producto siguiera
-  // adentro, dando la impresión falsa de que no se había agregado.
-  const cartKey = `${category}-${product.id}-${selectedSize}`
-  const enCarrito = items.some(i => i.key === cartKey)
-
   const selectedVariant = selectedSize && product._item?.variantes
     ? product._item.variantes.find(v => v.variant === selectedSize)
     : null
@@ -130,6 +125,12 @@ export default function StoreProductCard({ product, category, sizes }) {
   // fallback variante→producto que los 3 campos de arriba.
   const proveedorPoliticaEnvio     = selectedVariant?.estudio_politica_envio ?? product._item?.estudio_politica_envio ?? 'cliente_paga'
   const proveedorEnvioGratisMonto  = selectedVariant?.estudio_envio_gratis_monto ?? product._item?.estudio_envio_gratis_monto ?? null
+  const proveedorMunicipio         = selectedVariant?.estudio_municipio || product._item?.estudio_municipio || null
+  const envioGratisTipo            = selectedVariant?.envio_gratis_tipo || product._item?.envio_gratis_tipo || 'ninguno'
+
+  const legacyCartKey = `${category}-${product.id}-${selectedSize}`
+  const cartKey = `${proveedorId ?? 'x'}-${legacyCartKey}`
+  const enCarrito = items.some(i => i.key === cartKey || i.key === legacyCartKey)
 
   // Variante activa a nivel de card (2026-09-17) — misma variante que ya
   // resuelve handleAdd, pero elevada acá para que el clic en la foto (abre
@@ -151,7 +152,7 @@ export default function StoreProductCard({ product, category, sizes }) {
     // de inmediato como primer valor en vez de nada; el fetch fresco al
     // abrir el carrito lo sigue actualizando en segundo plano por si
     // cambió desde entonces.
-    const resultado = addItem({ ...product, inventoryId: variantId, image: imageSource?.image_url || product.image || '', stock: varianteElegida?.stock ?? null }, category, selectedSize, {
+    const resultado = addItem({ ...product, inventoryId: variantId, image: imageSource?.image_url || product.image || '', stock: varianteElegida?.stock ?? null, envioGratisTipo, estudioMunicipio: proveedorMunicipio }, category, selectedSize, {
       estudioId:     proveedorId,
       estudioNombre: proveedorNombre,
       mpConectado:   !!proveedorMp,
@@ -171,7 +172,7 @@ export default function StoreProductCard({ product, category, sizes }) {
   // SupplyProductCard.jsx: volver a tocar el ícono ya en el carrito lo
   // quita, en vez de no hacer nada.
   const handleToggle = () => {
-    if (enCarrito) removeItem(cartKey)
+    if (enCarrito) { removeItem(cartKey); removeItem(legacyCartKey) }
     else handleAdd()
   }
 
@@ -226,6 +227,7 @@ export default function StoreProductCard({ product, category, sizes }) {
           {product.name}
         </h3>
         <span className="text-gray-900 font-bold text-sm">{product.price}</span>
+        <EnvioGratisBadge tipo={envioGratisTipo} ciudad={proveedorMunicipio} variant="card" />
         {description && (
           <>
             {/* Escritorio — compacta a 2 líneas con botón Ver más / Ver menos */}
