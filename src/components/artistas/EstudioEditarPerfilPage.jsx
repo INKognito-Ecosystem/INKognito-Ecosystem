@@ -1093,7 +1093,7 @@ export default function EstudioEditarPerfilPage() {
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       <NavbarArtistas titulo="Editar mi estudio" />
-      <div className="flex-1 pt-20 md:pt-24 pb-16 w-full">
+      <div className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 w-full">
         {revisando ? (
           <div className="flex justify-center py-24">
             <LoaderCircle size={22} className="animate-spin text-gray-300" />

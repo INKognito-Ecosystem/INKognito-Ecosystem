@@ -126,7 +126,7 @@ export default function TransportadoraRegistroPage() {
       </div>
 
       {enviado ? (
-        <div className="flex-1 pt-12 max-w-md mx-auto px-4 pb-16 w-full">
+        <div className="flex-1 pt-12 max-w-md mx-auto px-4 pb-8 md:pb-10 w-full">
           <div className="text-center py-16">
             <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
             <h1 className="text-2xl font-black uppercase mb-3">¡Ya casi!</h1>
@@ -139,7 +139,7 @@ export default function TransportadoraRegistroPage() {
           </div>
         </div>
       ) : (
-        <div className="flex-1 pt-10 max-w-2xl mx-auto px-4 pb-16 w-full">
+        <div className="flex-1 pt-10 max-w-2xl mx-auto px-4 pb-8 md:pb-10 w-full">
           <h1 className="text-xl font-black mb-2 text-center">Regístrate como transportadora</h1>
           <p className="text-gray-500 text-sm text-center mb-2">
             Recibe envíos de tiendas de INKognito Ecosystem en tu zona de cobertura.

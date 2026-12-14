@@ -159,7 +159,7 @@ export default function EstudioRegistroPage() {
       <NavbarArtistas titulo="Registrar estudio" />
 
       {enviado ? (
-        <div className="flex-1 pt-20 md:pt-24 max-w-md mx-auto px-4 pb-16 w-full">
+        <div className="flex-1 pt-20 md:pt-24 max-w-md mx-auto px-4 pb-8 md:pb-10 w-full">
           <div className="text-center py-16">
             <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
             <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
@@ -175,7 +175,7 @@ export default function EstudioRegistroPage() {
           </div>
         </div>
       ) : (
-        <div className="flex-1 pt-20 md:pt-24 max-w-2xl mx-auto px-4 pb-16 w-full">
+        <div className="flex-1 pt-20 md:pt-24 max-w-2xl mx-auto px-4 pb-8 md:pb-10 w-full">
           {/* Título de la página quitado (2026-09-22, Jose: "en el navbar
               aparece 'Registrar estudio', luego el título más abajo dice
               'Registra tu estudio'... es redundante, quita el título, y

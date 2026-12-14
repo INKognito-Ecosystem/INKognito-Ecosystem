@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Dumbbell, Mail, ArrowLeft } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
+import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -35,7 +36,7 @@ export default function GymMiGimnasioPage() {
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <NavbarGym />
 
-      <main className="flex-1 pt-24 md:pt-28 pb-24 px-4 max-w-sm mx-auto w-full">
+      <main className="flex-1 pt-24 md:pt-28 pb-8 md:pb-10 px-4 max-w-sm mx-auto w-full">
         <Link to="/gym" className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 mb-6">
           <ArrowLeft size={14} /> Volver a Gym System
         </Link>
@@ -86,6 +87,7 @@ export default function GymMiGimnasioPage() {
         )}
       </main>
 
+      <FooterGym />
       <GymMobileNav active="inicio" />
     </div>
   )

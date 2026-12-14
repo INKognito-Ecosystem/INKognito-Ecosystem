@@ -72,7 +72,7 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
   const [verDescripcion, setVerDescripcion] = useState(false)
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900">
+    <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <NavbarSuple
         pageName={title}
         hideMobileActions
@@ -89,7 +89,7 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
           2026-09-15. Quedan las flechas fijas del hero de escritorio, que
           son un control de navegación aparte. */}
 
-      <div className="pt-16 md:pt-24">
+      <div className="pt-16 md:pt-24 flex-1 flex flex-col">
 
         {/* Listón de categorías debajo del navbar, como en el home móvil
             (2026-09-19, Jose) — solo móvil: en escritorio la navegación
@@ -141,7 +141,7 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
         </div>
 
         {/* PRODUCTOS */}
-        <div className="pb-16 max-w-7xl mx-auto">
+        <div className="flex-1 pb-8 md:pb-10 max-w-7xl mx-auto w-full">
           {buscando && (
             <p className="px-4 md:px-6 mb-3 text-zinc-400 text-xs">
               {cargandoBusqueda ? 'Buscando…' : `${lista.length}${hayMas ? '+' : ''} resultado${lista.length !== 1 ? 's' : ''} para "${query.trim()}"`}

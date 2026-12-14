@@ -60,7 +60,7 @@ export default function SupplyProveedoresPage() {
   const handleBusqueda = (v) => { setBusqueda(v); setVisibleCount(PAGE_SIZE) }
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900">
+    <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       {/* Tema blanco + buscador en el navbar (2026-09-15, Jose: "actualiza
           el fondo, los dos navbar, y que el buscador esté en el navbar
           superior") — mismo patrón ya usado en EstudioSupplyPage.jsx:
@@ -90,7 +90,7 @@ export default function SupplyProveedoresPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 pb-6 md:pb-10">
+      <div className="flex-1 w-full max-w-5xl mx-auto px-6 pb-8 md:pb-10">
         {proveedores.length === 0 ? (
           <p className="text-zinc-500 text-sm text-center py-10">Todavía no hay tiendas registradas.</p>
         ) : proveedoresFiltrados.length === 0 ? (

@@ -429,7 +429,7 @@ export default function DesktopHomeSuple({
           </div>
         </main>
       ) : (
-        <main className="pb-14 space-y-6">
+        <main className="pb-8 space-y-6">
           {/* ── HERO + BANNER ATLÉTICO A LA DERECHA ── */}
           <section className="bg-gradient-to-b from-zinc-200/60 via-white to-zinc-100 pt-7 pb-2 border-b border-zinc-200/60">
             <div className="max-w-7xl mx-auto px-6 space-y-5">

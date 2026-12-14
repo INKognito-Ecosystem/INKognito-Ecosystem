@@ -157,7 +157,7 @@ export default function EstudioMarcaRegistroPage() {
       <NavbarArtistas titulo="Registrar marca" />
 
       {enviado ? (
-        <div className="flex-1 pt-20 md:pt-24 max-w-md mx-auto px-4 pb-16 w-full">
+        <div className="flex-1 pt-20 md:pt-24 max-w-md mx-auto px-4 pb-8 md:pb-10 w-full">
           <div className="text-center py-16">
             <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
             <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
@@ -173,7 +173,7 @@ export default function EstudioMarcaRegistroPage() {
           </div>
         </div>
       ) : (
-        <div className="flex-1 pt-20 md:pt-24 max-w-2xl mx-auto px-4 pb-16 w-full">
+        <div className="flex-1 pt-20 md:pt-24 max-w-2xl mx-auto px-4 pb-8 md:pb-10 w-full">
           <h1 className="text-xl font-black mb-2 text-center">Registra tu marca</h1>
           <p className="text-gray-500 text-sm text-center mb-5">
             Aparece frente a los tatuadores del directorio y patrocina a los artistas que quieras promocionar.

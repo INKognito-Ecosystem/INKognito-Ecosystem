@@ -182,7 +182,7 @@ export default function EstudioTiendaRegistroPage() {
       <NavbarCategoryStore pageName="Registrar tienda" hideMobileActions />
 
       {enviado ? (
-        <div className="flex-1 pt-20 md:pt-24 max-w-md mx-auto px-4 pb-16 w-full">
+        <div className="flex-1 pt-20 md:pt-24 max-w-md mx-auto px-4 pb-8 md:pb-10 w-full">
           <div className="text-center py-16">
             <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
             <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
@@ -198,7 +198,7 @@ export default function EstudioTiendaRegistroPage() {
           </div>
         </div>
       ) : (
-        <div className="flex-1 pt-20 md:pt-24 pb-16 px-4 w-full">
+        <div className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 px-4 w-full">
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-6">
               <h1 className="text-xl md:text-2xl font-black mb-2">Registra tu tienda</h1>

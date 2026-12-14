@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { Dumbbell, MapPin, Clock, Search, QrCode, Activity, CreditCard, ChevronRight, X, Images } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
+import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import { DEMO_GYMS_DIRECTORIO } from '../../../data/demoGymSystem'
 
@@ -50,7 +51,7 @@ export default function GymDirectorioPage() {
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <NavbarGym searchValue={busqueda} onSearchChange={setBusqueda} />
 
-      <main className="flex-1 pt-20 md:pt-24 pb-28 md:pb-16 px-4 max-w-6xl mx-auto w-full">
+      <main className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 px-4 max-w-6xl mx-auto w-full">
         {/* Cabecera limpia con X a la derecha */}
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -188,6 +189,7 @@ export default function GymDirectorioPage() {
         )}
       </main>
 
+      <FooterGym />
       <GymMobileNav active="inicio" />
     </div>
   )

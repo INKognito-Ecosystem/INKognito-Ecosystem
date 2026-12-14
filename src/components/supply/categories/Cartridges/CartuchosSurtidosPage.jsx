@@ -87,7 +87,7 @@ export default function CartuchosSurtidosPage() {
         </div>
       </section>
 
-      <section className="px-4 md:px-6 pb-16 max-w-3xl mx-auto">
+      <section className="px-4 md:px-6 pb-8 md:pb-10 max-w-3xl mx-auto">
         {proveedores.length === 0 ? (
           <div className="border border-zinc-200 bg-zinc-50 rounded-2xl p-10 md:p-16 text-center">
             <p className="text-zinc-500 uppercase tracking-[0.25em] text-[10px] font-bold md:text-sm mb-4">
@@ -140,7 +140,6 @@ export default function CartuchosSurtidosPage() {
       </section>
 
       <FooterSupply light />
-      <div className="h-16 md:hidden" />
       <SupplyMobileNav active={null} light />
     </div>
   )

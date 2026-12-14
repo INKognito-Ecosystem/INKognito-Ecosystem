@@ -222,7 +222,7 @@ export default function HotelDetallePage() {
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <NavbarCategoryStore pageName={hotel.nombre} hideMenu={esDueno} hideMobileActions logoOnly showShare />
 
-      <main className="flex-1 pt-20 md:pt-24 pb-28 md:pb-16 px-4 max-w-4xl mx-auto w-full">
+      <main className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 px-4 max-w-4xl mx-auto w-full">
         <div className="flex items-center justify-between gap-2 mb-4">
           <Link to="/store/hoteles" className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900">
             <ArrowLeft size={14} /> Hoteles

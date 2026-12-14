@@ -523,7 +523,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           bajaba a z-40 al instante y el drawer (z-50) la tapaba durante los
           350ms del deslizamiento. Fija en z-[60] queda por encima del drawer
           en apertura Y cierre, igual que el navbar del home del ecosistema. */}
-      <div className={`fixed bottom-0 left-0 right-0 z-[60] flex justify-around items-center bg-white/95 backdrop-blur-md border-t border-blue-500/20 py-2.5`}>
+      <div data-mobile-bottom-nav="true" className={`fixed bottom-0 left-0 right-0 z-[60] flex justify-around items-center bg-white/95 backdrop-blur-md border-t border-blue-500/20 py-2.5`}>
         <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex flex-col items-center gap-1 text-blue-500">
           <Home size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Inicio</span>

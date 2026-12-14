@@ -183,7 +183,7 @@ export default function HotelesDirectorioPage() {
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <NavbarCategoryStore pageName="Hoteles y Hospedaje" hideMobileActions logoOnly showShare />
 
-      <main className="flex-1 pt-20 md:pt-24 pb-28 md:pb-16 px-4 max-w-6xl mx-auto w-full">
+      <main className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 px-4 max-w-6xl mx-auto w-full">
         {/* Cabecera pensada 100% para el huésped */}
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">

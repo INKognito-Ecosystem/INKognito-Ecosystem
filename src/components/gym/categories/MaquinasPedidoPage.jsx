@@ -377,7 +377,6 @@ export default function MaquinasPedidoPage() {
       </section>
 
       <FooterGym />
-      <div className="h-16 md:hidden" />
       <GymMobileNav />
       <CotizarMaquinaModal open={cotizarAbierto} onClose={() => setCotizarAbierto(false)} maquinas={apiMaquinas} />
 

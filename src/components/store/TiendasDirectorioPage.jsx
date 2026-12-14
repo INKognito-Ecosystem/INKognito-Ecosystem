@@ -54,7 +54,7 @@ export default function TiendasDirectorioPage() {
   const handleBusqueda = (e) => { setBusqueda(e.target.value); setVisibleCount(PAGE_SIZE) }
 
   return (
-    <div className="min-h-screen bg-white text-gray-900">
+    <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       {/* Navbar fijo — solo escritorio. En móvil ya no es fixed (2026-09-16,
           mismo criterio que las 8 páginas de categoría): lo reemplaza la
           barra compacta de abajo, con el buscador viviendo en el navbar
@@ -89,7 +89,7 @@ export default function TiendasDirectorioPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 md:px-6 pb-10 md:pb-14">
+      <div className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pb-8 md:pb-10">
         {tiendas.length === 0 ? (
           <p className="text-gray-400 text-sm text-center py-10">Todavía no hay tiendas registradas.</p>
         ) : (

@@ -186,7 +186,6 @@ export default function RecursosPage() {
       </section>
 
       <FooterGym />
-      <div className="h-16 md:hidden" />
       <GymMobileNav />
     </div>
   )

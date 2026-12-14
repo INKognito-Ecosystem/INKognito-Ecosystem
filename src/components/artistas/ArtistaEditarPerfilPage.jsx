@@ -2456,7 +2456,7 @@ export default function ArtistaEditarPerfilPage() {
           venta", aunque su propio código no tuviera padding — el padre
           se lo imponía). Mismo patrón que ArtistaLandingPage.jsx: el
           padding va sección por sección, no en el contenedor general. */}
-      <div className="flex-1 pt-20 md:pt-24 pb-16 w-full">
+      <div className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 w-full">
         {revisando ? (
           <div className="flex justify-center py-24">
             <LoaderCircle size={22} className="animate-spin text-gray-300" />

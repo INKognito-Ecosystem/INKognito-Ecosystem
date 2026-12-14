@@ -162,7 +162,6 @@ export default function CursosPage() {
       </section>
 
       <FooterGym />
-      <div className="h-16 md:hidden" />
       <GymMobileNav />
     </div>
   )

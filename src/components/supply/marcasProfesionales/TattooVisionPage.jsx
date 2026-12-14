@@ -76,7 +76,7 @@ export default function TattooVisionPage() {
       />
 
       {/* VITRINA DE PRODUCTOS & STOCK DE TIENDAS SUPPLY */}
-      <div id="catalogo-marca" className="pt-10 md:pt-14 pb-16 md:pb-20 px-4 md:px-6 max-w-7xl mx-auto">
+      <div id="catalogo-marca" className="pt-10 md:pt-14 pb-8 md:pb-10 px-4 md:px-6 max-w-7xl mx-auto">
 
         <div className="text-center mb-8 pb-4 border-b border-zinc-100">
           <p className="uppercase tracking-[0.25em] text-zinc-400 text-[10px] font-bold font-semibold">
@@ -109,7 +109,6 @@ export default function TattooVisionPage() {
       </div>
 
       <FooterSupply light />
-      <div className="h-16 md:hidden" />
       <SupplyMobileNav active="marcas" light />
 
     </div>

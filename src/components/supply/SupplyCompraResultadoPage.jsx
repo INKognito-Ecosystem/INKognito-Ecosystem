@@ -26,7 +26,7 @@ export default function SupplyCompraResultadoPage() {
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <NavbarCategory pageName="Tu compra" light />
-      <div className="flex-1 flex items-center justify-center pt-24 pb-16 px-4">
+      <div className="flex-1 flex items-center justify-center pt-24 pb-8 md:pb-10 px-4">
         <div className="text-center max-w-sm">
           {esFallo ? (
             <>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Mail } from 'lucide-react'
 import NavbarCategory from './NavbarCategory'
+import FooterSupply from './FooterSupply'
 import SupplyMobileNav from './SupplyMobileNav'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -51,7 +52,7 @@ export default function SupplyMiSupplyPage() {
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       <NavbarCategory pageName="Mi Supply" light hideMobileActions />
 
-      <div className="flex-1 pt-24 md:pt-28 pb-16 px-4">
+      <div className="flex-1 pt-24 md:pt-28 pb-8 md:pb-10 px-4">
         {enviado ? (
           <div className="text-center max-w-sm mx-auto">
             <Mail size={40} className="mx-auto mb-4" style={{ color: ACCENT }} />
@@ -94,13 +95,7 @@ export default function SupplyMiSupplyPage() {
         )}
       </div>
 
-      <footer className="border-t border-gray-200 py-6 px-4">
-        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-3">
-          <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} INKognito Supply — Todos los derechos reservados.</p>
-          <span className="text-gray-300">Desarrollado por INKognito</span>
-        </div>
-      </footer>
-      <div className="h-16 md:hidden" />
+      <FooterSupply light />
       <SupplyMobileNav active={null} light />
     </div>
   )

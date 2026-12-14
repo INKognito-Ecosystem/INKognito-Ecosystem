@@ -51,7 +51,7 @@ export default function StoreMiTiendaPage() {
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       <NavbarCategoryStore pageName="Mi tienda" hideMobileActions />
 
-      <div className="flex-1 pt-24 md:pt-28 pb-16 px-4">
+      <div className="flex-1 pt-24 md:pt-28 pb-8 md:pb-10 px-4">
         {enviado ? (
           <div className="text-center max-w-sm mx-auto">
             <Mail size={40} className="mx-auto mb-4" style={{ color: ACCENT }} />

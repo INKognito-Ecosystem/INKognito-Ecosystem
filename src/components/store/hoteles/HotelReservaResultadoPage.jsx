@@ -54,7 +54,7 @@ export default function HotelReservaResultadoPage() {
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <NavbarCategoryStore pageName="Voucher de reserva" hideMobileActions logoOnly showShare />
 
-      <main className="flex-1 pt-20 md:pt-24 pb-28 px-4 max-w-md mx-auto w-full">
+      <main className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 px-4 max-w-md mx-auto w-full">
         <div className="rounded-2xl border border-zinc-200 bg-white shadow-sm overflow-hidden">
           <div className={`p-5 text-center ${aprobada ? 'bg-emerald-50 border-b border-emerald-200' : 'bg-amber-50 border-b border-amber-200'}`}>
             {aprobada ? <CheckCircle2 size={40} className="mx-auto text-emerald-600 mb-2" /> : <Clock size={40} className="mx-auto text-amber-600 mb-2" />}

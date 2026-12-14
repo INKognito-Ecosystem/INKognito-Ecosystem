@@ -35,7 +35,7 @@ export default function SolidColorsPage() {
     <div className="min-h-screen bg-black text-white">
       <NavbarCategory pageName="Solid Ink" />
 
-      <div className="pt-28 md:pt-32 pb-24 px-4 md:px-6 max-w-7xl mx-auto">
+      <div className="pt-28 md:pt-32 pb-8 md:pb-10 px-4 md:px-6 max-w-7xl mx-auto">
 
         <div className="mb-10 md:mb-16">
           <p className="uppercase tracking-[0.25em] text-zinc-500 text-[10px] font-bold md:text-sm mb-3">

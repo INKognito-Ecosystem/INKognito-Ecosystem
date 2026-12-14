@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useLoaderData, useNavigate } from 'react-router'
 import { Dumbbell, MapPin, Clock, ArrowLeft, QrCode, Activity, CreditCard, Check, Images, ChevronLeft, ChevronRight, X, Store, ShieldCheck, UserCheck } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
+import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import { DEMO_GYMS_DIRECTORIO } from '../../../data/demoGymSystem'
 import { OBJETIVOS_GYM } from '../../../lib/gymSystem'
@@ -93,7 +94,7 @@ export default function GymPublicoDetallePage() {
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <NavbarGym />
 
-      <main className="flex-1 pt-20 md:pt-24 pb-28 md:pb-16 px-4 max-w-4xl mx-auto w-full space-y-5">
+      <main className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 px-4 max-w-4xl mx-auto w-full space-y-5">
         <Link to="/gym/gimnasios" className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900">
           <ArrowLeft size={14} /> Volver a Gimnasios
         </Link>
@@ -362,6 +363,7 @@ export default function GymPublicoDetallePage() {
         </div>
       )}
 
+      <FooterGym />
       <GymMobileNav active="inicio" />
     </div>
   )

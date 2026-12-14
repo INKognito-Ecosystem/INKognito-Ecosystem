@@ -73,7 +73,7 @@ export default function HeavenProPage() {
         brandNav={{ show: mostrarFlechas, prev, next }}
       />
 
-      <div id="catalogo-marca" className="pt-10 md:pt-14 pb-16 md:pb-20 px-4 md:px-6 max-w-7xl mx-auto">
+      <div id="catalogo-marca" className="pt-10 md:pt-14 pb-8 md:pb-10 px-4 md:px-6 max-w-7xl mx-auto">
         <div className="text-center mb-8 pb-4 border-b border-zinc-100">
           <p className="uppercase tracking-[0.25em] text-zinc-400 text-[10px] font-bold font-semibold">
             Vitrina Oficial · Cuidado Dermatológico
@@ -103,7 +103,6 @@ export default function HeavenProPage() {
 
       <FooterSupply light />
       <SupplyMobileNav active="marcas" light />
-      <div className="h-16 md:hidden bg-white" />
     </div>
   )
 }

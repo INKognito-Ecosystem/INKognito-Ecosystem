@@ -425,7 +425,7 @@ export default function TransportadoraPanelPage() {
         )}
       </div>
 
-      <div className="flex-1 pt-8 max-w-md mx-auto px-4 pb-16 w-full">
+      <div className="flex-1 pt-8 max-w-md mx-auto px-4 pb-8 md:pb-10 w-full">
         {!token || !transportadora ? (
           <>
             {error && <p className="text-red-600 text-sm text-center mb-4">{error}</p>}

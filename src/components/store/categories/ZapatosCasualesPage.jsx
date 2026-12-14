@@ -201,7 +201,7 @@ export default function ZapatosCasualesPage() {
         </div>
       )}
 
-      <div className="bg-gray-50 pt-4 pb-8 md:pb-14 px-6">
+      <div className="bg-gray-50 pt-4 pb-8 md:pb-10 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="hidden md:flex items-center gap-2 mb-5">
             <div className="relative flex-1 min-w-0">
@@ -288,7 +288,6 @@ export default function ZapatosCasualesPage() {
 
       <FooterStore />
 
-      <div className="h-16 md:hidden bg-white" />
 
       <StoreMobileNav active="categorias" />
     </>

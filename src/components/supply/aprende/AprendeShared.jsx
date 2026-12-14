@@ -365,7 +365,7 @@ export function AprendePageShell({ eyebrow, titulo, descripcion, slug, children 
       {children}
 
       {/* CTA FINAL */}
-      <section className="pt-3 md:pt-6 pb-12 md:pb-20 px-6">
+      <section className="pt-3 md:pt-6 pb-8 md:pb-10 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="border border-blue-500/25 bg-blue-50/50 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 hover:border-blue-500/45 transition-all duration-200">
             <div>
@@ -384,7 +384,6 @@ export function AprendePageShell({ eyebrow, titulo, descripcion, slug, children 
       <FooterSupply light />
       {/* h-16 (64px), no h-20 — mismo ajuste ya usado en el resto de Supply
           (SupplyPage.jsx/SupplyCategoryPage.jsx/SupplyProveedoresPage.jsx). */}
-      <div className="h-16 md:hidden" />
       <SupplyMobileNav active={null} light />
     </div>
   )

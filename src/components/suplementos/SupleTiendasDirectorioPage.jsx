@@ -49,7 +49,7 @@ export default function SupleTiendasDirectorioPage() {
   const handleBusqueda = (e) => { setBusqueda(e.target.value); setVisibleCount(PAGE_SIZE) }
 
   return (
-    <div className="min-h-screen bg-white text-gray-900">
+    <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       <div className="hidden md:block">
         <NavbarSuple pageName="Tiendas verificadas" hideMobileActions />
       </div>
@@ -80,7 +80,7 @@ export default function SupleTiendasDirectorioPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 md:px-6 pb-10 md:pb-14">
+      <div className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pb-8 md:pb-10">
         {vendedores.length === 0 ? (
           <p className="text-gray-400 text-sm text-center py-10">Todavía no hay tiendas registradas.</p>
         ) : (

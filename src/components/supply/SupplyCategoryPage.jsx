@@ -425,7 +425,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
           queda lejos del navbar de abajo, hazlo más compacto". Medido con
           Playwright: el tab bar fijo de SupplyMobileNav mide ~58px, no
           80 — mismo ajuste en EstudioSupplyPage.jsx/SupplyPage.jsx. */}
-      <div className={`${t.pageBg} pt-0 pb-16 md:pt-24 md:pb-0`}>
+      <div className={`${t.pageBg} pt-0 md:pt-24 min-h-screen flex flex-col`}>
 
         {/* HERO — H1 + ícono de categoría en móvil */}
         <div className="relative overflow-hidden px-6 max-w-7xl mx-auto pb-5 md:pb-10">

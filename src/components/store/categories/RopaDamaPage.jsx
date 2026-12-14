@@ -234,7 +234,7 @@ export default function RopaDamaPage() {
       )}
 
       {/* PRODUCTS */}
-      <div className="bg-gray-50 pt-4 pb-8 md:pb-14 px-6">
+      <div className="bg-gray-50 pt-4 pb-8 md:pb-10 px-6">
         <div className="max-w-7xl mx-auto">
           {/* Buscador — fila propia arriba del grid, solo escritorio (en
               móvil ya vive en la barra superior compacta). Mismo estado
@@ -330,7 +330,6 @@ export default function RopaDamaPage() {
 
       {/* Espacio para que el tab bar fijo de StoreMobileNav no tape el
           footer (2026-09-16, mismo ajuste ya hecho en StorePage.jsx). */}
-      <div className="h-16 md:hidden bg-white" />
 
       <StoreMobileNav active="categorias" />
     </>

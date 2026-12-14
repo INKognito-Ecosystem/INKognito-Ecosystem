@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { Dumbbell, CheckCircle2, ArrowLeft, ImagePlus, LoaderCircle, X, Camera } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
+import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
@@ -130,7 +131,7 @@ export default function GymRegistroPage() {
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <NavbarGym />
 
-      <main className="flex-1 pt-20 md:pt-24 pb-24 md:pb-14 px-4 max-w-2xl mx-auto w-full">
+      <main className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 px-4 max-w-2xl mx-auto w-full">
         <Link to="/gym" className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 mb-4">
           <ArrowLeft size={14} /> Volver a Gym System
         </Link>
@@ -351,6 +352,7 @@ export default function GymRegistroPage() {
         )}
       </main>
 
+      <FooterGym />
       <GymMobileNav active="inicio" />
     </div>
   )

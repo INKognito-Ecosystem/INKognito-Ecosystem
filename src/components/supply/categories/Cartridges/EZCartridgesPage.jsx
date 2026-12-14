@@ -38,7 +38,7 @@ export default function EZCartridgesPage() {
     <div className="min-h-screen bg-white text-zinc-900">
       <NavbarCategory pageName="EZ Tattoo" light />
 
-      <div className="pt-24 md:pt-32 pb-20 px-4 md:px-6 max-w-7xl mx-auto">
+      <div className="pt-24 md:pt-32 pb-8 md:pb-10 px-4 md:px-6 max-w-7xl mx-auto">
 
         <div className="mb-10 md:mb-16">
 
@@ -68,7 +68,6 @@ export default function EZCartridgesPage() {
       </div>
 
       <FooterSupply light />
-      <div className="h-16 md:hidden" />
       <SupplyMobileNav active="marcas" light />
 
     </div>

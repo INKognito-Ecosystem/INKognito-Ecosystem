@@ -47,7 +47,7 @@ export default function DeportivosPage() {
 
         <NavbarCategoryStore pageName="Deportivos" />
 
-        <div className="pt-20 md:pt-32 pb-10 md:pb-24 px-6 max-w-7xl mx-auto">
+        <div className="pt-20 md:pt-32 pb-8 md:pb-10 px-6 max-w-7xl mx-auto">
 
           {/* ENCABEZADO */}
           <div className="mb-8 md:mb-16">

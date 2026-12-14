@@ -112,11 +112,16 @@ body {
 }
 
 /* Protección global contra el navbar inferior fijo en móvil (57px exactos en
-   InkMobileNav, SupplyMobileNav, StoreMobileNav, SupleMobileNav y GymMobileNav).
-   Los footers solo llevan su propio padding normal (py-3.5) sin sumar otro
-   padding de barra inferior, evitando el doble hueco en móvil. */
+   InkMobileNav, SupplyMobileNav, StoreMobileNav, SupleMobileNav, GymMobileNav
+   y MobileHomeSupply). Los footers solo llevan su propio padding normal (py-3.5)
+   sin sumar otro padding de barra inferior, evitando el doble hueco en móvil.
+   Además ajustamos .min-h-screen al área visible encima de la barra (100dvh - 57px)
+   para que ninguna página corta genere scroll extra ni hueco debajo del footer. */
 @media (max-width: 767px) {
   body:has([data-mobile-bottom-nav="true"]) {
     padding-bottom: calc(57px + env(safe-area-inset-bottom, 0px));
+  }
+  body:has([data-mobile-bottom-nav="true"]) .min-h-screen {
+    min-height: calc(100dvh - 57px - env(safe-area-inset-bottom, 0px));
   }
 }
