@@ -74,11 +74,11 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
   // excepción puntual la configura Jose a mano, ver COMISIONES_PUBLIC_
   // SETTINGS en server.js), así que una tienda con excepción ve un
   // estimado un poco distinto a su precio real.
-  const [comisionStoreFija, setComisionStoreFija] = useState(0)
+  const [comisionStoreFija, setComisionStoreFija] = useState(2000)
   useEffect(() => {
     fetch(`${PANEL_URL}/api/visual/comisiones`)
       .then((r) => r.json())
-      .then((d) => setComisionStoreFija(Number(d.comision_store_fijo) || 0))
+      .then((d) => setComisionStoreFija(d.comision_store_fijo != null ? Number(d.comision_store_fijo) : 2000))
       .catch(() => {})
   }, [])
 

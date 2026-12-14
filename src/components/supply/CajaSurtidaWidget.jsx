@@ -31,7 +31,7 @@ const fmtPrecio = (p) => p != null ? `$${Number(p).toLocaleString('es-CO')} COP`
 // default false, este widget también vive fuera de la tienda del
 // proveedor en ninguna otra parte hoy, pero mantiene el mismo criterio
 // default-preserving que el resto de componentes de Supply.
-export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, mpConectado, recargoPct = 0, light = false }) {
+export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, mpConectado, recargoPct = 0, comisionFija = 2000, politicaEnvio = null, envioGratisMonto = null, estudioMunicipio = '', light = false }) {
   const { addItem } = useSupplyCart()
   const t = light ? {
     cardBorder: 'border-zinc-200', cardBg: 'bg-zinc-50', text: 'text-zinc-900', textMuted: 'text-zinc-500',
@@ -70,11 +70,15 @@ export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, 
   const restantes = BOX_SIZE - total
   const completa = total === BOX_SIZE
   const fuentePrecio = (marcaSel ? preciosPorMarca[marcaSel] : null) || referenciaGeneral
-  // El recargo (2026-08-09, si el proveedor lo configuró en "editar mi
-  // estudio") se aplica sobre el precio de referencia para la vista
-  // previa — el monto real siempre se recalcula server-side al crear el
-  // pago (POST /api/estudios-supply-comprar), esto es solo estimado.
-  const precioConRecargo = fuentePrecio ? Math.round(fuentePrecio.price * (1 + recargoPct / 100)) : null
+  // Misma fórmula exacta que POST /api/estudios-supply-comprar en server.js:
+  // el recargo % se aplica sobre el precio base del proveedor (sin comisión) y
+  // luego se vuelve a sumar comisionFija, para que el total del carrito/Brick
+  // coincida peso a peso con el cobro real del backend.
+  const precioConRecargo = fuentePrecio
+    ? (recargoPct > 0
+        ? Math.round(Math.max(0, fuentePrecio.price - comisionFija) * (1 + recargoPct / 100)) + comisionFija
+        : fuentePrecio.price)
+    : null
   const precioMostrado = fmtPrecio(precioConRecargo)
 
   const setNumero = (key, numero) => { setAdded(false); setFilas(f => ({ ...f, [key]: { ...f[key], numero } })) }
@@ -95,7 +99,7 @@ export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, 
       nombrePersonalizado: nombreMezcla,
       price: precioMostrado || 'A cotizar',
       brand: 'Cajas surtidas',
-    }, 'cartuchos-surtidos', { estudioId, estudioNombre, mpConectado })
+    }, 'cartuchos-surtidos', { estudioId, estudioNombre, mpConectado, politicaEnvio, envioGratisMonto, estudioMunicipio })
     setFilas(Object.fromEntries(CALIBRE_KEYS.map(k => [k, { numero: CALIBRES[k].refs[0], qty: 0 }])))
     setMarcaSel(null)
     setAdded(true)

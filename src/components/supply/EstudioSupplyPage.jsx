@@ -546,7 +546,18 @@ export default function EstudioSupplyPage() {
         {estudio.vende_cajas_surtidas && !buscando && categoriaActiva === 'Cartuchos' && (() => {
           const cartuchos = products.filter((p) => p.categoria === 'Cartuchos')
           return cartuchos.length > 0 ? (
-            <CajaSurtidaWidget products={cartuchos} estudioId={estudio.id} estudioNombre={nombreSupply} mpConectado={estudio.mp_conectado} recargoPct={estudio.recargo_caja_surtida_pct || 0} light />
+            <CajaSurtidaWidget
+              products={cartuchos}
+              estudioId={estudio.id}
+              estudioNombre={nombreSupply}
+              mpConectado={estudio.mp_conectado}
+              recargoPct={estudio.recargo_caja_surtida_pct || 0}
+              comisionFija={estudio.comision_fija_override != null ? Number(estudio.comision_fija_override) : 2000}
+              politicaEnvio={estudio.politica_envio || null}
+              envioGratisMonto={estudio.envio_gratis_monto || null}
+              estudioMunicipio={estudio.municipio || ''}
+              light
+            />
           ) : null
         })()}
       </div>
