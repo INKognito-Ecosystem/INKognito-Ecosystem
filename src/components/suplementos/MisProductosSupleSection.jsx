@@ -53,11 +53,11 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
   // Aviso en vivo del precio final (2026-09-27, Jose: "¿cómo se entera el
   // proveedor de que se le sumará... el 10%?") — mismo criterio que
   // MisProductosSupplySection.jsx (settings.comision_suplementos, %).
-  const [comisionSuple, setComisionSuple] = useState(0)
+  const [comisionSupleFija, setComisionSupleFija] = useState(2000)
   useEffect(() => {
     fetch(`${PANEL_URL}/api/visual/comisiones`)
       .then((r) => r.json())
-      .then((d) => setComisionSuple(Number(d.comision_suplementos) || 0))
+      .then((d) => setComisionSupleFija(d.comision_suple_fijo != null ? Number(d.comision_suple_fijo) : 2000))
       .catch(() => {})
   }, [])
 
@@ -513,7 +513,7 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
                   </div>
                   {Number(nuevo.price) > 0 && (
                     <p className="text-gray-400 text-[11px] -mt-1.5">
-                      Tu cliente verá: <span className="font-bold text-gray-600">${Math.round(Number(nuevo.price) * (1 + comisionSuple / 100)).toLocaleString('es-CO')}</span> (incluye la comisión de INKognito, {comisionSuple}%)
+                      Tu cliente verá: <span className="font-bold text-gray-600">${Math.round(Number(nuevo.price) + comisionSupleFija).toLocaleString('es-CO')}</span> (incluye la comisión de INKognito, ${comisionSupleFija.toLocaleString('es-CO')})
                     </p>
                   )}
                   <ComboboxBuscable

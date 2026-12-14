@@ -5,6 +5,7 @@ import { MapPin, Palette, Search, X, ChevronLeft, ChevronRight, ShoppingBag, Ima
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
+import SalidaExternaModal from '../SalidaExternaModal'
 import ContarIdeaModal from './ContarIdeaModal'
 import { municipioDesdeNombreIP } from '../../data/colombiaGeo'
 import { idDesdeParam, artistaUrl } from './artistaSlug'
@@ -117,6 +118,7 @@ export default function ArtistaLandingPage() {
   const { artista, ciudadDetectada } = useLoaderData()
   const [lightbox, setLightbox] = useState(null)
   const [avatarOpen, setAvatarOpen] = useState(false)
+  const [salidaExterna, setSalidaExterna] = useState(null)
   const [searchParams] = useSearchParams()
   const esVistaPrevia = searchParams.get('preview') === '1'
   const touchStartX = useRef(null)
@@ -1250,10 +1252,8 @@ export default function ArtistaLandingPage() {
             {waLink && (
               <a
                 href={waLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={trackWhatsappClick}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold"
+                onClick={(e) => { e.preventDefault(); trackWhatsappClick(); setSalidaExterna({ url: waLink, canal: 'WhatsApp', nombre: artista.nombre }) }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold cursor-pointer"
                 style={{ backgroundColor: '#25D366' }}
               >
                 <FaWhatsapp size={13} /> WhatsApp
@@ -1266,22 +1266,26 @@ export default function ArtistaLandingPage() {
                 <>
                   <a
                     href={fbUrl || undefined}
-                    target={fbUrl ? '_blank' : undefined}
-                    rel={fbUrl ? 'noopener noreferrer' : undefined}
-                    onClick={fbUrl ? undefined : (e) => { e.preventDefault(); mostrarAvisoRed('Facebook') }}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      if (fbUrl) setSalidaExterna({ url: fbUrl, canal: 'Facebook', nombre: artista.nombre })
+                      else mostrarAvisoRed('Facebook')
+                    }}
                     aria-disabled={!fbUrl}
-                    className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white transition-opacity ${fbUrl ? 'hover:opacity-80' : 'opacity-30'}`}
+                    className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white transition-opacity cursor-pointer ${fbUrl ? 'hover:opacity-80' : 'opacity-30'}`}
                     style={{ backgroundColor: '#1877F2' }}
                   >
                     <FaFacebook size={14} />
                   </a>
                   <a
                     href={igUrl || undefined}
-                    target={igUrl ? '_blank' : undefined}
-                    rel={igUrl ? 'noopener noreferrer' : undefined}
-                    onClick={igUrl ? undefined : (e) => { e.preventDefault(); mostrarAvisoRed('Instagram') }}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      if (igUrl) setSalidaExterna({ url: igUrl, canal: 'Instagram', nombre: artista.nombre })
+                      else mostrarAvisoRed('Instagram')
+                    }}
                     aria-disabled={!igUrl}
-                    className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white transition-opacity bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 ${igUrl ? 'hover:opacity-80' : 'opacity-30'}`}
+                    className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-white transition-opacity cursor-pointer bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 ${igUrl ? 'hover:opacity-80' : 'opacity-30'}`}
                   >
                     <FaInstagram size={14} />
                   </a>
@@ -1346,6 +1350,7 @@ export default function ArtistaLandingPage() {
 
       {/* LIGHTBOX CIRCULAR DE AVATAR (estilo Instagram) */}
       <AvatarLightbox src={avatarOpen ? artista.foto_url : null} alt={artista.nombre} onClose={() => setAvatarOpen(false)} />
+      <SalidaExternaModal destino={salidaExterna} modulo="ink" onClose={() => setSalidaExterna(null)} />
 
       {/* LIGHTBOX — abre al tocar "Ver" en cualquier trabajo, navegable con
           flechas (desktop) o swipe (móvil) entre las 3 fotos. */}

@@ -145,11 +145,11 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
   // final. Mismo % que ya aplica /api/catalog/:module (settings.
   // comision_supply) — leído acá solo para mostrar el estimado, el cobro
   // real lo sigue calculando el servidor.
-  const [comisionSupply, setComisionSupply] = useState(0)
+  const [comisionSupplyFija, setComisionSupplyFija] = useState(2000)
   useEffect(() => {
     fetch(`${PANEL_URL}/api/visual/comisiones`)
       .then((r) => r.json())
-      .then((d) => setComisionSupply(Number(d.comision_supply) || 0))
+      .then((d) => setComisionSupplyFija(d.comision_supply_fijo != null ? Number(d.comision_supply_fijo) : 2000))
       .catch(() => {})
   }, [])
 
@@ -623,7 +623,7 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
                   </div>
                   {Number(nuevo.price) > 0 && (
                     <p className="text-gray-400 text-[11px] -mt-1.5">
-                      Tu cliente verá: <span className="font-bold text-gray-600">${Math.round(Number(nuevo.price) * (1 + comisionSupply / 100)).toLocaleString('es-CO')}</span> (incluye la comisión de INKognito, {comisionSupply}%)
+                      Tu cliente verá: <span className="font-bold text-gray-600">${Math.round(Number(nuevo.price) + comisionSupplyFija).toLocaleString('es-CO')}</span> (incluye la comisión de INKognito, ${comisionSupplyFija.toLocaleString('es-CO')})
                     </p>
                   )}
                   <ComboboxBuscable

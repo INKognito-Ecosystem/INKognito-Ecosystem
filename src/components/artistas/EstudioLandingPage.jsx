@@ -5,6 +5,7 @@ import { MapPin, Users, Building2, ShoppingBag, Award, Share2, MessageSquareText
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
+import SalidaExternaModal from '../SalidaExternaModal'
 import { idDesdeParam } from './artistaSlug'
 import { urlGoogleMaps } from './mapaUrl'
 import { safeHttpUrl } from '../../utils/safeUrl'
@@ -96,6 +97,7 @@ export default function EstudioLandingPage() {
   // pueden ser condicionales.
   const [shareMsg, setShareMsg] = useState(null)
   const [avatarOpen, setAvatarOpen] = useState(false)
+  const [salidaExterna, setSalidaExterna] = useState(null)
   const [searchParams] = useSearchParams()
   const esVistaPrevia = searchParams.get('preview') === '1'
   const handleShare = async () => {
@@ -294,17 +296,32 @@ export default function EstudioLandingPage() {
           {(estudio.instagram || estudio.facebook || estudio.whatsapp) && (
             <div className="flex items-center gap-3 mt-4">
               {estudio.whatsapp && (
-                <a href={`https://wa.me/${estudio.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold" style={{ backgroundColor: '#25D366' }}>
+                <a
+                  href={`https://wa.me/${estudio.whatsapp}`}
+                  onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: `https://wa.me/${estudio.whatsapp}`, canal: 'WhatsApp', nombre: estudio.nombre }) }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold cursor-pointer"
+                  style={{ backgroundColor: '#25D366' }}
+                >
                   <FaWhatsapp size={13} /> WhatsApp
                 </a>
               )}
               {safeHttpUrl(estudio.instagram) && (
-                <a href={safeHttpUrl(estudio.instagram)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white" style={{ backgroundColor: BTN }}>
+                <a
+                  href={safeHttpUrl(estudio.instagram)}
+                  onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: safeHttpUrl(estudio.instagram), canal: 'Instagram', nombre: estudio.nombre }) }}
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white cursor-pointer"
+                  style={{ backgroundColor: BTN }}
+                >
                   <FaInstagram size={14} />
                 </a>
               )}
               {safeHttpUrl(estudio.facebook) && (
-                <a href={safeHttpUrl(estudio.facebook)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white" style={{ backgroundColor: BTN }}>
+                <a
+                  href={safeHttpUrl(estudio.facebook)}
+                  onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: safeHttpUrl(estudio.facebook), canal: 'Facebook', nombre: estudio.nombre }) }}
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white cursor-pointer"
+                  style={{ backgroundColor: BTN }}
+                >
                   <FaFacebook size={14} />
                 </a>
               )}
@@ -382,6 +399,7 @@ export default function EstudioLandingPage() {
         </div>
       </footer>
       <AvatarLightbox src={avatarOpen ? estudio.logo_url : null} alt={estudio.nombre} onClose={() => setAvatarOpen(false)} />
+      <SalidaExternaModal destino={salidaExterna} modulo="ink" onClose={() => setSalidaExterna(null)} />
     </div>
   )
 }

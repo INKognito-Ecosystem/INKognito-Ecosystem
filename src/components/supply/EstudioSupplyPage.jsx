@@ -12,6 +12,7 @@ import { fetchCatalogEstudio } from '../../hooks/useCatalog'
 import { SUPPLY_CATEGORIES_ORDER } from '../../data/supplyCategoriesOrder'
 import { urlGoogleMaps } from '../artistas/mapaUrl'
 import AvatarLightbox from '../artistas/AvatarLightbox'
+import SalidaExternaModal from '../SalidaExternaModal'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const EDIT_TOKEN_KEY_PREFIX = 'supply_edit_token_'
@@ -128,6 +129,7 @@ export default function EstudioSupplyPage() {
   const { products, esDueno, token, cloud_name, upload_preset } = loaderData
   const [estudio, setEstudio] = useState(loaderData.estudio)
   const [avatarOpen, setAvatarOpen] = useState(false)
+  const [salidaExterna, setSalidaExterna] = useState(null)
   useEffect(() => { setEstudio(loaderData.estudio) }, [loaderData.estudio])
 
   // Recordar el acceso del dueño (2026-09-13) — mismo patrón exacto que
@@ -388,17 +390,30 @@ export default function EstudioSupplyPage() {
         {(estudio.instagram || estudio.facebook || estudio.whatsapp) && (
           <div className="max-w-7xl mx-auto flex items-center gap-3 mt-4">
             {estudio.whatsapp && (
-              <a href={`https://wa.me/${estudio.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold" style={{ backgroundColor: '#25D366' }}>
+              <a
+                href={`https://wa.me/${estudio.whatsapp}`}
+                onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: `https://wa.me/${estudio.whatsapp}`, canal: 'WhatsApp', nombre: nombreSupply }) }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold cursor-pointer"
+                style={{ backgroundColor: '#25D366' }}
+              >
                 <FaWhatsapp size={13} /> WhatsApp
               </a>
             )}
             {estudio.instagram && (
-              <a href={estudio.instagram} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white bg-gray-900">
+              <a
+                href={estudio.instagram}
+                onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: estudio.instagram, canal: 'Instagram', nombre: nombreSupply }) }}
+                className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white bg-gray-900 cursor-pointer"
+              >
                 <FaInstagram size={14} />
               </a>
             )}
             {estudio.facebook && (
-              <a href={estudio.facebook} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white bg-gray-900">
+              <a
+                href={estudio.facebook}
+                onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: estudio.facebook, canal: 'Facebook', nombre: nombreSupply }) }}
+                className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white bg-gray-900 cursor-pointer"
+              >
                 <FaFacebook size={14} />
               </a>
             )}
@@ -509,6 +524,7 @@ export default function EstudioSupplyPage() {
         />
       )}
       <AvatarLightbox src={avatarOpen ? estudio.logo_url : null} alt={nombreSupply} onClose={() => setAvatarOpen(false)} />
+      <SalidaExternaModal destino={salidaExterna} modulo="supply" onClose={() => setSalidaExterna(null)} />
     </div>
   )
 }
