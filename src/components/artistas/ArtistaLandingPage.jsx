@@ -600,170 +600,138 @@ export default function ArtistaLandingPage() {
 
       <div className="flex-1 pt-16 md:pt-20">
 
-        {/* PORTADA — antes iba a todo el ancho de la pantalla; en monitores
-            anchos la portada (y más abajo redes sociales/trabajos) crecían
-            sin límite mientras el nombre/bio se quedaban en una columna
-            angosta al centro, generando un desbalance — "en pc el diseño
-            esta exagerado... deberia verse como facebook tambien en pc"
-            (Jose, 2026-08-05). Facebook limita TODO el contenido del
-            perfil a una columna, no solo el texto — acá se hace lo mismo
-            con max-w-3xl en portada/redes/trabajos, igual que ya tenía el
-            bloque de nombre/bio. */}
-        <div className="max-w-3xl mx-auto">
-          <div className="relative w-full h-40 sm:h-56 md:h-72 bg-gray-100 overflow-hidden">
-            {artista.foto_url_2 && (
-              <img src={cloudinaryFill(artista.foto_url_2, 700, 300)} alt="" className="w-full h-full object-cover" loading="eager" />
-            )}
-            {/* Compartir (2026-09-22) — esquina superior derecha de la
-                portada, mismo círculo oscuro translúcido que ya usa el
-                botón de secciones de "mi perfil editar" (esquina opuesta). */}
-            <FavoritoButton
-              tipo="artistas"
-              item={{
-                id: artista.id,
-                nombre: artista.nombre,
-                municipio: artista.municipio,
-                departamento: artista.departamento,
-                estilo: artista.estilo,
-                foto_url: artista.foto_url || artista.foto_trabajo_1 || null,
-                url: artistaUrl(artista),
-              }}
-              size={16}
-              className="absolute top-3 right-3 z-10 w-9 h-9"
-            />
-          </div>
-        </div>
-
         {shareMsg && (
           <div className="fixed top-16 inset-x-0 z-50 flex justify-center px-4">
             <p className="bg-gray-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">{shareMsg}</p>
           </div>
         )}
 
-        <div className="max-w-3xl mx-auto px-4">
+        <div className="max-w-3xl mx-auto px-4 pt-4 sm:pt-6">
 
-          {/* AVATAR + NOMBRE/UBICACIÓN/ESPECIALIDAD lado a lado (2026-08-06).
-              v3, Jose: "más grande el círculo... ya no dividido a la mitad,
-              un poquito más abajo como lo está Facebook" — sigue siendo
-              posicionamiento absoluto (garantiza el offset exacto que se
-              pida, sin depender de cómo flex mide cajas con margen
-              negativo), solo que ahora sube 1/3 de la altura del avatar en
-              vez de la mitad, dejando 2/3 del círculo por debajo de la
-              portada — mismo mecanismo, proporción distinta.
-              min-h-* en el contenedor (2026-08-06, Jose: "el texto quedó
-              muy pegado... se mete debajo de él") — el avatar es absolute,
-              así que NO le suma altura a este contenedor; sin el min-h, lo
-              que viene después (los badges) arrancaba apenas termina el
-              bloque de texto (más bajo que el avatar) y el avatar de abajo
-              se lo tapaba. El min-h es la porción del avatar que cuelga
-              por debajo del punto de anclaje (2/3 de su alto). */}
-          <div className="relative min-h-16 sm:min-h-[85px] md:min-h-[107px]">
-            <button
-              type="button"
-              onClick={() => artista.foto_url && setAvatarOpen(true)}
-              aria-label={artista.foto_url ? `Ver foto de ${artista.nombre}` : undefined}
-              className={`absolute left-0 top-0 -translate-y-1/3 w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden ${artista.foto_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
-            >
-              {artista.foto_url ? (
-                <img src={cloudinaryFill(artista.foto_url, 320, 320)} alt={artista.nombre} className="w-full h-full object-cover" loading="eager" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-black">
-                  {artista.nombre?.[0]?.toUpperCase() || '?'}
-                </div>
-              )}
-            </button>
-
-            <div className="min-w-0 pt-2 pl-[108px] sm:pl-[144px] md:pl-[176px] flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h1 className="text-base sm:text-xl md:text-2xl font-black leading-tight truncate">{artista.nombre}</h1>
-                {/* Barra de insignias (2026-09-13, Jose: "agrupar la
-                    ubicación, el estilo principal y la categoría de precio
-                    en una sola barra de insignias debajo del nombre") —
-                    antes ubicación y estilo iban apiladas en su propia
-                    línea cada una (2026-08-06). Se unifican acá con un
-                    separador "•" — el link de Maps sigue siendo un <a>
-                    real (mismo mecanismo de siempre: link propio, o el
-                    punto capturado, o búsqueda por nombre+municipio), solo
-                    que ahora comparte el mismo tratamiento visual plano
-                    que estilo en vez de su propio botón con borde.
-                    El precio (rango tarifario) SALIÓ de esta barra
-                    (2026-09-22, Jose: "debería aparecer justo en la zona
-                    donde estaba antes, justo debajo de la foto de portada
-                    en la esquina derecha, al frente del nombre... en
-                    editar el perfil este ítem sí aparece donde te lo estoy
-                    pidiendo") — vuelve a vivir pegado al borde derecho de
-                    toda la fila, como sigue estando en
-                    ArtistaEditarPerfilPage.jsx (nunca se movió ahí), ver el
-                    `<span>` fuera de este div, hermano de él. */}
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-medium text-gray-500">
-                  {artista.nivel_experiencia === 'aprendiz' && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-bold">
-                      Aprendiz en formación
-                    </span>
+          {/* HERO EDITORIAL / PORTAFOLIO PERSONAL (grilla Bento 2 columnas):
+              Izquierda = foto circular de perfil arriba + tarjeta de información abajo.
+              Derecha = portada vertical a altura completa alineada al píxel con la izquierda. */}
+          <div className="grid grid-cols-12 gap-3 sm:gap-5 items-stretch">
+            {/* COLUMNA IZQUIERDA: PERFIL CIRCULAR + INFO */}
+            <div className="col-span-6 sm:col-span-5 flex flex-col gap-3 min-w-0">
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => artista.foto_url && setAvatarOpen(true)}
+                  aria-label={artista.foto_url ? `Ver foto de ${artista.nombre}` : undefined}
+                  className={`w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full border-4 border-white bg-gray-100 shadow-md ring-1 ring-gray-200/80 overflow-hidden flex-shrink-0 ${artista.foto_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+                >
+                  {artista.foto_url ? (
+                    <img src={cloudinaryFill(artista.foto_url, 320, 320)} alt={artista.nombre} className="w-full h-full object-cover" loading="eager" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-black">
+                      {artista.nombre?.[0]?.toUpperCase() || '?'}
+                    </div>
                   )}
-                  {artista.bioseguridad_verificada && (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-bold">
-                      Bioseguridad verificada ✓
-                    </span>
-                  )}
-                  {tieneConsultaPrevia && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-700 text-[10px] font-bold">
-                      <MessageSquareText size={10} className="flex-shrink-0" />
-                      Trabaja con consulta previa
-                    </span>
-                  )}
-                  <a
-                    href={urlGoogleMaps(artista)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-gray-900 transition-colors max-w-full truncate"
-                  >
-                    <MapPin size={10} className="flex-shrink-0" />
-                    <span className="truncate">{artista.municipio}{artista.departamento ? `, ${artista.departamento}` : ''}</span>
-                  </a>
-                  {artista.estilo && (
-                    <>
-                      <span className="text-gray-300">•</span>
-                      <span className="flex items-center gap-1 truncate">
-                        <Palette size={10} className="flex-shrink-0" />
-                        <span className="truncate">{artista.estilo}</span>
-                      </span>
-                    </>
-                  )}
-                  {/* Cruce con el estudio (fase 3, 2026-08-06) — v2 (Jose:
-                      "el artista no le pertenece al estudio" — se quita el
-                      verbo de posesión, mismo estilo que municipio/estilo
-                      arriba). v3 (Jose: "cómo hace la gente para saber que
-                      es cliqueable" — sin la flecha ni el verbo, ya no
-                      tenía ninguna señal de que se puede tocar): subrayado
-                      en el texto, mismo recurso que ya usa esta página para
-                      "Especialidades" y el "ver más" de la bio. */}
-                  {/* v4 (fase 6.1, 2026-08-07, Jose) — si el vínculo es
-                      con una empresa (marca proveedora), no con un
-                      estudio de tatuaje real, se reencuadra como
-                      patrocinio: mismo dato (`artista.estudio_id`), sin
-                      inventar una relación nueva. */}
-                  {artista.estudio && (
-                    <Link
-                      to={`/tattoo-artist-colombia/estudio/${artista.estudio.id}`}
-                      className="flex items-center gap-1 text-[11px] sm:text-xs font-medium text-gray-500 hover:text-gray-800 transition-colors truncate"
-                    >
-                      {artista.estudio.tipo === 'empresa' ? <Award size={10} className="flex-shrink-0" /> : <Building2 size={10} className="flex-shrink-0" />}
-                      <span className="truncate underline underline-offset-2 decoration-gray-300">
-                        {artista.estudio.tipo === 'empresa' ? `Patrocinado por ${artista.estudio.nombre}` : artista.estudio.nombre}
-                      </span>
-                    </Link>
-                  )}
-                </div>
+                </button>
               </div>
-              {/* Rango tarifario ($$) — de vuelta pegado al borde derecho de
-                  la fila (2026-09-22), mismo `justify-between` del div
-                  padre y exactamente el mismo markup que
-                  ArtistaEditarPerfilPage.jsx (línea ~1453), para que el
-                  perfil público se vea igual que su vista de edición. */}
-              {artista.precio_nivel && (
-                <span className="flex-shrink-0 text-xs font-bold tracking-widest text-gray-500 pt-0.5">{'$'.repeat(artista.precio_nivel)}</span>
+
+              <div className="flex-1 bg-zinc-50 border border-zinc-200/90 rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between gap-2.5 min-w-0 overflow-hidden">
+                <div className="min-w-0">
+                  <h1 className="text-[13px] sm:text-lg md:text-xl font-black leading-tight text-zinc-900 truncate">
+                    {artista.nombre}
+                  </h1>
+
+                  <div className="mt-2 flex flex-col gap-1.5 text-[11px] sm:text-xs font-medium text-zinc-600">
+                    <a
+                      href={urlGoogleMaps(artista)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-start gap-1.5 hover:text-zinc-950 transition-colors min-w-0"
+                    >
+                      <MapPin size={12} className="flex-shrink-0 mt-0.5 text-zinc-400" />
+                      <span className="leading-snug break-words">
+                        {artista.municipio}{artista.departamento ? `, ${artista.departamento}` : ''}
+                      </span>
+                    </a>
+
+                    {artista.estilo && (
+                      <span className="inline-flex items-start gap-1.5 min-w-0">
+                        <Palette size={12} className="flex-shrink-0 mt-0.5 text-zinc-400" />
+                        <span className="leading-snug break-words">{artista.estilo}</span>
+                      </span>
+                    )}
+
+                    {artista.estudio && (
+                      <Link
+                        to={`/tattoo-artist-colombia/estudio/${artista.estudio.id}`}
+                        className="inline-flex items-start gap-1.5 text-zinc-600 hover:text-zinc-950 transition-colors min-w-0"
+                      >
+                        {artista.estudio.tipo === 'empresa'
+                          ? <Award size={12} className="flex-shrink-0 mt-0.5 text-zinc-400" />
+                          : <Building2 size={12} className="flex-shrink-0 mt-0.5 text-zinc-400" />}
+                        <span className="leading-snug break-words underline underline-offset-2 decoration-zinc-300">
+                          {artista.estudio.tipo === 'empresa' ? `Patrocinado por ${artista.estudio.nombre}` : artista.estudio.nombre}
+                        </span>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+
+                {(artista.nivel_experiencia === 'aprendiz' || artista.bioseguridad_verificada || tieneConsultaPrevia) && (
+                  <div className="flex flex-wrap gap-1 pt-2 border-t border-zinc-200/80">
+                    {artista.nivel_experiencia === 'aprendiz' && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[9.5px] font-bold">
+                        Aprendiz
+                      </span>
+                    )}
+                    {artista.bioseguridad_verificada && (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-[9.5px] font-bold">
+                        Bioseguridad ✓
+                      </span>
+                    )}
+                    {tieneConsultaPrevia && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-zinc-200 text-zinc-700 text-[9.5px] font-bold">
+                        <MessageSquareText size={9} className="flex-shrink-0" />
+                        Consulta previa
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* COLUMNA DERECHA: PORTADA VERTICAL A ALTURA COMPLETA */}
+            <div className="col-span-6 sm:col-span-7 relative min-h-[250px] sm:min-h-[320px] rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200/90 shadow-xs">
+              {artista.foto_url_2 ? (
+                <img
+                  src={cloudinaryFill(artista.foto_url_2, 700, 900)}
+                  alt={`Portada de ${artista.nombre}`}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  loading="eager"
+                />
+              ) : artista.foto_trabajo_1 ? (
+                <img
+                  src={cloudinaryFill(artista.foto_trabajo_1, 700, 900)}
+                  alt={`Trabajo de ${artista.nombre}`}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  loading="eager"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center text-zinc-300 text-xs font-bold uppercase tracking-widest">
+                  Portada
+                </div>
               )}
+
+              <FavoritoButton
+                tipo="artistas"
+                item={{
+                  id: artista.id,
+                  nombre: artista.nombre,
+                  municipio: artista.municipio,
+                  departamento: artista.departamento,
+                  estilo: artista.estilo,
+                  foto_url: artista.foto_url || artista.foto_trabajo_1 || null,
+                  url: artistaUrl(artista),
+                }}
+                size={16}
+                className="absolute top-3 right-3 z-10 w-9 h-9"
+              />
             </div>
           </div>
 
@@ -817,13 +785,22 @@ export default function ArtistaLandingPage() {
                     incrustada. Color sólido por estado, no el rojo de
                     marca — "Disponible ahora" debe leerse como algo
                     bueno a simple vista. */}
-                {artista.disponibilidad && (
-                  <span
-                    className="absolute -top-4 right-4 px-2.5 py-1 rounded-full whitespace-nowrap text-[10px] font-bold text-white shadow-md"
-                    style={{ backgroundColor: DISPONIBILIDAD_COLOR[artista.disponibilidad] || ACCENT }}
-                  >
-                    {DISPONIBILIDAD_TEXTO[artista.disponibilidad] || artista.disponibilidad}
-                  </span>
+                {(artista.precio_nivel || artista.disponibilidad) && (
+                  <div className="absolute -top-4 right-4 flex items-center gap-1.5">
+                    {artista.precio_nivel && (
+                      <span className="px-2 py-1 rounded-full bg-white border border-gray-300 shadow-sm text-[10px] font-black tracking-widest text-gray-700 whitespace-nowrap">
+                        {'$'.repeat(artista.precio_nivel)}
+                      </span>
+                    )}
+                    {artista.disponibilidad && (
+                      <span
+                        className="px-2.5 py-1 rounded-full whitespace-nowrap text-[10px] font-bold text-white shadow-md"
+                        style={{ backgroundColor: DISPONIBILIDAD_COLOR[artista.disponibilidad] || ACCENT }}
+                      >
+                        {DISPONIBILIDAD_TEXTO[artista.disponibilidad] || artista.disponibilidad}
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             )}
@@ -841,32 +818,74 @@ export default function ArtistaLandingPage() {
                 queda con su propio padding, ya no necesita el `px-4` que
                 antes le daba la burbuja. */}
             {trabajos.length > 0 && (
-              <div>
-                <p className="text-gray-400 text-[11px] text-left overflow-x-auto whitespace-nowrap scrollbar-hide mb-2">
-                  <span className="font-bold text-gray-500">Portafolio</span> — Tatuajes hechos por {artista.nombre} en {artista.municipio}
+              <div className="pt-2">
+                <p className="text-gray-400 text-[11px] text-left overflow-x-auto whitespace-nowrap scrollbar-hide mb-2.5">
+                  <span className="font-bold text-gray-600">Portafolio</span> — Tatuajes hechos por {artista.nombre} en {artista.municipio}
                 </p>
-                {/* aspect-[4/5] (2026-09-22, Jose: "el tamaño de las card
-                    de fotos del portafolio... el que tienen las de
-                    Instagram, un poco más largas de manera vertical") —
-                    antes aspect-square; mismo criterio de 3 columnas,
-                    solo más alto. cloudinaryFill pide el recorte ya en
-                    4:5 (no 400x400 + recorte de más encima en el
-                    navegador), mismo w=400 de antes. */}
-                <div className="-mx-4 grid grid-cols-3 gap-0.5 sm:gap-1">
-                  {trabajos.map((src, i) => (
+
+                {trabajos.length >= 3 ? (
+                  <div className="grid grid-cols-12 gap-2 sm:gap-3 items-stretch">
+                    {/* Pieza destacada izquierda (7 cols, altura completa) */}
                     <button
-                      key={src}
                       type="button"
-                      onClick={() => setLightbox(i)}
-                      className="relative aspect-[4/5] bg-gray-50 overflow-hidden group"
+                      onClick={() => setLightbox(0)}
+                      className="col-span-7 relative min-h-[260px] sm:min-h-[380px] rounded-2xl bg-gray-100 border border-gray-200/80 overflow-hidden group cursor-pointer"
                     >
-                      <img src={cloudinaryFill(src, 400, 500)} alt={`Trabajo ${i + 1} de ${artista.nombre}`} className="w-full h-full object-cover" loading="lazy" />
-                      <span className="absolute bottom-1.5 right-1.5 flex items-center justify-center w-6 h-6 bg-black/60 text-white rounded-full backdrop-blur-sm group-hover:bg-black/80 transition-colors">
-                        <Search size={12} />
+                      <img
+                        src={cloudinaryFill(trabajos[0], 700, 900)}
+                        alt={`Trabajo destacado de ${artista.nombre}`}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        loading="lazy"
+                      />
+                      <span className="absolute bottom-2.5 right-2.5 flex items-center justify-center w-7 h-7 bg-black/60 text-white rounded-full backdrop-blur-sm group-hover:bg-black/80 transition-colors">
+                        <Search size={13} />
                       </span>
                     </button>
-                  ))}
-                </div>
+
+                    {/* 2 piezas apiladas a la derecha (5 cols, alineadas al píxel con la izquierda) */}
+                    <div className="col-span-5 flex flex-col gap-2 sm:gap-3">
+                      {trabajos.slice(1, 3).map((src, idx) => (
+                        <button
+                          key={src}
+                          type="button"
+                          onClick={() => setLightbox(idx + 1)}
+                          className="relative flex-1 aspect-[4/4] sm:aspect-[5/4] rounded-2xl bg-gray-100 border border-gray-200/80 overflow-hidden group cursor-pointer"
+                        >
+                          <img
+                            src={cloudinaryFill(src, 500, 500)}
+                            alt={`Trabajo ${idx + 2} de ${artista.nombre}`}
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            loading="lazy"
+                          />
+                          <span className="absolute bottom-2 right-2 flex items-center justify-center w-6 h-6 bg-black/60 text-white rounded-full backdrop-blur-sm group-hover:bg-black/80 transition-colors">
+                            <Search size={12} />
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className={`grid gap-2 sm:gap-3 ${trabajos.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {trabajos.map((src, i) => (
+                      <button
+                        key={src}
+                        type="button"
+                        onClick={() => setLightbox(i)}
+                        className="relative aspect-[4/5] rounded-2xl bg-gray-100 border border-gray-200/80 overflow-hidden group cursor-pointer"
+                      >
+                        <img
+                          src={cloudinaryFill(src, 600, 750)}
+                          alt={`Trabajo ${i + 1} de ${artista.nombre}`}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          loading="lazy"
+                        />
+                        <span className="absolute bottom-2 right-2 flex items-center justify-center w-7 h-7 bg-black/60 text-white rounded-full backdrop-blur-sm group-hover:bg-black/80 transition-colors">
+                          <Search size={13} />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

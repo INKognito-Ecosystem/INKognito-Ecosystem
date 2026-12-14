@@ -239,13 +239,13 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
             // burbuja.
             <>
               {multiTienda && (
-                <div className={`mb-4 rounded-xl px-3.5 py-2.5 text-xs leading-snug border ${light ? 'bg-blue-50/70 border-blue-200/80 text-blue-900' : 'bg-blue-950/40 border-blue-900 text-blue-200'}`}>
+                <div className={`-mx-6 px-6 py-2.5 text-xs leading-snug border-b ${t.border} ${light ? 'bg-blue-50/70 text-blue-900' : 'bg-blue-950/40 text-blue-200'}`}>
                   Tienes productos de <span className="font-bold">{vendorGroups.length} tiendas</span>. Cada tienda se paga y despacha por separado.
                 </div>
               )}
 
-              <div className={multiTienda ? 'space-y-6' : ''}>
-              {vendorGroups.map((group) => {
+              <div>
+              {vendorGroups.map((group, groupIdx) => {
                 const groupPayTotal = group.selectedCount > 0 ? group.selectedTotal : group.total
                 const groupPayCount = group.selectedCount > 0 ? group.selectedCount : group.count
                 const checkoutHref = group.estudioId != null
@@ -253,10 +253,10 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
                   : '/pedido/supply'
 
                 return (
-                  <div key={group.groupKey} className={multiTienda ? `rounded-2xl border ${t.border} ${light ? 'bg-white' : 'bg-zinc-900/40'} overflow-hidden` : ''}>
+                  <div key={group.groupKey} className={multiTienda && groupIdx > 0 ? `mt-3 border-t-4 ${light ? 'border-zinc-200/80' : 'border-zinc-800'}` : ''}>
                     {group.estudioNombre && (
                       <div className={multiTienda
-                        ? `flex items-center justify-between gap-2 px-4 py-2.5 border-b ${t.border} ${light ? 'bg-zinc-50' : 'bg-zinc-900/70'}`
+                        ? `flex items-center justify-between gap-2 -mx-6 px-6 py-2.5 border-b ${t.border} ${light ? 'bg-zinc-100/70' : 'bg-zinc-900/70'}`
                         : `flex items-center gap-1.5 text-xs font-medium ${t.textMuted} -mx-6 px-6 pb-3 border-b ${t.border}`
                       }>
                         <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${t.text} truncate`}>
@@ -286,7 +286,7 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
                       const mostrarQuedan = typeof stockReal === 'number' && stockReal > 0 && stockReal <= 10
 
                       return (
-                        <li key={item.key} className={`flex items-start gap-3 py-3 border-b ${t.border} ${multiTienda ? 'px-4' : '-mx-6 px-6'}`}>
+                        <li key={item.key} className={`flex items-start gap-3 py-3 border-b ${t.border} -mx-6 px-6`}>
                           <button
                             onClick={() => toggleSelected(item.key)}
                             aria-label={isSelected ? 'Quitar de la selección' : 'Agregar a la selección'}
@@ -378,9 +378,9 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
                     </ul>
 
                     {multiTienda && (
-                      <>
+                      <div className="-mx-6">
                         <EnvioGratisBar vendorLock={group} subtotal={groupPayTotal} />
-                        <div className={`px-4 py-3 flex items-center justify-between gap-3 ${light ? 'bg-zinc-50/70' : 'bg-zinc-900/50'}`}>
+                        <div className={`px-6 py-3 flex items-center justify-between gap-3 border-b ${t.border} ${light ? 'bg-white' : 'bg-zinc-900/50'}`}>
                           <div>
                             <p className={`text-[10px] font-medium ${t.textMuted}`}>Subtotal tienda</p>
                             <p className={`text-sm font-bold ${t.text}`}>${groupPayTotal.toLocaleString('es-CO')}</p>
@@ -388,12 +388,12 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
                           <Link
                             to={checkoutHref}
                             onClick={onClose}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold transition-colors"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold transition-colors"
                           >
                             Continuar ({groupPayCount}) <ArrowRight size={13} />
                           </Link>
                         </div>
-                      </>
+                      </div>
                     )}
                   </div>
                 )

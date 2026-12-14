@@ -5,6 +5,7 @@ const MODULE_ACCENT = {
   supply: 'bg-blue-600 hover:bg-blue-700 text-white',
   store: 'bg-[#1A2024] hover:bg-black text-[#E6C767]',
   suplementos: 'bg-zinc-900 hover:bg-black text-white',
+  gym: 'bg-zinc-900 hover:bg-black text-white',
   ink: 'bg-zinc-900 hover:bg-black text-white',
 }
 

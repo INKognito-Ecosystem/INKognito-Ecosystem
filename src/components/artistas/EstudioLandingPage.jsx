@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link, useLoaderData, redirect, useSearchParams } from 'react-router'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
-import { MapPin, Users, Building2, ShoppingBag, Award, Share2, MessageSquareText, ChevronRight, ArrowLeft } from 'lucide-react'
+import { MapPin, Users, Building2, ShoppingBag, Award, MessageSquareText, ChevronRight, ArrowLeft } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
@@ -65,7 +65,7 @@ function CatalogoCTA({ estudio }) {
   const externo = /^https?:\/\//.test(base)
   const destino = externo ? base : `${base}${base.includes('?') ? '&' : '?'}flechas=0`
   const texto = estudio.tipo === 'empresa' ? 'Ver su catálogo' : 'Mi Supply en línea'
-  const claseComun ="catalogo-cta-blink flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-white hover:opacity-90 active:scale-95 transition-all rounded-full px-2.5 py-1 mt-1.5 w-fit"
+  const claseComun = 'catalogo-cta-blink inline-flex items-center gap-1.5 text-[11px] font-bold text-white hover:opacity-90 active:scale-95 transition-all rounded-full px-3 py-1 w-fit'
   return (
     <>
       <style>{`
@@ -89,30 +89,37 @@ function CatalogoCTA({ estudio }) {
 
 export default function EstudioLandingPage() {
   const { estudio } = useLoaderData()
-  // Compartir (2026-09-22, Jose: "un botón de compartir en la esquina
-  // superior derecha de la portada... de los perfiles de estudio y de
-  // artistas") — mismo mecanismo que ArtistaLandingPage.jsx/
-  // GymProductDetailPage.jsx: hoja nativa si el navegador la trae, o copia
-  // el link con un toast si no. Antes del `if (!estudio)`: los hooks no
-  // pueden ser condicionales.
-  const [shareMsg, setShareMsg] = useState(null)
   const [avatarOpen, setAvatarOpen] = useState(false)
   const [salidaExterna, setSalidaExterna] = useState(null)
+  const [feedOffset, setFeedOffset] = useState(0)
   const [searchParams] = useSearchParams()
   const esVistaPrevia = searchParams.get('preview') === '1'
-  const handleShare = async () => {
-    if (!estudio) return
-    const url = `${window.location.origin}/tattoo-artist-colombia/estudio/${estudio.id}`
-    if (navigator.share) {
-      try { await navigator.share({ title: estudio.nombre, url }) } catch {}
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(url)
-      setShareMsg('Link copiado')
-      setTimeout(() => setShareMsg(null), 2000)
-    } catch {}
-  }
+
+  const trabajosEstudio = useMemo(() => {
+    return (estudio?.artistas || [])
+      .map((a) => {
+        const foto = a.foto_trabajo_1 || a.foto_trabajo_2 || a.foto_trabajo_3 || null
+        return foto ? { artistaId: a.id, artistaNombre: a.nombre, foto } : null
+      })
+      .filter(Boolean)
+  }, [estudio?.artistas])
+
+  useEffect(() => {
+    setFeedOffset(0)
+  }, [estudio?.id, trabajosEstudio.length])
+
+  useEffect(() => {
+    if (trabajosEstudio.length <= 3) return
+    const timer = setInterval(() => {
+      setFeedOffset((prev) => (prev + 1) % trabajosEstudio.length)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [trabajosEstudio.length])
+
+  const trabajosVisibles = useMemo(() => {
+    if (trabajosEstudio.length <= 3) return trabajosEstudio
+    return [0, 1, 2].map((i) => trabajosEstudio[(feedOffset + i) % trabajosEstudio.length])
+  }, [trabajosEstudio, feedOffset])
 
   if (!estudio) {
     return (
@@ -136,170 +143,153 @@ export default function EstudioLandingPage() {
       {esVistaPrevia && (
         <Link
           to="/tattoo-artist-colombia/estudio/mi-perfil"
-          className="fixed top-[72px] md:top-[88px] left-4 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-900/85 text-white text-[10px] font-black uppercase tracking-widest backdrop-blur-md shadow-lg hover:bg-gray-900 transition-colors"
+          className="fixed top-[72px] md:top-[88px] left-4 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-900/85 text-white text-xs font-semibold backdrop-blur-md shadow-lg hover:bg-gray-900 transition-colors"
         >
           <ArrowLeft size={12} /> Volver a editar
         </Link>
       )}
 
       <div className="flex-1 pt-16 md:pt-20">
-        {estudio.tipo === 'empresa' ? (
-          // Hero de EMPRESA (marca proveedora, no estudio de tatuaje) —
-          // v2 (2026-08-09, Jose: "este formato... para las de empresa" —
-          // reusa el hero que se construyó primero para la tienda de
-          // Supply de cada proveedor, EstudioSupplyPage.jsx). Sin foto de
-          // portada (una empresa proveedora no tiene "local" que mostrar
-          // como las fotos de estudio real) — logo y burbuja de texto en
-          // una sola fila siempre, nombre/insignia dentro de la burbuja,
-          // ubicación montada mitad adentro/mitad afuera de su borde
-          // inferior, mismo mecanismo que la insignia de Mercado Pago en
-          // ArtistaLandingPage.jsx.
-          <div className="max-w-3xl mx-auto px-4 pt-6 md:pt-8">
-            <div className="flex items-start gap-3 sm:gap-6">
+        <div className="max-w-3xl mx-auto px-4 pt-2 sm:pt-4 pb-8">
+          {/* HERO EDITORIAL DE ESTUDIO / MARCA:
+              Estudios reales = fila superior con logo circular a la izquierda + portada al frente,
+              y tarjeta de información de ancho completo debajo.
+              Marcas profesionales (sin portada) = logo circular + tarjeta de información al lado. */}
+          {estudio.tipo === 'empresa' ? (
+            <div className="flex items-start sm:items-center gap-3 sm:gap-5">
               <button
                 type="button"
                 onClick={() => estudio.logo_url && setAvatarOpen(true)}
                 aria-label={estudio.logo_url ? `Ver foto de ${estudio.nombre}` : undefined}
-                className={`w-16 h-16 sm:w-24 sm:h-24 rounded-full border-4 border-gray-100 bg-gray-100 shadow-md overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+                className={`w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-white bg-gray-100 shadow-md ring-1 ring-gray-200/80 overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
               >
                 {estudio.logo_url ? (
-                  <img src={cloudinaryFill(estudio.logo_url, 200, 200)} alt={estudio.nombre} className="w-full h-full object-cover" />
+                  <img src={cloudinaryFill(estudio.logo_url, 260, 260)} alt={estudio.nombre} className="w-full h-full object-cover" loading="eager" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-gray-300 text-2xl sm:text-4xl font-black">{estudio.nombre?.[0]?.toUpperCase() || '?'}</div>
+                  <div className="w-full h-full flex items-center justify-center text-gray-300 text-3xl sm:text-4xl font-black">
+                    {estudio.nombre?.[0]?.toUpperCase() || '?'}
+                  </div>
                 )}
               </button>
-              <div className="relative max-w-md pb-4 min-w-0">
-                <div className="bg-gray-100 border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5">
-                  <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest leading-tight mb-1">Marca Profesional</p>
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span title="Marca Profesional" className="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-gray-600">
-                      <Award size={11} className="text-white" />
-                    </span>
-                    <h1 className="text-base sm:text-xl font-black leading-tight truncate min-w-0">{estudio.nombre}</h1>
-                  </div>
-                  <CatalogoCTA estudio={estudio} />
-                </div>
-                {estudio.municipio && (
-                  <a
-                    href={urlGoogleMaps(estudio)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="absolute -bottom-1 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-gray-300 shadow-md text-[10px] font-bold uppercase tracking-widest text-gray-600 hover:text-gray-900 active:scale-95 transition-all whitespace-nowrap"
-                  >
-                    <MapPin size={11} className="flex-shrink-0" />
-                    {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <>
-            {/* h-40/56/64 con ancho completo — una foto que no sea
-                panorámica (ej. una foto de celular en vertical u
-                horizontal normal) se ve exageradamente recortada con
-                object-cover acá. El aviso de formato ideal vive en el
-                dashboard del estudio (donde se sube la foto), no en esta
-                página pública. */}
-            <div className="relative w-full h-40 sm:h-56 md:h-64 bg-gray-100 overflow-hidden">
-              {estudio.foto_portada && <img src={cloudinaryFill(estudio.foto_portada, 700, 300)} alt="" className="w-full h-full object-cover" />}
-              {/* Compartir (2026-09-22) — esquina superior derecha de la
-                  portada, mismo círculo que ArtistaLandingPage.jsx. */}
-              <FavoritoButton
-                tipo="estudios"
-                item={{
-                  id: estudio.id,
-                  nombre: estudio.nombre,
-                  municipio: estudio.municipio,
-                  departamento: estudio.departamento,
-                  logo_url: estudio.logo_url || estudio.foto_portada || null,
-                  foto_portada: estudio.foto_portada || null,
-                  url: `/tattoo-artist-colombia/estudio/${estudio.id}`,
-                }}
-                size={16}
-                className="absolute top-3 right-3 z-10 w-9 h-9"
-              />
-            </div>
-            {shareMsg && (
-              <div className="fixed top-16 inset-x-0 z-50 flex justify-center px-4">
-                <p className="bg-gray-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">{shareMsg}</p>
-              </div>
-            )}
 
-            <div className="max-w-3xl mx-auto px-4">
-              <div className="relative min-h-16 sm:min-h-[85px]">
-                <div className="absolute left-0 top-0 -translate-y-1/3">
-                  <button
-                    type="button"
-                    onClick={() => estudio.logo_url && setAvatarOpen(true)}
-                    aria-label={estudio.logo_url ? `Ver foto de ${estudio.nombre}` : undefined}
-                    className={`w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white bg-gray-100 shadow-md overflow-hidden ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
-                  >
-                    {estudio.logo_url ? (
-                      <img src={cloudinaryFill(estudio.logo_url, 260, 260)} alt={estudio.nombre} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-300 text-4xl font-black">{estudio.nombre?.[0]?.toUpperCase() || '?'}</div>
-                    )}
-                  </button>
+              <div className="flex-1 min-w-0 bg-zinc-50 border border-zinc-200/90 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500 mb-0.5">
+                  <Award size={12} className="text-zinc-500 flex-shrink-0" />
+                  <span>Marca profesional</span>
                 </div>
-                <div className="pt-3 pl-[108px] sm:pl-[144px] min-w-0">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span title="Tattoo Studio" className="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full bg-gray-600">
-                      <Building2 size={11} className="text-white" />
-                    </span>
-                    <h1 className="text-base sm:text-xl font-black leading-tight truncate min-w-0">{estudio.nombre}</h1>
-                  </div>
-                  {/* Enlace real a Google Maps (2026-08-07, Jose) — v2:
-                      "como botón no es claro... debería ser sensible" — el
-                      texto subrayado no se leía como botón real y el área
-                      de toque era muy chica en celular. Ahora es un botón
-                      con fondo/borde visibles y feedback al tocar
-                      (active:), área de toque más grande. Link propio si
-                      lo pegaron, si no el punto exacto capturado, si no
-                      búsqueda por nombre+municipio. */}
-                  <a
-                    href={urlGoogleMaps(estudio)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-gray-600 hover:text-gray-900 hover:bg-gray-50 active:scale-95 transition-all border border-gray-300 rounded-full px-2.5 py-1 mt-1.5"
-                  >
-                    <MapPin size={11} className="flex-shrink-0" />
-                    {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
-                  </a>
-
-                  {/* Supply multitenant (fase 4/5/6.1, 2026-08-07) — v3
-                      (Jose: "alineado con el nombre y la ubicación, no
-                      debajo del perfil") — DENTRO de la columna con
-                      pl-[108px]/[144px], no como hermano del wrapper
-                      `relative` de arriba; así hereda el mismo indent que
-                      nombre/ubicación en vez de arrancar desde el borde
-                      izquierdo (debajo de la foto). */}
+                <h1 className="text-base sm:text-xl md:text-2xl font-black leading-tight text-zinc-900 truncate">
+                  {estudio.nombre}
+                </h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  {estudio.municipio && (
+                    <a
+                      href={urlGoogleMaps(estudio)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-zinc-600 hover:text-zinc-950 bg-white border border-zinc-200/90 hover:border-zinc-300 active:scale-95 transition-all rounded-full px-2.5 py-1"
+                    >
+                      <MapPin size={11} className="flex-shrink-0 text-zinc-400" />
+                      <span className="truncate">
+                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
+                      </span>
+                    </a>
+                  )}
                   <CatalogoCTA estudio={estudio} />
                 </div>
               </div>
             </div>
-          </>
-        )}
+          ) : (
+            <>
+              <div className="flex items-center -mr-4 sm:mr-0">
+                <button
+                  type="button"
+                  onClick={() => estudio.logo_url && setAvatarOpen(true)}
+                  aria-label={estudio.logo_url ? `Ver foto de ${estudio.nombre}` : undefined}
+                  className={`relative z-10 w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full border-[5px] border-white bg-gray-100 shadow-md overflow-hidden flex-shrink-0 ${estudio.logo_url ? 'cursor-pointer active:scale-95 transition-transform' : 'cursor-default'}`}
+                >
+                  {estudio.logo_url ? (
+                    <img src={cloudinaryFill(estudio.logo_url, 280, 280)} alt={estudio.nombre} className="w-full h-full object-cover" loading="eager" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-300 text-3xl sm:text-4xl font-black">
+                      {estudio.nombre?.[0]?.toUpperCase() || '?'}
+                    </div>
+                  )}
+                </button>
 
-        {/* Bio, redes y roster de artistas — compartido por los dos heros
-            de arriba (empresa y estudio real), independiente de cuál se
-            haya renderizado. */}
-        <div className="max-w-3xl mx-auto px-4">
+                <div className="flex-1 min-w-0 -ml-12 sm:-ml-16 md:-ml-[72px] relative h-24 sm:h-32 md:h-36 rounded-r-none sm:rounded-r-2xl overflow-hidden bg-zinc-100 border-y border-r-0 sm:border-r border-zinc-200/90 shadow-xs">
+                  {estudio.foto_portada ? (
+                    <img
+                      src={cloudinaryFill(estudio.foto_portada, 800, 360)}
+                      alt={`Portada de ${estudio.nombre}`}
+                      className="w-full h-full object-cover"
+                      loading="eager"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-1 pl-12 sm:pl-16 text-zinc-300">
+                      <Building2 size={24} />
+                      <span className="text-[11px] font-semibold">Portada del estudio</span>
+                    </div>
+                  )}
+
+                  <FavoritoButton
+                    tipo="estudios"
+                    item={{
+                      id: estudio.id,
+                      nombre: estudio.nombre,
+                      municipio: estudio.municipio,
+                      departamento: estudio.departamento,
+                      logo_url: estudio.logo_url || estudio.foto_portada || null,
+                      foto_portada: estudio.foto_portada || null,
+                      url: `/tattoo-artist-colombia/estudio/${estudio.id}`,
+                    }}
+                    size={15}
+                    className="absolute top-2.5 right-3 z-10 w-8 h-8 sm:w-9 sm:h-9"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 bg-zinc-50 border border-zinc-200/90 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5">
+                <h1 className="text-base sm:text-xl md:text-2xl font-black leading-tight text-zinc-900">
+                  {estudio.nombre}
+                </h1>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {estudio.municipio && (
+                    <a
+                      href={urlGoogleMaps(estudio)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-zinc-600 hover:text-zinc-950 bg-white border border-zinc-200/90 hover:border-zinc-300 active:scale-95 transition-all rounded-full px-2.5 py-1"
+                    >
+                      <MapPin size={11} className="flex-shrink-0 text-zinc-400" />
+                      <span>
+                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
+                      </span>
+                    </a>
+                  )}
+                  <CatalogoCTA estudio={estudio} />
+                </div>
+              </div>
+            </>
+          )}
+
           {estudio.bio && (
-            <div className="mt-6 max-w-xl">
-              <div className="bg-gray-100 border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5">
-                <p className="text-gray-700 text-sm leading-relaxed">{estudio.bio}</p>
+            <div className="relative mt-6 max-w-xl">
+              <div className="bg-gray-100 border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5 pt-4">
+                <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-line">{estudio.bio}</p>
               </div>
+              <span className="absolute -top-3 left-4 px-2.5 py-1 rounded-full bg-white border border-gray-300 shadow-sm text-[10px] font-bold text-gray-600">
+                {estudio.tipo === 'empresa' ? 'Sobre la marca' : 'Sobre el estudio'}
+              </span>
             </div>
           )}
 
           {(estudio.instagram || estudio.facebook || estudio.whatsapp) && (
-            <div className="flex items-center gap-3 mt-4">
+            <div className="flex items-center gap-2.5 mt-4">
               {estudio.whatsapp && (
                 <a
                   href={`https://wa.me/${estudio.whatsapp}`}
                   onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: `https://wa.me/${estudio.whatsapp}`, canal: 'WhatsApp', nombre: estudio.nombre }) }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-white text-xs font-bold cursor-pointer hover:opacity-95 active:scale-95 transition-all"
                   style={{ backgroundColor: '#25D366' }}
                 >
                   <FaWhatsapp size={13} /> WhatsApp
@@ -309,7 +299,8 @@ export default function EstudioLandingPage() {
                 <a
                   href={safeHttpUrl(estudio.instagram)}
                   onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: safeHttpUrl(estudio.instagram), canal: 'Instagram', nombre: estudio.nombre }) }}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white cursor-pointer"
+                  aria-label="Instagram"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white cursor-pointer hover:opacity-90 active:scale-95 transition-all"
                   style={{ backgroundColor: BTN }}
                 >
                   <FaInstagram size={14} />
@@ -319,7 +310,8 @@ export default function EstudioLandingPage() {
                 <a
                   href={safeHttpUrl(estudio.facebook)}
                   onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: safeHttpUrl(estudio.facebook), canal: 'Facebook', nombre: estudio.nombre }) }}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white cursor-pointer"
+                  aria-label="Facebook"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-white cursor-pointer hover:opacity-90 active:scale-95 transition-all"
                   style={{ backgroundColor: BTN }}
                 >
                   <FaFacebook size={14} />
@@ -328,14 +320,103 @@ export default function EstudioLandingPage() {
             </div>
           )}
 
-          <div className="mt-8">
-            {/* fase 6.1 (2026-08-07, Jose) — para una empresa (no un
-                estudio real), este mismo vínculo/grid se reencuadra como
-                patrocinio: una marca puede patrocinar a un tatuador real
-                para que la promocione, reusando `artista.estudio_id` sin
-                ningún cambio de datos, solo de copy. */}
-            <p className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-3 flex items-center gap-1.5">
-              <Users size={13} /> {estudio.tipo === 'empresa'
+          {trabajosVisibles.length > 0 && (
+            <div className="mt-7">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <p className="text-xs sm:text-sm font-bold text-zinc-700">
+                  {estudio.tipo === 'empresa' ? 'Trabajos de artistas patrocinados' : 'Trabajos del estudio'}
+                </p>
+                {trabajosEstudio.length > 3 && (
+                  <span className="text-[10.5px] font-medium text-zinc-400">
+                    {trabajosEstudio.length} artistas · rotando
+                  </span>
+                )}
+              </div>
+
+              {trabajosVisibles.length === 3 ? (
+                <div className="grid grid-cols-12 gap-2.5 sm:gap-3">
+                  <Link
+                    key={`${trabajosVisibles[0].artistaId}-0`}
+                    to={`/artista/${trabajosVisibles[0].artistaId}`}
+                    className="col-span-7 relative aspect-[4/5] rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200/80 group block"
+                  >
+                    <img
+                      src={cloudinaryFill(trabajosVisibles[0].foto, 640, 800)}
+                      alt={`Trabajo elaborado por ${trabajosVisibles[0].artistaNombre}`}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-8 pb-2.5 px-3">
+                      <p className="text-[11px] sm:text-xs text-white/90 leading-snug truncate">
+                        Elaborado por <span className="font-bold text-white underline underline-offset-2 decoration-white/50">{trabajosVisibles[0].artistaNombre}</span>
+                      </p>
+                    </div>
+                  </Link>
+                  <div className="col-span-5 grid grid-rows-2 gap-2.5 sm:gap-3">
+                    {trabajosVisibles.slice(1, 3).map((t, idx) => (
+                      <Link
+                        key={`${t.artistaId}-${idx + 1}`}
+                        to={`/artista/${t.artistaId}`}
+                        className="relative rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200/80 group block h-full"
+                      >
+                        <img
+                          src={cloudinaryFill(t.foto, 450, 450)}
+                          alt={`Trabajo elaborado por ${t.artistaNombre}`}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-6 pb-2 px-2.5">
+                          <p className="text-[10px] sm:text-[11px] text-white/90 leading-snug truncate">
+                            Elaborado por <span className="font-bold text-white underline underline-offset-2 decoration-white/50">{t.artistaNombre}</span>
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : trabajosVisibles.length === 2 ? (
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  {trabajosVisibles.map((t, idx) => (
+                    <Link
+                      key={`${t.artistaId}-${idx}`}
+                      to={`/artista/${t.artistaId}`}
+                      className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200/80 group block"
+                    >
+                      <img
+                        src={cloudinaryFill(t.foto, 500, 625)}
+                        alt={`Trabajo elaborado por ${t.artistaNombre}`}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-8 pb-2.5 px-3">
+                        <p className="text-[11px] sm:text-xs text-white/90 leading-snug truncate">
+                          Elaborado por <span className="font-bold text-white underline underline-offset-2 decoration-white/50">{t.artistaNombre}</span>
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <Link
+                  to={`/artista/${trabajosVisibles[0].artistaId}`}
+                  className="relative aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200/80 group block"
+                >
+                  <img
+                    src={cloudinaryFill(trabajosVisibles[0].foto, 900, 520)}
+                    alt={`Trabajo elaborado por ${trabajosVisibles[0].artistaNombre}`}
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-8 pb-3 px-3.5">
+                    <p className="text-xs sm:text-sm text-white/90 leading-snug truncate">
+                      Elaborado por <span className="font-bold text-white underline underline-offset-2 decoration-white/50">{trabajosVisibles[0].artistaNombre}</span>
+                    </p>
+                  </div>
+                </Link>
+              )}
+            </div>
+          )}
+
+          <div className="mt-7">
+            <p className="text-xs sm:text-sm font-bold text-zinc-700 mb-3 flex items-center gap-1.5">
+              <Users size={14} className="text-zinc-400" />
+              {estudio.tipo === 'empresa'
                 ? `${estudio.artistas?.length || 0} artista${estudio.artistas?.length === 1 ? '' : 's'} patrocinado${estudio.artistas?.length === 1 ? '' : 's'}`
                 : `${estudio.artistas?.length || 0} artista${estudio.artistas?.length === 1 ? '' : 's'} en este estudio`}
             </p>
@@ -344,25 +425,20 @@ export default function EstudioLandingPage() {
                 {estudio.tipo === 'empresa' ? 'Esta marca todavía no patrocina a ningún artista.' : 'Este estudio todavía no tiene artistas activos.'}
               </p>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-5">
-                {/* v3 (2026-08-07, Jose: revierte el tratamiento tipo
-                    Facebook v2 — "donde se veía su foto de perfil
-                    completa") — vuelve a la foto de perfil completa
-                    (foto_url) a todo el ancho de la card, sin recorte
-                    parcial ni avatar superpuesto. */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
                 {estudio.artistas.map((a) => (
-                  <Link key={a.id} to={`/artista/${a.id}`} className="block group rounded-xl border border-gray-200 group-hover:border-gray-400 overflow-hidden transition-colors bg-white">
-                    <div className="w-full aspect-square bg-gray-100">
+                  <Link key={a.id} to={`/artista/${a.id}`} className="block group rounded-2xl border border-zinc-200/90 hover:border-zinc-400 overflow-hidden transition-colors bg-white">
+                    <div className="w-full aspect-square bg-zinc-100">
                       {a.foto_url ? (
                         <img src={cloudinaryFill(a.foto_url, 350, 350)} alt={a.nombre} className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-300 text-2xl font-black">{a.nombre?.[0]?.toUpperCase() || '?'}</div>
                       )}
                     </div>
-                    <div className="px-2.5 py-2.5">
-                      <p className="text-sm font-bold truncate">{a.nombre}</p>
-                      {a.estilo && <p className="text-[11px] text-gray-500 truncate">{a.estilo}</p>}
-                      {a.bio && <p className="text-gray-400 text-[10px] mt-0.5 leading-snug truncate">{a.bio}</p>}
+                    <div className="px-3 py-2.5">
+                      <p className="text-sm font-bold text-zinc-900 truncate">{a.nombre}</p>
+                      {a.estilo && <p className="text-[11px] text-zinc-500 truncate">{a.estilo}</p>}
+                      {a.bio && <p className="text-zinc-400 text-[10px] mt-0.5 leading-snug truncate">{a.bio}</p>}
                     </div>
                   </Link>
                 ))}
@@ -371,18 +447,18 @@ export default function EstudioLandingPage() {
 
             <Link
               to={`/tattoo-artist-colombia/actividad/estudio/${estudio.id}?nombre=${encodeURIComponent(estudio.nombre || '')}`}
-              className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100/80 px-4 py-3.5 transition-colors mt-7"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-zinc-50 hover:bg-zinc-100/80 px-4 py-3.5 transition-colors mt-7"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-full bg-white border border-gray-200 text-stone-700 flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-full bg-white border border-zinc-200 text-stone-700 flex items-center justify-center flex-shrink-0">
                   <MessageSquareText size={16} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-black text-gray-900 leading-tight">Publicaciones en Comunidad INK</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5 truncate">Ver novedades y actividad de {estudio.nombre}</p>
+                  <p className="text-xs font-black text-zinc-900 leading-tight">Publicaciones en Comunidad INK</p>
+                  <p className="text-[11px] text-zinc-500 mt-0.5 truncate">Ver novedades y actividad de {estudio.nombre}</p>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />
+              <ChevronRight size={16} className="text-zinc-400 flex-shrink-0" />
             </Link>
           </div>
         </div>

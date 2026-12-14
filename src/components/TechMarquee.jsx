@@ -1,14 +1,19 @@
 import { motion } from 'motion/react'
-import { SiReact, SiVite, SiNodedotjs, SiPostgresql, SiRailway, SiVercel, SiCloudinary, SiMercadopago } from 'react-icons/si'
+import {
+  SiReact, SiReactrouter, SiVite, SiTailwindcss, SiNodedotjs,
+  SiPostgresql, SiCloudflare, SiRailway, SiVercel, SiMercadopago,
+} from 'react-icons/si'
 
 const STACK = [
   { name: 'React', Icon: SiReact },
+  { name: 'React Router', Icon: SiReactrouter },
   { name: 'Vite', Icon: SiVite },
+  { name: 'Tailwind CSS', Icon: SiTailwindcss },
   { name: 'Node.js', Icon: SiNodedotjs },
   { name: 'PostgreSQL', Icon: SiPostgresql },
+  { name: 'Cloudflare', Icon: SiCloudflare },
   { name: 'Railway', Icon: SiRailway },
   { name: 'Vercel', Icon: SiVercel },
-  { name: 'Cloudinary', Icon: SiCloudinary },
   { name: 'Mercado Pago', Icon: SiMercadopago },
 ]
 

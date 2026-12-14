@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { FaWhatsapp } from 'react-icons/fa'
 import { ShieldCheck } from 'lucide-react'
 import SupplyProductCard from './SupplyProductCard'
+import SalidaExternaModal from '../SalidaExternaModal'
 
 // Reescrito 2026-07-30 — antes era 100% estático, nunca leía inventario real
 // sin importar lo que Jose cargara en el panel (o, en otras páginas de marca,
@@ -51,8 +53,10 @@ export default function BrandCatalogSection({
   hideWhatsapp = false,
   staggeredMobile = false,
 }) {
+  const [salidaExterna, setSalidaExterna] = useState(null)
   if (products.length === 0) {
     return (
+      <>
       <div className={`border rounded-2xl p-10 md:p-16 text-center ${light ? 'border-zinc-200 bg-zinc-50' : 'border-zinc-800 bg-zinc-950'}`}>
         <p className={`uppercase tracking-[0.25em] text-[10px] font-bold md:text-sm mb-4 ${light ? 'text-zinc-500' : 'text-zinc-500'}`}>
           {emptyTitle || 'Marca de referencia'}
@@ -74,9 +78,15 @@ export default function BrandCatalogSection({
           {!hideWhatsapp && !officialUrl && whatsapp && (
             <a
               href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola, quiero orientación sobre productos ${brandName}.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 text-white font-bold text-xs rounded hover:opacity-90 transition"
+              onClick={(e) => {
+                e.preventDefault()
+                setSalidaExterna({
+                  url: `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola, quiero orientación sobre productos ${brandName}.`)}`,
+                  canal: 'WhatsApp',
+                  nombre: brandName || 'esta tienda',
+                })
+              }}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 text-white font-bold text-xs rounded hover:opacity-90 transition cursor-pointer"
             >
               <FaWhatsapp size={16} />
               Escribir por WhatsApp →
@@ -92,6 +102,8 @@ export default function BrandCatalogSection({
           )}
         </div>
       </div>
+      <SalidaExternaModal destino={salidaExterna} modulo="supply" onClose={() => setSalidaExterna(null)} />
+      </>
     )
   }
 

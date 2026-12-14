@@ -9,6 +9,7 @@ import GymMaquinaCard from './GymMaquinaCard'
 import { fetchCatalogPage } from '../../hooks/useCatalog'
 import { urlGoogleMaps } from '../artistas/mapaUrl'
 import AvatarLightbox from '../artistas/AvatarLightbox'
+import SalidaExternaModal from '../SalidaExternaModal'
 import logoGym from '../../assets/milogo/gym.webp'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -79,6 +80,7 @@ export default function EstudioGymPage() {
   const { estudio, maquinas } = useLoaderData()
   const [shareMsg, setShareMsg] = useState(null)
   const [avatarOpen, setAvatarOpen] = useState(false)
+  const [salidaExterna, setSalidaExterna] = useState(null)
 
   if (!estudio) {
     return (
@@ -164,9 +166,8 @@ export default function EstudioGymPage() {
                     {estudio.whatsapp && (
                       <a
                         href={`https://wa.me/${estudio.whatsapp}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold transition-opacity hover:opacity-90"
+                        onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: `https://wa.me/${estudio.whatsapp}`, canal: 'WhatsApp', nombre: estudio.nombre }) }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold transition-opacity hover:opacity-90 cursor-pointer"
                         style={{ backgroundColor: '#25D366' }}
                       >
                         <FaWhatsapp size={14} /> WhatsApp
@@ -175,10 +176,9 @@ export default function EstudioGymPage() {
                     {estudio.instagram && (
                       <a
                         href={estudio.instagram}
-                        target="_blank"
-                        rel="noreferrer"
+                        onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: estudio.instagram, canal: 'Instagram', nombre: estudio.nombre }) }}
                         aria-label="Instagram"
-                        className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-white bg-zinc-900 hover:bg-zinc-700 transition-colors"
+                        className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-white bg-zinc-900 hover:bg-zinc-700 transition-colors cursor-pointer"
                       >
                         <FaInstagram size={15} />
                       </a>
@@ -186,10 +186,9 @@ export default function EstudioGymPage() {
                     {estudio.facebook && (
                       <a
                         href={estudio.facebook}
-                        target="_blank"
-                        rel="noreferrer"
+                        onClick={(e) => { e.preventDefault(); setSalidaExterna({ url: estudio.facebook, canal: 'Facebook', nombre: estudio.nombre }) }}
                         aria-label="Facebook"
-                        className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-white bg-zinc-900 hover:bg-zinc-700 transition-colors"
+                        className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-white bg-zinc-900 hover:bg-zinc-700 transition-colors cursor-pointer"
                       >
                         <FaFacebook size={15} />
                       </a>
@@ -273,6 +272,7 @@ export default function EstudioGymPage() {
       <FooterGym />
       <GymMobileNav active={null} />
       <AvatarLightbox src={avatarOpen ? (estudio.logo_url || logoGym) : null} alt={estudio.nombre} onClose={() => setAvatarOpen(false)} />
+      <SalidaExternaModal destino={salidaExterna} modulo="gym" onClose={() => setSalidaExterna(null)} />
     </div>
   )
 }

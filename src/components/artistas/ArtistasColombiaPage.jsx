@@ -222,12 +222,12 @@ function ArtistaCercanoCard({ a, distanciaTexto, onVerInfo, full = false, sesion
         {(a.nivel_experiencia === 'aprendiz' || a.bioseguridad_verificada) && (
           <div className="flex flex-wrap gap-1 mt-1">
             {a.nivel_experiencia === 'aprendiz' && (
-              <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[9px] font-bold uppercase tracking-wide">
+              <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[9.5px] font-bold">
                 Aprendiz
               </span>
             )}
             {a.bioseguridad_verificada && (
-              <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold uppercase tracking-wide">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-bold">
                 Bioseguridad ✓
               </span>
             )}

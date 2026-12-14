@@ -157,13 +157,13 @@ export default function CartDrawerSuple({ open, onClose }) {
           ) : (
             <>
               {multiTienda && (
-                <div className="mb-4 rounded-xl px-3.5 py-2.5 text-xs leading-snug border bg-zinc-100 border-zinc-200 text-zinc-800">
+                <div className="-mx-6 px-6 py-2.5 text-xs leading-snug border-b border-zinc-200 bg-zinc-100 text-zinc-800">
                   Tienes productos de <span className="font-bold">{vendorGroups.length} tiendas</span>. Cada tienda se paga y despacha por separado.
                 </div>
               )}
 
-              <div className={multiTienda ? 'space-y-6' : ''}>
-              {vendorGroups.map((group) => {
+              <div>
+              {vendorGroups.map((group, groupIdx) => {
                 const groupPayTotal = group.selectedCount > 0 ? group.selectedTotal : group.total
                 const groupPayCount = group.selectedCount > 0 ? group.selectedCount : group.count
                 const checkoutHref = group.estudioId != null
@@ -171,10 +171,10 @@ export default function CartDrawerSuple({ open, onClose }) {
                   : '/pedido/suplementos'
 
                 return (
-                  <div key={group.groupKey} className={multiTienda ? 'rounded-2xl border border-zinc-200 bg-white overflow-hidden' : ''}>
+                  <div key={group.groupKey} className={multiTienda && groupIdx > 0 ? 'mt-3 border-t-4 border-zinc-200/80' : ''}>
                     {group.estudioNombre && (
                       <div className={multiTienda
-                        ? 'flex items-center justify-between gap-2 px-4 py-2.5 border-b border-zinc-200 bg-zinc-50'
+                        ? 'flex items-center justify-between gap-2 -mx-6 px-6 py-2.5 border-b border-zinc-200 bg-zinc-100/70'
                         : 'flex items-center gap-1.5 text-xs font-medium text-zinc-500 -mx-6 px-6 pb-3 border-b border-zinc-200'
                       }>
                         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-900 truncate">
@@ -203,7 +203,7 @@ export default function CartDrawerSuple({ open, onClose }) {
                         const mostrarQuedan = typeof stockReal === 'number' && stockReal > 0 && stockReal <= 10
 
                         return (
-                          <li key={item.key} className={`flex items-start gap-3 py-3 border-b border-zinc-200 ${multiTienda ? 'px-4' : '-mx-6 px-6'}`}>
+                          <li key={item.key} className="flex items-start gap-3 py-3 border-b border-zinc-200 -mx-6 px-6">
                             <button
                               onClick={() => toggleSelected(item.key)}
                               aria-label={isSelected ? 'Quitar de la selección' : 'Agregar a la selección'}
@@ -293,9 +293,9 @@ export default function CartDrawerSuple({ open, onClose }) {
                     </ul>
 
                     {multiTienda && (
-                      <>
+                      <div className="-mx-6">
                         <EnvioGratisBar vendorLock={group} subtotal={groupPayTotal} />
-                        <div className="px-4 py-3 flex items-center justify-between gap-3 bg-zinc-50/70">
+                        <div className="px-6 py-3 flex items-center justify-between gap-3 border-b border-zinc-200 bg-white">
                           <div>
                             <p className="text-[10px] font-medium text-zinc-500">Subtotal tienda</p>
                             <p className="text-sm font-bold text-zinc-900">${groupPayTotal.toLocaleString('es-CO')}</p>
@@ -303,12 +303,12 @@ export default function CartDrawerSuple({ open, onClose }) {
                           <Link
                             to={checkoutHref}
                             onClick={onClose}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-semibold transition-colors"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-semibold transition-colors"
                           >
                             Continuar ({groupPayCount}) <ArrowRight size={13} />
                           </Link>
                         </div>
-                      </>
+                      </div>
                     )}
                   </div>
                 )
