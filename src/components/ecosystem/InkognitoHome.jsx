@@ -309,8 +309,8 @@ export default function InkognitoHome() {
         </div>
       </div>
 
-      {/* CONTENIDO — espacio equilibrado en móvil; en PC el título sube al centro libre del navbar para que quepa todo sin scroll */}
-      <div className="relative z-10 flex flex-col items-center justify-start gap-3 md:gap-2 w-full flex-1 min-h-0 pt-[88px] sm:pt-[96px] md:pt-4 pb-2 md:pb-1">
+      {/* CONTENIDO — centrado y proporcionado en móvil; en PC el título sube al centro libre del navbar para que quepa todo sin scroll */}
+      <div className="relative z-10 flex flex-col items-center justify-center md:justify-start gap-3 md:gap-2 w-full flex-1 min-h-0 pt-[76px] sm:pt-[84px] md:pt-4 pb-2 md:pb-1">
 
         {/* Encabezado limpio y proporcionado */}
         <div className="text-center shrink-0 pt-1 pb-0.5 md:py-0">
@@ -324,7 +324,7 @@ export default function InkognitoHome() {
         </div>
 
         {/* CARRUSEL — bucle infinito bidireccional arrancando SIEMPRE en INK al centro */}
-        <div className="relative w-screen flex-1 min-h-0 max-h-[460px] [@media(min-height:780px)]:max-h-[505px] md:flex-none md:h-[436px] md:max-h-none">
+        <div className="relative w-screen flex-1 min-h-0 max-h-[420px] [@media(min-height:780px)]:max-h-[435px] md:flex-none md:h-[436px] md:max-h-none">
           <Swiper
             modules={[EffectCoverflow, Keyboard, A11y]}
             effect="coverflow"
@@ -370,7 +370,7 @@ export default function InkognitoHome() {
                       }}
                     >
                       {/* BANNER EDITORIAL SUPERIOR */}
-                      <div className="relative w-full h-[35%] min-h-[118px] md:h-[146px] md:min-h-[146px] overflow-hidden bg-[#14161d] shrink-0">
+                      <div className="relative w-full h-[36%] min-h-[124px] md:h-[146px] md:min-h-[146px] overflow-hidden bg-[#14161d] shrink-0">
                         <img
                           src={m.banner}
                           alt={m.name}
@@ -403,7 +403,7 @@ export default function InkognitoHome() {
                           <h2 className="text-[14.5px] md:text-[16.5px] font-bold leading-snug text-white">
                             {m.headline}
                           </h2>
-                          <p className="mt-1 md:mt-1.5 text-[11.5px] md:text-[12px] leading-snug md:leading-relaxed text-zinc-400 line-clamp-2 md:line-clamp-3">
+                          <p className="mt-1 md:mt-1.5 text-[11.5px] md:text-[12px] leading-snug md:leading-relaxed text-zinc-400">
                             {m.copy}
                           </p>
                           <div className="mt-2 md:mt-2.5 flex flex-wrap md:flex-nowrap items-center gap-1 md:gap-1.5">
