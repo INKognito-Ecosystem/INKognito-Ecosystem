@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { X, ExternalLink, ChevronLeft, Pencil, ShoppingBag, Wallet, ChevronRight } from 'lucide-react'
+import { X, ExternalLink, ChevronLeft, Pencil, ShoppingBag, Wallet, ChevronRight, Megaphone } from 'lucide-react'
 import EditarPerfilSupplySection from './EditarPerfilSupplySection'
 import MisProductosSupplySection from './MisProductosSupplySection'
 import MisVentasSupplySection from './MisVentasSupplySection'
 import PerfilCuentaHeader from '../artistas/PerfilCuentaHeader'
+import MetaAdsTiendaCard from '../common/MetaAdsTiendaCard'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const SITE_URL = import.meta.env.VITE_SITE_URL
@@ -17,7 +18,7 @@ const OPCIONES = [
   { key: 'ventas', label: 'Mis ventas', icon: Wallet },
 ]
 
-const TITULOS = { perfil: 'Editar mi perfil', productos: 'Mis productos en Supply', ventas: 'Mis ventas' }
+const TITULOS = { perfil: 'Editar mi perfil', productos: 'Mis productos en Supply', ventas: 'Mis ventas', meta: 'Anuncios en Facebook e Instagram' }
 
 // Panel de gestión del catálogo (2026-09-12) — mismo espíritu que
 // EstudioTiendaOwnerPanel.jsx en Store, reconstruido tras el primer
@@ -95,6 +96,23 @@ export default function EstudioSupplyOwnerPanel({ estudio, token, cloud_name, up
             </div>
 
             <div className="border-t border-gray-200 pt-4">
+              <button
+                type="button"
+                onClick={() => setVista('meta')}
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 hover:bg-zinc-100/80 px-3.5 py-3 flex items-center gap-3 text-left transition-colors cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700 flex-shrink-0">
+                  <Megaphone size={15} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-zinc-900 leading-snug">¿Haces anuncios en Facebook o Instagram? (opcional)</p>
+                  <p className="text-[11px] text-zinc-500 truncate mt-0.5">Conecta tu catálogo de INKognito y tu Meta Pixel con Meta Ads.</p>
+                </div>
+                <ChevronRight size={16} className="text-zinc-400 flex-shrink-0" />
+              </button>
+            </div>
+
+            <div className="border-t border-gray-200 pt-4">
               <label className={labelClass}>Mercado Pago</label>
               {estudio.mp_conectado ? (
                 <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border" style={{ borderColor: MP_BLUE }}>
@@ -133,6 +151,10 @@ export default function EstudioSupplyOwnerPanel({ estudio, token, cloud_name, up
 
         {vista === 'ventas' && (
           <MisVentasSupplySection token={token} standalone vendorNombre={estudio?.nombre_supply || estudio?.nombre} />
+        )}
+
+        {vista === 'meta' && (
+          <MetaAdsTiendaCard token={token} estudio={estudio} module="supply" onSaved={onEstudioUpdate} />
         )}
         </div>
       </div>

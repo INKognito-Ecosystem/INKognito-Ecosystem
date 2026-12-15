@@ -4,7 +4,6 @@ import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 import PoliticaEnvioCard from '../pedido/PoliticaEnvioCard'
-import MetaAdsTiendaCard from '../common/MetaAdsTiendaCard'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -28,7 +27,6 @@ export default function EditarPerfilSupleSection({ token, estudio, cloud_name, u
     direccion: estudio.direccion || '',
     politica_envio: estudio.politica_envio || 'cliente_paga',
     envio_gratis_monto: estudio.envio_gratis_monto ?? '',
-    meta_pixel_id: estudio.meta_pixel_id || '',
   })
   const [subiendo, setSubiendo] = useState(false)
   const [guardando, setGuardando] = useState(false)
@@ -204,15 +202,6 @@ export default function EditarPerfilSupleSection({ token, estudio, cloud_name, u
             <input value={form.google_maps_url} onChange={set('google_maps_url')} placeholder="https://maps.app.goo.gl/..." className={inputClass} />
           </div>
         </div>
-      </div>
-
-      <div className="mt-5">
-        <MetaAdsTiendaCard
-          estudio={estudio}
-          module="suplementos"
-          metaPixelId={form.meta_pixel_id}
-          onChangeMetaPixelId={(v) => setForm((f) => ({ ...f, meta_pixel_id: v }))}
-        />
       </div>
 
       {error && <p className="text-red-600 text-sm text-center mt-5">{error}</p>}
