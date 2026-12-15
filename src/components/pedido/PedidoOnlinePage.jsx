@@ -188,6 +188,7 @@ export default function PedidoOnlinePage() {
     envioGratisMonto: vendorInfo.envio_gratis_monto,
     enCoberturaRuta: vendorInfo.en_cobertura_ruta,
     mpPublicKey: vendorInfo.mp_public_key,
+    metaPixelId: vendorInfo.meta_pixel_id || null,
   } : null
 
   useEffect(() => {

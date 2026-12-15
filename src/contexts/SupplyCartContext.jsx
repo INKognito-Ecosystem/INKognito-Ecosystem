@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
 import { agruparCarritoPorTienda } from '../lib/cartGroups'
+import { trackMetaEvent, parsePrecioNum } from '../lib/metaTracking'
 
 const SupplyCartContext = createContext(null)
 const STORAGE_KEY = 'inkognito-cart-supply'
@@ -62,6 +63,13 @@ export function SupplyCartProvider({ children }) {
         return prev.map(i => i.key === key ? { ...i, qty: i.qty + 1 } : i)
       }
       return [...prev, { key, ...product, category, qty: 1, estudioId, estudioNombre, mpConectado, politicaEnvio, envioGratisMonto }]
+    })
+    trackMetaEvent('AddToCart', {
+      currency: 'COP',
+      value: parsePrecioNum(product.price),
+      content_ids: product.inventoryId ? [`supply_${product.inventoryId}`] : undefined,
+      content_name: product.name,
+      content_type: 'product',
     })
     return { ok: true }
   }, [])

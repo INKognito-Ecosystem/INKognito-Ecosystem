@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Camera, LoaderCircle, MapPin, Navigation, Check } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
+import MetaAdsTiendaCard from '../common/MetaAdsTiendaCard'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 
@@ -37,6 +38,7 @@ export default function EditarPerfilSupplySection({ token, estudio, cloud_name, 
     logo_url_supply: estudio.logo_url_supply || '',
     foto_portada_supply: estudio.foto_portada_supply || '',
     google_maps_url: estudio.google_maps_url || '',
+    meta_pixel_id: estudio.meta_pixel_id || '',
   })
   const [subiendo, setSubiendo] = useState(null)
   const [guardando, setGuardando] = useState(false)
@@ -240,6 +242,15 @@ export default function EditarPerfilSupplySection({ token, estudio, cloud_name, 
             <input value={form.google_maps_url} onChange={set('google_maps_url')} placeholder="https://maps.app.goo.gl/..." className={inputClass} />
           </div>
         </div>
+      </div>
+
+      <div className="mt-5">
+        <MetaAdsTiendaCard
+          estudio={estudio}
+          module="supply"
+          metaPixelId={form.meta_pixel_id}
+          onChangeMetaPixelId={(v) => setForm((f) => ({ ...f, meta_pixel_id: v }))}
+        />
       </div>
 
       {error && <p className="text-red-600 text-sm text-center mt-5">{error}</p>}

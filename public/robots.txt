@@ -1,15 +1,35 @@
 # robots.txt — INKognito Ecosystem — https://inkognito-ecosystem.com
 
-# Buscadores tradicionales — acceso completo
+# Buscadores tradicionales y motores de IA — acceso completo al sitio público.
+# Los formularios de registro y pagos están protegidos directamente con
+# Cloudflare Turnstile, rate limiting y validación en servidor (no con robots.txt).
 User-agent: *
 Allow: /
+Disallow: /pedido
+Disallow: /seguimiento
+Disallow: /proyecto/
+Disallow: /gym/panel
+Disallow: /gym/entrenador
+Disallow: /gym/carnet
+Disallow: /gym/entrada-qr
+Disallow: /gym/pantalla-qr
+Disallow: /store/mi-tienda
+Disallow: /store/hoteles/mi-hotel
+Disallow: /supply/mi-supply
+Disallow: /suplementos/mi-catalogo
+Disallow: /transportadoras/panel
 
-# ─── IA — bots de búsqueda/respuesta en tiempo real (bienvenidos) ───
-# Estos citan el sitio en respuestas — no entrenan modelos con el contenido.
+# ─── Bots de IA (Gemini, ChatGPT, Claude, Perplexity, Apple) — bienvenidos ───
+User-agent: Google-Extended
+Allow: /
+
 User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
 Allow: /
 
 User-agent: Claude-SearchBot
@@ -18,26 +38,17 @@ Allow: /
 User-agent: Claude-User
 Allow: /
 
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
 User-agent: PerplexityBot
 Allow: /
 
-# ─── IA — bots de entrenamiento (bloqueados) ───
-# No participamos en datasets de entrenamiento; esto no afecta la
-# visibilidad en respuestas de IA en tiempo real (son bots distintos).
-User-agent: GPTBot
-Disallow: /
-
-User-agent: anthropic-ai
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: Google-Extended
-Disallow: /
-
-User-agent: CCBot
-Disallow: /
+User-agent: Applebot-Extended
+Allow: /
 
 Sitemap: https://inkognito-ecosystem.com/sitemap.xml
 Sitemap: https://inkognito-ecosystem.com/sitemap-catalogo.xml

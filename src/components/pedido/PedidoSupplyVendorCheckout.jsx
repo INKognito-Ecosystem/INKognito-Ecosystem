@@ -7,6 +7,7 @@ import {
 import { ZONAS_FLETE, DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, normalize } from '../../data/colombiaGeo'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { leerDireccionGuardada, guardarDireccion } from '../../utils/direccionGuardada'
+import { trackMetaEvent, generarMetaEventId, leerMetaCookies } from '../../lib/metaTracking'
 import EnvioGratisBadge from './EnvioGratisBadge'
 import logoSupply from '../../assets/milogo/supply.webp'
 import logoStore from '../../assets/milogo/store.webp'
@@ -159,7 +160,21 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
   const brickContainerId = 'mp-payment-brick-container'
   const formRef = useRef(form)
   const formCompletoRef = useRef(formCompleto)
+  const checkoutTrackedRef = useRef(false)
   useEffect(() => { formRef.current = form; formCompletoRef.current = formCompleto })
+
+  useEffect(() => {
+    if (checkoutTrackedRef.current || total <= 0 || !items.length) return
+    checkoutTrackedRef.current = true
+    const contentIds = items.filter(i => i.inventoryId != null).map(i => `${module}_${i.inventoryId}`)
+    trackMetaEvent('InitiateCheckout', {
+      currency: 'COP',
+      value: Math.round(total),
+      content_ids: contentIds.length ? contentIds : undefined,
+      num_items: items.reduce((s, i) => s + (Number(i.qty) || 1), 0),
+      content_type: 'product',
+    }, { vendorPixelId: vendorLock?.metaPixelId })
+  }, [items, module, total, vendorLock?.metaPixelId])
 
   const procesarPagoBrick = (mpFormData) => new Promise((resolve, reject) => {
     if (!formCompletoRef.current) {
@@ -169,6 +184,10 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
     }
     setErrorMsg('')
     const f = formRef.current
+    const metaEventId = generarMetaEventId(module)
+    const { fbp, fbc } = leerMetaCookies()
+    const contentIds = items.filter(i => i.inventoryId != null).map(i => `${module}_${i.inventoryId}`)
+    const numItems = items.reduce((s, i) => s + (Number(i.qty) || 1), 0)
     fetch(`${PANEL_URL}/api/${COMPRAR_ENDPOINT[module]}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -185,6 +204,9 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
         ...(ADDRESS_MODULES.includes(module) ? { cliente_municipio: f.municipio, cliente_direccion: f.direccion.trim() } : {}),
         mensaje: f.mensaje || null,
         mp: mpFormData,
+        meta_event_id: metaEventId,
+        meta_fbp: fbp,
+        meta_fbc: fbc,
       }),
     })
       .then(async (res) => {
@@ -194,6 +216,13 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
         if (data.status === 'rejected') {
           setErrorMsg('Tu banco no aprobó este pago — intenta con otra tarjeta o método aquí mismo.')
         } else {
+          trackMetaEvent('Purchase', {
+            currency: 'COP',
+            value: Math.round(total),
+            content_ids: contentIds.length ? contentIds : undefined,
+            num_items: numItems,
+            content_type: 'product',
+          }, { eventId: metaEventId, vendorPixelId: vendorLock?.metaPixelId })
           // Guarda los datos del comprador para que si tiene otra tienda en el
           // carrito, el siguiente checkout arranque 100% precargado.
           guardarDireccion({

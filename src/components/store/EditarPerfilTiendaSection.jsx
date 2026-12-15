@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Camera, LoaderCircle, MapPin, Navigation, Check } from 'lucide-react'
 import PoliticaEnvioCard from '../pedido/PoliticaEnvioCard'
+import MetaAdsTiendaCard from '../common/MetaAdsTiendaCard'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { DEPARTAMENTOS_TIENDA, MUNICIPIOS_URABA_TIENDA } from '../../data/colombiaGeo'
@@ -38,6 +39,7 @@ export default function EditarPerfilTiendaSection({ token, estudio, cloud_name, 
     direccion: estudio.direccion || '',
     politica_envio: estudio.politica_envio || 'cliente_paga',
     envio_gratis_monto: estudio.envio_gratis_monto ?? '',
+    meta_pixel_id: estudio.meta_pixel_id || '',
   })
   const [subiendo, setSubiendo] = useState(false)
   const [guardando, setGuardando] = useState(false)
@@ -218,6 +220,15 @@ export default function EditarPerfilTiendaSection({ token, estudio, cloud_name, 
             <input value={form.google_maps_url} onChange={set('google_maps_url')} placeholder="https://maps.app.goo.gl/..." className={inputClass} />
           </div>
         </div>
+      </div>
+
+      <div className="mt-5">
+        <MetaAdsTiendaCard
+          estudio={estudio}
+          module="store"
+          metaPixelId={form.meta_pixel_id}
+          onChangeMetaPixelId={(v) => setForm((f) => ({ ...f, meta_pixel_id: v }))}
+        />
       </div>
 
       {error && <p className="text-red-600 text-sm text-center mt-5">{error}</p>}
