@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useLoaderData, useSearchParams, useNavigate, Link } from 'react-router'
 import { Mail, Camera, LoaderCircle, Package, MapPin, Check, LogOut } from 'lucide-react'
 import ZonasCoberturaCheckboxes from './ZonasCoberturaCheckboxes'
+import SelectLimpio from '../common/SelectLimpio'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 
@@ -179,12 +180,13 @@ function PerfilSection({ token, transportadora, onSaved }) {
       </div>
       <div>
         <label className={labelClass}>Municipio de tu empresa</label>
-        <select className={inputClass} value={form.municipio} onChange={set('municipio')}>
-          <option value="">Selecciona...</option>
-          {Object.entries(ZONAS_FLETE).map(([key, label]) => (
-            <option key={key} value={key}>{label}</option>
-          ))}
-        </select>
+        <SelectLimpio
+          value={form.municipio}
+          onChange={(v) => setForm((f) => ({ ...f, municipio: v }))}
+          options={Object.entries(ZONAS_FLETE).map(([key, label]) => ({ value: key, label }))}
+          placeholder="Selecciona..."
+          className={inputClass}
+        />
       </div>
       <div>
         <label className={labelClass}>Zonas que cubres</label>

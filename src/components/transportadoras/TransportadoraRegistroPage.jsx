@@ -3,6 +3,7 @@ import { useLoaderData, Link } from 'react-router'
 import { CheckCircle2, Camera, LoaderCircle } from 'lucide-react'
 import ZonasCoberturaCheckboxes from './ZonasCoberturaCheckboxes'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
+import SelectLimpio from '../common/SelectLimpio'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
 
@@ -185,12 +186,13 @@ export default function TransportadoraRegistroPage() {
 
                 <div>
                   <label className={labelClass}>Municipio de tu empresa *</label>
-                  <select required className={inputClass} value={form.municipio} onChange={set('municipio')}>
-                    <option value="">Selecciona...</option>
-                    {Object.entries(ZONAS_FLETE).map(([key, label]) => (
-                      <option key={key} value={key}>{label}</option>
-                    ))}
-                  </select>
+                  <SelectLimpio
+                    value={form.municipio}
+                    onChange={(v) => setForm((f) => ({ ...f, municipio: v }))}
+                    options={Object.entries(ZONAS_FLETE).map(([key, label]) => ({ value: key, label }))}
+                    placeholder="Selecciona..."
+                    className={inputClass}
+                  />
                   <p className="text-gray-400 text-[10px] mt-1">Dónde tienes tu sede — puede ser distinto de las zonas que cubres abajo.</p>
                 </div>
 

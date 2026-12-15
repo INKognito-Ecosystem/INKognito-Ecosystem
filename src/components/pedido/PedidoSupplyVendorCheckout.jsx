@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { ZONAS_FLETE, DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, normalize } from '../../data/colombiaGeo'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
+import SelectLimpio from '../common/SelectLimpio'
 import { leerDireccionGuardada, guardarDireccion } from '../../utils/direccionGuardada'
 import { trackMetaEvent, generarMetaEventId, leerMetaCookies } from '../../lib/metaTracking'
 import EnvioGratisBadge from './EnvioGratisBadge'
@@ -517,17 +518,13 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
                       <label className={labelClass}>
                         Municipio de entrega <span className="text-red-500">*</span>
                       </label>
-                      <select
+                      <SelectLimpio
                         value={form.municipio}
-                        onChange={e => update('municipio', e.target.value)}
-                        required
+                        onChange={(v) => update('municipio', v)}
+                        options={Object.entries(ZONAS_FLETE).map(([key, label]) => ({ value: key, label }))}
+                        placeholder="Selecciona tu municipio"
                         className={inputClass}
-                      >
-                        <option value="">Selecciona tu municipio</option>
-                        {Object.entries(ZONAS_FLETE).map(([key, label]) => (
-                          <option key={key} value={key}>{label}</option>
-                        ))}
-                      </select>
+                      />
                     </div>
                     <div>
                       <label className={labelClass}>

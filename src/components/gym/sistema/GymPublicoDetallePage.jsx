@@ -6,6 +6,7 @@ import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import { DEMO_GYMS_DIRECTORIO } from '../../../data/demoGymSystem'
 import { OBJETIVOS_GYM } from '../../../lib/gymSystem'
+import SelectLimpio from '../../common/SelectLimpio'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -332,18 +333,25 @@ export default function GymPublicoDetallePage() {
                 <input required placeholder="WhatsApp *" value={inscripcion.telefono} onChange={(e) => setInscripcion((f) => ({ ...f, telefono: e.target.value }))} className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-zinc-900" />
               </div>
               <input required type="email" placeholder="Correo electrónico *" value={inscripcion.email} onChange={(e) => setInscripcion((f) => ({ ...f, email: e.target.value }))} className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-zinc-900" />
-              <select value={inscripcion.objetivo} onChange={(e) => setInscripcion((f) => ({ ...f, objetivo: e.target.value }))} className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-zinc-900">
-                {OBJETIVOS_GYM.map((o) => <option key={o.value} value={o.value}>Objetivo: {o.label}</option>)}
-              </select>
+              <SelectLimpio
+                value={inscripcion.objetivo}
+                onChange={(v) => setInscripcion((f) => ({ ...f, objetivo: v }))}
+                options={OBJETIVOS_GYM.map((o) => ({ value: o.value, label: `Objetivo: ${o.label}` }))}
+                className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-zinc-900"
+              />
               {entrenadores.length > 0 && (
-                <select value={inscripcion.entrenador_id} onChange={(e) => setInscripcion((f) => ({ ...f, entrenador_id: e.target.value }))} className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-zinc-900">
-                  <option value="">Entrenamiento libre (sin entrenador personalizado)</option>
-                  {entrenadores.map((ent) => (
-                    <option key={ent.id} value={ent.id}>
-                      Entrenador: {ent.nombre}{Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}
-                    </option>
-                  ))}
-                </select>
+                <SelectLimpio
+                  value={inscripcion.entrenador_id}
+                  onChange={(v) => setInscripcion((f) => ({ ...f, entrenador_id: v }))}
+                  options={[
+                    { value: '', label: 'Entrenamiento libre (sin entrenador personalizado)' },
+                    ...entrenadores.map((ent) => ({
+                      value: ent.id,
+                      label: `Entrenador: ${ent.nombre}${Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}`,
+                    })),
+                  ]}
+                  className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-zinc-900"
+                />
               )}
 
               {errorPago && <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorPago}</p>}

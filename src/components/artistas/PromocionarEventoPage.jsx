@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import SelectLimpio from '../common/SelectLimpio'
 import {
   Award, GraduationCap, Calendar, MapPin, ShieldCheck, CheckCircle2,
   ImagePlus, LoaderCircle, ArrowLeft, X, Briefcase, Building2, Mail,
@@ -280,10 +281,13 @@ export default function PromocionarEventoPage() {
                   </div>
                   <div>
                     <label className={labelClass}>Trayectoria / Edición</label>
-                    <select value={form.edicion} onChange={set('edicion')} className={inputClass}>
-                      <option value="">Selecciona...</option>
-                      {EDICIONES.map(ed => <option key={ed} value={ed}>{ed}</option>)}
-                    </select>
+                    <SelectLimpio
+                      value={form.edicion}
+                      onChange={(v) => setForm((f) => ({ ...f, edicion: v }))}
+                      options={EDICIONES}
+                      placeholder="Selecciona..."
+                      className={inputClass}
+                    />
                   </div>
                 </div>
 
@@ -444,10 +448,13 @@ export default function PromocionarEventoPage() {
                   </div>
                   <div>
                     <label className={labelClass}>{form.tipo === 'seminario' ? 'Cupos estimados' : 'Aforo estimado'}</label>
-                    <select value={form.aforo_estimado} onChange={set('aforo_estimado')} className={inputClass}>
-                      <option value="">Selecciona...</option>
-                      {aforosOpciones.map(op => <option key={op} value={op}>{op}</option>)}
-                    </select>
+                    <SelectLimpio
+                      value={form.aforo_estimado}
+                      onChange={(v) => setForm((f) => ({ ...f, aforo_estimado: v }))}
+                      options={aforosOpciones}
+                      placeholder="Selecciona..."
+                      className={inputClass}
+                    />
                   </div>
                 </div>
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Minus, Plus, ShoppingCart } from 'lucide-react'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
+import SelectLimpio from '../common/SelectLimpio'
 
 const BOX_SIZE = 20
 
@@ -157,9 +158,15 @@ export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, 
             <div className="min-w-0 flex-1">
               <p className={`font-black text-sm truncate ${t.text}`}>{CALIBRES[key].label}</p>
               <p className={`text-xs truncate mb-1.5 ${t.textMuted}`}>{CALIBRES[key].sub}</p>
-              <select value={filas[key].numero} onChange={e => setNumero(key, e.target.value)} className={`border text-xs font-bold rounded px-2 py-1.5 outline-none ${t.inputBg} ${t.inputBorder} ${t.text}`}>
-                {CALIBRES[key].refs.map(n => <option key={n} value={n}>Referencia {key}{n}</option>)}
-              </select>
+              <div className="max-w-[170px]">
+                <SelectLimpio
+                  value={filas[key].numero}
+                  onChange={(v) => setNumero(key, v)}
+                  options={CALIBRES[key].refs.map((n) => ({ value: n, label: `Referencia ${key}${n}` }))}
+                  className={`w-full border text-xs font-bold rounded px-2 py-1.5 outline-none ${t.inputBg} ${t.inputBorder} ${t.text}`}
+                  dark={!light}
+                />
+              </div>
             </div>
             <div className={`flex items-center gap-0 border rounded flex-shrink-0 ${t.inputBorder}`}>
               <button type="button" onClick={() => dec(key)} disabled={filas[key].qty <= 0} className={`px-3 py-2 disabled:opacity-30 disabled:hover:bg-transparent transition-all duration-200 ${t.stepperText}`}>

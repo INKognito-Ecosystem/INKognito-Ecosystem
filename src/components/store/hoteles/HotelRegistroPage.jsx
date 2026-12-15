@@ -5,6 +5,7 @@ import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
 import FooterStore from '../FooterStore'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
+import SelectLimpio from '../../common/SelectLimpio'
 import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
@@ -208,9 +209,12 @@ export default function HotelRegistroPage() {
                   </div>
                   <div>
                     <label className={labelClass}>Tipo de alojamiento *</label>
-                    <select value={form.tipo_alojamiento} onChange={set('tipo_alojamiento')} className={inputClass}>
-                      {TIPOS_ALOJAMIENTO.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-                    </select>
+                    <SelectLimpio
+                      value={form.tipo_alojamiento}
+                      onChange={(v) => setForm((f) => ({ ...f, tipo_alojamiento: v }))}
+                      options={TIPOS_ALOJAMIENTO}
+                      className={inputClass}
+                    />
                   </div>
                 </div>
 
@@ -388,29 +392,38 @@ export default function HotelRegistroPage() {
                 <div className="grid sm:grid-cols-2 gap-3 items-end">
                   <div>
                     <label className={labelClass}>Modalidad de cobro online</label>
-                    <select value={form.modalidad_cobro} onChange={set('modalidad_cobro')} className={inputClass}>
-                      <option value="ambas">Anticipo + saldo en recepción o Pago 100%</option>
-                      <option value="anticipo">Solo Anticipo online + saldo en recepción</option>
-                      <option value="total">Solo Pago total (100% online)</option>
-                    </select>
+                    <SelectLimpio
+                      value={form.modalidad_cobro}
+                      onChange={(v) => setForm((f) => ({ ...f, modalidad_cobro: v }))}
+                      options={[
+                        { value: 'ambas', label: 'Anticipo + saldo en recepción o Pago 100%' },
+                        { value: 'anticipo', label: 'Solo Anticipo online + saldo en recepción' },
+                        { value: 'total', label: 'Solo Pago total (100% online)' },
+                      ]}
+                      className={inputClass}
+                    />
                   </div>
                   {form.modalidad_cobro !== 'total' && (
                     <div>
                       <label className={labelClass}>Porcentaje de anticipo (%)</label>
-                      <select value={form.porcentaje_anticipo} onChange={set('porcentaje_anticipo')} className={inputClass}>
-                        {[20, 30, 40, 50, 60, 70].map((p) => (
-                          <option key={p} value={p}>{p}% online · {100 - p}% en recepción</option>
-                        ))}
-                      </select>
+                      <SelectLimpio
+                        value={form.porcentaje_anticipo}
+                        onChange={(v) => setForm((f) => ({ ...f, porcentaje_anticipo: Number(v) }))}
+                        options={[20, 30, 40, 50, 60, 70].map((p) => ({ value: p, label: `${p}% online · ${100 - p}% en recepción` }))}
+                        className={inputClass}
+                      />
                     </div>
                   )}
                 </div>
 
                 <div>
                   <label className={labelClass}>Política de cancelación</label>
-                  <select value={form.politica_cancelacion} onChange={set('politica_cancelacion')} className={inputClass}>
-                    {POLITICAS_CANCELACION.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-                  </select>
+                  <SelectLimpio
+                    value={form.politica_cancelacion}
+                    onChange={(v) => setForm((f) => ({ ...f, politica_cancelacion: v }))}
+                    options={POLITICAS_CANCELACION}
+                    className={inputClass}
+                  />
                 </div>
               </section>
 

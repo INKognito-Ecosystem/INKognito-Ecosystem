@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { ChevronLeft, ChevronRight, CheckCircle2, Calendar, ImagePlus, X } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { WHATSAPP } from '../../config/business'
+import SelectLimpio from '../common/SelectLimpio'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const WA_LINK = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hola Jose, quiero agendar/cotizar un tatuaje')}`
@@ -302,16 +303,14 @@ export default function AgendaPublica({ showHeading = true, compactTop = false }
                     )}
                   </div>
 
-                  <select
+                  <SelectLimpio
                     value={form.hora_preferida}
-                    onChange={e => update('hora_preferida', e.target.value)}
-                    required
+                    onChange={(v) => update('hora_preferida', v)}
+                    options={['Mañana', 'Tarde']}
+                    placeholder="¿Horario preferido? *"
                     className="w-full bg-zinc-900 border border-gray-700 text-white p-3.5 rounded outline-none"
-                  >
-                    <option value="">¿Horario preferido? *</option>
-                    <option value="Mañana">Mañana</option>
-                    <option value="Tarde">Tarde</option>
-                  </select>
+                    dark
+                  />
                 </div>
 
                 {/* 2 — TUS DATOS */}
@@ -359,31 +358,23 @@ export default function AgendaPublica({ showHeading = true, compactTop = false }
             <div className="lg:col-span-2 lg:pl-8 pt-8 lg:pt-0 space-y-4">
               <ColHead n="3" title="Tu tatuaje" sub="Tamaño, zona y diseño" />
 
-              <select
+              <SelectLimpio
                 value={form.size}
-                onChange={e => { update('size', e.target.value); setSelectedDate(null) }}
-                required
+                onChange={(v) => { update('size', v); setSelectedDate(null) }}
+                options={['Pequeño', 'Mediano', 'Grande']}
+                placeholder="¿Tamaño aproximado? *"
                 className="w-full bg-zinc-900 border border-gray-700 text-white p-3.5 rounded outline-none"
-              >
-                <option value="">¿Tamaño aproximado? *</option>
-                <option value="Pequeño">Pequeño</option>
-                <option value="Mediano">Mediano</option>
-                <option value="Grande">Grande</option>
-              </select>
+                dark
+              />
 
-              <select
+              <SelectLimpio
                 value={form.location}
-                onChange={e => update('location', e.target.value)}
-                required
+                onChange={(v) => update('location', v)}
+                options={['Brazo', 'Pierna', 'Pecho', 'Espalda', 'Otra']}
+                placeholder="¿Zona del cuerpo? *"
                 className="w-full bg-zinc-900 border border-gray-700 text-white p-3.5 rounded outline-none"
-              >
-                <option value="">¿Zona del cuerpo? *</option>
-                <option value="Brazo">Brazo</option>
-                <option value="Pierna">Pierna</option>
-                <option value="Pecho">Pecho</option>
-                <option value="Espalda">Espalda</option>
-                <option value="Otra">Otra</option>
-              </select>
+                dark
+              />
 
               {form.location === 'Otra' && (
                 <input

@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { X, CheckCircle2, Wrench } from 'lucide-react'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
-import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
+import SelectLimpio from '../../common/SelectLimpio'
+import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, ZONAS_FLETE } from '../../../data/colombiaGeo'
+
+const ZONAS_SOPORTE_URABA = Object.values(ZONAS_FLETE)
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -64,6 +67,10 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [], modo
     }
     if (modo === 'soporte' && !form.equipo_reparar.trim()) {
       setError('Indica qué máquina o equipo necesita soporte o reparación.')
+      return
+    }
+    if (modo === 'soporte' && !form.ciudad) {
+      setError('Selecciona el municipio o zona de Urabá donde se encuentra el equipo.')
       return
     }
 
@@ -171,7 +178,15 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [], modo
               </button>
               <button
                 type="button"
-                onClick={() => { setModo('soporte'); setError(null) }}
+                onClick={() => {
+                  setModo('soporte')
+                  setError(null)
+                  setForm((f) => ({
+                    ...f,
+                    departamento: 'Antioquia',
+                    ciudad: ZONAS_SOPORTE_URABA.includes(f.ciudad) ? f.ciudad : '',
+                  }))
+                }}
                 className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   modo === 'soporte' ? 'bg-zinc-900 text-white shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
                 }`}
@@ -187,9 +202,12 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [], modo
                 </p>
                 <div>
                   <label className={labelCls}>Tipo de servicio *</label>
-                  <select value={form.tipo_soporte} onChange={set('tipo_soporte')} className={inputCls}>
-                    {TIPOS_SOPORTE.map((t) => <option key={t} value={t}>{t}</option>)}
-                  </select>
+                  <SelectLimpio
+                    value={form.tipo_soporte}
+                    onChange={(v) => setForm((f) => ({ ...f, tipo_soporte: v }))}
+                    options={TIPOS_SOPORTE}
+                    className={inputCls}
+                  />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
@@ -222,9 +240,12 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [], modo
                 <div className="grid grid-cols-4 gap-2.5">
                   <div className="col-span-3">
                     <label className={labelCls}>1. Máquina del catálogo *</label>
-                    <select required value={form.maquina_nombre} onChange={set('maquina_nombre')} className={inputCls}>
-                      {opcionesMaquinas.map((m) => <option key={m} value={m}>{m}</option>)}
-                    </select>
+                    <SelectLimpio
+                      value={form.maquina_nombre}
+                      onChange={(v) => setForm((f) => ({ ...f, maquina_nombre: v }))}
+                      options={opcionesMaquinas}
+                      className={inputCls}
+                    />
                   </div>
                   <div>
                     <label className={labelCls}>Cant.</label>
@@ -235,53 +256,85 @@ export default function CotizarMaquinaModal({ open, onClose, maquinas = [], modo
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className={labelCls}>Uso</label>
-                    <select value={form.uso} onChange={set('uso')} className={inputCls}>
-                      <option value="gimnasio">Gimnasio</option>
-                      <option value="casa">Casa</option>
-                    </select>
+                    <SelectLimpio
+                      value={form.uso}
+                      onChange={(v) => setForm((f) => ({ ...f, uso: v }))}
+                      options={[
+                        { value: 'gimnasio', label: 'Gimnasio' },
+                        { value: 'casa', label: 'Casa' },
+                      ]}
+                      className={inputCls}
+                    />
                   </div>
                   <div>
                     <label className={labelCls}>Pintura</label>
-                    <select value={form.pintura} onChange={set('pintura')} className={inputCls}>
-                      <option value="Negro mate">Negro mate</option>
-                      <option value="Gris industrial">Gris industrial</option>
-                      <option value="Personalizado">Personalizado</option>
-                    </select>
+                    <SelectLimpio
+                      value={form.pintura}
+                      onChange={(v) => setForm((f) => ({ ...f, pintura: v }))}
+                      options={['Negro mate', 'Gris industrial', 'Personalizado']}
+                      className={inputCls}
+                    />
                   </div>
                   <div>
                     <label className={labelCls}>Tubo discos</label>
-                    <select value={form.discos} onChange={set('discos')} className={inputCls}>
-                      <option value='Estándar (1")'>Estándar (1")</option>
-                      <option value='Olímpico (2")'>Olímpico (2")</option>
-                    </select>
+                    <SelectLimpio
+                      value={form.discos}
+                      onChange={(v) => setForm((f) => ({ ...f, discos: v }))}
+                      options={['Estándar (1")', 'Olímpico (2")']}
+                      className={inputCls}
+                    />
                   </div>
                 </div>
               </>
             )}
 
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className={labelCls}>Departamento</label>
-                <ComboboxBuscable
-                  value={form.departamento}
-                  onChange={(v) => setForm((f) => ({ ...f, departamento: v, ciudad: '' }))}
-                  options={DEPARTAMENTOS}
-                  placeholder="Buscar..."
-                  inputClassName={inputCls}
-                />
+            {modo === 'soporte' ? (
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className={labelCls}>Zona de cobertura</label>
+                  <input
+                    type="text"
+                    readOnly
+                    value="Antioquia · Urabá"
+                    className={`${inputCls} bg-zinc-50 text-zinc-600 cursor-default`}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Municipio / Zona *</label>
+                  <SelectLimpio
+                    value={form.ciudad}
+                    onChange={(v) => setForm((f) => ({ ...f, departamento: 'Antioquia', ciudad: v }))}
+                    options={ZONAS_SOPORTE_URABA}
+                    placeholder="Elige tu zona..."
+                    className={inputCls}
+                  />
+                </div>
               </div>
-              <div>
-                <label className={labelCls}>Municipio / Ciudad</label>
-                <ComboboxBuscable
-                  value={form.ciudad}
-                  onChange={(v) => setForm((f) => ({ ...f, ciudad: v }))}
-                  options={municipios}
-                  disabled={!form.departamento}
-                  placeholder="Buscar..."
-                  inputClassName={inputCls}
-                />
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className={labelCls}>Departamento</label>
+                  <ComboboxBuscable
+                    value={form.departamento}
+                    onChange={(v) => setForm((f) => ({ ...f, departamento: v, ciudad: '' }))}
+                    options={DEPARTAMENTOS}
+                    placeholder="Buscar..."
+                    inputClassName={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Municipio / Ciudad</label>
+                  <ComboboxBuscable
+                    value={form.ciudad}
+                    onChange={(v) => setForm((f) => ({ ...f, ciudad: v }))}
+                    options={municipios}
+                    disabled={!form.departamento}
+                    placeholder="Buscar..."
+                    inputClassName={inputCls}
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             <div>
               <label className={labelCls}>

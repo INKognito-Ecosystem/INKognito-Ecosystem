@@ -4,6 +4,7 @@ import { CheckCircle2, ImagePlus, X, ShoppingBag, Landmark } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
 import PedidoSupplyVendorCheckout from './PedidoSupplyVendorCheckout'
+import SelectLimpio from '../common/SelectLimpio'
 import PedidoGymMaquinaCheckout from './PedidoGymMaquinaCheckout'
 import { useStoreCart } from '../../contexts/StoreCartContext'
 import { useGymCart } from '../../contexts/GymCartContext'
@@ -614,18 +615,17 @@ export default function PedidoOnlinePage() {
                 {/* 2 — ENTREGA */}
                 <div className="sm:pl-6 pt-6 sm:pt-0 space-y-4">
                   <ColHead n="2" title="Entrega" sub="A dónde te lo llevamos" light={light} />
-                  <select
+                  <SelectLimpio
                     value={form.municipioSel}
-                    onChange={e => update('municipioSel', e.target.value)}
-                    required
+                    onChange={(v) => update('municipioSel', v)}
+                    options={[
+                      ...MUNICIPIOS.map((m) => ({ value: m, label: MUNICIPIO_LABELS[m] })),
+                      { value: 'otra', label: 'Otra ciudad de Colombia' },
+                    ]}
+                    placeholder="¿En qué municipio recibes? *"
                     className={inputClass}
-                  >
-                    <option value="">¿En qué municipio recibes? *</option>
-                    {MUNICIPIOS.map(m => (
-                      <option key={m} value={m}>{MUNICIPIO_LABELS[m]}</option>
-                    ))}
-                    <option value="otra">Otra ciudad de Colombia</option>
-                  </select>
+                    dark={!light}
+                  />
                   {form.municipioSel === 'otra' && (
                     <input
                       type="text"

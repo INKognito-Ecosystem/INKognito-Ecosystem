@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { Dumbbell, CheckCircle2, AlertTriangle, XCircle, Activity, CreditCard, MessageCircle, Eye, EyeOff, Lock, CalendarCheck, UserCheck } from 'lucide-react'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
+import SelectLimpio from '../../common/SelectLimpio'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -316,30 +317,28 @@ export default function GymCarnetPage() {
             <p className="text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
               <CreditCard size={14} /> Renovar mensualidad
             </p>
-            <select
+            <SelectLimpio
               value={planSel}
-              onChange={(e) => setPlanSel(e.target.value)}
+              onChange={setPlanSel}
+              options={planes.map((p) => ({
+                value: p.id,
+                label: `${p.nombre} — $${Number(p.precio).toLocaleString('es-CO')} (${p.duracion_dias} días)`,
+              }))}
               className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs font-bold text-zinc-900"
-            >
-              {planes.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre} — ${Number(p.precio).toLocaleString('es-CO')} ({p.duracion_dias} días)
-                </option>
-              ))}
-            </select>
+            />
             {entrenadores.length > 0 && (
-              <select
+              <SelectLimpio
                 value={entrenadorSel}
-                onChange={(e) => setEntrenadorSel(e.target.value)}
+                onChange={setEntrenadorSel}
+                options={[
+                  { value: '', label: 'Entrenamiento libre (sin entrenador personalizado)' },
+                  ...entrenadores.map((ent) => ({
+                    value: ent.id,
+                    label: `Entrenador: ${ent.nombre}${Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}`,
+                  })),
+                ]}
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs font-bold text-zinc-900"
-              >
-                <option value="">Entrenamiento libre (sin entrenador personalizado)</option>
-                {entrenadores.map((ent) => (
-                  <option key={ent.id} value={ent.id}>
-                    Entrenador: {ent.nombre}{Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}
-                  </option>
-                ))}
-              </select>
+              />
             )}
             {planSeleccionadoObj && alumno.gym_mp_conectado && (
               <div className="rounded-2xl bg-zinc-50 border border-zinc-200 p-3 text-xs space-y-1">

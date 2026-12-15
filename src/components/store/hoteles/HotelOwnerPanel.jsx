@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { AMENIDADES_HOTEL, TIPOS_ALOJAMIENTO, POLITICAS_CANCELACION } from '../../../lib/storeHotel'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
+import SelectLimpio from '../../common/SelectLimpio'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -616,12 +617,16 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
 
                 <div>
                   <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">1. Tipo de habitación</label>
-                  <select required value={nuevoBloqueo.habitacion_id} onChange={(e) => setNuevoBloqueo((b) => ({ ...b, habitacion_id: e.target.value }))} className={inputCls}>
-                    <option value="">Selecciona una habitación...</option>
-                    {habitaciones.map((h) => (
-                      <option key={h.id} value={h.id}>{h.nombre} (tienes {h.unidades_totales} {h.unidades_totales === 1 ? 'unidad' : 'unidades'})</option>
-                    ))}
-                  </select>
+                  <SelectLimpio
+                    value={nuevoBloqueo.habitacion_id}
+                    onChange={(v) => setNuevoBloqueo((b) => ({ ...b, habitacion_id: v }))}
+                    options={habitaciones.map((h) => ({
+                      value: h.id,
+                      label: `${h.nombre} (tienes ${h.unidades_totales} ${h.unidades_totales === 1 ? 'unidad' : 'unidades'})`,
+                    }))}
+                    placeholder="Selecciona una habitación..."
+                    className={inputCls}
+                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 items-end">
@@ -855,25 +860,36 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
                 </div>
                 <div>
                   <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Tipo de alojamiento</label>
-                  <select value={perfil.tipo_alojamiento} onChange={(e) => setPerfil((p) => ({ ...p, tipo_alojamiento: e.target.value }))} className={inputCls}>
-                    {TIPOS_ALOJAMIENTO.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-                  </select>
+                  <SelectLimpio
+                    value={perfil.tipo_alojamiento}
+                    onChange={(v) => setPerfil((p) => ({ ...p, tipo_alojamiento: v }))}
+                    options={TIPOS_ALOJAMIENTO}
+                    className={inputCls}
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Modalidad de cobro</label>
-                  <select value={perfil.modalidad_cobro} onChange={(e) => setPerfil((p) => ({ ...p, modalidad_cobro: e.target.value }))} className={inputCls}>
-                    <option value="ambas">Anticipo o 100%</option>
-                    <option value="anticipo">Solo anticipo</option>
-                    <option value="total">Solo 100%</option>
-                  </select>
+                  <SelectLimpio
+                    value={perfil.modalidad_cobro}
+                    onChange={(v) => setPerfil((p) => ({ ...p, modalidad_cobro: v }))}
+                    options={[
+                      { value: 'ambas', label: 'Anticipo o 100%' },
+                      { value: 'anticipo', label: 'Solo anticipo' },
+                      { value: 'total', label: 'Solo 100%' },
+                    ]}
+                    className={inputCls}
+                  />
                 </div>
                 <div>
                   <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">% de anticipo</label>
-                  <select value={perfil.porcentaje_anticipo} onChange={(e) => setPerfil((p) => ({ ...p, porcentaje_anticipo: Number(e.target.value) }))} className={inputCls}>
-                    {[20, 30, 40, 50, 60, 70].map((v) => <option key={v} value={v}>{v}%</option>)}
-                  </select>
+                  <SelectLimpio
+                    value={perfil.porcentaje_anticipo}
+                    onChange={(v) => setPerfil((p) => ({ ...p, porcentaje_anticipo: Number(v) }))}
+                    options={[20, 30, 40, 50, 60, 70].map((v) => ({ value: v, label: `${v}%` }))}
+                    className={inputCls}
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -888,9 +904,12 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
               </div>
               <div>
                 <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Política de cancelación</label>
-                <select value={perfil.politica_cancelacion} onChange={(e) => setPerfil((p) => ({ ...p, politica_cancelacion: e.target.value }))} className={inputCls}>
-                  {POLITICAS_CANCELACION.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                </select>
+                <SelectLimpio
+                  value={perfil.politica_cancelacion}
+                  onChange={(v) => setPerfil((p) => ({ ...p, politica_cancelacion: v }))}
+                  options={POLITICAS_CANCELACION}
+                  className={inputCls}
+                />
               </div>
               <div>
                 <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Amenidades</label>

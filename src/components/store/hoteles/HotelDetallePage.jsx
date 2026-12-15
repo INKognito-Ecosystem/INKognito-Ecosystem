@@ -8,6 +8,7 @@ import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
 import FooterStore from '../FooterStore'
 import HotelOwnerPanel from './HotelOwnerPanel'
+import SelectLimpio from '../../common/SelectLimpio'
 import {
   AMENIDADES_HOTEL, POLITICAS_CANCELACION, TEXTO_ESCNNA,
   guardarSesionHotel, leerTokenHotel,
@@ -405,9 +406,12 @@ export default function HotelDetallePage() {
             </div>
             <div className="col-span-2 sm:col-span-1">
               <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Huéspedes</label>
-              <select value={huespedes} onChange={(e) => setHuespedes(Number(e.target.value))} className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs sm:text-sm">
-                {[1, 2, 3, 4, 5, 6, 8].map((n) => <option key={n} value={n}>{n} {n === 1 ? 'persona' : 'personas'}</option>)}
-              </select>
+              <SelectLimpio
+                value={huespedes}
+                onChange={(v) => setHuespedes(Number(v))}
+                options={[1, 2, 3, 4, 5, 6, 8].map((n) => ({ value: n, label: `${n} ${n === 1 ? 'persona' : 'personas'}` }))}
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs sm:text-sm"
+              />
             </div>
           </div>
           {noches > 0 && (() => {

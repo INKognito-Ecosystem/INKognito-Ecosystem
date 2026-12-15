@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import SelectLimpio from '../common/SelectLimpio'
 import {
   FileText, Upload, Trash2, Download, ExternalLink, LoaderCircle, CheckCircle2, X,
 } from 'lucide-react'
@@ -238,15 +239,12 @@ export default function MisRecursosPdfSection({ token, cloud_name: cloudProp, up
               <label className="text-xs font-semibold text-gray-600 mb-1 block">
                 Categoría
               </label>
-              <select
+              <SelectLimpio
                 value={categoria}
-                onChange={(e) => setCategoria(e.target.value)}
+                onChange={setCategoria}
+                options={CATEGORIAS_PDF}
                 className="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-gray-700"
-              >
-                {CATEGORIAS_PDF.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+              />
             </div>
           </div>
 

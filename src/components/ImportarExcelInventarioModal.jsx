@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FileSpreadsheet, Upload, Download, X, CheckCircle2, AlertCircle, LoaderCircle, Sparkles, RefreshCw } from 'lucide-react'
+import SelectLimpio from './common/SelectLimpio'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -394,16 +395,15 @@ export default function ImportarExcelInventarioModal({
                   ].map((field) => (
                     <div key={field.key}>
                       <label className="block text-[10px] font-bold text-zinc-500 mb-1">{field.label}</label>
-                      <select
+                      <SelectLimpio
                         value={colMap[field.key]}
-                        onChange={(e) => setColMap((m) => ({ ...m, [field.key]: e.target.value }))}
+                        onChange={(v) => setColMap((m) => ({ ...m, [field.key]: v }))}
+                        options={[
+                          { value: '', label: '— No usar —' },
+                          ...headers.map((h) => ({ value: h, label: h })),
+                        ]}
                         className="w-full bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 focus:outline-none focus:border-zinc-600"
-                      >
-                        <option value="">— No usar —</option>
-                        {headers.map((h) => (
-                          <option key={h} value={h}>{h}</option>
-                        ))}
-                      </select>
+                      />
                     </div>
                   ))}
                 </div>

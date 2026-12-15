@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import QrLocalImg from '../../artistas/QrLocalImg'
 import CamaraProgresoModal from './CamaraProgresoModal'
+import SelectLimpio from '../../common/SelectLimpio'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import { guardarSesionGym, leerTokenGym, OBJETIVOS_GYM, METODOS_PAGO_GYM } from '../../../lib/gymSystem'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
@@ -1367,12 +1368,19 @@ export default function GymAdminPanelPage() {
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                   <input value={busqAlumno} onChange={(e) => setBusqAlumno(e.target.value)} placeholder="Buscar alumno, cédula o QR..." className={`${inputCls} pl-9`} />
                 </div>
-                <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)} className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold">
-                  <option value="todos">Todos</option>
-                  <option value="activo">Activos</option>
-                  <option value="por_vencer">Por vencer</option>
-                  <option value="vencido">Vencidos</option>
-                </select>
+                <div className="w-32 flex-shrink-0">
+                  <SelectLimpio
+                    value={filtroEstado}
+                    onChange={setFiltroEstado}
+                    options={[
+                      { value: 'todos', label: 'Todos' },
+                      { value: 'activo', label: 'Activos' },
+                      { value: 'por_vencer', label: 'Por vencer' },
+                      { value: 'vencido', label: 'Vencidos' },
+                    ]}
+                    className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold"
+                  />
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 {!esPro && (
@@ -1417,26 +1425,41 @@ export default function GymAdminPanelPage() {
                   <input placeholder="WhatsApp / Teléfono" value={nuevoAlumno.telefono} onChange={(e) => setNuevoAlumno((f) => ({ ...f, telefono: e.target.value }))} className={inputCls} />
                 </div>
                 <div className="grid sm:grid-cols-3 gap-2.5">
-                  <select value={nuevoAlumno.plan_id} onChange={(e) => setNuevoAlumno((f) => ({ ...f, plan_id: e.target.value }))} className={inputCls}>
-                    <option value="">Plan inicial (por defecto primero)</option>
-                    {planes.map((p) => <option key={p.id} value={p.id}>{p.nombre} — ${Number(p.precio).toLocaleString('es-CO')}</option>)}
-                  </select>
-                  <select value={nuevoAlumno.objetivo} onChange={(e) => setNuevoAlumno((f) => ({ ...f, objetivo: e.target.value }))} className={inputCls}>
-                    {OBJETIVOS_GYM.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                  </select>
-                  <select value={nuevoAlumno.metodo_pago} onChange={(e) => setNuevoAlumno((f) => ({ ...f, metodo_pago: e.target.value }))} className={inputCls}>
-                    {METODOS_PAGO_GYM.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-                  </select>
+                  <SelectLimpio
+                    value={nuevoAlumno.plan_id}
+                    onChange={(v) => setNuevoAlumno((f) => ({ ...f, plan_id: v }))}
+                    options={[
+                      { value: '', label: 'Plan inicial (por defecto primero)' },
+                      ...planes.map((p) => ({ value: p.id, label: `${p.nombre} — $${Number(p.precio).toLocaleString('es-CO')}` })),
+                    ]}
+                    className={inputCls}
+                  />
+                  <SelectLimpio
+                    value={nuevoAlumno.objetivo}
+                    onChange={(v) => setNuevoAlumno((f) => ({ ...f, objetivo: v }))}
+                    options={OBJETIVOS_GYM}
+                    className={inputCls}
+                  />
+                  <SelectLimpio
+                    value={nuevoAlumno.metodo_pago}
+                    onChange={(v) => setNuevoAlumno((f) => ({ ...f, metodo_pago: v }))}
+                    options={METODOS_PAGO_GYM}
+                    className={inputCls}
+                  />
                 </div>
                 {entrenadores.length > 0 && (
-                  <select value={nuevoAlumno.entrenador_id || ''} onChange={(e) => setNuevoAlumno((f) => ({ ...f, entrenador_id: e.target.value }))} className={inputCls}>
-                    <option value="">Entrenador: Ninguno (entrenamiento libre)</option>
-                    {entrenadores.map((ent) => (
-                      <option key={ent.id} value={ent.id}>
-                        Entrenador: {ent.nombre}{Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectLimpio
+                    value={nuevoAlumno.entrenador_id || ''}
+                    onChange={(v) => setNuevoAlumno((f) => ({ ...f, entrenador_id: v }))}
+                    options={[
+                      { value: '', label: 'Entrenador: Ninguno (entrenamiento libre)' },
+                      ...entrenadores.map((ent) => ({
+                        value: ent.id,
+                        label: `Entrenador: ${ent.nombre}${Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}`,
+                      })),
+                    ]}
+                    className={inputCls}
+                  />
                 )}
                 <label className="inline-flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
                   <input type="checkbox" checked={nuevoAlumno.registrar_pago_inicial} onChange={(e) => setNuevoAlumno((f) => ({ ...f, registrar_pago_inicial: e.target.checked }))} className="accent-zinc-900" />
@@ -1470,18 +1493,20 @@ export default function GymAdminPanelPage() {
                     {entrenadores.length > 0 && (
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] font-bold text-zinc-500 flex-shrink-0">Entrenador:</span>
-                        <select
-                          value={a.entrenador_id || ''}
-                          onChange={(e) => asignarEntrenadorAlumno(a, e.target.value)}
-                          className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-semibold text-zinc-800 focus:outline-none focus:border-zinc-900"
-                        >
-                          <option value="">Ninguno (entrenamiento libre)</option>
-                          {entrenadores.map((ent) => (
-                            <option key={ent.id} value={ent.id}>
-                              {ent.nombre}{Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex-1 min-w-0">
+                          <SelectLimpio
+                            value={a.entrenador_id || ''}
+                            onChange={(v) => asignarEntrenadorAlumno(a, v)}
+                            options={[
+                              { value: '', label: 'Ninguno (entrenamiento libre)' },
+                              ...entrenadores.map((ent) => ({
+                                value: ent.id,
+                                label: `${ent.nombre}${Number(ent.tarifa_mensual_cop) > 0 ? ` (+$${Number(ent.tarifa_mensual_cop).toLocaleString('es-CO')}/mes)` : ''}`,
+                              })),
+                            ]}
+                            className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-semibold text-zinc-800 focus:outline-none focus:border-zinc-900"
+                          />
+                        </div>
                       </div>
                     )}
                     <div className="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-100">
@@ -1532,14 +1557,15 @@ export default function GymAdminPanelPage() {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Seguimiento físico</p>
                 <h2 className="text-base font-black text-zinc-900">Control antropométrico del alumno</h2>
               </div>
-              <select
-                value={antroAlumnoId}
-                onChange={(e) => setAntroAlumnoId(e.target.value)}
-                className="rounded-xl border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-xs font-bold text-zinc-900"
-              >
-                <option value="">Selecciona un alumno...</option>
-                {alumnos.map((a) => <option key={a.id} value={a.id}>{a.nombre} ({a.documento || a.codigo_qr})</option>)}
-              </select>
+              <div className="w-full sm:w-64">
+                <SelectLimpio
+                  value={antroAlumnoId}
+                  onChange={setAntroAlumnoId}
+                  options={alumnos.map((a) => ({ value: a.id, label: `${a.nombre} (${a.documento || a.codigo_qr})` }))}
+                  placeholder="Selecciona un alumno..."
+                  className="w-full rounded-xl border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-xs font-bold text-zinc-900"
+                />
+              </div>
             </div>
 
             {antroAlumnoId && (
@@ -1744,24 +1770,26 @@ export default function GymAdminPanelPage() {
               <p className="text-[11px] text-zinc-500">Al registrar el pago, el sistema suma automáticamente los días del plan y actualiza el acceso QR del alumno.</p>
               <div>
                 <label className="text-[10px] font-bold text-zinc-500 block mb-1">1. Alumno *</label>
-                <select required value={nuevoPago.alumno_id} onChange={(e) => setNuevoPago((p) => ({ ...p, alumno_id: e.target.value }))} className={inputCls}>
-                  <option value="">Selecciona un alumno...</option>
-                  {alumnos.map((a) => <option key={a.id} value={a.id}>{a.nombre} ({estadoAlumnoBadge(a).label})</option>)}
-                </select>
+                <SelectLimpio
+                  value={nuevoPago.alumno_id}
+                  onChange={(v) => setNuevoPago((p) => ({ ...p, alumno_id: v }))}
+                  options={alumnos.map((a) => ({ value: a.id, label: `${a.nombre} (${estadoAlumnoBadge(a).label})` }))}
+                  placeholder="Selecciona un alumno..."
+                  className={inputCls}
+                />
               </div>
               <div>
                 <label className="text-[10px] font-bold text-zinc-500 block mb-1">2. Plan a renovar *</label>
-                <select
+                <SelectLimpio
                   value={nuevoPago.plan_id}
-                  onChange={(e) => {
-                    const pl = planes.find((x) => String(x.id) === e.target.value)
-                    setNuevoPago((p) => ({ ...p, plan_id: e.target.value, monto_cop: pl ? String(pl.precio) : p.monto_cop }))
+                  onChange={(v) => {
+                    const pl = planes.find((x) => String(x.id) === String(v))
+                    setNuevoPago((p) => ({ ...p, plan_id: v, monto_cop: pl ? String(pl.precio) : p.monto_cop }))
                   }}
+                  options={planes.map((pl) => ({ value: pl.id, label: `${pl.nombre} — $${Number(pl.precio).toLocaleString('es-CO')} (${pl.duracion_dias}d)` }))}
+                  placeholder="Selecciona el plan..."
                   className={inputCls}
-                >
-                  <option value="">Selecciona el plan...</option>
-                  {planes.map((pl) => <option key={pl.id} value={pl.id}>{pl.nombre} — ${Number(pl.precio).toLocaleString('es-CO')} ({pl.duracion_dias}d)</option>)}
-                </select>
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -1770,9 +1798,12 @@ export default function GymAdminPanelPage() {
                 </div>
                 <div>
                   <label className="text-[10px] font-bold text-zinc-500 block mb-1">4. Medio de pago</label>
-                  <select value={nuevoPago.metodo} onChange={(e) => setNuevoPago((p) => ({ ...p, metodo: e.target.value }))} className={inputCls}>
-                    {METODOS_PAGO_GYM.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-                  </select>
+                  <SelectLimpio
+                    value={nuevoPago.metodo}
+                    onChange={(v) => setNuevoPago((p) => ({ ...p, metodo: v }))}
+                    options={METODOS_PAGO_GYM}
+                    className={inputCls}
+                  />
                 </div>
               </div>
               <button type="submit" className="w-full py-2.5 rounded-full bg-zinc-900 text-white text-xs font-black tracking-wider cursor-pointer">

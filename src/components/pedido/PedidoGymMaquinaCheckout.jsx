@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowLeft, CreditCard, ShieldCheck, Wrench, Clock, Truck } from 'lucide-react'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
+import SelectLimpio from '../common/SelectLimpio'
 import NavbarGym from '../gym/NavbarGym'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 
@@ -115,17 +116,24 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Color de pintura</label>
-                <select value={pintura} onChange={(e) => setPintura(e.target.value)} className={inputCls}>
-                  <option value="Negro">Negro mate</option>
-                  <option value="Gris">Gris industrial</option>
-                </select>
+                <SelectLimpio
+                  value={pintura}
+                  onChange={setPintura}
+                  options={[
+                    { value: 'Negro', label: 'Negro mate' },
+                    { value: 'Gris', label: 'Gris industrial' },
+                  ]}
+                  className={inputCls}
+                />
               </div>
               <div>
                 <label className={labelCls}>Tubo para discos</label>
-                <select value={discos} onChange={(e) => setDiscos(e.target.value)} className={inputCls}>
-                  <option value='Estándar (1")'>Estándar (1")</option>
-                  <option value='Olímpico (2")'>Olímpico (2")</option>
-                </select>
+                <SelectLimpio
+                  value={discos}
+                  onChange={setDiscos}
+                  options={['Estándar (1")', 'Olímpico (2")']}
+                  className={inputCls}
+                />
               </div>
             </div>
           </div>

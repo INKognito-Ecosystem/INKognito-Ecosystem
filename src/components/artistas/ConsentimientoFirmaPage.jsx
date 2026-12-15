@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Printer, RotateCcw, CheckCircle2, LoaderCircle, AlertCircle } from 'lucide-react'
 import { cloudinaryFill } from '../../lib/cloudinary'
+import SelectLimpio from '../common/SelectLimpio'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -579,18 +580,18 @@ export default function ConsentimientoFirmaPage() {
                       <label className="text-[11px] font-semibold text-gray-600 mb-1 block">
                         ¿Sesión como invitado en un estudio con stand? (opcional)
                       </label>
-                      <select
+                      <SelectLimpio
                         value={estudioInvitadoId}
-                        onChange={(e) => setEstudioInvitadoId(e.target.value)}
+                        onChange={setEstudioInvitadoId}
+                        options={[
+                          { value: '', label: autor.estudio_nombre ? `Usar mi estudio residente (${autor.estudio_nombre})` : 'Sin estudio anfitrión' },
+                          ...autor.estudios_disponibles.map((est) => ({
+                            value: est.id,
+                            label: `${est.nombre}${est.municipio ? ` — ${est.municipio}` : ''}`,
+                          })),
+                        ]}
                         className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:border-gray-900"
-                      >
-                        <option value="">{autor.estudio_nombre ? `Usar mi estudio residente (${autor.estudio_nombre})` : 'Sin estudio anfitrión'}</option>
-                        {autor.estudios_disponibles.map((est) => (
-                          <option key={est.id} value={est.id}>
-                            {est.nombre}{est.municipio ? ` — ${est.municipio}` : ''}
-                          </option>
-                        ))}
-                      </select>
+                      />
                       <p className="text-[10.5px] text-gray-400 mt-1">
                         Si arriendas stand en un estudio de INK, selecciónalo aquí para que el consentimiento quede en su archivo de control sanitario.
                       </p>

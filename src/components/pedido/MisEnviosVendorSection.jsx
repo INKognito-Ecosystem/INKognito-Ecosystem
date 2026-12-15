@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Truck, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
+import SelectLimpio from '../common/SelectLimpio'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 // Exportados (2026-09-22) — MisComprasPanel.jsx los reusa para el lado
@@ -149,16 +150,13 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
 
       <div className="mb-4">
         <label className="text-[9px] font-bold uppercase tracking-wide text-gray-400 mb-1.5 block">Buscar transportadora en</label>
-        <select
+        <SelectLimpio
           value={zonaFiltro}
-          onChange={(e) => setZonaFiltro(e.target.value)}
+          onChange={setZonaFiltro}
+          options={Object.entries(ZONAS_FLETE).map(([key, label]) => ({ value: key, label }))}
+          placeholder="Selecciona una zona..."
           className="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-gray-500"
-        >
-          <option value="">Selecciona una zona...</option>
-          {Object.entries(ZONAS_FLETE).map(([key, label]) => (
-            <option key={key} value={key}>{label}</option>
-          ))}
-        </select>
+        />
       </div>
 
       {zonaFiltro && !transportadoras.length && (

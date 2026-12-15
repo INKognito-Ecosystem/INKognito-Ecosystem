@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import SelectLimpio from '../common/SelectLimpio'
 import {
   MessageSquareText, Send, Image as ImageIcon, LoaderCircle, CalendarCheck,
   Sparkles, XCircle, ArrowLeft, CheckCircle2, Clock, RefreshCw, Phone,
@@ -435,14 +436,16 @@ export default function ProyectosConsultasSection({ token, artista, cloudName, u
               </div>
               <div>
                 <label className="text-[11px] text-zinc-300 block mb-1">Modalidad</label>
-                <select
+                <SelectLimpio
                   value={propModalidad}
-                  onChange={(e) => setPropModalidad(e.target.value)}
+                  onChange={setPropModalidad}
+                  options={[
+                    { value: 'presencial', label: 'Presencial en estudio' },
+                    ...(accionActiva === 'valoracion' ? [{ value: 'videollamada', label: 'Videollamada' }] : []),
+                  ]}
                   className="w-full bg-zinc-800 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
-                >
-                  <option value="presencial">Presencial en estudio</option>
-                  {accionActiva === 'valoracion' && <option value="videollamada">Videollamada</option>}
-                </select>
+                  dark
+                />
               </div>
             </div>
 

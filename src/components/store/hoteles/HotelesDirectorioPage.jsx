@@ -4,6 +4,7 @@ import { BedDouble, MapPin, ShieldCheck, Search, PlusCircle, Calendar, ChevronDo
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
 import FooterStore from '../FooterStore'
+import SelectLimpio from '../../common/SelectLimpio'
 import { AMENIDADES_HOTEL, TEXTO_ESCNNA } from '../../../lib/storeHotel'
 import { DEMO_HOTELES } from '../../../data/demoHoteles'
 
@@ -229,11 +230,12 @@ export default function HotelesDirectorioPage() {
             </div>
             <div className="min-w-0">
               <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Huéspedes</label>
-              <select value={huespedes} onChange={(e) => setHuespedes(Number(e.target.value))} className="w-full rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs sm:text-sm">
-                {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <option key={n} value={n}>{n} {n === 1 ? 'persona' : 'personas'}</option>
-                ))}
-              </select>
+              <SelectLimpio
+                value={huespedes}
+                onChange={(v) => setHuespedes(Number(v))}
+                options={[1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n} ${n === 1 ? 'persona' : 'personas'}` }))}
+                className="w-full rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs sm:text-sm"
+              />
             </div>
             <div className="min-w-0">
               <button type="submit" disabled={cargando} className="w-full py-2.5 px-3 rounded-xl bg-zinc-900 text-[#E6C767] text-xs font-bold cursor-pointer">
@@ -395,15 +397,12 @@ export default function HotelesDirectorioPage() {
                         <div className="flex items-end gap-2">
                           <div className="w-32">
                             <label className="text-[9.5px] font-bold uppercase text-zinc-500 block mb-1">Huéspedes</label>
-                            <select
+                            <SelectLimpio
                               value={cf.huespedes}
-                              onChange={(e) => setCampoCard(h.id, 'huespedes', Number(e.target.value))}
+                              onChange={(v) => setCampoCard(h.id, 'huespedes', Number(v))}
+                              options={[1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n} ${n === 1 ? 'persona' : 'personas'}` }))}
                               className="w-full rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-xs"
-                            >
-                              {[1, 2, 3, 4, 5, 6].map((n) => (
-                                <option key={n} value={n}>{n} {n === 1 ? 'persona' : 'personas'}</option>
-                              ))}
-                            </select>
+                            />
                           </div>
                           <button
                             type="button"
