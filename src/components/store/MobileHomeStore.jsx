@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
-import { Search, X, BedDouble } from 'lucide-react'
+import { Search, X, BedDouble, Share2 } from 'lucide-react'
 import { categories } from '../../data/storeCategories.jsx'
 import StoreProductCard from './StoreProductCard'
 import StoreMobileNav from './StoreMobileNav'
@@ -60,6 +60,20 @@ export default function MobileHomeStore({ initialProducts }) {
     : (initialProducts || { items: [], nextCursor: null, hasMore: false })
   const { items: storeItems, hasMore, loading, loadMore } = useLoadMore('store', { limit: 24 }, initialPage)
   const [busqueda, setBusqueda] = useState('')
+  const [shareMsg, setShareMsg] = useState(null)
+
+  const compartirStore = async () => {
+    const url = 'https://inkognito-ecosystem.com/store'
+    if (navigator.share) {
+      try { await navigator.share({ title: 'INKognito Store — Tiendas y Hoteles', url }) } catch {}
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setShareMsg('Link copiado')
+      setTimeout(() => setShareMsg(null), 2000)
+    } catch {}
+  }
   const [buscando, setBuscando] = useState(false)
   const [resultados, setResultados] = useState(null)
   const [bannerIdx, setBannerIdx] = useState(0)
@@ -164,7 +178,24 @@ export default function MobileHomeStore({ initialProducts }) {
             </button>
           )}
         </div>
-        <EcosystemAppLauncher current="store" theme="light" className="flex-shrink-0" />
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <EcosystemAppLauncher current="store" theme="light" />
+          <div className="relative">
+            <button
+              type="button"
+              onClick={compartirStore}
+              aria-label="Compartir Store"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
+            >
+              <Share2 size={17} />
+            </button>
+            {shareMsg && (
+              <p className="absolute right-0 top-full mt-2 bg-zinc-900 text-white text-xs font-medium px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap z-50">
+                {shareMsg}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* CATEGORÍAS — listón dorado (2026-09-16, Jose: "agrega un listón...

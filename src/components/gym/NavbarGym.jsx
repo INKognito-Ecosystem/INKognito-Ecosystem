@@ -144,7 +144,7 @@ export default function NavbarGym({
             </div>
 
             {/* ECOSISTEMA + COMPARTIR + CARRITO + HAMBURGUESA */}
-            <div className="flex items-center gap-2.5 sm:gap-4">
+            <div className="flex items-center gap-1.5 sm:gap-3">
               <EcosystemAppLauncher current="gym" theme="light" />
               <div className="relative">
                 <button

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
 import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
-import { Search, X, Bell, Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Store, PlusCircle, GraduationCap, BookOpen, Globe, FileText, Shield, UserCircle, Package } from 'lucide-react'
+import { Search, X, Share2, Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Store, PlusCircle, GraduationCap, BookOpen, Globe, FileText, Shield, UserCircle, Package } from 'lucide-react'
 import CategoriesGridIcon from '../CategoriesGridIcon'
 import { categories } from './CategoriesSupply'
 import BrandsMarquee from './BrandsMarquee'
@@ -43,6 +43,20 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
   const [misComprasCount, setMisComprasCount] = useState(0)
   useEffect(() => { setMisComprasCount(leerMisCompras().length) }, [])
   const [busqueda, setBusqueda] = useState('')
+  const [shareMsg, setShareMsg] = useState(null)
+
+  const compartirSupply = async () => {
+    const url = 'https://inkognito-ecosystem.com/supply'
+    if (navigator.share) {
+      try { await navigator.share({ title: 'INKognito Supply — Insumos para Tatuaje', url }) } catch {}
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setShareMsg('Link copiado')
+      setTimeout(() => setShareMsg(null), 2000)
+    } catch {}
+  }
   const [buscando, setBuscando] = useState(false)
   const [resultados, setResultados] = useState(null) // null = sin búsqueda activa
 
@@ -182,7 +196,24 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
             </button>
           )}
         </div>
-        <EcosystemAppLauncher current="supply" theme="light" className="flex-shrink-0" />
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <EcosystemAppLauncher current="supply" theme="light" />
+          <div className="relative">
+            <button
+              type="button"
+              onClick={compartirSupply}
+              aria-label="Compartir Supply"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
+            >
+              <Share2 size={17} />
+            </button>
+            {shareMsg && (
+              <p className="absolute right-0 top-full mt-2 bg-zinc-900 text-white text-xs font-medium px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap z-50">
+                {shareMsg}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* CATEGORÍAS — franja azul sólida (2026-09-15, mismo tratamiento que

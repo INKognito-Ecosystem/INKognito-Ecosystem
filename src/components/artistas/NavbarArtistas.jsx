@@ -221,7 +221,7 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
               (InkMobileNav), así que en la esquina superior derecha queda el
               botón de Compartir esta página. En desktop (donde no hay barra
               inferior) se muestran Compartir + Menú hamburguesa. */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
             <EcosystemAppLauncher current="ink" theme="dark" />
             <button
               type="button"

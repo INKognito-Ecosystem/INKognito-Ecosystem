@@ -113,20 +113,22 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
             </button>
           )}
         </div>
-        <EcosystemAppLauncher current="suple" theme="light" className="flex-shrink-0" />
-        <div className="relative flex-shrink-0">
-          <button
-            onClick={compartir}
-            aria-label="Compartir"
-            className="p-1.5 -mr-1.5 text-zinc-500 hover:text-zinc-900 transition-colors duration-200"
-          >
-            <Share2 size={20} />
-          </button>
-          {shareMsg && (
-            <p className="absolute right-0 top-full mt-2 bg-zinc-900 text-white text-xs font-medium px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap">
-              {shareMsg}
-            </p>
-          )}
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <EcosystemAppLauncher current="suple" theme="light" />
+          <div className="relative">
+            <button
+              onClick={compartir}
+              aria-label="Compartir"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
+            >
+              <Share2 size={17} />
+            </button>
+            {shareMsg && (
+              <p className="absolute right-0 top-full mt-2 bg-zinc-900 text-white text-xs font-medium px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap z-50">
+                {shareMsg}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 

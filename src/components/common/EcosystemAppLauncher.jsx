@@ -10,7 +10,9 @@ import {
   Truck,
   Home,
   Store,
+  ExternalLink,
 } from 'lucide-react'
+import JoinEcosystemModal from './JoinEcosystemModal'
 
 // Ícono de 4 puntos circulares con los 4 colores firma del ecosistema:
 // arriba-izq rojo (INK), arriba-der azul (Supply), abajo-izq dorado (Store), abajo-der gris (Gym System).
@@ -25,18 +27,15 @@ function EcosystemDotsIcon({ size = 18 }) {
   )
 }
 
-const EXPLORE_APPS = [
+// Cada botón lleva a la página principal de su módulo (ninguno abre formularios de registro).
+const ECOSYSTEM_MODULES = [
   { id: 'ink', name: 'INK', sub: 'Tatuadores', to: '/tattoo-artist-colombia', Icon: PenTool, color: '#dc2626' },
+  { id: 'supply', name: 'Supply', sub: 'Insumos tatuaje', to: '/supply', Icon: Package, color: '#2563eb' },
   { id: 'store', name: 'Store', sub: 'Tiendas locales', to: '/store', Icon: ShoppingBag, color: '#C9A84C' },
   { id: 'hoteles', name: 'Hoteles', sub: 'Hospedaje RNT', to: '/store/hoteles', Icon: Building2, color: '#d97706' },
-  { id: 'suple', name: 'Suple', sub: 'Suplementación', to: '/suplementos', Icon: Pill, color: '#10b981' },
-]
-
-const BUSINESS_APPS = [
-  { id: 'supply', name: 'Supply', sub: 'Insumos tatuaje', to: '/supply', Icon: Package, color: '#2563eb' },
   { id: 'gym', name: 'Gym System', sub: 'Gyms y equipos', to: '/gym', Icon: Dumbbell, color: '#6b7280' },
-  { id: 'suple-vender', name: 'Vender Suple', sub: 'Tiendas nutrición', to: '/suplementos/proveedores/unete', Icon: Store, color: '#10b981' },
-  { id: 'logistica', name: 'Ruta del Golfo', sub: 'Red logística', to: '/transportadoras/unete', Icon: Truck, color: '#0284c7' },
+  { id: 'suple', name: 'Suple', sub: 'Suplementación', to: '/suplementos', Icon: Pill, color: '#10b981' },
+  { id: 'logistica', name: 'Ruta del Golfo', sub: 'Red logística', href: 'https://rutadelgolfo.inkognito-ecosystem.com/', Icon: Truck, color: '#0284c7' },
 ]
 
 export default function EcosystemAppLauncher({
@@ -46,6 +45,7 @@ export default function EcosystemAppLauncher({
   buttonClassName = '',
 }) {
   const [open, setOpen] = useState(false)
+  const [joinOpen, setJoinOpen] = useState(false)
   const wrapRef = useRef(null)
 
   useEffect(() => {
@@ -71,120 +71,136 @@ export default function EcosystemAppLauncher({
   const renderTile = (app) => {
     const Icon = app.Icon
     const isActive = current === app.id
-    return (
-      <Link
-        key={app.id}
-        to={app.to}
-        onClick={() => setOpen(false)}
-        className={`group flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center transition-all ${
-          isLight
-            ? isActive
-              ? 'bg-zinc-100 ring-1 ring-zinc-300'
-              : 'hover:bg-zinc-100/90'
-            : isActive
-              ? 'bg-white/12 ring-1 ring-white/25'
-              : 'hover:bg-white/[0.08]'
-        }`}
-      >
+    const tileClass = `group flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center transition-all ${
+      isActive
+        ? 'bg-zinc-100 ring-1 ring-zinc-300'
+        : 'hover:bg-zinc-100/90'
+    }`
+
+    const inner = (
+      <>
         <span
           className="relative flex h-9 w-9 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
-          style={{ backgroundColor: `${app.color}20`, color: app.color }}
+          style={{ backgroundColor: `${app.color}18`, color: app.color }}
         >
           <Icon size={18} strokeWidth={2} aria-hidden="true" />
           {isActive && (
             <span
-              className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-white dark:ring-zinc-900"
+              className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-white"
               style={{ backgroundColor: app.color }}
             />
           )}
         </span>
         <div className="min-w-0 leading-tight">
-          <div className={`text-[11.5px] font-bold truncate ${isLight ? 'text-zinc-900' : 'text-white'}`}>
-            {app.name}
+          <div className="text-[11px] font-bold truncate inline-flex items-center gap-0.5 text-zinc-900">
+            <span>{app.name}</span>
+            {app.href && <ExternalLink size={9} className="opacity-60 shrink-0" aria-hidden="true" />}
           </div>
-          <div className={`text-[9.5px] truncate ${isLight ? 'text-zinc-500' : 'text-zinc-400'}`}>
+          <div className="text-[9.5px] truncate text-zinc-500">
             {app.sub}
           </div>
         </div>
+      </>
+    )
+
+    if (app.href) {
+      return (
+        <a
+          key={app.id}
+          href={app.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => setOpen(false)}
+          className={tileClass}
+        >
+          {inner}
+        </a>
+      )
+    }
+
+    return (
+      <Link
+        key={app.id}
+        to={app.to}
+        onClick={() => setOpen(false)}
+        className={tileClass}
+      >
+        {inner}
       </Link>
     )
   }
 
   return (
-    <div ref={wrapRef} className={`relative inline-flex items-center ${className}`}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label="Módulos de INKognito Ecosystem"
-        aria-expanded={open}
-        title="INKognito Ecosystem"
-        className={
-          buttonClassName ||
-          `inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
-            isLight
-              ? open
-                ? 'bg-zinc-200 text-zinc-900'
-                : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
-              : open
-                ? 'bg-white/20 text-white'
-                : 'text-white/80 hover:bg-white/10 hover:text-white'
-          }`
-        }
-      >
-        <EcosystemDotsIcon size={18} />
-      </button>
-
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Selector de módulos INKognito Ecosystem"
-          className={`fixed sm:absolute right-3 sm:right-0 top-[60px] sm:top-full sm:mt-2.5 z-[120] w-[min(312px,calc(100vw-24px))] rounded-2xl border p-3.5 shadow-2xl ${
-            isLight
-              ? 'border-zinc-200 bg-white text-zinc-900 shadow-black/15'
-              : 'border-white/15 bg-[#111318] text-white shadow-black/70'
-          }`}
+    <>
+      <div ref={wrapRef} className={`relative inline-flex items-center ${className}`}>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label="Módulos de INKognito Ecosystem"
+          aria-expanded={open}
+          title="INKognito Ecosystem"
+          className={
+            buttonClassName ||
+            `inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer ${
+              isLight
+                ? open
+                  ? 'bg-zinc-200 text-zinc-900'
+                  : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
+                : open
+                  ? 'bg-white/20 text-white'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white'
+            }`
+          }
         >
-          <div className="mb-2 flex items-center justify-between px-1">
-            <span className={`text-[10px] font-bold uppercase tracking-[0.14em] ${isLight ? 'text-zinc-400' : 'text-zinc-400'}`}>
-              Explorar y comprar
-            </span>
-            <span className={`text-[10px] font-medium ${isLight ? 'text-zinc-400' : 'text-zinc-500'}`}>
-              INKognito
-            </span>
-          </div>
+          <EcosystemDotsIcon size={17} />
+        </button>
 
-          <div className="grid grid-cols-2 gap-1.5">
-            {EXPLORE_APPS.map(renderTile)}
-          </div>
+        {open && (
+          <div
+            role="dialog"
+            aria-label="Selector de módulos INKognito Ecosystem"
+            className="fixed sm:absolute right-3 sm:right-0 top-[60px] sm:top-full sm:mt-2.5 z-[120] w-[min(320px,calc(100vw-24px))] rounded-2xl border border-zinc-200 bg-white text-zinc-900 p-3.5 shadow-2xl shadow-black/20"
+          >
+            <div className="mb-2 flex items-center justify-between px-1">
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">
+                Módulos del ecosistema
+              </span>
+              <span className="text-[10px] font-medium text-zinc-400">
+                INKognito
+              </span>
+            </div>
 
-          <div className={`my-2.5 border-t ${isLight ? 'border-zinc-200' : 'border-white/10'}`} />
+            <div className="grid grid-cols-3 gap-1">
+              {ECOSYSTEM_MODULES.map(renderTile)}
+            </div>
 
-          <div className="mb-2 px-1">
-            <span className={`text-[10px] font-bold uppercase tracking-[0.14em] ${isLight ? 'text-zinc-400' : 'text-zinc-400'}`}>
-              Para negocios y aliados
-            </span>
-          </div>
+            <div className="mt-3 pt-2.5 border-t border-zinc-200 flex flex-col gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false)
+                  setJoinOpen(true)
+                }}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-bold transition-colors cursor-pointer bg-zinc-900 text-white hover:bg-zinc-800"
+              >
+                <Store size={13} aria-hidden="true" />
+                <span>Unirme / Registrar mi negocio</span>
+              </button>
 
-          <div className="grid grid-cols-2 gap-1.5">
-            {BUSINESS_APPS.map(renderTile)}
+              <Link
+                to="/"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-semibold transition-colors bg-zinc-100 text-zinc-800 hover:bg-zinc-200"
+              >
+                <Home size={13} aria-hidden="true" />
+                <span>Ir al inicio del Ecosistema</span>
+              </Link>
+            </div>
           </div>
+        )}
+      </div>
 
-          <div className={`mt-2.5 pt-2 border-t ${isLight ? 'border-zinc-200' : 'border-white/10'}`}>
-            <Link
-              to="/"
-              onClick={() => setOpen(false)}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-semibold transition-colors ${
-                isLight
-                  ? 'bg-zinc-100 text-zinc-800 hover:bg-zinc-200'
-                  : 'bg-white/[0.06] text-zinc-200 hover:bg-white/[0.12]'
-              }`}
-            >
-              <Home size={13} aria-hidden="true" />
-              <span>Ir al inicio del Ecosistema</span>
-            </Link>
-          </div>
-        </div>
-      )}
-    </div>
+      <JoinEcosystemModal open={joinOpen} onClose={() => setJoinOpen(false)} />
+    </>
   )
 }
