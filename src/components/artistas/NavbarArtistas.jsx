@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import { Menu, X, Search, Palette, Building2, UserPlus, UserCircle, FileText, Shield, Navigation, LoaderCircle, Store, Globe, GraduationCap, Flame, CalendarRange, Heart, Share2 } from 'lucide-react'
 // Recorte del logo genérico (assets/ecosystem/logo.png) sin el margen
 // transparente que trae de fábrica — ese margen hacía que se viera más
@@ -220,7 +221,8 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
               (InkMobileNav), así que en la esquina superior derecha queda el
               botón de Compartir esta página. En desktop (donde no hay barra
               inferior) se muestran Compartir + Menú hamburguesa. */}
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            <EcosystemAppLauncher current="ink" theme="dark" />
             <button
               type="button"
               onClick={handleCompartir}

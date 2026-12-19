@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import { Search, X, Share2 } from 'lucide-react'
 import FooterSuple from './FooterSuple'
 import SupleMobileNav from './SupleMobileNav'
@@ -112,6 +113,7 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
             </button>
           )}
         </div>
+        <EcosystemAppLauncher current="suple" theme="light" className="flex-shrink-0" />
         <div className="relative flex-shrink-0">
           <button
             onClick={compartir}

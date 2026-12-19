@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from 'react'
 import { ShoppingCart, Menu, LayoutGrid, Store, PlusCircle, UserCircle, Globe, FileText, Shield, Package, Share2, Check } from 'lucide-react'
 import { useStoreCart } from '../../contexts/StoreCartContext'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import CartDrawerStore from './CartDrawerStore'
 import logoStore from '../../assets/milogo/store.webp'
 import AnimatedWordmark from '../AnimatedWordmark'
@@ -88,7 +89,8 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
             </span>
 
             {/* ACCIONES DERECHA */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <EcosystemAppLauncher current="store" theme="light" />
               {showShare && (
                 <button
                   type="button"

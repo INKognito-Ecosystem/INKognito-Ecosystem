@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from 'react'
 import { Menu, ShoppingCart, Sparkles, LayoutGrid, Tag, Phone, Store, PlusCircle, GraduationCap, Globe, FileText, Shield, UserCircle, Package } from 'lucide-react'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import CartDrawerSupply from './CartDrawerSupply'
 import logoSupply from '../../assets/milogo/supply.webp'
 import AnimatedWordmark from '../AnimatedWordmark'
@@ -69,8 +70,9 @@ export default function NavbarSupply() {
               </button>
             </div>
 
-            {/* CARRITO + HAMBURGUESA */}
-            <div className="flex items-center gap-4">
+            {/* CARRITO + ECOSISTEMA + HAMBURGUESA */}
+            <div className="flex items-center gap-3 sm:gap-4">
+              <EcosystemAppLauncher current="supply" theme="dark" />
 
               {misComprasCount > 0 && (
                 <button

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link } from 'react-router'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import {
   Search, ShoppingCart, Globe, ArrowRight, X, ChevronDown,
   ChevronLeft, ChevronRight, Dumbbell, QrCode, Activity,
@@ -375,9 +376,7 @@ export default function DesktopHomeGym({
               >
                 Planes para gimnasios →
               </Link>
-              <Link to="/" className="font-medium text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-1">
-                <Globe size={12} /> Ecosistema
-              </Link>
+              <EcosystemAppLauncher current="gym" theme="light" />
             </div>
           </div>
         </div>

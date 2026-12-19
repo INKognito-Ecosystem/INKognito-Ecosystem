@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from 'react'
 import { Menu, ShoppingCart, LayoutGrid, Sparkles, Truck, Phone, Store, PlusCircle, UserCircle, Globe, FileText, Shield, Package } from 'lucide-react'
 import { useStoreCart } from '../../contexts/StoreCartContext'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import CartDrawerStore from './CartDrawerStore'
 import logoStore from '../../assets/milogo/store.webp'
 import AnimatedWordmark from '../AnimatedWordmark'
@@ -78,8 +79,9 @@ export default function NavbarStore() {
               </button>
             </div>
 
-            {/* CARRITO + HAMBURGUESA */}
-            <div className="flex items-center gap-4">
+            {/* ECOSISTEMA + CARRITO + HAMBURGUESA */}
+            <div className="flex items-center gap-3 sm:gap-4">
+              <EcosystemAppLauncher current="store" theme="light" />
 
               {/* MIS COMPRAS (2026-09-22) — solo si hay alguna guardada en
                   este navegador, aparte de "Mi cuenta/perfil" (esa es para

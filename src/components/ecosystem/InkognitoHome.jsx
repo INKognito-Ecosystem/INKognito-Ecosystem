@@ -28,9 +28,9 @@ import cardStoreImg from '../../assets/ecosystem/cards/card-store.webp'
 import cardGymImg from '../../assets/ecosystem/cards/card-gym.webp'
 
 export function meta() {
-  const title = 'INKognito Ecosystem | Buscador INK, Supply, Store, Suple, Gym y Ruta del Golfo'
+  const title = 'INKognito Ecosystem | Tatuajes, Comercio y Fitness en Colombia'
   const description =
-    'Ecosistema digital en Colombia con sede en Chigorodó, Urabá: buscador nacional de tatuadores (INK), insumos profesionales para tatuaje (Supply), tiendas, hoteles y hospedaje (Store), suplementación deportiva (Suple), software para gimnasios y máquinas bajo pedido (Gym System) y red logística (Ruta del Golfo).'
+    'Ecosistema digital en Colombia con sede en Chigorodó, Urabá: buscador nacional de tatuadores (INK), insumos profesionales para tatuaje (Supply), tiendas, hoteles y hospedaje con RNT (Store), suplementación deportiva (Suple), software QR para gimnasios y máquinas bajo pedido (Gym System) y logística (Ruta del Golfo).'
   return [
     { title },
     { name: 'description', content: description },
@@ -69,6 +69,32 @@ export function links() {
 // TODO Jose: los textos de `tagline` y `facts` de INK/Supply/Store salen de
 // lo que ya dice el sitio (menú, "Sobre INKognito", meta). Los de Gym y Suple
 // son provisionales — cámbialos por lo que realmente ofrece cada módulo.
+const ECOSYSTEM_SCHEMA_JSON = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'INKognito Ecosystem',
+      url: 'https://inkognito-ecosystem.com/',
+      logo: 'https://inkognito-ecosystem.com/og/ecosystem-og.png',
+      description:
+        'Ecosistema digital colombiano de tatuadores verificados (INK), insumos para tatuaje (Supply), tiendas locales y hoteles con RNT (Store), suplementación deportiva (Suple), software QR y máquinas para gimnasios (Gym System) y red logística (Ruta del Golfo).',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Chigorodó',
+        addressRegion: 'Antioquia',
+        addressCountry: 'CO',
+      },
+    },
+    {
+      '@type': 'WebSite',
+      name: 'INKognito Ecosystem',
+      url: 'https://inkognito-ecosystem.com/',
+      inLanguage: 'es-CO',
+    },
+  ],
+})
+
 const MODULES = [
   {
     id: 'ink',
@@ -82,6 +108,7 @@ const MODULES = [
     headline: 'Elige con certeza y agenda sin intermediarios',
     copy: 'Filtra artistas y estudios verificados por ciudad, técnica y estilo, o crea tu perfil profesional con citas en línea.',
     highlights: ['Buscador por estilo', 'Citas directas', 'Venta de diseños'],
+    ctaLabel: 'Explorar artistas',
     secondaryCta: { label: 'Soy tatuador · Registrarme', to: '/tattoo-artist-colombia/unete' },
   },
   {
@@ -96,6 +123,7 @@ const MODULES = [
     headline: 'Equipamiento real para estudios exigentes',
     copy: 'Accede a Tattoo Vision, WJX, Dynamic, Vice Colors, Warlock y Don Melo con respaldo y envío nacional.',
     highlights: ['Stock verificado', 'Compra protegida', 'Envío nacional'],
+    ctaLabel: 'Ver insumos',
     secondaryCta: { label: 'Unirme como proveedor', to: '/supply/proveedores/unete' },
   },
   {
@@ -110,6 +138,7 @@ const MODULES = [
     headline: 'Comercio local y hospedaje real en un mismo lugar',
     copy: 'Compra a tiendas verificadas con logística de Ruta del Golfo o reserva tu estadía en hoteles aliados con disponibilidad real.',
     highlights: ['Hoteles & Hospedaje', 'Moda & Calzado', 'Ruta del Golfo'],
+    ctaLabel: 'Explorar tiendas',
     secondaryCta: { label: 'Explorar hoteles y hospedajes', to: '/store/hoteles' },
   },
   {
@@ -124,6 +153,7 @@ const MODULES = [
     headline: 'Entrena, suplementa y equipa tu espacio en un solo lugar',
     copy: 'Inscríbete a gimnasios con acceso QR, compra proteínas y creatinas originales en Suple, administra tu gym sin papel o pide máquinas fabricadas en taller.',
     highlights: ['Gimnasios & QR', 'Suplementos', 'Máquinas a pedido'],
+    ctaLabel: 'Explorar gyms y equipos',
     secondaryCta: { label: 'Ir directo a Suplementos', to: '/suplementos' },
   },
 ]
@@ -132,10 +162,12 @@ export default function InkognitoHome() {
   const [legalOpen, setLegalOpen] = useState(null)
   const [active, setActive] = useState(0)
   const [showBoot, setShowBoot] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const swiperRef = useRef(null)
   const lightRefs = useRef([])
 
   useEffect(() => {
+    setMounted(true)
     try {
       const params = new URLSearchParams(window.location.search)
       const force = params.get('boot') === '1'
@@ -174,6 +206,8 @@ export default function InkognitoHome() {
 
   return (
     <section className="relative h-dvh md:h-auto md:min-h-dvh bg-black text-white flex flex-col items-center px-6 overflow-hidden md:overflow-x-hidden md:overflow-y-auto">
+      {/* Datos estructurados Schema.org (Organization + WebSite) para Google y buscadores de IA */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ECOSYSTEM_SCHEMA_JSON }} />
       {/* ── SECUENCIA DE ENCENDIDO ECOSYSTEM (BOOT TO NAVBAR ESTILO WILTECH) ── */}
       {showBoot && <EcosystemBootIntro onComplete={() => setShowBoot(false)} />}
 
@@ -312,8 +346,11 @@ export default function InkognitoHome() {
       {/* CONTENIDO — centrado y proporcionado en móvil; en PC el título sube al centro libre del navbar para que quepa todo sin scroll */}
       <div className="relative z-10 flex flex-col items-center justify-center md:justify-start gap-3 md:gap-2 w-full flex-1 min-h-0 pt-[76px] sm:pt-[84px] md:pt-4 pb-2 md:pb-1">
 
-        {/* Encabezado limpio y proporcionado */}
+        {/* Encabezado limpio y proporcionado — H1 semántico con sr-only para SEO/accesibilidad sin ensuciar el diseño */}
         <div className="text-center shrink-0 pt-1 pb-0.5 md:py-0">
+          <h1 className="sr-only">
+            INKognito Ecosystem — Tatuajes, insumos, comercio local, hoteles y fitness en Colombia
+          </h1>
           <p className="text-zinc-300 uppercase tracking-[0.25em] sm:tracking-[0.5em] text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap px-2">
             Disciplina • Arte • Identidad
           </p>
@@ -323,12 +360,14 @@ export default function InkognitoHome() {
           </p>
         </div>
 
-        {/* CARRUSEL — bucle infinito bidireccional arrancando SIEMPRE en INK al centro */}
-        <div className="relative w-screen flex-1 min-h-0 max-h-[420px] [@media(min-height:780px)]:max-h-[435px] md:flex-none md:h-[436px] md:max-h-none">
+        {/* CARRUSEL — en SSR se renderizan solo los 4 módulos (0 duplicados para SEO/IA);
+            al hidratar en cliente se duplican para el bucle infinito de Swiper. */}
+        <div className="relative w-screen flex-1 min-h-0 max-h-[455px] [@media(min-height:780px)]:max-h-[470px] md:flex-none md:h-[436px] md:max-h-none">
           <Swiper
+            key={mounted ? 'loop-ready' : 'ssr-single'}
             modules={[EffectCoverflow, Keyboard, A11y]}
             effect="coverflow"
-            loop
+            loop={mounted}
             initialSlide={0}
             loopAdditionalSlides={2}
             grabCursor
@@ -348,8 +387,9 @@ export default function InkognitoHome() {
             }}
             style={{ width: '100%', height: '100%', padding: '10px 0' }}
           >
-            {[...MODULES, ...MODULES].map((m, idx) => {
+            {(mounted ? [...MODULES, ...MODULES] : MODULES).map((m, idx) => {
               const i = idx % MODULES.length
+              const isClone = idx >= MODULES.length
               const slideKey = `${m.id}-${idx}`
               const isActive = i === active
               const Icon = m.Icon
@@ -358,6 +398,7 @@ export default function InkognitoHome() {
                 <SwiperSlide
                   key={slideKey}
                   aria-label={`${m.name}, ${i + 1} de ${MODULES.length}`}
+                  aria-hidden={isClone || undefined}
                   className="ink-home-slide"
                 >
                   {/* Tarjeta editorial sólida — el giro 3D queda reservado para futuras promociones (videos/fotos) */}
@@ -370,7 +411,7 @@ export default function InkognitoHome() {
                       }}
                     >
                       {/* BANNER EDITORIAL SUPERIOR */}
-                      <div className="relative w-full h-[36%] min-h-[124px] md:h-[146px] md:min-h-[146px] overflow-hidden bg-[#14161d] shrink-0">
+                      <div className="relative w-full h-[32%] min-h-[112px] md:h-[146px] md:min-h-[146px] overflow-hidden bg-[#14161d] shrink-0">
                         <img
                           src={m.banner}
                           alt={m.name}
@@ -399,11 +440,17 @@ export default function InkognitoHome() {
 
                       {/* CUERPO SÓLIDO CON INFORMACIÓN CLARA + ACCIONES */}
                       <div className="flex flex-1 min-h-0 flex-col justify-between gap-2 p-3.5 pt-2.5 md:px-5 md:py-3.5 bg-[#0d0e12]">
-                        <div className="min-h-0 overflow-hidden">
-                          <h2 className="text-[14.5px] md:text-[16.5px] font-bold leading-snug text-white">
-                            {m.headline}
-                          </h2>
-                          <p className="mt-1 md:mt-1.5 text-[11.5px] md:text-[12px] leading-snug md:leading-relaxed text-zinc-400">
+                        <div className="min-h-0">
+                          {isClone ? (
+                            <div className="text-[14px] md:text-[16.5px] font-bold leading-snug text-white">
+                              {m.headline}
+                            </div>
+                          ) : (
+                            <h2 className="text-[14px] md:text-[16.5px] font-bold leading-snug text-white">
+                              {m.headline}
+                            </h2>
+                          )}
+                          <p className="mt-1 md:mt-1.5 text-[11px] md:text-[12px] leading-snug md:leading-relaxed text-zinc-400">
                             {m.copy}
                           </p>
                           <div className="mt-2 md:mt-2.5 flex flex-wrap md:flex-nowrap items-center gap-1 md:gap-1.5">
@@ -426,10 +473,10 @@ export default function InkognitoHome() {
                             to={m.to}
                             onClick={(e) => e.stopPropagation()}
                             tabIndex={isActive ? 0 : -1}
-                            className="flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-xs font-semibold uppercase tracking-wider transition-opacity hover:opacity-90"
+                            className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-opacity hover:opacity-90"
                             style={{ backgroundColor: m.color, color: m.on }}
                           >
-                            Entrar <ArrowRight size={14} aria-hidden="true" />
+                            {m.ctaLabel} <ArrowRight size={13} aria-hidden="true" className="shrink-0" />
                           </Link>
 
                           {m.secondaryCta && (

@@ -361,11 +361,21 @@ export default function ArtistaRegistroPage() {
                 buscador
               </span>
             </h1>
-            <p className="text-gray-700 text-sm md:text-base leading-relaxed max-w-md mx-auto mt-1.5">
-              {/* "INK" en su propia card, igual que en el hero del buscador
-                  (Jose, 2026-08-05) — antes era texto plano acá. */}
-              <span className="inline-block px-1.5 py-0.5 rounded-md text-white font-black bg-gray-600">INK</span> conecta clientes con tatuadores de todo el país. Llena tus datos y mira tu perfil tomar forma en tiempo real.
+            <p className="text-gray-700 text-sm md:text-base leading-relaxed max-w-xl mx-auto mt-2">
+              Sigue haciendo tus anuncios en Instagram y Facebook, pero <strong>deja de perder clientes mientras tatúas</strong>. Pon tu enlace de{' '}
+              <span className="inline-block px-1.5 py-0.5 rounded-md text-white font-black bg-gray-700">INK</span> en tu bio y pauta para recibir citas con horario y anticipo asegurado.
             </p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-xl mx-auto">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/80 border border-gray-400/40 px-2.5 py-1 text-[10.5px] font-bold text-gray-800">
+                ⚡ Cierre automático 24/7
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/80 border border-gray-400/40 px-2.5 py-1 text-[10.5px] font-bold text-gray-800">
+                💬 Avisos por WhatsApp oficial
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/80 border border-gray-400/40 px-2.5 py-1 text-[10.5px] font-bold text-gray-800">
+                🎨 Venta de diseños y flashes
+              </span>
+            </div>
 
             {/* "¿Ya tienes perfil?" — Jose (2026-08-05): "no lo dejes por
                 haya abajo [footer]... esquina inferior derecha del hero...

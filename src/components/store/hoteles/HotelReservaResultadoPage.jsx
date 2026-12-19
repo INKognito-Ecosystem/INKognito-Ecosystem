@@ -1,5 +1,5 @@
 import { Link, useLoaderData } from 'react-router'
-import { CheckCircle2, Clock, MapPin, ShieldCheck, ExternalLink, BedDouble } from 'lucide-react'
+import { CheckCircle2, Clock, MapPin, ShieldCheck, ExternalLink, BedDouble, Palette, ShoppingBag, ArrowRight, Sparkles } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
@@ -8,19 +8,49 @@ import QrLocalImg from '../../artistas/QrLocalImg'
 import { TEXTO_ESCNNA } from '../../../lib/storeHotel'
 import { safeHttpUrl } from '../../../utils/safeUrl'
 
-const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
+const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://panel.inkognito-ecosystem.com'
+
+const normLoc = (s) =>
+  String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
 
 export async function loader({ request }) {
   const url = new URL(request.url)
   const reserva = url.searchParams.get('reserva')
   const t = url.searchParams.get('t')
-  if (!reserva || !t) return { reserva: null }
+  if (!reserva || !t) return { reserva: null, artistasCercanos: [], tiendasCercanas: [] }
   try {
     const res = await fetch(`${PANEL_URL}/api/hoteles-reserva-consulta?reserva=${encodeURIComponent(reserva)}&t=${encodeURIComponent(t)}`)
-    if (!res.ok) return { reserva: null }
-    return await res.json()
+    if (!res.ok) return { reserva: null, artistasCercanos: [], tiendasCercanas: [] }
+    const data = await res.json()
+    const r = data?.reserva || null
+    if (!r) return { reserva: null, artistasCercanos: [], tiendasCercanas: [] }
+
+    // Cross-selling post-reserva ("Completa tu estadía"): artistas INK y tiendas Store cercanos
+    const muniNorm = normLoc(r.hotel_municipio)
+    const [artRes, tieRes] = await Promise.allSettled([
+      fetch(`${PANEL_URL}/api/artistas`).then((x) => (x.ok ? x.json() : [])),
+      fetch(`${PANEL_URL}/api/estudios?tipo=tienda`).then((x) => (x.ok ? x.json() : [])),
+    ])
+    const allArtistas = Array.isArray(artRes.value) ? artRes.value : []
+    const allTiendas = Array.isArray(tieRes.value) ? tieRes.value : []
+
+    const artistasMismoMuni = muniNorm
+      ? allArtistas.filter((a) => normLoc(a.municipio) === muniNorm)
+      : []
+    const artistasCercanos = (artistasMismoMuni.length ? artistasMismoMuni : allArtistas).slice(0, 3)
+
+    const tiendasMismoMuni = muniNorm
+      ? allTiendas.filter((s) => normLoc(s.municipio) === muniNorm)
+      : []
+    const tiendasCercanas = (tiendasMismoMuni.length ? tiendasMismoMuni : allTiendas).slice(0, 2)
+
+    return { reserva: r, artistasCercanos, tiendasCercanas }
   } catch {
-    return { reserva: null }
+    return { reserva: null, artistasCercanos: [], tiendasCercanas: [] }
   }
 }
 
@@ -29,7 +59,7 @@ export function meta() {
 }
 
 export default function HotelReservaResultadoPage() {
-  const { reserva } = useLoaderData() || {}
+  const { reserva, artistasCercanos = [], tiendasCercanas = [] } = useLoaderData() || {}
 
   if (!reserva) {
     return (
@@ -129,6 +159,97 @@ export default function HotelReservaResultadoPage() {
             </p>
           </div>
         </div>
+
+        {/* CROSS-SELLING POST-RESERVA — solo tras confirmar la estadía (0% distracción antes de pagar) */}
+        {aprobada && (artistasCercanos.length > 0 || tiendasCercanas.length > 0) && (
+          <section className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50/80 p-4 space-y-4">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#C9A84C]/15 text-[#9A7B2C]">
+                <Sparkles size={15} />
+              </span>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#9A7B2C]">
+                  Completa tu estadía{reserva.hotel_municipio ? ` en ${reserva.hotel_municipio}` : ''}
+                </p>
+                <h2 className="text-sm font-black text-zinc-900 leading-snug">
+                  Descubre talento y comercio local verificado
+                </h2>
+              </div>
+            </div>
+
+            {artistasCercanos.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-zinc-700">
+                    <Palette size={13} className="text-red-600" /> Tatuadores verificados en INK
+                  </span>
+                  <Link to="/tattoo-artist-colombia" className="text-[11px] font-bold text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-0.5">
+                    Ver todos <ArrowRight size={11} />
+                  </Link>
+                </div>
+                <div className="grid gap-2">
+                  {artistasCercanos.map((a) => (
+                    <Link
+                      key={a.id}
+                      to={`/tattoo-artist-colombia/artista/${a.id}`}
+                      className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-2.5 hover:border-zinc-400 transition-colors"
+                    >
+                      {a.foto_url ? (
+                        <img src={a.foto_url} alt={a.nombre} className="h-10 w-10 rounded-full object-cover shrink-0 border border-zinc-200" />
+                      ) : (
+                        <div className="h-10 w-10 rounded-full bg-zinc-900 text-white text-xs font-black flex items-center justify-center shrink-0">
+                          {(a.nombre || 'I')[0].toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-zinc-900 truncate">{a.nombre}</p>
+                        <p className="text-[10.5px] text-zinc-500 truncate">
+                          {[a.estilo, a.municipio].filter(Boolean).join(' · ') || 'Artista verificado INK'}
+                        </p>
+                      </div>
+                      <ArrowRight size={14} className="text-zinc-400 shrink-0" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tiendasCercanas.length > 0 && (
+              <div className="space-y-2 pt-1 border-t border-zinc-200/70">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-zinc-700">
+                    <ShoppingBag size={13} className="text-[#9A7B2C]" /> Tiendas locales en Store
+                  </span>
+                  <Link to="/store/tiendas" className="text-[11px] font-bold text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-0.5">
+                    Ver tiendas <ArrowRight size={11} />
+                  </Link>
+                </div>
+                <div className="grid gap-2">
+                  {tiendasCercanas.map((t) => (
+                    <Link
+                      key={t.id}
+                      to={`/store/${t.slug || `estudio/${t.id}`}`}
+                      className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-2.5 hover:border-[#C9A84C] transition-colors"
+                    >
+                      {t.logo_url ? (
+                        <img src={t.logo_url} alt={t.nombre_tienda || t.nombre} className="h-10 w-10 rounded-full object-cover shrink-0 border border-zinc-200" />
+                      ) : (
+                        <div className="h-10 w-10 rounded-full bg-[#C9A84C]/20 text-[#9A7B2C] text-xs font-black flex items-center justify-center shrink-0">
+                          {(t.nombre_tienda || t.nombre || 'S')[0].toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-zinc-900 truncate">{t.nombre_tienda || t.nombre}</p>
+                        <p className="text-[10.5px] text-zinc-500 truncate">{t.municipio || 'Tienda aliada Store'}</p>
+                      </div>
+                      <ArrowRight size={14} className="text-zinc-400 shrink-0" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
       </main>
 
       <FooterStore />

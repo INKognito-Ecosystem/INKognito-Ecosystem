@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import { Search, X, BedDouble } from 'lucide-react'
 import { categories } from '../../data/storeCategories.jsx'
 import StoreProductCard from './StoreProductCard'
@@ -163,6 +164,7 @@ export default function MobileHomeStore({ initialProducts }) {
             </button>
           )}
         </div>
+        <EcosystemAppLauncher current="store" theme="light" className="flex-shrink-0" />
       </div>
 
       {/* CATEGORÍAS — listón dorado (2026-09-16, Jose: "agrega un listón...

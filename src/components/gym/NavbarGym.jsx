@@ -2,6 +2,7 @@ import { Link, useNavigate, useLocation, useSearchParams } from 'react-router'
 import { useEffect, useState } from 'react'
 import { Menu, ShoppingCart, Share2, Search, X } from 'lucide-react'
 import logoGym from '../../assets/milogo/gym.webp'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import { useGymCart } from '../../contexts/GymCartContext'
 import CartDrawerGym from './CartDrawerGym'
 
@@ -142,9 +143,9 @@ export default function NavbarGym({
               <Link to="/gym/para-gimnasios" className={pathname === '/gym/para-gimnasios' ? 'text-sm text-zinc-950 font-bold transition-colors duration-200' : LINK}>Para gimnasios</Link>
             </div>
 
-            {/* COMPARTIR + CARRITO + HAMBURGUESA (carrito y menú solo en
-                escritorio — en móvil viven en el tab bar de abajo) */}
-            <div className="flex items-center gap-4">
+            {/* ECOSISTEMA + COMPARTIR + CARRITO + HAMBURGUESA */}
+            <div className="flex items-center gap-2.5 sm:gap-4">
+              <EcosystemAppLauncher current="gym" theme="light" />
               <div className="relative">
                 <button
                   onClick={compartir}

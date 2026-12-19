@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from 'react'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import { Menu, X, ShoppingCart, Search, Share2, Home, LayoutGrid, Globe, FileText, Shield, Store, PlusCircle, UserCircle, Package } from 'lucide-react'
 // Mismo logo que ya usaba Gym (gris, coherente con el color de marca de
 // Suple) — no existe todavía un logo propio subido para el módulo, así
@@ -116,8 +117,9 @@ export default function NavbarSuple({
               </span>
             )}
 
-            {/* COMPARTIR + CARRITO + HAMBURGUESA */}
-            <div className="flex items-center gap-4 flex-shrink-0">
+            {/* ECOSISTEMA + COMPARTIR + CARRITO + HAMBURGUESA */}
+            <div className="flex items-center gap-2.5 sm:gap-4 flex-shrink-0">
+              <EcosystemAppLauncher current="suple" theme="light" />
               {shareUrl && (
                 <div className="relative">
                   <button

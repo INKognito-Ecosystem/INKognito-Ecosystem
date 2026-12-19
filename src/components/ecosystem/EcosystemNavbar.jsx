@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Info, Store, Truck, UserCircle, FileText, Shield, Sparkles, Layers, Compass, X } from 'lucide-react'
+import { Info, Store, Truck, UserCircle, FileText, Shield, Sparkles, Layers, Compass, X, PenTool, Building2, Package, ShoppingBag, BedDouble, Pill, Dumbbell, ArrowRight } from 'lucide-react'
 import inkognitoLogo from '../../assets/ecosystem/logo.png'
 import LegalModal from '../legal/LegalModal'
 import { irAMiSuple } from '../../lib/supleTienda'
@@ -49,10 +49,22 @@ import { irAMiGimnasio } from '../../lib/gymSystem'
 // necesitan volverse oscuros SOLO en móvil para seguir siendo visibles —
 // en desktop ese mismo navbar sigue sobre el fondo oscuro de siempre.
 // Default false para no afectar ProductLandingPage.jsx, que no lo pasa.
+const JOIN_ROLES = [
+  { label: 'Soy tatuador (INK)', desc: 'Recibe citas con horario y vende diseños', to: '/tattoo-artist-colombia/unete', Icon: PenTool, color: '#dc2626' },
+  { label: 'Estudio de tatuaje', desc: 'Perfil oficial, equipo de artistas y stands', to: '/tattoo-artist-colombia/estudio/unete', Icon: Building2, color: '#b91c1c' },
+  { label: 'Proveedor Supply', desc: 'Vende insumos y equipamiento de tatuaje', to: '/supply/proveedores/unete', Icon: Package, color: '#2563eb' },
+  { label: 'Tienda en Store', desc: 'Vende ropa, calzado y comercio local', to: '/tattoo-artist-colombia/tienda/unete', Icon: ShoppingBag, color: '#C9A84C' },
+  { label: 'Hotel u hospedaje', desc: 'Reservas online con RNT y voucher QR', to: '/store/hoteles/unete', Icon: BedDouble, color: '#d97706' },
+  { label: 'Vendedor Suple', desc: 'Vende proteínas, creatina y suplementos', to: '/suplementos/proveedores/unete', Icon: Pill, color: '#10b981' },
+  { label: 'Dueño de gimnasio', desc: 'Software QR, cobros y control de alumnos', to: '/gym/para-gimnasios', Icon: Dumbbell, color: '#4b5563' },
+  { label: 'Transportadora', desc: 'Únete a la red logística Ruta del Golfo', to: '/transportadoras/unete', Icon: Truck, color: '#0284c7' },
+]
+
 export default function EcosystemNavbar({ logoFilter = null, showTagline = false, mobileLight = false, hideMenu = false, hideLogo = false }) {
   const navigate = useNavigate()
   const [menuOpen,  setMenuOpen]  = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [joinOpen,  setJoinOpen]  = useState(false)
   const [scrolled,  setScrolled]  = useState(false)
   // legalOpen (2026-09-15, Jose: "cuando le doy a políticas o privacidad...
   // la idea es que sea como lo que ya solucionamos [el modal de Sobre
@@ -62,24 +74,25 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
   const [legalOpen, setLegalOpen] = useState(null)
 
   useEffect(() => {
-    document.body.style.overflow = (menuOpen || aboutOpen || legalOpen) ? 'hidden' : ''
+    document.body.style.overflow = (menuOpen || aboutOpen || joinOpen || legalOpen) ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
-  }, [menuOpen, aboutOpen, legalOpen])
+  }, [menuOpen, aboutOpen, joinOpen, legalOpen])
 
   // Accesibilidad por teclado (2026-09-16, Jose: "manejo de estado y
   // accesibilidad mediante teclado") — Escape cierra lo que esté abierto,
   // el modal "Sobre INKognito"/legal primero si ambos están abiertos a la vez.
   useEffect(() => {
-    if (!menuOpen && !aboutOpen && !legalOpen) return
+    if (!menuOpen && !aboutOpen && !joinOpen && !legalOpen) return
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return
       if (legalOpen) setLegalOpen(null)
+      else if (joinOpen) setJoinOpen(false)
       else if (aboutOpen) setAboutOpen(false)
       else setMenuOpen(false)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [menuOpen, aboutOpen, legalOpen])
+  }, [menuOpen, aboutOpen, joinOpen, legalOpen])
 
   useEffect(() => {
     if (!showTagline) return
@@ -264,20 +277,7 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
               para que todo sea fácil de identificar") — mismo rol, mismo
               lugar en las dos listas: artista → estudio → Supply → Store. */}
           <MenuSectionLabel>Aliados & logística</MenuSectionLabel>
-          <ExpandableSection
-            icon={Store}
-            label="Vende o regístrate en la plataforma"
-            items={[
-              { label: 'Registrarme como artista', to: '/tattoo-artist-colombia/unete' },
-              { label: 'Estudio de tatuaje', to: '/tattoo-artist-colombia/estudio/unete' },
-              { label: 'Supply — insumos para tatuaje', to: '/supply/proveedores/unete' },
-              { label: 'Store — ropa y calzado', to: '/tattoo-artist-colombia/tienda/unete' },
-              { label: 'Hoteles y hospedaje — registrar mi hotel', to: '/store/hoteles/unete' },
-              { label: 'Suple — suplementación', to: '/suplementos/proveedores/unete' },
-              { label: 'Gym System — software para gimnasios', to: '/gym/para-gimnasios' },
-            ]}
-            onNavigate={() => setMenuOpen(false)}
-          />
+          <MenuLink icon={Store} label="Unirme / Registrar mi negocio" onClick={() => setJoinOpen(true)} />
           {/* Red de transportadoras (2026-09-16, Jose: "no debe aparecer
               'Red de transportadoras — Ruta del Golfo', ruta del golfo
               debe estar abajo al lado a red de transportadores, y debe
@@ -336,6 +336,70 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
               INKognito Ecosystem © 2026
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* OVERLAY MODAL SELECTOR DE ROL ("¿Cómo quieres usar INKognito?") */}
+      {joinOpen && (
+        <div
+          onClick={() => setJoinOpen(false)}
+          className="fixed inset-0 bg-black/60 z-[76]"
+        />
+      )}
+
+      {/* MODAL SELECTOR VISUAL DE REGISTRO */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="¿Cómo quieres usar INKognito?"
+        className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[80] w-[93%] max-w-[600px] max-h-[88vh] overflow-y-auto bg-white border border-zinc-200 shadow-2xl rounded-3xl transition-all duration-300 ease-in-out ${
+          joinOpen ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'
+        }`}
+      >
+        <div className="relative bg-zinc-950 text-white px-6 pt-6 pb-5">
+          <button
+            type="button"
+            onClick={() => setJoinOpen(false)}
+            aria-label="Cerrar selector"
+            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X size={16} />
+          </button>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
+            Registro de aliados
+          </p>
+          <h2 className="mt-1 text-xl font-black tracking-tight text-white">
+            ¿Cómo quieres usar INKognito?
+          </h2>
+          <p className="mt-1 text-xs text-zinc-400">
+            Elige tu perfil para ir directo al formulario correspondiente.
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {JOIN_ROLES.map(({ label, desc, to, Icon, color }) => (
+            <Link
+              key={to}
+              to={to}
+              onClick={() => {
+                setJoinOpen(false)
+                setMenuOpen(false)
+              }}
+              className="group flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50/70 hover:bg-white hover:border-zinc-400 p-3 transition-all"
+            >
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+                style={{ backgroundColor: `${color}18`, color }}
+              >
+                <Icon size={19} strokeWidth={2} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-extrabold text-zinc-900 leading-tight">{label}</div>
+                <div className="text-[11px] text-zinc-500 leading-snug mt-0.5">{desc}</div>
+              </div>
+              <ArrowRight size={14} className="text-zinc-400 group-hover:text-zinc-900 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+          ))}
         </div>
       </div>
 

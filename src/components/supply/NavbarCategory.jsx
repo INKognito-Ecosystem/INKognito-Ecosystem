@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import { ShoppingCart, Menu, Share2, Search, Home, LayoutGrid, Tag, Sparkles, Phone, Store, PlusCircle, GraduationCap, Globe, FileText, Shield, Package } from 'lucide-react'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import CartDrawerSupply from './CartDrawerSupply'
 import logoSupply from '../../assets/milogo/supply.webp'
 import AnimatedWordmark from '../AnimatedWordmark'
@@ -140,8 +141,9 @@ export default function NavbarCategory({
               </span>
             )}
 
-            {/* COMPARTIR + CARRITO + HAMBURGUESA */}
-            <div className="flex items-center gap-3 md:gap-4">
+            {/* ECOSISTEMA + COMPARTIR + CARRITO + HAMBURGUESA */}
+            <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
+              <EcosystemAppLauncher current="supply" theme={light ? 'light' : 'dark'} />
               {shareUrl && (
                 <button
                   onClick={handleShare}

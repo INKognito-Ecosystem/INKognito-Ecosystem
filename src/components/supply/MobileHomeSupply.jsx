@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import { Search, X, Bell, Home, LayoutGrid, ShoppingCart, Menu as MenuIcon, Store, PlusCircle, GraduationCap, BookOpen, Globe, FileText, Shield, UserCircle, Package } from 'lucide-react'
 import CategoriesGridIcon from '../CategoriesGridIcon'
 import { categories } from './CategoriesSupply'
@@ -181,10 +182,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
             </button>
           )}
         </div>
-        {/* Campana visual por ahora — Supply no tiene notificaciones todavía */}
-        <button className="flex-shrink-0 w-9 h-9 rounded-full bg-zinc-50 border border-zinc-200 flex items-center justify-center text-zinc-500">
-          <Bell size={16} />
-        </button>
+        <EcosystemAppLauncher current="supply" theme="light" className="flex-shrink-0" />
       </div>
 
       {/* CATEGORÍAS — franja azul sólida (2026-09-15, mismo tratamiento que
@@ -535,10 +533,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
         <Link to="/supply/categorias" className="flex flex-col items-center gap-1 text-black">
           <CategoriesGridIcon open={false} size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
-        </Link>
-        <Link to="/" prefetch="viewport" aria-label="Ir al Ecosistema" className="flex flex-col items-center gap-1 text-black">
-          <Globe size={19} />
-          <span className="text-[9px] font-bold uppercase tracking-wide">Ecosistema</span>
         </Link>
         <button onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
           <ShoppingCart size={19} />
