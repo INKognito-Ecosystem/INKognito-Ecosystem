@@ -4,6 +4,7 @@ import { Mail } from 'lucide-react'
 import NavbarCategoryStore from './NavbarCategoryStore'
 import StoreMobileNav from './StoreMobileNav'
 import FooterStore from './FooterStore'
+import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#C9A84C'
@@ -63,9 +64,15 @@ export default function StoreMiTiendaPage() {
         ) : (
           <div className="max-w-sm mx-auto">
             <h1 className="text-xl font-black mb-2 text-center">Entra a tu tienda</h1>
-            <p className="text-gray-500 text-sm text-center mb-6">
-              Escribe el correo con el que registraste tu tienda — te mandamos un link para entrar, sin contraseña.
+            <p className="text-gray-500 text-sm text-center mb-5">
+              Entra en un toque con Google o pide un enlace a tu correo.
             </p>
+            <GoogleModuleLoginBlock
+              rolEsperado="tienda"
+              nombreRol="tienda en Store"
+              registerUrl="/tattoo-artist-colombia/tienda/unete"
+              registerLabel="Crear mi tienda en Store"
+            />
             <form onSubmit={enviar} className="space-y-3">
               <input
                 required

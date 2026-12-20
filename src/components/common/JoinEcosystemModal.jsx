@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import {
   X,
@@ -75,28 +76,33 @@ const JOIN_ROLES = [
 export default function JoinEcosystemModal({ open, onClose, onNavigate }) {
   useEffect(() => {
     if (!open) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKey = (e) => {
       if (e.key === 'Escape') onClose?.()
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
   }, [open, onClose])
 
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
 
-  return (
-    <>
-      <div
-        onClick={onClose}
-        className="fixed inset-0 bg-black/65 backdrop-blur-[2px] z-[140]"
-      />
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="¿Cómo quieres usar INKognito?"
-        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[150] w-[93%] max-w-[620px] max-h-[88vh] overflow-y-auto bg-white border border-zinc-200 shadow-2xl rounded-3xl text-left"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[620px] max-h-[86dvh] flex flex-col overflow-hidden bg-white border border-zinc-200 shadow-2xl rounded-3xl text-left"
       >
-        <div className="relative bg-zinc-950 text-white px-6 pt-6 pb-5">
+        <div className="relative bg-zinc-950 text-white px-5 sm:px-6 pt-5 sm:pt-6 pb-4 sm:pb-5 shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -108,7 +114,7 @@ export default function JoinEcosystemModal({ open, onClose, onNavigate }) {
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
             Registro de aliados
           </p>
-          <h2 className="mt-1 text-xl font-black tracking-tight text-white">
+          <h2 className="mt-1 text-lg sm:text-xl font-black tracking-tight text-white pr-8">
             ¿Cómo quieres usar INKognito?
           </h2>
           <p className="mt-1 text-xs text-zinc-400">
@@ -116,7 +122,7 @@ export default function JoinEcosystemModal({ open, onClose, onNavigate }) {
           </p>
         </div>
 
-        <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {JOIN_ROLES.map(({ label, desc, to, Icon, color }) => (
             <Link
               key={to}
@@ -145,6 +151,7 @@ export default function JoinEcosystemModal({ open, onClose, onNavigate }) {
           ))}
         </div>
       </div>
-    </>
+    </div>,
+    document.body
   )
 }

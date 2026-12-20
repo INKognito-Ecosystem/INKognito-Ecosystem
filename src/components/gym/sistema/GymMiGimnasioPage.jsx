@@ -4,6 +4,7 @@ import { Dumbbell, Mail, ArrowLeft } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
 import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
+import GoogleModuleLoginBlock from '../../common/GoogleModuleLoginBlock'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -56,8 +57,14 @@ export default function GymMiGimnasioPage() {
             </div>
             <h1 className="text-xl font-black text-zinc-900">Mi Gimnasio</h1>
             <p className="text-xs text-zinc-500 mt-1 mb-5 leading-relaxed">
-              Ingresa el correo con el que registraste tu gimnasio — te enviamos un enlace seguro para entrar sin contraseña.
+              Entra en un toque con Google o pide un enlace seguro a tu correo.
             </p>
+            <GoogleModuleLoginBlock
+              rolEsperado="gym"
+              nombreRol="gimnasio"
+              registerUrl="/gym/registrar"
+              registerLabel="Registrar mi gimnasio"
+            />
 
             <form onSubmit={pedirLink} className="space-y-3">
               <input

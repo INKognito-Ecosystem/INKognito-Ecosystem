@@ -6,6 +6,7 @@ import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
+import GoogleRegistroGate, { GoogleVerificadoPill } from '../../common/GoogleRegistroGate'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
 import { PLANES_SAAS_GYM } from '../../../lib/gymSystem'
@@ -56,6 +57,8 @@ export default function GymRegistroPage() {
   const [subiendo, setSubiendo] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
+  const [panelUrlGoogle, setPanelUrlGoogle] = useState(null)
+  const [pasoFormulario, setPasoFormulario] = useState(false)
   const [error, setError] = useState(null)
   const logoRef = useRef(null)
   const portadaRef = useRef(null)
@@ -114,6 +117,7 @@ export default function GymRegistroPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'No pudimos registrar tu gimnasio.')
+      if (data.verificado_google && data.panel_url) setPanelUrlGoogle(data.panel_url)
       setEnviado(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
@@ -139,10 +143,30 @@ export default function GymRegistroPage() {
         {enviado ? (
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-7 text-center">
             <CheckCircle2 size={46} className="mx-auto mb-3 text-emerald-600" />
-            <h1 className="text-xl font-black text-zinc-900 mb-2">¡Revisa tu correo!</h1>
+            <h1 className="text-xl font-black text-zinc-900 mb-2">
+              {panelUrlGoogle ? '¡Gimnasio activado al instante!' : '¡Revisa tu correo!'}
+            </h1>
             <p className="text-sm text-zinc-600 leading-relaxed max-w-md mx-auto">
-              Enviamos el enlace de confirmación a <strong>{form.email}</strong>. Al confirmarlo entrarás directo a tu <strong>Panel Administrativo del Gimnasio</strong> con 3 planes de ejemplo ya listos para empezar.
+              {panelUrlGoogle ? (
+                <>
+                  Tu correo <strong>{form.email}</strong> quedó verificado con Google. Tu <strong>Panel Administrativo del Gimnasio</strong> ya está listo con 3 planes de ejemplo para empezar hoy mismo.
+                </>
+              ) : (
+                <>
+                  Enviamos el enlace de confirmación a <strong>{form.email}</strong>. Al confirmarlo entrarás directo a tu <strong>Panel Administrativo del Gimnasio</strong> con 3 planes de ejemplo ya listos para empezar.
+                </>
+              )}
             </p>
+            {panelUrlGoogle && (
+              <div className="mt-5">
+                <Link
+                  to={panelUrlGoogle}
+                  className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black transition-colors"
+                >
+                  Abrir mi panel administrativo →
+                </Link>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link to="/gym" className="px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold">
                 Ir a Gym System
@@ -173,7 +197,20 @@ export default function GymRegistroPage() {
               </p>
             </div>
 
+            {!pasoFormulario ? (
+              <GoogleRegistroGate
+                titulo="Activa tu gimnasio"
+                subtitulo="Verifica tu correo con Google en un toque para continuar al formulario."
+                accentColor="#18181b"
+                onGoogleSuccess={({ email, google_credential }) => {
+                  setForm((f) => ({ ...f, email: email || f.email, google_credential: google_credential || '' }))
+                  setPasoFormulario(true)
+                }}
+                onManualContinue={() => setPasoFormulario(true)}
+              />
+            ) : (
             <form onSubmit={enviar} className="space-y-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-6">
+              <GoogleVerificadoPill email={form.google_credential ? form.email : ''} />
               <div>
                 <label className={labelCls}>Plan seleccionado (14 días de prueba gratis)</label>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -348,6 +385,7 @@ export default function GymRegistroPage() {
                 {enviando ? 'Creando espacio...' : 'Activar mi gimnasio en Gym System'}
               </button>
             </form>
+            )}
           </>
         )}
       </main>

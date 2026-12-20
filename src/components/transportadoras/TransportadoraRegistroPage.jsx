@@ -3,6 +3,7 @@ import { useLoaderData, Link } from 'react-router'
 import { CheckCircle2, Camera, LoaderCircle } from 'lucide-react'
 import ZonasCoberturaCheckboxes from './ZonasCoberturaCheckboxes'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
+import GoogleRegistroGate, { GoogleVerificadoPill } from '../common/GoogleRegistroGate'
 import SelectLimpio from '../common/SelectLimpio'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
@@ -55,6 +56,8 @@ export default function TransportadoraRegistroPage() {
   const [subiendo, setSubiendo] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
+  const [panelUrlGoogle, setPanelUrlGoogle] = useState(null)
+  const [pasoFormulario, setPasoFormulario] = useState(false)
   const [error, setError] = useState(null)
   const [captchaRespuesta, setCaptchaRespuesta] = useState('')
   const fileInputs = useRef({})
@@ -111,6 +114,7 @@ export default function TransportadoraRegistroPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || '')
+      if (data.verificado_google && data.panel_url) setPanelUrlGoogle(data.panel_url)
       setEnviado(true)
     } catch (err) {
       setError(err.message || 'No pudimos enviar el registro — intenta de nuevo en un momento.')
@@ -129,14 +133,32 @@ export default function TransportadoraRegistroPage() {
       {enviado ? (
         <div className="flex-1 pt-12 max-w-md mx-auto px-4 pb-8 md:pb-10 w-full">
           <div className="text-center py-16">
-            <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
-            <h1 className="text-2xl font-black uppercase mb-3">¡Ya casi!</h1>
-            <p className="text-gray-500 text-sm leading-relaxed">Falta un paso para activar tu registro.</p>
-            <ol className="text-left text-gray-600 text-sm leading-relaxed mt-5 space-y-2.5 list-decimal list-inside">
-              <li>Revisa la bandeja de <strong>{form.email}</strong> (y la de spam/promociones, por si acaso).</li>
-              <li>Abre el correo de "Ruta del Golfo" y haz clic en el link de confirmación.</li>
-              <li>Cuando revisemos y activemos tu registro, empezarás a ver los envíos que te asignen.</li>
-            </ol>
+            <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: panelUrlGoogle ? '#16a34a' : ACCENT }} />
+            {panelUrlGoogle ? (
+              <>
+                <h1 className="text-2xl font-black uppercase mb-3">¡Correo verificado!</h1>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  Tu correo <strong>{form.email}</strong> quedó verificado con Google al instante. Ya puedes entrar a tu panel para completar tu perfil mientras activamos tu registro.
+                </p>
+                <Link
+                  to={panelUrlGoogle}
+                  className="inline-flex items-center justify-center mt-6 px-6 py-3 rounded-full text-white text-sm font-black transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: ACCENT }}
+                >
+                  Entrar a mi panel ahora →
+                </Link>
+              </>
+            ) : (
+              <>
+                <h1 className="text-2xl font-black uppercase mb-3">¡Ya casi!</h1>
+                <p className="text-gray-500 text-sm leading-relaxed">Falta un paso para activar tu registro.</p>
+                <ol className="text-left text-gray-600 text-sm leading-relaxed mt-5 space-y-2.5 list-decimal list-inside">
+                  <li>Revisa la bandeja de <strong>{form.email}</strong> (y la de spam/promociones, por si acaso).</li>
+                  <li>Abre el correo de "Ruta del Golfo" y haz clic en el link de confirmación.</li>
+                  <li>Cuando revisemos y activemos tu registro, empezarás a ver los envíos que te asignen.</li>
+                </ol>
+              </>
+            )}
           </div>
         </div>
       ) : (
@@ -174,7 +196,20 @@ export default function TransportadoraRegistroPage() {
               registros: "Datos de la empresa" agrupa lo propio del
               negocio (municipio, cobertura, bio), "Contacto" agrupa
               WhatsApp/correo/Facebook. */}
+          {!pasoFormulario ? (
+            <GoogleRegistroGate
+              titulo="Registra tu transportadora"
+              subtitulo="Verifica tu correo con Google en un toque para continuar al formulario."
+              accentColor={ACCENT}
+              onGoogleSuccess={({ email, google_credential }) => {
+                setForm((f) => ({ ...f, email: email || f.email, google_credential: google_credential || '' }))
+                setPasoFormulario(true)
+              }}
+              onManualContinue={() => setPasoFormulario(true)}
+            />
+          ) : (
           <form onSubmit={enviar}>
+            <GoogleVerificadoPill email={form.google_credential ? form.email : ''} />
             {/* CARD 1 — Datos de la empresa */}
             <div className={cardClass}>
               <h2 className={cardTitleClass}>Datos de la empresa</h2>
@@ -265,6 +300,7 @@ export default function TransportadoraRegistroPage() {
               {enviando ? 'Enviando...' : 'Enviar registro'}
             </button>
           </form>
+          )}
         </div>
       )}
 

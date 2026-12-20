@@ -4,6 +4,7 @@ import { CheckCircle2, Camera, LoaderCircle, Navigation, Check } from 'lucide-re
 import NavbarArtistas from './NavbarArtistas'
 import ComboboxBuscable from './ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
+import GoogleRegistroGate, { GoogleVerificadoPill } from '../common/GoogleRegistroGate'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
 
@@ -65,6 +66,8 @@ export default function EstudioRegistroPage() {
   const [subiendo, setSubiendo] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
+  const [panelUrlGoogle, setPanelUrlGoogle] = useState(null)
+  const [pasoFormulario, setPasoFormulario] = useState(false)
   const [error, setError] = useState(null)
   const [captchaRespuesta, setCaptchaRespuesta] = useState('')
   const [ubicando, setUbicando] = useState(false)
@@ -145,6 +148,7 @@ export default function EstudioRegistroPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || '')
+      if (data.verificado_google && data.panel_url) setPanelUrlGoogle(data.panel_url)
       setEnviado(true)
     } catch (err) {
       setError(err.message || 'No pudimos enviar el registro — intenta de nuevo en un momento.')
@@ -161,17 +165,36 @@ export default function EstudioRegistroPage() {
       {enviado ? (
         <div className="flex-1 pt-20 md:pt-24 max-w-md mx-auto px-4 pb-8 md:pb-10 w-full">
           <div className="text-center py-16">
-            <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
-            <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
-            <p className="text-gray-500 text-sm leading-relaxed">Falta un paso para que el perfil de tu estudio quede activo.</p>
-            <ol className="text-left text-gray-600 text-sm leading-relaxed mt-5 space-y-2.5 list-decimal list-inside">
-              <li>Revisa la bandeja de <strong>{form.email}</strong> (y la de spam/promociones, por si acaso).</li>
-              <li>Abre el correo de "Tattoo Artist Colombia" y haz clic en el link de confirmación.</li>
-              <li>Listo — desde ahí mismo puedes invitar a los artistas de tu equipo.</li>
-            </ol>
-            <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-600">
-              ← Volver al buscador
-            </Link>
+            <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: panelUrlGoogle ? '#16a34a' : ACCENT }} />
+            {panelUrlGoogle ? (
+              <>
+                <h1 className="text-2xl font-black mb-3">¡Estudio activado al instante!</h1>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  Tu correo <strong>{form.email}</strong> quedó verificado con Google. Ya puedes entrar a tu panel e invitar a los artistas de tu equipo.
+                </p>
+                <Link
+                  to={panelUrlGoogle}
+                  className="inline-flex items-center justify-center mt-6 px-6 py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-sm font-black transition-colors"
+                >
+                  Entrar a mi panel ahora →
+                </Link>
+              </>
+            ) : (
+              <>
+                <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
+                <p className="text-gray-500 text-sm leading-relaxed">Falta un paso para que el perfil de tu estudio quede activo.</p>
+                <ol className="text-left text-gray-600 text-sm leading-relaxed mt-5 space-y-2.5 list-decimal list-inside">
+                  <li>Revisa la bandeja de <strong>{form.email}</strong> (y la de spam/promociones, por si acaso).</li>
+                  <li>Abre el correo de "Tattoo Artist Colombia" y haz clic en el link de confirmación.</li>
+                  <li>Listo — desde ahí mismo puedes invitar a los artistas de tu equipo.</li>
+                </ol>
+              </>
+            )}
+            <div>
+              <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-600">
+                ← Volver al buscador
+              </Link>
+            </div>
           </div>
         </div>
       ) : (
@@ -221,7 +244,20 @@ export default function EstudioRegistroPage() {
               "Contacto y redes" agrupa WhatsApp/correo/Instagram/Facebook
               — antes todo vivía suelto en una sola columna sin separación
               visual entre temas. */}
+          {!pasoFormulario ? (
+            <GoogleRegistroGate
+              titulo="Registra tu estudio"
+              subtitulo="Verifica tu correo con Google en un toque para continuar al formulario."
+              accentColor={ACCENT}
+              onGoogleSuccess={({ email, google_credential }) => {
+                setForm((f) => ({ ...f, email: email || f.email, google_credential: google_credential || '' }))
+                setPasoFormulario(true)
+              }}
+              onManualContinue={() => setPasoFormulario(true)}
+            />
+          ) : (
           <form onSubmit={enviar}>
+            <GoogleVerificadoPill email={form.google_credential ? form.email : ''} />
             {/* CARD 1 — Datos del estudio */}
             <div className={cardClass}>
               <h2 className={cardTitleClass}>Datos del estudio</h2>
@@ -327,6 +363,7 @@ export default function EstudioRegistroPage() {
               {enviando ? 'Enviando...' : 'Enviar registro'}
             </button>
           </form>
+          )}
         </div>
       )}
 

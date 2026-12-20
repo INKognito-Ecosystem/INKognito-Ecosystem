@@ -12,6 +12,7 @@ import ConsentimientosSection from './ConsentimientosSection'
 import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import MisStandsEstudioSection from './MisStandsEstudioSection'
+import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -110,9 +111,15 @@ function PedirLinkForm() {
   return (
     <div className="max-w-sm mx-auto">
       <h1 className="text-xl font-black mb-2 text-center">Editar mi estudio</h1>
-      <p className="text-gray-500 text-sm text-center mb-6">
-        Escribe el correo con el que registraste tu estudio — te mandamos un link para editarlo, sin contraseña.
+      <p className="text-gray-500 text-sm text-center mb-5">
+        Entra en un toque con Google o pide un enlace a tu correo.
       </p>
+      <GoogleModuleLoginBlock
+        rolEsperado="estudio"
+        nombreRol="estudio INK"
+        registerUrl="/tattoo-artist-colombia/estudio/unete"
+        registerLabel="Registrar mi estudio"
+      />
       <form onSubmit={enviar} className="space-y-3">
         <input
           required

@@ -7,6 +7,7 @@ import FooterStore from '../FooterStore'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
 import SelectLimpio from '../../common/SelectLimpio'
 import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
+import GoogleRegistroGate, { GoogleVerificadoPill } from '../../common/GoogleRegistroGate'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
 import { AMENIDADES_HOTEL, TIPOS_ALOJAMIENTO, POLITICAS_CANCELACION, TEXTO_ESCNNA } from '../../../lib/storeHotel'
@@ -62,6 +63,8 @@ export default function HotelRegistroPage() {
   const [subiendoCampo, setSubiendoCampo] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
+  const [panelUrlGoogle, setPanelUrlGoogle] = useState(null)
+  const [pasoFormulario, setPasoFormulario] = useState(false)
   const [error, setError] = useState(null)
   const portadaRef = useRef(null)
   const logoRef = useRef(null)
@@ -133,6 +136,7 @@ export default function HotelRegistroPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'No pudimos enviar el registro.')
+      if (data.verificado_google && data.panel_url) setPanelUrlGoogle(data.panel_url)
       setEnviado(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
@@ -161,10 +165,30 @@ export default function HotelRegistroPage() {
         {enviado ? (
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-7 text-center">
             <CheckCircle2 size={46} className="mx-auto mb-3 text-emerald-600" />
-            <h1 className="text-xl font-black text-zinc-900 mb-2">¡Revisa tu correo!</h1>
+            <h1 className="text-xl font-black text-zinc-900 mb-2">
+              {panelUrlGoogle ? '¡Hotel registrado y verificado!' : '¡Revisa tu correo!'}
+            </h1>
             <p className="text-sm text-zinc-600 leading-relaxed max-w-md mx-auto">
-              Enviamos un enlace de confirmación a <strong>{form.email}</strong>. Al confirmarlo entrarás directo a tu panel para cargar tus habitaciones y conectar Mercado Pago mientras validamos tu <strong>RNT ({form.rnt_numero})</strong>.
+              {panelUrlGoogle ? (
+                <>
+                  Tu correo <strong>{form.email}</strong> quedó verificado con Google al instante. Ya puedes entrar a tu panel para cargar habitaciones y conectar Mercado Pago mientras validamos tu <strong>RNT ({form.rnt_numero})</strong>.
+                </>
+              ) : (
+                <>
+                  Enviamos un enlace de confirmación a <strong>{form.email}</strong>. Al confirmarlo entrarás directo a tu panel para cargar tus habitaciones y conectar Mercado Pago mientras validamos tu <strong>RNT ({form.rnt_numero})</strong>.
+                </>
+              )}
             </p>
+            {panelUrlGoogle && (
+              <div className="mt-5">
+                <Link
+                  to={panelUrlGoogle}
+                  className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-xs font-black transition-colors"
+                >
+                  Entrar a mi panel de hotel →
+                </Link>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link to="/store/hoteles" className="px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold">
                 Ir a Hoteles
@@ -195,7 +219,20 @@ export default function HotelRegistroPage() {
               </p>
             </div>
 
+            {!pasoFormulario ? (
+              <GoogleRegistroGate
+                titulo="Registra tu hotel o hospedaje"
+                subtitulo="Verifica tu correo con Google en un toque para continuar al formulario."
+                accentColor="#9A7B2C"
+                onGoogleSuccess={({ email, google_credential }) => {
+                  setForm((f) => ({ ...f, email: email || f.email, google_credential: google_credential || '' }))
+                  setPasoFormulario(true)
+                }}
+                onManualContinue={() => setPasoFormulario(true)}
+              />
+            ) : (
             <form onSubmit={enviar} className="space-y-5">
+              <GoogleVerificadoPill email={form.google_credential ? form.email : ''} />
               {/* Honeypot anti-bots */}
               <input type="text" value={form.sitio_web} onChange={set('sitio_web')} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
@@ -469,6 +506,7 @@ export default function HotelRegistroPage() {
                 {enviando ? 'Registrando alojamiento...' : 'Registrar mi hotel en INKognito Store'}
               </button>
             </form>
+            )}
           </>
         )}
       </main>

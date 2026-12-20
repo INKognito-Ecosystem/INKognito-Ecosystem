@@ -4,6 +4,7 @@ import { Mail } from 'lucide-react'
 import NavbarCategory from './NavbarCategory'
 import FooterSupply from './FooterSupply'
 import SupplyMobileNav from './SupplyMobileNav'
+import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#3B82F6'
@@ -64,9 +65,15 @@ export default function SupplyMiSupplyPage() {
         ) : (
           <div className="max-w-sm mx-auto">
             <h1 className="text-xl font-black uppercase mb-2 text-center">Entra a tu catálogo</h1>
-            <p className="text-gray-500 text-sm text-center mb-6">
-              Escribe el correo con el que te registraste en Supply — te mandamos un link para entrar, sin contraseña.
+            <p className="text-gray-500 text-sm text-center mb-5">
+              Entra en un toque con Google o pide un enlace a tu correo.
             </p>
+            <GoogleModuleLoginBlock
+              rolEsperado="supply"
+              nombreRol="catálogo en Supply"
+              registerUrl="/supply/proveedores/unete"
+              registerLabel="Registrar mi catálogo en Supply"
+            />
             <form onSubmit={enviar} className="space-y-3">
               <input
                 required

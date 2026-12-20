@@ -4,6 +4,7 @@ import { Info, Store, Truck, UserCircle, FileText, Shield, Sparkles, Layers, Com
 import inkognitoLogo from '../../assets/ecosystem/logo.png'
 import LegalModal from '../legal/LegalModal'
 import JoinEcosystemModal from '../common/JoinEcosystemModal'
+import MiCuentaModal from '../common/MiCuentaModal'
 import { irAMiSuple } from '../../lib/supleTienda'
 import { irAMiGimnasio } from '../../lib/gymSystem'
 
@@ -55,6 +56,7 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
   const [menuOpen,  setMenuOpen]  = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [joinOpen,  setJoinOpen]  = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const [scrolled,  setScrolled]  = useState(false)
   // legalOpen (2026-09-15, Jose: "cuando le doy a políticas o privacidad...
   // la idea es que sea como lo que ya solucionamos [el modal de Sobre
@@ -64,25 +66,26 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
   const [legalOpen, setLegalOpen] = useState(null)
 
   useEffect(() => {
-    document.body.style.overflow = (menuOpen || aboutOpen || joinOpen || legalOpen) ? 'hidden' : ''
+    document.body.style.overflow = (menuOpen || aboutOpen || joinOpen || accountOpen || legalOpen) ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
-  }, [menuOpen, aboutOpen, joinOpen, legalOpen])
+  }, [menuOpen, aboutOpen, joinOpen, accountOpen, legalOpen])
 
   // Accesibilidad por teclado (2026-09-16, Jose: "manejo de estado y
   // accesibilidad mediante teclado") — Escape cierra lo que esté abierto,
   // el modal "Sobre INKognito"/legal primero si ambos están abiertos a la vez.
   useEffect(() => {
-    if (!menuOpen && !aboutOpen && !joinOpen && !legalOpen) return
+    if (!menuOpen && !aboutOpen && !joinOpen && !accountOpen && !legalOpen) return
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return
       if (legalOpen) setLegalOpen(null)
+      else if (accountOpen) setAccountOpen(false)
       else if (joinOpen) setJoinOpen(false)
       else if (aboutOpen) setAboutOpen(false)
       else setMenuOpen(false)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [menuOpen, aboutOpen, joinOpen, legalOpen])
+  }, [menuOpen, aboutOpen, joinOpen, accountOpen, legalOpen])
 
   useEffect(() => {
     if (!showTagline) return
@@ -294,21 +297,7 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
               token guardado en este navegador); el link real más cercano
               es el directorio donde puede encontrar/abrir su propia
               tienda. */}
-          <ExpandableSection
-            icon={UserCircle}
-            label="Mi cuenta / perfil"
-            items={[
-              { label: 'Artista', to: '/tattoo-artist-colombia/mi-perfil' },
-              { label: 'Estudio', to: '/tattoo-artist-colombia/estudio/mi-perfil' },
-              { label: 'Supply', to: '/supply/proveedores' },
-              { label: 'Store (tiendas)', to: '/store/tiendas' },
-              { label: 'Mi Hotel (hospedaje)', to: '/store/hoteles/mi-hotel' },
-              { label: 'Suple', action: () => irAMiSuple(navigate) },
-              { label: 'Mi Gimnasio (Gym System)', action: () => irAMiGimnasio(navigate) },
-              { label: 'Transportadora', to: '/transportadoras/mi-panel' },
-            ]}
-            onNavigate={() => setMenuOpen(false)}
-          />
+          <MenuLink icon={UserCircle} label="Mi cuenta / perfil" onClick={() => setAccountOpen(true)} />
 
           <MenuDivider />
 
@@ -334,6 +323,14 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
         open={joinOpen}
         onClose={() => setJoinOpen(false)}
         onNavigate={() => setMenuOpen(false)}
+      />
+
+      {/* MODAL MI CUENTA UNIFICADO CON GOOGLE */}
+      <MiCuentaModal
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        onNavigate={() => setMenuOpen(false)}
+        onOpenJoin={() => setJoinOpen(true)}
       />
 
       {/* OVERLAY MODAL ABOUT */}

@@ -4,6 +4,7 @@ import { Mail, BedDouble, ArrowLeft } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
 import FooterStore from '../FooterStore'
+import GoogleModuleLoginBlock from '../../common/GoogleModuleLoginBlock'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -56,8 +57,14 @@ export default function StoreMiHotelPage() {
             </div>
             <h1 className="text-xl font-black text-zinc-900">Mi Hotel</h1>
             <p className="text-xs text-zinc-500 mt-1 mb-5 leading-relaxed">
-              Ingresa el correo con el que registraste tu alojamiento — te enviamos un enlace seguro para entrar sin contraseña.
+              Entra en un toque con Google o pide un enlace seguro a tu correo.
             </p>
+            <GoogleModuleLoginBlock
+              rolEsperado="hotel"
+              nombreRol="hotel"
+              registerUrl="/store/hoteles/unete"
+              registerLabel="Registrar mi hotel"
+            />
             <form onSubmit={enviar} className="space-y-3">
               <input
                 required

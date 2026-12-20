@@ -4,6 +4,7 @@ import { Mail } from 'lucide-react'
 import NavbarSuple from './NavbarSuple'
 import SupleMobileNav from './SupleMobileNav'
 import FooterSuple from './FooterSuple'
+import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -62,9 +63,15 @@ export default function SupleMiCatalogoPage() {
         ) : (
           <div className="max-w-sm mx-auto">
             <h1 className="text-xl font-black mb-2 text-center">Entra a tu catálogo</h1>
-            <p className="text-zinc-500 text-sm text-center mb-6">
-              Escribe el correo con el que te registraste — te mandamos un link para entrar, sin contraseña.
+            <p className="text-zinc-500 text-sm text-center mb-5">
+              Entra en un toque con Google o pide un enlace a tu correo.
             </p>
+            <GoogleModuleLoginBlock
+              rolEsperado="suple"
+              nombreRol="catálogo en Suple"
+              registerUrl="/suplementos/proveedores/unete"
+              registerLabel="Registrar mi catálogo en Suple"
+            />
             <form onSubmit={enviar} className="space-y-3">
               <input
                 required

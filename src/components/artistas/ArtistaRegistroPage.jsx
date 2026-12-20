@@ -5,6 +5,7 @@ import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import NavbarArtistas from './NavbarArtistas'
 import ComboboxBuscable from './ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
+import GoogleRegistroGate, { GoogleVerificadoPill } from '../common/GoogleRegistroGate'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
 
@@ -148,6 +149,8 @@ export default function ArtistaRegistroPage() {
   const [subiendo, setSubiendo] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
+  const [panelUrlGoogle, setPanelUrlGoogle] = useState(null)
+  const [pasoFormulario, setPasoFormulario] = useState(false)
   const [error, setError] = useState(null)
   const [ubicando, setUbicando] = useState(false)
   const [ubicacionError, setUbicacionError] = useState(null)
@@ -304,6 +307,7 @@ export default function ArtistaRegistroPage() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || '')
       setEnviadoConAval(!!data.con_aval)
+      if (data.verificado_google && data.panel_url) setPanelUrlGoogle(data.panel_url)
       setEnviado(true)
     } catch (err) {
       setError(err.message || 'No pudimos enviar tu registro — intenta de nuevo en un momento.')
@@ -322,27 +326,45 @@ export default function ArtistaRegistroPage() {
       {enviado ? (
         <div className="flex-1 pt-20 md:pt-24 max-w-5xl mx-auto px-4 pb-8 md:pb-10 w-full">
           <div className="text-center py-16 max-w-sm mx-auto">
-            <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: ACCENT }} />
-            <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
-            <p className="text-gray-500 text-sm leading-relaxed">
-              Falta un paso para que tu perfil quede activo en el buscador.
-            </p>
-            {/* Pasos explícitos (2026-08-05, Jose: "deberia orientar los
-                siguientes pasos para completar la inscripcion de forma
-                correcta" — antes era un solo párrafo, menos claro sobre
-                qué hacer si el correo no llega rápido). */}
-            <ol className="text-left text-gray-600 text-sm leading-relaxed mt-5 space-y-2.5 list-decimal list-inside">
-              <li>Revisa la bandeja de <strong>{form.email}</strong> (y la de spam/promociones, por si acaso).</li>
-              <li>Abre el correo de &ldquo;Tattoo Artist Colombia&rdquo; y haz clic en el link de confirmación.</li>
-              {enviadoConAval ? (
-                <li>Listo — gracias a tu aval, tu perfil se activa y publica de inmediato al confirmar.</li>
-              ) : (
-                <li>Tu perfil entra a la <strong>Mesa de Curadores del Gremio INK</strong>. Apenas reciba los 2 votos de aprobación quedará público y te avisaremos por correo.</li>
-              )}
-            </ol>
-            <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-600">
-              ← Volver al buscador
-            </Link>
+            <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: panelUrlGoogle ? '#16a34a' : ACCENT }} />
+            {panelUrlGoogle ? (
+              <>
+                <h1 className="text-2xl font-black mb-3">¡Registro verificado!</h1>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  Tu correo <strong>{form.email}</strong> quedó verificado con Google al instante.{' '}
+                  {enviadoConAval
+                    ? 'Gracias a tu aval, tu perfil ya está activo y publicado.'
+                    : 'Tu perfil ya ingresó a la Mesa de Curadores del Gremio INK y puedes ir completando tu panel desde ya.'}
+                </p>
+                <Link
+                  to={panelUrlGoogle}
+                  className="inline-flex items-center justify-center mt-6 px-6 py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-sm font-black transition-colors"
+                >
+                  Entrar a mi panel ahora →
+                </Link>
+              </>
+            ) : (
+              <>
+                <h1 className="text-2xl font-black mb-3">¡Ya casi!</h1>
+                <p className="text-gray-500 text-sm leading-relaxed">
+                  Falta un paso para que tu perfil quede activo en el buscador.
+                </p>
+                <ol className="text-left text-gray-600 text-sm leading-relaxed mt-5 space-y-2.5 list-decimal list-inside">
+                  <li>Revisa la bandeja de <strong>{form.email}</strong> (y la de spam/promociones, por si acaso).</li>
+                  <li>Abre el correo de &ldquo;Tattoo Artist Colombia&rdquo; y haz clic en el link de confirmación.</li>
+                  {enviadoConAval ? (
+                    <li>Listo — gracias a tu aval, tu perfil se activa y publica de inmediato al confirmar.</li>
+                  ) : (
+                    <li>Tu perfil entra a la <strong>Mesa de Curadores del Gremio INK</strong>. Apenas reciba los 2 votos de aprobación quedará público y te avisaremos por correo.</li>
+                  )}
+                </ol>
+              </>
+            )}
+            <div>
+              <Link to="/tattoo-artist-colombia" className="inline-block mt-6 text-xs font-bold hover:opacity-80 transition-opacity text-gray-600">
+                ← Volver al buscador
+              </Link>
+            </div>
           </div>
         </div>
       ) : (
@@ -393,6 +415,24 @@ export default function ArtistaRegistroPage() {
           </section>
 
           <div className="flex-1 max-w-5xl mx-auto px-4 pt-8 pb-8 md:pb-10 w-full">
+            {!pasoFormulario ? (
+              <GoogleRegistroGate
+                titulo="Crea tu perfil de artista"
+                subtitulo="Verifica tu correo con Google en un toque para continuar al formulario."
+                accentColor={ACCENT}
+                onGoogleSuccess={({ email, nombre, google_credential }) => {
+                  setForm((f) => ({
+                    ...f,
+                    email: email || f.email,
+                    nombre: f.nombre || nombre || '',
+                    google_credential: google_credential || '',
+                  }))
+                  setPasoFormulario(true)
+                }}
+                onManualContinue={() => setPasoFormulario(true)}
+              />
+            ) : (
+              <>
             {/* inputs de archivo ocultos, uno por slot — se disparan desde
                 los botones de cámara dentro de la vista previa */}
             {SLOTS.map(({ key }) => (
@@ -567,6 +607,7 @@ export default function ArtistaRegistroPage() {
                   visual entre temas. La vista previa en vivo de la
                   izquierda no cambia. */}
               <form id="registro-form" onSubmit={enviar} className="order-1 md:order-2">
+                <GoogleVerificadoPill email={form.google_credential ? form.email : ''} />
                 {/* CARD 0 — Nivel y Aval del Gremio */}
                 <div className={`${cardClass} mb-5`}>
                   <h2 className={cardTitleClass}>Tipo de perfil y aval del gremio</h2>
@@ -890,6 +931,8 @@ export default function ArtistaRegistroPage() {
                 {enviando ? 'Enviando...' : 'Enviar registro'}
               </button>
             </div>
+              </>
+            )}
           </div>
         </>
       )}

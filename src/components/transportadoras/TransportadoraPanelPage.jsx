@@ -3,6 +3,7 @@ import { useLoaderData, useSearchParams, useNavigate, Link } from 'react-router'
 import { Mail, Camera, LoaderCircle, Package, MapPin, Check, LogOut } from 'lucide-react'
 import ZonasCoberturaCheckboxes from './ZonasCoberturaCheckboxes'
 import SelectLimpio from '../common/SelectLimpio'
+import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 
@@ -82,9 +83,15 @@ function PedirLinkForm() {
   return (
     <div className="max-w-sm mx-auto">
       <h1 className="text-xl font-black uppercase mb-2 text-center">Mi panel</h1>
-      <p className="text-gray-500 text-sm text-center mb-6">
-        Escribe el correo con el que te registraste — te mandamos un link para entrar, sin contraseña.
+      <p className="text-gray-500 text-sm text-center mb-5">
+        Entra en un toque con Google o pide un enlace a tu correo.
       </p>
+      <GoogleModuleLoginBlock
+        rolEsperado="transportadora"
+        nombreRol="transportadora"
+        registerUrl="/transportadoras/unete"
+        registerLabel="Registrar mi transportadora"
+      />
       <form onSubmit={enviar} className="space-y-3">
         <input required type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tucorreo@ejemplo.com" />
         <button type="submit" disabled={enviando} className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm" style={{ backgroundColor: ACCENT }}>

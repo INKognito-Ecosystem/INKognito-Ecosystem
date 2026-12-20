@@ -12,6 +12,7 @@ import ConsentimientosSection from './ConsentimientosSection'
 import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
 import { GremioAvalesSection, CuraduriaGremioSection } from './GremioCuraduriaSection'
 import ProyectosConsultasSection from './ProyectosConsultasSection'
+import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { MESES_CALENDARIO, celdasDelMes, fechaISO } from './calendarioUtil'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
@@ -145,9 +146,15 @@ function PedirLinkForm() {
   return (
     <div className="max-w-sm mx-auto">
       <h1 className="text-xl font-black mb-2 text-center">Editar mi perfil</h1>
-      <p className="text-gray-500 text-sm text-center mb-6">
-        Escribe el correo con el que te registraste — te mandamos un link para editar tu perfil, sin contraseña.
+      <p className="text-gray-500 text-sm text-center mb-5">
+        Entra en un toque con Google o pide un enlace a tu correo.
       </p>
+      <GoogleModuleLoginBlock
+        rolEsperado="artista"
+        nombreRol="artista INK"
+        registerUrl="/tattoo-artist-colombia/unete"
+        registerLabel="Registrarme como artista"
+      />
       <form onSubmit={enviar} className="space-y-3">
         <input
           required
