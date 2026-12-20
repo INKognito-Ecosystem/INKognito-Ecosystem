@@ -1658,6 +1658,9 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
               {!artista.mp_conectado && (
                 <p className="text-gray-400 text-[10px] mt-1.5">Sin esto conectado, nadie puede pagarte por tus diseños ni por Agenda en línea — la plata te llega directo a tu cuenta, sin pasar por INKognito.</p>
               )}
+              <p className="text-zinc-500 text-[10px] mt-1.5 leading-relaxed">
+                <strong>Transparencia de pasarela:</strong> Mercado Pago descuenta automáticamente su comisión estándar de procesamiento (~3.29% + $800 COP + IVA según método de pago). Tenlo en cuenta al definir tus precios o abonos.
+              </p>
             </div>
           </div>
 

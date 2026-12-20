@@ -1990,6 +1990,9 @@ export default function GymAdminPanelPage() {
                   <p className="text-[11px] text-zinc-500">
                     Plan SaaS actual: <strong>{gym.plan_saas === 'pro' ? 'Pro ($99.000/mes)' : 'Inicial ($59.000/mes)'}</strong>
                   </p>
+                  <p className="text-[10.5px] text-zinc-500 leading-relaxed">
+                    <strong>Comisión de pasarela:</strong> Mercado Pago descuenta aparte su tarifa estándar de procesamiento (~3.29% + $800 COP + IVA según método de pago). Tenlo en cuenta al fijar tus planes.
+                  </p>
                   <a
                     href={esDemo ? '#gym-mp-conectar' : `${PANEL_URL}/api/gym-mp-conectar?token=${encodeURIComponent(token)}`}
                     onClick={esDemo ? (e) => { e.preventDefault(); setMsg('Vista previa local: aquí se abre la autorización oficial de Mercado Pago para vincular el gimnasio.') } : undefined}

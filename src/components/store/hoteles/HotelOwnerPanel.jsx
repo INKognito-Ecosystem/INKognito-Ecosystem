@@ -764,6 +764,9 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
                     ? 'Tu cuenta de Mercado Pago está vinculada. Los anticipos y pagos de reservas se acreditan directo a tu cuenta (tarifa fija de plataforma: $3.000 COP por reserva).'
                     : 'Vincula tu cuenta de Mercado Pago con un clic para poder recibir reservas online. El dinero de cada reserva llega directo a tu cuenta (tarifa fija de plataforma: $3.000 COP por reserva).'}
                 </p>
+                <p className="text-[10.5px] text-zinc-500 leading-relaxed">
+                  <strong>Comisión de pasarela:</strong> Mercado Pago descuenta aparte su tarifa estándar de procesamiento (~3.29% + $800 COP + IVA según método de pago). Tenlo en cuenta al definir tus tarifas por noche.
+                </p>
                 <a
                   href={esDemo ? '#mp-conectar' : `${PANEL_URL}/api/estudios-mp-conectar?token=${encodeURIComponent(token)}`}
                   onClick={esDemo ? (e) => { e.preventDefault(); setMsg('Vista previa local: aquí se abre la autorización oficial de Mercado Pago.') } : undefined}
