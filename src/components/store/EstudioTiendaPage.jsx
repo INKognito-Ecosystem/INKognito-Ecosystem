@@ -270,7 +270,7 @@ export default function EstudioTiendaPage() {
                   <h1 className="text-lg sm:text-2xl font-black leading-tight text-gray-900">{nombreTienda}</h1>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-white text-[11px] font-bold bg-green-600">
-                      <CheckCircle2 size={12} /> Tienda verificada
+                      <CheckCircle2 size={12} /> {estudio.nit ? 'Tienda verificada · NIT' : 'Tienda verificada'}
                     </span>
                     {estudio.municipio && (
                       <button
@@ -339,7 +339,7 @@ export default function EstudioTiendaPage() {
                 <p className="text-gray-400 text-[11px] font-semibold mb-0.5">Catálogo de</p>
                 <h1 className="text-lg sm:text-2xl font-black leading-tight">{nombreTienda}</h1>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-white text-[11px] font-bold bg-green-600 mt-2">
-                  <CheckCircle2 size={12} /> Tienda verificada
+                  <CheckCircle2 size={12} /> {estudio.nit ? 'Tienda verificada · NIT' : 'Tienda verificada'}
                 </span>
               </div>
               {esDueno && (

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useLoaderData, useSearchParams, useNavigate, Link } from 'react-router'
-import { Mail, Camera, LoaderCircle, Package, MapPin, Check, LogOut, DollarSign, Sparkles } from 'lucide-react'
+import { Mail, Camera, LoaderCircle, Package, MapPin, Check, LogOut, DollarSign, Sparkles, Phone, MessageCircle, Navigation, RefreshCw, Clock, Truck, CheckCircle2, AlertCircle, Image as ImageIcon, ShieldCheck, Menu, X, Pencil, Share2 } from 'lucide-react'
+import logoRutaDelGolfo from '../../assets/milogo/rutadelgolfologo.png'
 import ZonasCoberturaCheckboxes from './ZonasCoberturaCheckboxes'
 import SelectLimpio from '../common/SelectLimpio'
 import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
@@ -12,7 +13,7 @@ const RDG_TOKEN_KEY = 'rdg_transportadora_token'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#0057D9'
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
-const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
+const labelClass = 'text-xs font-bold text-gray-600 mb-1.5 block'
 
 // "Perfil completo" — Fase 2 del onboarding (2026-09-11, propuesta
 // aprobada). Nada de esto es obligatorio: la transportadora ya quedó
@@ -72,9 +73,9 @@ function PedirLinkForm() {
     return (
       <div className="text-center max-w-sm mx-auto">
         <Mail size={40} className="mx-auto mb-4 text-gray-400" />
-        <h1 className="text-xl font-black uppercase mb-3">Revisa tu correo</h1>
+        <h1 className="text-xl font-black mb-3">Revisa tu correo</h1>
         <p className="text-gray-500 text-sm leading-relaxed">
-          Si <strong>{email}</strong> tiene un registro con correo confirmado, te mandamos un link para entrar.
+          Si <strong>{email}</strong> tiene un registro con correo confirmado, te mandamos un enlace para entrar.
         </p>
       </div>
     )
@@ -82,7 +83,7 @@ function PedirLinkForm() {
 
   return (
     <div className="max-w-sm mx-auto">
-      <h1 className="text-xl font-black uppercase mb-2 text-center">Mi panel</h1>
+      <h1 className="text-xl font-black mb-2 text-center">Mi panel</h1>
       <p className="text-gray-500 text-sm text-center mb-5">
         Entra en un toque con Google o pide un enlace a tu correo.
       </p>
@@ -94,8 +95,8 @@ function PedirLinkForm() {
       />
       <form onSubmit={enviar} className="space-y-3">
         <input required type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tucorreo@ejemplo.com" />
-        <button type="submit" disabled={enviando} className="w-full py-3 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm" style={{ backgroundColor: ACCENT }}>
-          {enviando ? 'Enviando...' : 'Mandarme el link'}
+        <button type="submit" disabled={enviando} className="w-full py-3 text-white font-bold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm cursor-pointer" style={{ backgroundColor: ACCENT }}>
+          {enviando ? 'Enviando...' : 'Mandarme el enlace'}
         </button>
       </form>
     </div>
@@ -106,6 +107,7 @@ function PerfilSection({ token, transportadora, onSaved }) {
   const [form, setForm] = useState({
     nombre: transportadora.nombre || '', whatsapp: transportadora.whatsapp || '',
     bio: transportadora.bio || '', logo_url: transportadora.logo_url || '',
+    foto_portada: transportadora.foto_portada || '',
     facebook: transportadora.facebook || '',
     municipio: transportadora.municipio || '',
     zonas_cobertura: transportadora.zonas_cobertura || [],
@@ -118,7 +120,7 @@ function PerfilSection({ token, transportadora, onSaved }) {
     tiempo_entrega_estimado: transportadora.tiempo_entrega_estimado || '',
     acepta_contraentrega: transportadora.acepta_contraentrega !== false,
   })
-  const [subiendo, setSubiendo] = useState(false)
+  const [subiendo, setSubiendo] = useState(null)
   const [guardando, setGuardando] = useState(false)
   const [guardado, setGuardado] = useState(false)
   const [error, setError] = useState(null)
@@ -129,19 +131,20 @@ function PerfilSection({ token, transportadora, onSaved }) {
     [campo]: f[campo].includes(valor) ? f[campo].filter((v) => v !== valor) : [...f[campo], valor],
   }))
 
-  const subirFoto = async (file) => {
+  const subirFoto = async (file, campo = 'logo_url') => {
     if (!file) return
-    setSubiendo(true)
+    setSubiendo(campo)
+    setError(null)
     try {
       const url = await subirImagenMedia(file, {
         folder: 'inkognito-transportadoras',
-        maxDimension: 1000,
+        maxDimension: campo === 'foto_portada' ? 1600 : 1000,
       })
-      setForm((f) => ({ ...f, logo_url: url }))
+      setForm((f) => ({ ...f, [campo]: url }))
     } catch {
       setError('No pudimos subir esa foto — intenta de nuevo.')
     } finally {
-      setSubiendo(false)
+      setSubiendo(null)
     }
   }
 
@@ -169,11 +172,36 @@ function PerfilSection({ token, transportadora, onSaved }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col items-center">
-        <div className="relative w-16 h-16 rounded-full bg-gray-100 border border-gray-300 overflow-hidden flex-shrink-0">
-          {form.logo_url ? <img src={form.logo_url} alt="" className="w-full h-full object-cover" /> : <Camera size={18} className="absolute inset-0 m-auto text-gray-400" />}
-          {subiendo && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-gray-600" />}
-          <input type="file" accept="image/*" onChange={(e) => subirFoto(e.target.files?.[0])} className="absolute inset-0 opacity-0 cursor-pointer" />
+      {/* Portada + Foto de perfil (estilo tienda Supply) */}
+      <div className="relative rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-100">
+        <div className="relative h-32 sm:h-40 w-full bg-gradient-to-r from-[#003b99] via-[#0057D9] to-[#0ea5e9]">
+          {form.foto_portada && (
+            <img src={form.foto_portada} alt="Portada" className="w-full h-full object-cover" />
+          )}
+          <label className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 hover:bg-black/80 text-white text-[11px] font-bold cursor-pointer backdrop-blur-xs transition-colors">
+            {subiendo === 'foto_portada' ? <LoaderCircle size={12} className="animate-spin" /> : <ImageIcon size={12} />}
+            <span>{form.foto_portada ? 'Cambiar portada' : 'Subir portada'}</span>
+            <input type="file" accept="image/*" onChange={(e) => subirFoto(e.target.files?.[0], 'foto_portada')} className="hidden" />
+          </label>
+        </div>
+        <div className="px-4 pb-3 bg-white flex items-end justify-between gap-3">
+          <div className="flex items-end gap-3 -mt-9 relative z-10">
+            <div className="relative w-18 h-18 rounded-full bg-white border-4 border-white shadow-md overflow-hidden flex-shrink-0">
+              {form.logo_url ? (
+                <img src={form.logo_url} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full bg-zinc-100 flex items-center justify-center text-zinc-400">
+                  <Camera size={20} />
+                </div>
+              )}
+              {subiendo === 'logo_url' && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-blue-600" />}
+              <input type="file" accept="image/*" onChange={(e) => subirFoto(e.target.files?.[0], 'logo_url')} className="absolute inset-0 opacity-0 cursor-pointer" title="Cambiar foto de perfil" />
+            </div>
+            <div className="pb-1">
+              <p className="text-xs font-black text-zinc-900">Foto de perfil y portada</p>
+              <p className="text-[10px] text-zinc-400">Toca el círculo para cambiar tu logo o arriba para tu portada.</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -212,7 +240,7 @@ function PerfilSection({ token, transportadora, onSaved }) {
           título propio para que quede claro que lo de arriba ya es
           suficiente y esto es un extra, no un segundo formulario obligatorio. */}
       <div className="pt-5 mt-2 border-t border-gray-200">
-        <p className="text-sm font-black uppercase tracking-wide text-gray-900 mb-1">Perfil completo</p>
+        <p className="text-sm font-black text-gray-900 mb-1">Perfil completo</p>
         <p className="text-gray-400 text-xs mb-4">Opcional — mientras más completes, más confianza le da tu ficha a quien te elige.</p>
 
         <div className="space-y-4">
@@ -280,11 +308,106 @@ function PerfilSection({ token, transportadora, onSaved }) {
         type="button"
         onClick={guardar}
         disabled={guardando}
-        className="w-full py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm"
+        className="w-full py-3.5 text-white font-bold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm cursor-pointer"
         style={{ backgroundColor: ACCENT }}
       >
         {guardando ? 'Guardando...' : guardado ? '✓ Guardado' : 'Guardar cambios'}
       </button>
+    </div>
+  )
+}
+
+function PerfilResumenSection({ transportadora, onEditar }) {
+  const zonas = Array.isArray(transportadora.zonas_cobertura) ? transportadora.zonas_cobertura : []
+  const cargas = Array.isArray(transportadora.tipos_carga) ? transportadora.tipos_carga : []
+  const vehiculos = Array.isArray(transportadora.tipos_vehiculo) ? transportadora.tipos_vehiculo : []
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-black text-zinc-900">Información de la transportadora</h2>
+        <button
+          type="button"
+          onClick={onEditar}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 text-xs font-bold text-zinc-800 cursor-pointer"
+        >
+          <Pencil size={12} style={{ color: ACCENT }} />
+          <span>Editar datos</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3">
+          <p className="text-[11px] font-bold text-zinc-400">WhatsApp de contacto</p>
+          <p className="font-bold text-zinc-900 mt-0.5">{transportadora.whatsapp || 'Sin registrar'}</p>
+        </div>
+        <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3">
+          <p className="text-[11px] font-bold text-zinc-400">Correo electrónico</p>
+          <p className="font-bold text-zinc-900 mt-0.5 truncate">{transportadora.email || 'Sin registrar'}</p>
+        </div>
+        <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3">
+          <p className="text-[11px] font-bold text-zinc-400">Horario habitual</p>
+          <p className="font-bold text-zinc-900 mt-0.5">{transportadora.horario_texto || 'No especificado'}</p>
+        </div>
+        <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3">
+          <p className="text-[11px] font-bold text-zinc-400">Tiempo estimado de entrega</p>
+          <p className="font-bold text-zinc-900 mt-0.5">{transportadora.tiempo_entrega_estimado || 'No especificado'}</p>
+        </div>
+        {transportadora.direccion && (
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 sm:col-span-2">
+            <p className="text-[11px] font-bold text-zinc-400">Dirección de oficina</p>
+            <p className="font-bold text-zinc-900 mt-0.5">{transportadora.direccion}</p>
+          </div>
+        )}
+      </div>
+
+      <div>
+        <p className="text-xs font-bold text-zinc-500 mb-2">Zonas de cobertura</p>
+        {zonas.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {zonas.map((z) => (
+              <span key={z} className="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-bold">
+                {ZONAS_FLETE[z] || z}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-zinc-400">Aún no has seleccionado zonas.</p>
+        )}
+      </div>
+
+      {(cargas.length > 0 || vehiculos.length > 0) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-zinc-100">
+          {cargas.length > 0 && (
+            <div>
+              <p className="text-xs font-bold text-zinc-500 mb-1.5">Tipos de carga</p>
+              <div className="flex flex-wrap gap-1.5">
+                {cargas.map((c) => (
+                  <span key={c} className="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-semibold">{c}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          {vehiculos.length > 0 && (
+            <div>
+              <p className="text-xs font-bold text-zinc-500 mb-1.5">Vehículos</p>
+              <div className="flex flex-wrap gap-1.5">
+                {vehiculos.map((v) => (
+                  <span key={v} className="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-semibold">{v}</span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-zinc-100 text-xs text-zinc-600">
+        <span className={`inline-flex items-center gap-1 font-bold ${transportadora.acepta_contraentrega !== false ? 'text-emerald-700' : 'text-zinc-500'}`}>
+          <CheckCircle2 size={13} />
+          {transportadora.acepta_contraentrega !== false ? 'Acepta pago contraentrega' : 'No maneja contraentrega'}
+        </span>
+        {transportadora.nit && <span>· NIT: <strong>{transportadora.nit}</strong></span>}
+      </div>
     </div>
   )
 }
@@ -462,7 +585,7 @@ function TarifasSection({ token, transportadora, onSaved }) {
         type="button"
         onClick={guardarTarifas}
         disabled={guardando}
-        className="w-full py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm cursor-pointer"
+        className="w-full py-3.5 text-white font-bold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm cursor-pointer"
         style={{ backgroundColor: ACCENT }}
       >
         {guardando ? 'Guardando...' : guardado ? '✓ Tarifas guardadas' : 'Guardar mis tarifas'}
@@ -471,13 +594,65 @@ function TarifasSection({ token, transportadora, onSaved }) {
   )
 }
 
-function EnviosSection({ token, envios: enviosIniciales }) {
-  const [envios, setEnvios] = useState(enviosIniciales || [])
+const ORIGEN_BADGE = {
+  store:   { label: 'Store',   cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+  suple:   { label: 'Suple',   cls: 'bg-zinc-200 text-zinc-800 border-zinc-300' },
+  supply:  { label: 'Supply',  cls: 'bg-blue-100 text-blue-800 border-blue-200' },
+  directo: { label: 'Directo', cls: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+}
+
+const ESTADO_META = {
+  asignado:  { label: 'Por recoger', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+  recogido:  { label: 'En camino',   cls: 'bg-blue-100 text-blue-800 border-blue-200' },
+  entregado: { label: 'Entregado',   cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+}
+
+function fmtHoraCorta(iso) {
+  if (!iso) return ''
+  try {
+    return new Date(iso).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+  } catch {
+    return ''
+  }
+}
+
+function limpiarTelCO(raw) {
+  const d = String(raw || '').replace(/\D/g, '')
+  if (!d) return ''
+  return d.length === 10 && d.startsWith('3') ? `57${d}` : d
+}
+
+function buildMapsUrl({ lat, lng, direccion, municipio }) {
+  if (Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && (Number(lat) !== 0 || Number(lng) !== 0)) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${Number(lat)},${Number(lng)}`
+  }
+  const q = [direccion, ZONAS_FLETE[municipio] || municipio, 'Urabá, Antioquia, Colombia'].filter(Boolean).join(', ')
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`
+}
+
+function EnviosSection({ token, envios, refrescando, onRefrescar, onEstadoActualizado }) {
+  const [filtro, setFiltro] = useState('activos')
   const [actualizando, setActualizando] = useState(null)
+  const [confirmandoEntrega, setConfirmandoEntrega] = useState(null)
+  const [errMsg, setErrMsg] = useState(null)
+
+  const porRecoger = envios.filter((e) => e.estado === 'asignado')
+  const enCamino = envios.filter((e) => e.estado === 'recogido')
+  const entregados = envios.filter((e) => e.estado === 'entregado')
+  const activos = envios.filter((e) => e.estado !== 'entregado')
+  const totalFletes = envios.reduce((acc, e) => acc + (Number(e.monto_flete) || 0), 0)
+
+  const listaFiltrada =
+    filtro === 'activos' ? activos
+      : filtro === 'asignado' ? porRecoger
+      : filtro === 'recogido' ? enCamino
+      : filtro === 'entregado' ? entregados
+      : envios
 
   const avanzar = async (envio) => {
     const nuevoEstado = SIGUIENTE_ESTADO[envio.estado]
     if (!nuevoEstado) return
+    setErrMsg(null)
     setActualizando(envio.id)
     try {
       const res = await fetch(`${PANEL_URL}/api/transportadoras-envios-estado-por-token`, {
@@ -485,72 +660,321 @@ function EnviosSection({ token, envios: enviosIniciales }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, envio_id: envio.id, estado: nuevoEstado }),
       })
-      if (res.ok) setEnvios((prev) => prev.map((e) => e.id === envio.id ? { ...e, estado: nuevoEstado } : e))
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'No pudimos actualizar el estado — revisa tu conexión.')
+      setConfirmandoEntrega(null)
+      onEstadoActualizado?.(envio.id, data)
+    } catch (err) {
+      setErrMsg(err.message || 'Sin conexión — intenta de nuevo en unos segundos.')
     } finally {
       setActualizando(null)
     }
   }
 
-  if (!envios.length) {
-    return <p className="text-gray-400 text-sm text-center py-10">Todavía no tienes envíos asignados.</p>
-  }
-
   return (
-    <div className="space-y-3">
-      {envios.map((e) => (
-        <div key={e.id} className="border border-gray-200 rounded-xl p-4">
-          <div className="flex items-start justify-between gap-2 mb-3">
-            <p className="text-gray-400 text-[10px] uppercase tracking-wide">Pedido #{e.id}</p>
-            <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full flex-shrink-0 ${
-              e.estado === 'entregado' ? 'bg-green-100 text-green-700' : e.estado === 'recogido' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'
-            }`}>{e.estado}</span>
-          </div>
-
-          <div className="flex items-start gap-1.5 text-gray-700 text-xs mb-2.5">
-            <MapPin size={12} className="flex-shrink-0 mt-0.5 text-gray-400" />
-            <div className="min-w-0">
-              <p className="text-[9px] font-bold uppercase tracking-wide text-gray-400">Recoger en · {e.tienda_nombre_display}</p>
-              <p className="truncate">{e.tienda_direccion || 'Sin dirección — coordina por WhatsApp'}, {ZONAS_FLETE[e.municipio_origen] || e.municipio_origen}</p>
-            </div>
-          </div>
-          <div className="flex items-start gap-1.5 text-gray-700 text-xs mb-2.5">
-            <MapPin size={12} className="flex-shrink-0 mt-0.5 text-gray-400" />
-            <div className="min-w-0">
-              <p className="text-[9px] font-bold uppercase tracking-wide text-gray-400">Entregar a · {e.cliente_nombre || 'Cliente'} · {e.cliente_telefono}</p>
-              <p className="truncate">{e.cliente_direccion || 'Sin dirección — coordina por WhatsApp'}, {ZONAS_FLETE[e.municipio_destino] || e.municipio_destino}</p>
-            </div>
-          </div>
-          {/* Quién paga el flete (2026-09-23, Jose: "la tienda le pagará a
-              la transportadora cuando esta vaya a recoger el paquete") —
-              antes solo decía "Flete: $X" sin aclarar a quién cobrárselo;
-              acá SIEMPRE es explícito, para que nunca le cobren de más (o
-              de menos) al cliente por accidente. */}
-          <div className={`flex items-start gap-1.5 text-xs mb-3 rounded-lg px-2.5 py-2 ${
-            e.cobrar_flete_cliente ? 'bg-amber-50 text-amber-800' : 'bg-green-50 text-green-800'
-          }`}>
-            <Package size={12} className="flex-shrink-0 mt-0.5" />
-            <p className="font-bold">
-              {e.cobrar_flete_cliente
-                ? `Cobra $${Number(e.monto_flete).toLocaleString('es-CO')} de flete al cliente al entregar`
-                : `No le cobres flete al cliente — ${e.tienda_nombre_display} te paga los $${Number(e.monto_flete).toLocaleString('es-CO')} a ti cuando recojas el paquete`}
-            </p>
-          </div>
-          {SIGUIENTE_ESTADO[e.estado] && (
-            <button
-              type="button"
-              onClick={() => avanzar(e)}
-              disabled={actualizando === e.id}
-              className="w-full py-2.5 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
-              style={{ backgroundColor: ACCENT }}
-            >
-              {actualizando === e.id ? 'Actualizando...' : LABEL_ACCION[e.estado]}
-            </button>
-          )}
-          {e.estado === 'entregado' && (
-            <p className="text-center text-green-600 text-xs font-bold flex items-center justify-center gap-1"><Check size={12} /> Entregado</p>
-          )}
+    <div className="space-y-4">
+      {/* KPIs rápidos */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+          <p className="text-[11px] font-bold text-amber-700">Por recoger</p>
+          <p className="text-xl font-black text-amber-900 mt-0.5">{porRecoger.length}</p>
         </div>
-      ))}
+        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3">
+          <p className="text-[11px] font-bold text-blue-700">En camino</p>
+          <p className="text-xl font-black text-blue-900 mt-0.5">{enCamino.length}</p>
+        </div>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+          <p className="text-[11px] font-bold text-emerald-700">Entregados</p>
+          <p className="text-xl font-black text-emerald-900 mt-0.5">{entregados.length}</p>
+        </div>
+        <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+          <p className="text-[11px] font-bold text-zinc-500">Fletes</p>
+          <p className="text-base sm:text-lg font-black text-zinc-900 mt-0.5 truncate">
+            ${totalFletes.toLocaleString('es-CO')}
+          </p>
+        </div>
+      </div>
+
+      {/* Filtros por estado + botón refrescar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { key: 'activos',   label: `Activos (${activos.length})` },
+            { key: 'asignado',  label: `Por recoger (${porRecoger.length})` },
+            { key: 'recogido',  label: `En camino (${enCamino.length})` },
+            { key: 'entregado', label: `Entregados (${entregados.length})` },
+            { key: 'todos',     label: `Todos (${envios.length})` },
+          ].map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => setFiltro(f.key)}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                filtro === f.key
+                  ? 'text-white shadow-xs'
+                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+              }`}
+              style={filtro === f.key ? { backgroundColor: ACCENT } : {}}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={onRefrescar}
+          disabled={refrescando}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 text-[11px] font-bold text-zinc-700 cursor-pointer disabled:opacity-60"
+        >
+          <RefreshCw size={12} className={refrescando ? 'animate-spin' : ''} />
+          <span>{refrescando ? 'Actualizando...' : 'Actualizar'}</span>
+        </button>
+      </div>
+
+      {errMsg && (
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 font-semibold">
+          <AlertCircle size={14} className="shrink-0" />
+          <span>{errMsg}</span>
+        </div>
+      )}
+
+      {!listaFiltrada.length ? (
+        <div className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/70 px-5 py-10 text-center space-y-1.5">
+          <Truck size={26} className="mx-auto text-zinc-300" />
+          <p className="text-sm font-bold text-zinc-600">
+            {filtro === 'activos' ? 'No tienes envíos activos en este momento.' : 'No hay envíos en esta categoría.'}
+          </p>
+          <p className="text-xs text-zinc-400">
+            Cuando una tienda o cliente te asigne una recogida, te avisaremos por WhatsApp y aparecerá aquí automáticamente.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3.5">
+          {listaFiltrada.map((e) => {
+            const origenMeta = ORIGEN_BADGE[e.origen_modulo] || ORIGEN_BADGE.store
+            const estadoMeta = ESTADO_META[e.estado] || ESTADO_META.asignado
+            const telTienda = limpiarTelCO(e.tienda_whatsapp)
+            const telCliente = limpiarTelCO(e.cliente_telefono)
+            const mapsTienda = buildMapsUrl({ lat: e.tienda_lat, lng: e.tienda_lng, direccion: e.tienda_direccion, municipio: e.municipio_origen })
+            const mapsCliente = buildMapsUrl({ lat: e.cliente_lat, lng: e.cliente_lng, direccion: e.cliente_direccion, municipio: e.municipio_destino })
+            const fleteNum = Number(e.monto_flete) || 0
+            const prodContra = e.cobra_producto_destinatario ? (Number(e.monto_producto) || 0) : 0
+            const totalCobrarCliente = (e.cobrar_flete_cliente ? fleteNum : 0) + prodContra
+
+            return (
+              <div key={e.id} className="rounded-2xl border border-zinc-200 bg-white shadow-xs overflow-hidden">
+                {/* Cabecera de tarjeta */}
+                <div className="px-4 py-3 bg-zinc-50/90 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-black text-zinc-900">Envío #{e.id}</span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${origenMeta.cls}`}>
+                      {origenMeta.label}
+                    </span>
+                    {e.created_at && (
+                      <span className="text-[10px] text-zinc-400 inline-flex items-center gap-1">
+                        <Clock size={10} /> {fmtHoraCorta(e.created_at)}
+                      </span>
+                    )}
+                  </div>
+                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${estadoMeta.cls}`}>
+                    {estadoMeta.label}
+                  </span>
+                </div>
+
+                <div className="p-4 space-y-3.5">
+                  {/* Timeline visual de 3 pasos */}
+                  <div className="grid grid-cols-3 gap-1 text-center">
+                    {[
+                      { key: 'asignado',  label: 'Asignado',  hora: e.created_at,   done: true },
+                      { key: 'recogido',  label: 'Recogido',  hora: e.recogido_at,  done: e.estado === 'recogido' || e.estado === 'entregado' },
+                      { key: 'entregado', label: 'Entregado', hora: e.entregado_at, done: e.estado === 'entregado' },
+                    ].map((paso) => (
+                      <div key={paso.key} className="flex flex-col items-center">
+                        <div className={`w-full h-1.5 rounded-full mb-1 ${paso.done ? 'bg-blue-600' : 'bg-zinc-200'}`} />
+                        <span className={`text-[10px] font-bold ${paso.done ? 'text-zinc-900' : 'text-zinc-400'}`}>{paso.label}</span>
+                        {paso.hora && <span className="text-[9px] text-zinc-400">{fmtHoraCorta(paso.hora)}</span>}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Ruta unificada: Recoger en → Entregar a (1 solo envío con línea vertical conectora) */}
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-3">
+                    {/* Origen */}
+                    <div className="relative pl-6">
+                      <span className="absolute left-0 top-0.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow-xs" />
+                      <span className="absolute left-[7px] top-5 bottom-[-16px] w-[2px] bg-zinc-300" />
+                      <p className="text-[11px] font-bold text-amber-800">
+                        Recoger en · {e.tienda_nombre_display}
+                      </p>
+                      <p className="text-xs font-bold text-zinc-900 leading-snug mt-0.5">
+                        {e.tienda_direccion || 'Sin dirección exacta — coordina por WhatsApp'}
+                      </p>
+                      <p className="text-[11px] text-zinc-500">
+                        {ZONAS_FLETE[e.municipio_origen] || e.municipio_origen}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {telTienda && (
+                          <>
+                            <a
+                              href={`https://wa.me/${telTienda}?text=${encodeURIComponent(`Hola ${e.tienda_nombre_display}, soy tu transportadora de Ruta del Golfo por el envío #${e.id}.`)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold hover:bg-emerald-100"
+                            >
+                              <MessageCircle size={11} /> WhatsApp
+                            </a>
+                            <a
+                              href={`tel:+${telTienda}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-zinc-700 text-[11px] font-bold hover:bg-zinc-100"
+                            >
+                              <Phone size={11} /> Llamar
+                            </a>
+                          </>
+                        )}
+                        <a
+                          href={mapsTienda}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-zinc-800 text-[11px] font-bold hover:bg-zinc-100"
+                        >
+                          <Navigation size={11} style={{ color: ACCENT }} /> Ir con Maps
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-dashed border-zinc-200 ml-6" />
+
+                    {/* Destino */}
+                    <div className="relative pl-6">
+                      <span className="absolute left-0 top-0.5 w-4 h-4 rounded-full bg-blue-600 border-2 border-white shadow-xs" />
+                      <p className="text-[11px] font-bold text-blue-800">
+                        Entregar a · {e.cliente_nombre || 'Cliente'}
+                      </p>
+                      <p className="text-xs font-bold text-zinc-900 leading-snug mt-0.5">
+                        {e.cliente_direccion || 'Sin dirección exacta — coordina por WhatsApp'}
+                      </p>
+                      <p className="text-[11px] text-zinc-500">
+                        {ZONAS_FLETE[e.municipio_destino] || e.municipio_destino}
+                        {e.cliente_telefono ? ` · ${e.cliente_telefono}` : ''}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {telCliente && (
+                          <>
+                            <a
+                              href={`https://wa.me/${telCliente}?text=${encodeURIComponent(`Hola ${e.cliente_nombre || ''}, soy el mensajero de Ruta del Golfo con tu pedido #${e.id}.`)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold hover:bg-emerald-100"
+                            >
+                              <MessageCircle size={11} /> WhatsApp
+                            </a>
+                            <a
+                              href={`tel:+${telCliente}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-zinc-700 text-[11px] font-bold hover:bg-zinc-100"
+                            >
+                              <Phone size={11} /> Llamar
+                            </a>
+                          </>
+                        )}
+                        <a
+                          href={mapsCliente}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-zinc-800 text-[11px] font-bold hover:bg-zinc-100"
+                        >
+                          <Navigation size={11} style={{ color: ACCENT }} /> Ir con Maps
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Descripción del paquete (si viene en envío directo) */}
+                  {e.descripcion_paquete && (
+                    <div className="rounded-xl bg-indigo-50/60 border border-indigo-100 px-3 py-2 text-xs text-indigo-900">
+                      <span className="font-bold">Contenido:</span> {e.descripcion_paquete}
+                    </div>
+                  )}
+
+                  {/* Resumen de cobro */}
+                  <div className={`rounded-xl px-3.5 py-2.5 text-xs border ${
+                    totalCobrarCliente > 0 ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  }`}>
+                    <div className="flex items-start gap-2">
+                      <Package size={14} className="shrink-0 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <p className="font-black">
+                          {e.cobrar_flete_cliente
+                            ? `Cobra $${fleteNum.toLocaleString('es-CO')} de flete al cliente al entregar`
+                            : `Flete pagado por la tienda ($${fleteNum.toLocaleString('es-CO')}) — cóbralo a ${e.tienda_nombre_display} al recoger`}
+                        </p>
+                        {prodContra > 0 && (
+                          <p className="font-black text-amber-950">
+                            + Recaudo del producto contraentrega: ${prodContra.toLocaleString('es-CO')} (Total a cobrar al cliente: ${totalCobrarCliente.toLocaleString('es-CO')})
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Acción de cambio de estado (con confirmación en entrega) */}
+                  {e.estado === 'asignado' && (
+                    <button
+                      type="button"
+                      onClick={() => avanzar(e)}
+                      disabled={actualizando === e.id}
+                      className="w-full py-3 text-white text-xs font-bold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+                      style={{ backgroundColor: ACCENT }}
+                    >
+                      {actualizando === e.id ? 'Actualizando...' : LABEL_ACCION.asignado}
+                    </button>
+                  )}
+
+                  {e.estado === 'recogido' && (
+                    confirmandoEntrega === e.id ? (
+                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-2">
+                        <p className="text-xs font-bold text-emerald-900 text-center">
+                          ¿Confirmas que ya entregaste este pedido? Se enviará aviso por WhatsApp al cliente.
+                        </p>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setConfirmandoEntrega(null)}
+                            className="py-2 rounded-lg border border-zinc-300 bg-white text-zinc-700 text-xs font-bold cursor-pointer"
+                          >
+                            Cancelar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => avanzar(e)}
+                            disabled={actualizando === e.id}
+                            className="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer disabled:opacity-60"
+                          >
+                            {actualizando === e.id ? 'Confirmando...' : 'Sí, entregado'}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmandoEntrega(e.id)}
+                        className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                      >
+                        {LABEL_ACCION.recogido}
+                      </button>
+                    )
+                  )}
+
+                  {e.estado === 'entregado' && (
+                    <p className="text-center text-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5 py-1">
+                      <CheckCircle2 size={14} /> Entregado{e.entregado_at ? ` · ${fmtHoraCorta(e.entregado_at)}` : ''}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
@@ -560,13 +984,56 @@ export default function TransportadoraPanelPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const [transportadora, setTransportadora] = useState(loaderData.transportadora)
-  const { token, envios, error } = loaderData
-  const [vista, setVista] = useState('envios')
+  const [envios, setEnvios] = useState(loaderData.envios || [])
+  const [refrescando, setRefrescando] = useState(false)
+  const { token, error } = loaderData
+  const [vista, setVista] = useState('perfil')
+  const [editarAbierto, setEditarAbierto] = useState(false)
+  const [shareCopiado, setShareCopiado] = useState(false)
+
+  const compartirPerfilPublico = async () => {
+    if (!transportadora?.id || typeof window === 'undefined') return
+    const url = `${window.location.origin}/transportadoras/${transportadora.id}`
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${transportadora.nombre} · Ruta del Golfo`, url })
+        return
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setShareCopiado(true)
+      setTimeout(() => setShareCopiado(false), 2000)
+    } catch {}
+  }
 
   // Sincroniza estado si el loader cambia (ej. redirección automática con token guardado)
   useEffect(() => {
     setTransportadora(loaderData.transportadora)
-  }, [loaderData.transportadora])
+    setEnvios(loaderData.envios || [])
+  }, [loaderData.transportadora, loaderData.envios])
+
+  const refrescarEnvios = async () => {
+    if (!token) return
+    setRefrescando(true)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/transportadoras-envios-por-token?token=${encodeURIComponent(token)}`)
+      if (res.ok) setEnvios(await res.json())
+    } catch {} finally {
+      setRefrescando(false)
+    }
+  }
+
+  // Auto-refresco silencioso cada 45s cuando la pestaña está activa
+  useEffect(() => {
+    if (!token || !transportadora) return
+    const id = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        refrescarEnvios()
+      }
+    }, 45000)
+    return () => clearInterval(id)
+  }, [token, transportadora])
 
   // Recordar sesión de la transportadora en este navegador (igual que Mi Supply / Mi Tienda / Mi Suple)
   useEffect(() => {
@@ -589,33 +1056,65 @@ export default function TransportadoraPanelPage() {
     navigate('/transportadoras/mi-panel', { replace: true })
   }
 
-  return (
-    <div className="min-h-screen bg-white text-gray-900 flex flex-col">
-      <div className="border-b border-gray-200 px-4 py-4 flex items-center justify-between max-w-md mx-auto w-full">
-        <a
-          href="https://rutadelgolfo.inkognito-ecosystem.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-black uppercase tracking-[0.15em] text-sm hover:opacity-80 transition-opacity"
-          style={{ color: ACCENT }}
-        >
-          Ruta del Golfo
-        </a>
-        {token && transportadora && (
-          <button
-            type="button"
-            onClick={cerrarSesion}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
-          >
-            <LogOut size={13} />
-            Salir
-          </button>
-        )}
-      </div>
+  const activosCount = envios.filter((e) => e.estado !== 'entregado').length
 
-      <div className="flex-1 pt-8 max-w-md mx-auto px-4 pb-8 md:pb-10 w-full">
+  return (
+    <div className="min-h-screen bg-zinc-50 text-gray-900 flex flex-col">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-zinc-200">
+        <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+          <a
+            href="https://rutadelgolfo.inkognito-ecosystem.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2.5 min-w-0 group"
+          >
+            <img src={logoRutaDelGolfo} alt="Ruta del Golfo" className="w-9 h-9 object-contain shrink-0" />
+            <div className="min-w-0">
+              <p className="font-black tracking-wide text-sm leading-tight group-hover:opacity-80 transition-opacity truncate" style={{ color: ACCENT }}>
+                Ruta del Golfo
+              </p>
+              <p className="text-[11px] font-medium text-zinc-500 truncate">
+                Red logística oficial · INKognito Ecosystem
+              </p>
+            </div>
+          </a>
+
+          {token && transportadora && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={compartirPerfilPublico}
+                aria-label="Compartir mi perfil público"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-bold text-zinc-700 transition-colors cursor-pointer"
+              >
+                {shareCopiado ? <Check size={14} className="text-emerald-600" /> : <Share2 size={14} />}
+                <span className="hidden sm:inline">{shareCopiado ? 'Copiado' : 'Compartir'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditarAbierto(true)}
+                aria-label="Editar mi perfil"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-bold text-zinc-700 transition-colors cursor-pointer"
+              >
+                <Menu size={15} />
+                <span className="hidden sm:inline">Editar</span>
+              </button>
+              <button
+                type="button"
+                onClick={cerrarSesion}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer"
+              >
+                <LogOut size={14} />
+                <span className="hidden sm:inline">Salir</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <div className="flex-1 pt-4 max-w-2xl mx-auto px-4 pb-10 w-full">
         {!token || !transportadora ? (
-          <>
+          <div className="bg-white rounded-2xl border border-zinc-200 p-6 max-w-md mx-auto mt-4 shadow-xs">
             {error && <p className="text-red-600 text-sm text-center mb-4">{error}</p>}
             <PedirLinkForm />
             <p className="text-center text-xs text-gray-500 mt-6">
@@ -624,42 +1123,163 @@ export default function TransportadoraPanelPage() {
                 Registra tu transportadora →
               </Link>
             </p>
-          </>
+          </div>
         ) : (
           <>
             {searchParams.get('bienvenida') === '1' && !transportadora.activo && (
-              <p className="text-green-700 text-sm bg-green-50 border border-green-200 rounded-lg px-3 py-2 mb-4 text-center">¡Correo confirmado! Tu registro está en revisión.</p>
+              <p className="text-green-700 text-xs font-semibold bg-green-50 border border-green-200 rounded-xl px-3.5 py-2.5 mb-4 text-center">
+                ¡Correo confirmado! Tu registro está en revisión — ya puedes completar tu perfil y tarifas mientras te activamos.
+              </p>
             )}
-            {transportadora.activo && (
-              <div className="flex items-center justify-center gap-1.5 text-emerald-700 text-xs font-bold bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mb-4">
-                <Check size={14} />
-                <span>Transportadora activa en Ruta del Golfo</span>
+
+            {/* HERO DEL PERFIL DE LA TRANSPORTADORA (estilo tienda Supply) */}
+            <div className="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-xs mb-4">
+              <div className="relative h-32 sm:h-40 w-full bg-gradient-to-r from-[#003b99] via-[#0057D9] to-[#0ea5e9]">
+                {transportadora.foto_portada && (
+                  <img src={transportadora.foto_portada} alt={transportadora.nombre} className="w-full h-full object-cover" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                <span className={`absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-xs ${
+                  transportadora.activo
+                    ? 'bg-emerald-500/90 text-white'
+                    : 'bg-amber-400/95 text-amber-950'
+                }`}>
+                  <ShieldCheck size={12} />
+                  {transportadora.activo ? 'Aliado oficial · Ruta del Golfo' : 'Registro en revisión'}
+                </span>
               </div>
-            )}
-            <div className="flex border-b border-gray-200 mb-5">
-              <button type="button" onClick={() => setVista('envios')} className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider ${vista === 'envios' ? 'border-b-2' : 'text-gray-400'}`} style={vista === 'envios' ? { borderColor: ACCENT, color: ACCENT } : {}}>
-                Mis envíos
-              </button>
-              <button type="button" onClick={() => setVista('tarifas')} className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider ${vista === 'tarifas' ? 'border-b-2' : 'text-gray-400'}`} style={vista === 'tarifas' ? { borderColor: ACCENT, color: ACCENT } : {}}>
-                Mis tarifas
-              </button>
-              <button type="button" onClick={() => setVista('perfil')} className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider ${vista === 'perfil' ? 'border-b-2' : 'text-gray-400'}`} style={vista === 'perfil' ? { borderColor: ACCENT, color: ACCENT } : {}}>
+
+              <div className="px-4 sm:px-5 pb-4">
+                <div className="flex items-end gap-3.5 -mt-10 relative z-10 mb-2.5">
+                  <div className="w-20 h-20 rounded-full border-4 border-white bg-white shadow-md overflow-hidden shrink-0 flex items-center justify-center">
+                    {transportadora.logo_url ? (
+                      <img src={transportadora.logo_url} alt={transportadora.nombre} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-white font-black text-2xl" style={{ backgroundColor: ACCENT }}>
+                        {(transportadora.nombre || 'T')[0].toUpperCase()}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 pb-0.5">
+                    <h1 className="text-base sm:text-lg font-black text-zinc-900 leading-tight truncate">
+                      {transportadora.nombre}
+                    </h1>
+                    <p className="text-xs text-zinc-500 flex items-center gap-1 mt-0.5">
+                      <MapPin size={12} style={{ color: ACCENT }} className="shrink-0" />
+                      <span className="truncate">
+                        Sede: {ZONAS_FLETE[transportadora.municipio] || transportadora.municipio || 'Urabá'}
+                        {Array.isArray(transportadora.zonas_cobertura) && transportadora.zonas_cobertura.length > 0
+                          ? ` · ${transportadora.zonas_cobertura.length} zonas cubiertas`
+                          : ''}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                {transportadora.bio && (
+                  <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2">{transportadora.bio}</p>
+                )}
+              </div>
+            </div>
+
+            {/* Pestañas: Mi perfil primero a la izquierda → Envíos → Mis tarifas */}
+            <div className="bg-white rounded-2xl border border-zinc-200 p-1.5 grid grid-cols-3 gap-1 mb-5 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setVista('perfil')}
+                className={`py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  vista === 'perfil' ? 'text-white shadow-xs' : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+                style={vista === 'perfil' ? { backgroundColor: ACCENT } : {}}
+              >
                 Mi perfil
               </button>
+              <button
+                type="button"
+                onClick={() => setVista('envios')}
+                className={`py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                  vista === 'envios' ? 'text-white shadow-xs' : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+                style={vista === 'envios' ? { backgroundColor: ACCENT } : {}}
+              >
+                <span>Envíos</span>
+                {activosCount > 0 && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] leading-none ${vista === 'envios' ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'}`}>
+                    {activosCount}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVista('tarifas')}
+                className={`py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  vista === 'tarifas' ? 'text-white shadow-xs' : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+                style={vista === 'tarifas' ? { backgroundColor: ACCENT } : {}}
+              >
+                Mis tarifas
+              </button>
             </div>
-            {vista === 'envios'
-              ? <EnviosSection token={token} envios={envios} />
-              : vista === 'tarifas'
-                ? <TarifasSection token={token} transportadora={transportadora} onSaved={(nuevo) => setTransportadora((t) => ({ ...t, ...nuevo }))} />
-                : <PerfilSection token={token} transportadora={transportadora} onSaved={(nuevo) => setTransportadora((t) => ({ ...t, ...nuevo }))} />
-            }
+
+            {vista === 'envios' ? (
+              <EnviosSection
+                token={token}
+                envios={envios}
+                refrescando={refrescando}
+                onRefrescar={refrescarEnvios}
+                onEstadoActualizado={(envioId, updated) => {
+                  setEnvios((prev) =>
+                    prev.map((item) =>
+                      item.id === envioId
+                        ? {
+                            ...item,
+                            estado: updated?.estado || SIGUIENTE_ESTADO[item.estado] || item.estado,
+                            recogido_at: updated?.recogido_at || item.recogido_at,
+                            entregado_at: updated?.entregado_at || item.entregado_at,
+                          }
+                        : item
+                    )
+                  )
+                }}
+              />
+            ) : vista === 'tarifas' ? (
+              <div className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-5 shadow-xs">
+                <TarifasSection token={token} transportadora={transportadora} onSaved={(nuevo) => setTransportadora((t) => ({ ...t, ...nuevo }))} />
+              </div>
+            ) : (
+              <div className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-5 shadow-xs">
+                <PerfilResumenSection transportadora={transportadora} onEditar={() => setEditarAbierto(true)} />
+              </div>
+            )}
+
+            {/* Drawer lateral para editar perfil (abierto desde el botón hamburguesa o Editar datos) */}
+            {editarAbierto && (
+              <div className="fixed inset-0 z-[70] bg-black/60 flex items-stretch justify-end" onClick={() => setEditarAbierto(false)}>
+                <div className="bg-white w-full sm:max-w-md h-full overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+                  <div className="sticky top-0 z-10 bg-white border-b border-zinc-200 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2">
+                    <p className="text-sm font-black text-zinc-900">Editar mi perfil</p>
+                    <button type="button" onClick={() => setEditarAbierto(false)} aria-label="Cerrar" className="text-zinc-400 hover:text-zinc-700 cursor-pointer">
+                      <X size={20} />
+                    </button>
+                  </div>
+                  <div className="p-4 sm:p-5">
+                    <PerfilSection
+                      token={token}
+                      transportadora={transportadora}
+                      onSaved={(nuevo) => {
+                        setTransportadora((t) => ({ ...t, ...nuevo }))
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>
 
-      <footer className="border-t border-gray-200 py-6 px-4">
-        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-3">
-          <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} Ruta del Golfo — Todos los derechos reservados.</p>
+      <footer className="border-t border-zinc-200 bg-white py-5 px-4">
+        <div className="max-w-2xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-2">
+          <p className="text-[10px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} Ruta del Golfo — Todos los derechos reservados.</p>
           <span className="text-gray-300">Desarrollado por INKognito</span>
         </div>
       </footer>

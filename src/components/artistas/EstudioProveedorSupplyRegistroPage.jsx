@@ -9,6 +9,7 @@ import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
 import GoogleRegistroGate, { GoogleVerificadoPill } from '../common/GoogleRegistroGate'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
+import { validarNitColombia } from '../../lib/nitColombia'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#3B82F6'
@@ -63,7 +64,7 @@ export default function EstudioProveedorSupplyRegistroPage() {
   const [turnstileToken, setTurnstileToken] = useState('')
   const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const [form, setForm] = useState({
-    nombre: '', departamento: '', municipio: '', lat: null, lng: null, instagram: '', facebook: '', whatsapp: '', email: '',
+    nombre: '', nit: '', departamento: '', municipio: '', lat: null, lng: null, instagram: '', facebook: '', whatsapp: '', email: '',
     logo_url: '',
     foto_portada: '',
     sitio_web: '', // honeypot
@@ -133,6 +134,15 @@ export default function EstudioProveedorSupplyRegistroPage() {
     e.preventDefault()
     if (!form.nombre.trim() || !form.departamento || !form.municipio || !form.whatsapp.trim() || !form.email.trim()) {
       setError('Nombre, departamento, municipio, WhatsApp y correo son obligatorios.')
+      return
+    }
+    if (!form.nit.trim()) {
+      setError('El NIT vigente es obligatorio para registrar una tienda en INKognito Supply. Si aún no cuentas con uno, te invitamos a tramitar tu RUT/NIT ante la DIAN o formalizar tu negocio ante la Cámara de Comercio para dar respaldo a los tatuadores y poder recibir pedidos en la plataforma.')
+      return
+    }
+    const vNit = validarNitColombia(form.nit)
+    if (!vNit.valid) {
+      setError(vNit.reason)
       return
     }
     if (!form.facebook.trim() && !form.instagram.trim()) {
@@ -315,6 +325,14 @@ export default function EstudioProveedorSupplyRegistroPage() {
                   <div className="col-span-2">
                     <label className={labelClass}>Nombre de la tienda *</label>
                     <input required className={inputClass} value={form.nombre} onChange={set('nombre')} placeholder="Ej: Mi Negocio de Insumos" />
+                  </div>
+
+                  <div className="col-span-2">
+                    <label className={labelClass}>NIT de la tienda *</label>
+                    <input required className={inputClass} value={form.nit} onChange={set('nit')} placeholder="Ej: 900.123.456-7" />
+                    <p className="text-gray-500 text-[11px] mt-1.5 leading-relaxed bg-blue-50/70 border border-blue-100 rounded-lg px-3 py-2">
+                      Por seguridad y garantía de insumos originales, el <strong>NIT vigente es obligatorio</strong> en Supply. ¿Aún no tienes NIT? Te invitamos a tramitar tu RUT/NIT ante la <strong>DIAN</strong> o formalizar tu empresa ante la <strong>Cámara de Comercio</strong> para no perder la oportunidad de recibir pedidos en la plataforma.
+                    </p>
                   </div>
 
                   <div>

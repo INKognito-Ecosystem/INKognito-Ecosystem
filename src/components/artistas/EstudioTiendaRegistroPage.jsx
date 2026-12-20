@@ -64,7 +64,7 @@ export default function EstudioTiendaRegistroPage() {
   const [turnstileToken, setTurnstileToken] = useState('')
   const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const [form, setForm] = useState({
-    nombre: '', departamento: '', municipio: '', direccion: '', lat: null, lng: null, bio: '', instagram: '', facebook: '', whatsapp: '', email: '',
+    nombre: '', nit: '', departamento: '', municipio: '', direccion: '', lat: null, lng: null, bio: '', instagram: '', facebook: '', whatsapp: '', email: '',
     logo_url: '',
     foto_portada: '',
     sitio_web: '', // honeypot
@@ -308,6 +308,12 @@ export default function EstudioTiendaRegistroPage() {
                   <div className="col-span-2">
                     <label className={labelClass}>Nombre de la tienda *</label>
                     <input required className={inputClass} value={form.nombre} onChange={set('nombre')} placeholder="Ej: Mi Tienda de Ropa" />
+                  </div>
+
+                  <div className="col-span-2">
+                    <label className={labelClass}>NIT (opcional — desbloquea sello de confianza)</label>
+                    <input className={inputClass} value={form.nit} onChange={set('nit')} placeholder="Ej: 900.123.456-7" />
+                    <p className="text-gray-400 text-[10px] mt-1">Si tienes NIT vigente, tu tienda mostrará el sello público «NIT verificado».</p>
                   </div>
 
                   <div>

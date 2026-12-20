@@ -11,6 +11,7 @@ import { SelectorPinMapa } from '../../common/MapaUbicacion'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
 import { PLANES_SAAS_GYM } from '../../../lib/gymSystem'
+import { validarNitColombia } from '../../../lib/nitColombia'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -44,6 +45,7 @@ export default function GymRegistroPage() {
   const [form, setForm] = useState({
     plan_saas: planInicialUrl,
     nombre: '',
+    nit: '',
     departamento: 'Antioquia',
     ciudad: '',
     direccion: '',
@@ -94,6 +96,15 @@ export default function GymRegistroPage() {
     setError(null)
     if (!form.nombre.trim() || !form.ciudad || !form.whatsapp.trim() || !form.email.trim()) {
       setError('Nombre del gimnasio, municipio, WhatsApp y correo son obligatorios.')
+      return
+    }
+    if (!form.nit.trim()) {
+      setError('El NIT vigente es obligatorio para registrar tu gimnasio en Gym System. Si aún no cuentas con uno, te invitamos a tramitar tu RUT/NIT ante la DIAN o formalizar tu establecimiento ante la Cámara de Comercio para dar respaldo a tus alumnos y activar tu cuenta.')
+      return
+    }
+    const vNit = validarNitColombia(form.nit)
+    if (!vNit.valid) {
+      setError(vNit.reason)
       return
     }
     if (usaTurnstile) {
@@ -338,6 +349,14 @@ export default function GymRegistroPage() {
                   <label className={labelCls}>WhatsApp de recepción *</label>
                   <input required value={form.whatsapp} onChange={set('whatsapp')} placeholder="Ej. 300 000 0000" className={inputCls} />
                 </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>NIT del gimnasio *</label>
+                <input required value={form.nit} onChange={set('nit')} placeholder="Ej. 900.123.456-7" className={inputCls} />
+                <p className="text-zinc-500 text-[11px] mt-1.5 leading-relaxed bg-zinc-100 border border-zinc-200 rounded-xl px-3 py-2">
+                  Por seguridad y respaldo para tus alumnos, el <strong>NIT vigente es obligatorio</strong> para registrar un gimnasio. ¿Aún no tienes NIT? Te invitamos a tramitar tu RUT/NIT ante la <strong>DIAN</strong> o formalizar tu establecimiento ante la <strong>Cámara de Comercio</strong> para activar tu cuenta en Gym System.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3 items-end">

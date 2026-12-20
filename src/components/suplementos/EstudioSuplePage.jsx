@@ -275,7 +275,7 @@ export default function EstudioSuplePage() {
                   <h1 className="text-lg sm:text-2xl font-black leading-tight text-zinc-900">{nombreSuple}</h1>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-white text-[11px] font-bold bg-green-600">
-                      <CheckCircle2 size={12} /> Vendedor verificado
+                      <CheckCircle2 size={12} /> {estudio.nit ? 'Vendedor verificado · NIT' : 'Vendedor verificado'}
                     </span>
                     {estudio.municipio && (
                       <button
@@ -344,7 +344,7 @@ export default function EstudioSuplePage() {
                 <p className="text-zinc-400 text-[11px] font-semibold mb-0.5">Catálogo de</p>
                 <h1 className="text-lg sm:text-2xl font-black leading-tight">{nombreSuple}</h1>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-white text-[11px] font-bold bg-green-600 mt-2">
-                  <CheckCircle2 size={12} /> Vendedor verificado
+                  <CheckCircle2 size={12} /> {estudio.nit ? 'Vendedor verificado · NIT' : 'Vendedor verificado'}
                 </span>
               </div>
               {esDueno && (

@@ -283,6 +283,11 @@ export default function EstudioLandingPage() {
                   {estudio.nombre}
                 </h1>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {estudio.nit && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+                      <Award size={12} className="text-emerald-600" /> NIT verificado
+                    </span>
+                  )}
                   {estudio.municipio && (
                     <button
                       type="button"

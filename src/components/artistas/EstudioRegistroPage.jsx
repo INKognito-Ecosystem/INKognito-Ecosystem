@@ -60,7 +60,7 @@ export default function EstudioRegistroPage() {
   const [turnstileToken, setTurnstileToken] = useState('')
   const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const [form, setForm] = useState({
-    nombre: '', departamento: '', municipio: '', lat: null, lng: null, bio: '', instagram: '', facebook: '', whatsapp: '', email: '',
+    nombre: '', nit: '', departamento: '', municipio: '', lat: null, lng: null, bio: '', instagram: '', facebook: '', whatsapp: '', email: '',
     logo_url: '', foto_portada: '',
     sitio_web: '', // honeypot
   })
@@ -266,6 +266,12 @@ export default function EstudioRegistroPage() {
                 <div className="col-span-2">
                   <label className={labelClass}>Nombre del estudio *</label>
                   <input required className={inputClass} value={form.nombre} onChange={set('nombre')} placeholder="Ej: Estudio de tatuajes X" />
+                </div>
+
+                <div className="col-span-2">
+                  <label className={labelClass}>NIT del estudio (opcional — desbloquea sello de confianza)</label>
+                  <input className={inputClass} value={form.nit} onChange={set('nit')} placeholder="Ej: 900.123.456-7" />
+                  <p className="text-gray-400 text-[10px] mt-1">Si tu estudio cuenta con NIT vigente, mostrará el sello público «NIT verificado» en su perfil.</p>
                 </div>
 
                 <div>

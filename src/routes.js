@@ -293,4 +293,5 @@ export default [
   route('transportadoras/unete', 'components/transportadoras/TransportadoraRegistroPage.jsx'),
   route('transportadoras/verificar', 'components/transportadoras/TransportadoraVerificarPage.jsx'),
   route('transportadoras/mi-panel', 'components/transportadoras/TransportadoraPanelPage.jsx'),
+  route('transportadoras/:id', 'components/transportadoras/TransportadoraPublicaPage.jsx'),
 ]

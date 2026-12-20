@@ -19,7 +19,7 @@ const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b bord
 // vendedor de suplementos no está atado a la misma zona que Store.
 export default function EditarPerfilSupleSection({ token, estudio, cloud_name, upload_preset, onSaved }) {
   const [form, setForm] = useState({
-    nombre: estudio.nombre || '', departamento: estudio.departamento || '', municipio: estudio.municipio || '',
+    nombre: estudio.nombre || '', nit: estudio.nit || '', departamento: estudio.departamento || '', municipio: estudio.municipio || '',
     lat: estudio.lat ?? null, lng: estudio.lng ?? null,
     bio: estudio.bio || '', instagram: estudio.instagram || '', facebook: estudio.facebook || '', whatsapp: estudio.whatsapp || '',
     logo_url: estudio.logo_url || '',
@@ -135,6 +135,11 @@ export default function EditarPerfilSupleSection({ token, estudio, cloud_name, u
           <div className="col-span-2">
             <label className={labelClass}>Nombre del negocio</label>
             <input value={form.nombre} onChange={set('nombre')} className={inputClass} />
+          </div>
+
+          <div className="col-span-2">
+            <label className={labelClass}>NIT (opcional — desbloquea sello «NIT verificado»)</label>
+            <input value={form.nit} onChange={set('nit')} placeholder="Ej: 900.123.456-7" className={inputClass} />
           </div>
 
           <div>
