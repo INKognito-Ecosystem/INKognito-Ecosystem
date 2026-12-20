@@ -81,7 +81,7 @@ export default function SupplyMobileNav({ active = null, light = false }) {
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
         </Link>
         <MobileNavPerfilAvatar modulo="supply" onBeforeNavigate={() => setMenuOpen(false)} />
-        <button onClick={() => setDrawerOpen(true)} className={`relative flex flex-col items-center gap-1 ${cartIconClass}`}>
+        <button data-cart-target="supply" onClick={() => setDrawerOpen(true)} className={`relative flex flex-col items-center gap-1 ${cartIconClass}`}>
           <ShoppingCart size={19} />
           {count > 0 && (
             <span className="absolute -top-1 right-1 w-3.5 h-3.5 rounded-full bg-blue-500 text-white text-[8px] font-black flex items-center justify-center">

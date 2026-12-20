@@ -67,7 +67,7 @@ export default function SupleMobileNav({ active = null }) {
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
         </Link>
         <MobileNavPerfilAvatar modulo="suple" onBeforeNavigate={() => setMenuOpen(false)} />
-        <button onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
+        <button data-cart-target="suple" onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
           <ShoppingCart size={19} />
           {count > 0 && (
             <span className="absolute -top-1 right-1 w-3.5 h-3.5 rounded-full bg-zinc-700 text-white text-[8px] font-black flex items-center justify-center">

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ShoppingCart, Check } from 'lucide-react'
 import { useStoreCart } from '../../contexts/StoreCartContext'
+import { flyToCart } from '../../lib/flyToCart'
 import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import ProductImageGallery from '../ProductImageGallery'
 
@@ -139,41 +140,28 @@ export default function StoreProductCard({ product, category, sizes }) {
   const varianteElegida = product._item?.variantes?.find(v => v.variant === selectedSize)
     ?? product._item?.variantes?.[0] ?? null
 
-  const handleAdd = () => {
+  const handleAdd = (sourceEl) => {
     const variantId = varianteElegida?.id ?? null
-    // image (2026-09-16, Jose: "el carrito ahora trae la foto del
-    // producto, al nivel de Supply") — la foto real de la talla
-    // seleccionada, no product.image (que es solo la de la primera
-    // variante en orden alfabético y puede no ser la que el cliente
-    // eligió). Mismo criterio que SupplyProductCard.jsx.
-    // stock (2026-09-16, Jose: "en el carrito, el stock aparece un segundo
-    // después de abrir, debería cargar de una vez") — se guarda el stock ya
-    // conocido al momento de agregar, para que CartDrawerStore lo muestre
-    // de inmediato como primer valor en vez de nada; el fetch fresco al
-    // abrir el carrito lo sigue actualizando en segundo plano por si
-    // cambió desde entonces.
-    const resultado = addItem({ ...product, inventoryId: variantId, image: imageSource?.image_url || product.image || '', stock: varianteElegida?.stock ?? null, envioGratisTipo, estudioMunicipio: proveedorMunicipio }, category, selectedSize, {
+    const imgUrl = imageSource?.image_url || product.image || ''
+    const resultado = addItem({ ...product, inventoryId: variantId, image: imgUrl, stock: varianteElegida?.stock ?? null, envioGratisTipo, estudioMunicipio: proveedorMunicipio }, category, selectedSize, {
       estudioId:     proveedorId,
       estudioNombre: proveedorNombre,
       mpConectado:   !!proveedorMp,
       politicaEnvio:      proveedorPoliticaEnvio,
       envioGratisMonto:   proveedorEnvioGratisMonto,
     })
+    if ((!resultado || resultado.ok) && sourceEl) {
+      flyToCart(sourceEl, imgUrl, { targetSelector: '[data-cart-target="store"]', accent: '#C9A84C' })
+    }
     if (resultado && !resultado.ok) {
       setBloqueoMsg(`Ya tienes productos de ${resultado.nombreActual} en tu carrito — termina esa compra antes de agregar de otra tienda.`)
       setTimeout(() => setBloqueoMsg(null), 5000)
     }
   }
 
-  // Alterna agregar/quitar (2026-09-17, Jose: "no dice agregar al
-  // carrito, sino que aparece el ícono del carrito" — la card debía
-  // pasar al mismo ícono incrustado en la foto que ya usa Supply, en vez
-  // del botón de texto de ancho completo de antes) — mismo criterio que
-  // SupplyProductCard.jsx: volver a tocar el ícono ya en el carrito lo
-  // quita, en vez de no hacer nada.
-  const handleToggle = () => {
+  const handleToggle = (e) => {
     if (enCarrito) { removeItem(cartKey); removeItem(legacyCartKey) }
-    else handleAdd()
+    else handleAdd(e?.currentTarget)
   }
 
   return (
@@ -211,7 +199,7 @@ export default function StoreProductCard({ product, category, sizes }) {
             la ficha completa), sin esto tocar el ícono también
             navegaría. */}
         <button
-          onClick={(e) => { e.stopPropagation(); handleToggle() }}
+          onClick={(e) => { e.stopPropagation(); handleToggle(e) }}
           aria-label={enCarrito ? 'Quitar del carrito' : 'Agregar al carrito'}
           className={`absolute bottom-2 right-2 w-7 h-7 rounded-full flex items-center justify-center shadow-md transition-all duration-300 ${
             enCarrito ? 'text-black' : 'bg-white text-gray-500 hover:text-gray-900'

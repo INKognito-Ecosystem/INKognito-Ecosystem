@@ -285,6 +285,7 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
 
             <button
               type="button"
+              data-cart-target="supply"
               onClick={() => setDrawerOpen(true)}
               className="relative flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs transition-all font-bold text-xs cursor-pointer"
             >

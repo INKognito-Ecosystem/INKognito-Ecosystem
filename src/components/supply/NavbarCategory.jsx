@@ -169,6 +169,7 @@ export default function NavbarCategory({
               {/* CARRITO CON BADGE */}
               {!hideCart && (
                 <button
+                  data-cart-target="supply"
                   onClick={() => setDrawerOpen(true)}
                   className={`relative transition-all duration-300 ${t.icon}`}
                 >

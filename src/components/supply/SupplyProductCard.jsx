@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ShoppingCart, Check, ExternalLink, GraduationCap, Star, Flame } from 'lucide-react'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
+import { flyToCart } from '../../lib/flyToCart'
 import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import ProductImageGallery from '../ProductImageGallery'
 import { getAffiliateMeta } from '../../data/affiliateMeta'
@@ -161,7 +162,7 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
   const plataformaLabel = PLATAFORMA_LABEL[item.plataforma] || item.plataforma || 'Afiliado'
   const affiliateMeta = esAfiliado ? getAffiliateMeta(item) : null
 
-  const handleAdd = () => {
+  const handleAdd = (sourceEl) => {
     // stock (2026-09-16, Jose: "en el carrito, el stock aparece un segundo
     // después de abrir, debería cargar de una vez") — se guarda el stock ya
     // conocido al agregar, para que CartDrawerSupply lo muestre de inmediato
@@ -183,6 +184,9 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
       politicaEnvio:  proveedorPoliticaEnvio,
       envioGratisMonto: proveedorEnvioGratisMonto,
     })
+    if (resultado.ok && sourceEl) {
+      flyToCart(sourceEl, activeImage || '', { targetSelector: '[data-cart-target="supply"]', accent: '#2563EB' })
+    }
     if (!resultado.ok) {
       setBloqueoMsg(`Ya tienes productos de ${resultado.nombreActual} en tu carrito — termina esa compra antes de agregar de otro proveedor.`)
       setTimeout(() => setBloqueoMsg(null), 5000)
@@ -193,9 +197,9 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
   // del carrito elimina el objeto y vuelve a su estado de ícono de
   // carrito") — antes volver a tocar el botón ya en el carrito no hacía
   // nada útil.
-  const handleToggle = () => {
+  const handleToggle = (e) => {
     if (enCarrito) removeItem(cartKey)
-    else handleAdd()
+    else handleAdd(e?.currentTarget)
   }
 
   return (
@@ -247,7 +251,7 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
             </a>
           ) : (
             <button
-              onClick={(e) => { e.stopPropagation(); handleToggle() }}
+              onClick={(e) => { e.stopPropagation(); handleToggle(e) }}
               aria-label={enCarrito ? 'Quitar del carrito' : 'Agregar al carrito'}
               className={`absolute bottom-2 right-2 w-7 h-7 rounded-full flex items-center justify-center shadow-md transition-all duration-300 ${
                 enCarrito ? 'bg-blue-500 text-white' : 'bg-blue-50 text-blue-400 hover:bg-blue-100'

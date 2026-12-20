@@ -147,7 +147,8 @@ export default function NavbarSuple({
                   </button>
                 )}
                 <button
-                  onClick={() => setDrawerOpen(true)}
+                  data-cart-target="suple"
+                onClick={() => setDrawerOpen(true)}
                   className="relative text-zinc-500 hover:text-zinc-900 transition-all duration-300"
                   aria-label="Abrir carrito"
                 >

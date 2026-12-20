@@ -136,6 +136,7 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
 
               {/* CARRITO CON BADGE DORADO */}
               <button
+                data-cart-target="store"
                 onClick={() => setDrawerOpen(true)}
                 className="relative text-zinc-500 hover:text-[#C9A84C] transition-all duration-300"
               >

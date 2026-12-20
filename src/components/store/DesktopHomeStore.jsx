@@ -315,6 +315,7 @@ export default function DesktopHomeStore({ initialProducts }) {
 
             <button
               type="button"
+              data-cart-target="store"
               onClick={() => setDrawerOpen(true)}
               className="relative flex items-center gap-2 px-4 py-2.5 bg-[#C9A84C] hover:bg-[#b8973d] text-black rounded-xl shadow-xs transition-all font-bold text-xs cursor-pointer"
             >

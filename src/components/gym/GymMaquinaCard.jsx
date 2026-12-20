@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ShoppingCart, Check } from 'lucide-react'
 import { useGymCart } from '../../contexts/GymCartContext'
+import { flyToCart } from '../../lib/flyToCart'
 import { GYM_CART_CATEGORY, gymCartKey, gymCartItem, gymFormatPrice } from '../../lib/gymCart'
 import { resolveGymMachineImage } from '../../lib/gymImages'
 
@@ -42,7 +43,7 @@ export default function GymMaquinaCard({ item, className = '' }) {
 
   // Toggle agregar/quitar (2026-09-20) — mismo patrón que
   // SuplCard.jsx/StoreProductCard.jsx.
-  const handleToggleCart = () => {
+  const handleToggleCart = (e) => {
     if (enCarrito) {
       removeItem(key)
       return
@@ -54,6 +55,9 @@ export default function GymMaquinaCard({ item, className = '' }) {
       image:       p.image1 || '',
       stock:       p.stock,
     }), GYM_CART_CATEGORY)
+    if (e?.currentTarget) {
+      flyToCart(e.currentTarget, p.image1 || '', { targetSelector: '[data-cart-target="gym"]', accent: '#18181B' })
+    }
   }
 
   return (
@@ -82,7 +86,7 @@ export default function GymMaquinaCard({ item, className = '' }) {
             esto, tocar el ícono también navegaría. */}
         <button
           type="button"
-          onClick={(e) => { e.stopPropagation(); handleToggleCart() }}
+          onClick={(e) => { e.stopPropagation(); handleToggleCart(e) }}
           aria-label={enCarrito ? 'Quitar del carrito' : 'Agregar al carrito'}
           className={`absolute bottom-2 right-2 w-7 h-7 rounded-full flex items-center justify-center shadow-md transition-all duration-300 ${
             enCarrito ? 'bg-zinc-700 text-white' : 'bg-black/60 text-white hover:bg-black/90'

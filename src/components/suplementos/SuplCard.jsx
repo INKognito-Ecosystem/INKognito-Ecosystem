@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { ShoppingCart, Check } from 'lucide-react'
 import ProductImageGallery from '../ProductImageGallery'
 import { useSupleCart } from '../../contexts/SupleCartContext'
+import { flyToCart } from '../../lib/flyToCart'
 import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import { SUPLE_CART_CATEGORY, supleCartKey, supleCartItem, supleFormatPrice } from '../../lib/supleCart'
 
@@ -127,12 +128,13 @@ export function SuplCard({ item }) {
   const cartKey = `${proveedorId ?? 'x'}-${legacyCartKey}`
   const enCarrito = cartItems.some(i => i.key === cartKey || i.key === legacyCartKey)
 
-  const handleToggle = () => {
+  const handleToggle = (e) => {
     if (enCarrito) {
       removeItem(cartKey)
       removeItem(legacyCartKey)
       return
     }
+    const imgUrl = fuenteImagen?.image_url || item.image_url || ''
     const resultado = addItem({
       ...supleCartItem({
         nombre,
@@ -140,7 +142,7 @@ export function SuplCard({ item }) {
         price: precio,
         inventoryId: sel.id,
         categoria: item.categoria,
-        image: fuenteImagen?.image_url || item.image_url,
+        image: imgUrl,
         stock: sel.stock,
       }),
       envioGratisTipo,
@@ -152,6 +154,9 @@ export function SuplCard({ item }) {
       politicaEnvio: proveedorPoliticaEnvio,
       envioGratisMonto: proveedorEnvioGratisMonto,
     })
+    if (resultado.ok && e?.currentTarget) {
+      flyToCart(e.currentTarget, imgUrl, { targetSelector: '[data-cart-target="suple"]', accent: '#3F3F46' })
+    }
     if (!resultado.ok) {
       setBloqueoMsg(`Ya tienes productos de ${resultado.nombreActual} en tu carrito — termina esa compra antes de agregar de otro vendedor.`)
       setTimeout(() => setBloqueoMsg(null), 5000)
@@ -186,7 +191,7 @@ export function SuplCard({ item }) {
             navegaría. */}
         <button
           type="button"
-          onClick={(e) => { e.stopPropagation(); handleToggle() }}
+          onClick={(e) => { e.stopPropagation(); handleToggle(e) }}
           aria-label={enCarrito ? 'Quitar del carrito' : 'Agregar al carrito'}
           className={`absolute bottom-2 right-2 w-7 h-7 rounded-full flex items-center justify-center shadow-md transition-all duration-300 ${
             enCarrito ? 'bg-zinc-700 text-white' : 'bg-white text-zinc-500 hover:text-zinc-900'

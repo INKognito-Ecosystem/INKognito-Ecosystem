@@ -280,6 +280,7 @@ export default function DesktopHomeGym({
 
             <button
               type="button"
+              data-cart-target="gym"
               onClick={() => setDrawerOpen(true)}
               className="relative flex items-center gap-2 px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl shadow-xs transition-all font-bold text-xs cursor-pointer"
             >

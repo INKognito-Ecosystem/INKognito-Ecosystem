@@ -67,7 +67,7 @@ export default function StoreMobileNav({ active = null }) {
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
         </Link>
         <MobileNavPerfilAvatar modulo="store" onBeforeNavigate={() => setMenuOpen(false)} />
-        <button onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
+        <button data-cart-target="store" onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
           <ShoppingCart size={19} />
           {count > 0 && (
             <span className="absolute -top-1 right-1 w-3.5 h-3.5 rounded-full text-white text-[8px] font-black flex items-center justify-center" style={{ backgroundColor: GOLD }}>

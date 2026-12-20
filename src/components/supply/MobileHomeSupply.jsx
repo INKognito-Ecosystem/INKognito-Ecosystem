@@ -6,6 +6,7 @@ import CategoriesGridIcon from '../CategoriesGridIcon'
 import { categories } from './CategoriesSupply'
 import BrandsMarquee from './BrandsMarquee'
 import SupplyProductCard from './SupplyProductCard'
+import MobileNavPerfilAvatar from '../common/MobileNavPerfilAvatar'
 import CartDrawerSupply from './CartDrawerSupply'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
@@ -565,7 +566,8 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           <CategoriesGridIcon open={false} size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
         </Link>
-        <button onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
+        <MobileNavPerfilAvatar modulo="supply" onBeforeNavigate={() => setMenuOpen(false)} />
+        <button data-cart-target="supply" onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
           <ShoppingCart size={19} />
           {count > 0 && (
             <span className="absolute -top-1 right-1 w-3.5 h-3.5 rounded-full bg-blue-500 text-white text-[8px] font-black flex items-center justify-center">

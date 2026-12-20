@@ -162,7 +162,8 @@ export default function NavbarGym({
               </div>
               <div className="hidden md:flex items-center gap-4">
                 <button
-                  onClick={() => setDrawerOpen(true)}
+                  data-cart-target="gym"
+              onClick={() => setDrawerOpen(true)}
                   className="relative text-zinc-600 hover:text-zinc-950 transition-colors duration-200 cursor-pointer"
                   aria-label="Abrir carrito"
                 >
