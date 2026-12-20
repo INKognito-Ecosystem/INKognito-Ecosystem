@@ -131,7 +131,7 @@ export default function MiPaqueteConectorCard({ token, onStatusChange }) {
               Sin contratos ni mensualidades. Solo pagas las guías prepagas que generes (o usas pago contraentrega).
             </p>
             <a
-              href="https://app-v2.mipaquete.com/registro"
+              href="https://app.mipaquete.com/registro"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-black text-white text-xs font-bold transition-colors"
