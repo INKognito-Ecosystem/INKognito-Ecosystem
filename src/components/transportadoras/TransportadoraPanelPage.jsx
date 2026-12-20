@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLoaderData, useSearchParams, useNavigate, Link } from 'react-router'
-import { Mail, Camera, LoaderCircle, Package, MapPin, Check, LogOut } from 'lucide-react'
+import { Mail, Camera, LoaderCircle, Package, MapPin, Check, LogOut, DollarSign, Sparkles } from 'lucide-react'
 import ZonasCoberturaCheckboxes from './ZonasCoberturaCheckboxes'
 import SelectLimpio from '../common/SelectLimpio'
 import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
@@ -292,6 +292,185 @@ function PerfilSection({ token, transportadora, onSaved }) {
 const SIGUIENTE_ESTADO = { asignado: 'recogido', recogido: 'entregado' }
 const LABEL_ACCION = { asignado: '📦 Recogí el paquete', recogido: '✅ Entregado al cliente' }
 
+function TarifasSection({ token, transportadora, onSaved }) {
+  const zonasActivas = (Array.isArray(transportadora.zonas_cobertura) && transportadora.zonas_cobertura.length > 0
+    ? transportadora.zonas_cobertura.filter((z) => ZONAS_FLETE[z])
+    : Object.keys(ZONAS_FLETE))
+
+  const [tabla, setTabla] = useState(() => {
+    const raw = transportadora.flete_tabla
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+  })
+  const [origen, setOrigen] = useState(() => {
+    if (transportadora.municipio && zonasActivas.includes(transportadora.municipio)) return transportadora.municipio
+    return zonasActivas[0] || 'chigorodo'
+  })
+  const [idaYVuelta, setIdaYVuelta] = useState(true)
+  const [cargandoRef, setCargandoRef] = useState(false)
+  const [guardando, setGuardando] = useState(false)
+  const [guardado, setGuardado] = useState(false)
+  const [error, setError] = useState(null)
+
+  const setPrecio = (dest, valorStr) => {
+    const limpio = String(valorStr || '').replace(/\D/g, '')
+    const num = limpio ? Number(limpio) : 0
+    setTabla((prev) => {
+      const next = { ...prev }
+      const filaOrig = { ...(next[origen] || {}) }
+      if (num > 0) filaOrig[dest] = num
+      else delete filaOrig[dest]
+      next[origen] = filaOrig
+
+      if (idaYVuelta && dest !== origen) {
+        const filaDest = { ...(next[dest] || {}) }
+        if (num > 0) filaDest[origen] = num
+        else delete filaDest[origen]
+        next[dest] = filaDest
+      }
+      return next
+    })
+  }
+
+  const cargarReferencia = async () => {
+    setCargandoRef(true)
+    setError(null)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/visual/flete`)
+      const d = await res.json()
+      const ref = JSON.parse(d.flete_tabla || '{}')
+      const filtrada = {}
+      for (const o of zonasActivas) {
+        if (!ref[o]) continue
+        filtrada[o] = {}
+        for (const dst of zonasActivas) {
+          if (Number(ref[o][dst]) > 0) filtrada[o][dst] = Number(ref[o][dst])
+        }
+      }
+      setTabla(filtrada)
+    } catch {
+      setError('No pudimos cargar las tarifas de referencia.')
+    } finally {
+      setCargandoRef(false)
+    }
+  }
+
+  const guardarTarifas = async () => {
+    setError(null)
+    setGuardando(true)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/transportadoras-editar-por-token`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, flete_tabla: tabla }),
+      })
+      if (!res.ok) throw new Error()
+      const data = await res.json()
+      setGuardado(true)
+      setTimeout(() => setGuardado(false), 2500)
+      onSaved?.(data)
+    } catch {
+      setError('No pudimos guardar tus tarifas — intenta de nuevo.')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const rutasConfiguradas = Object.values(tabla).reduce(
+    (acc, destObj) => acc + Object.values(destObj || {}).filter((v) => Number(v) > 0).length,
+    0
+  )
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3.5 text-xs text-blue-900 leading-relaxed">
+        <p className="font-bold flex items-center gap-1.5 mb-1">
+          <DollarSign size={14} style={{ color: ACCENT }} />
+          Define tus propios precios de flete
+        </p>
+        <p className="text-blue-800/80">
+          Las tiendas y usuarios de Ruta del Golfo verán exactamente tus tarifas al elegirte. Si dejas alguna ruta vacía, se usará la tarifa de referencia base.
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-bold text-gray-500">
+          {rutasConfiguradas} {rutasConfiguradas === 1 ? 'ruta configurada' : 'rutas configuradas'}
+        </span>
+        <button
+          type="button"
+          onClick={cargarReferencia}
+          disabled={cargandoRef}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-300 bg-white hover:bg-gray-50 text-[11px] font-bold text-gray-700 cursor-pointer disabled:opacity-60"
+        >
+          {cargandoRef ? <LoaderCircle size={12} className="animate-spin" /> : <Sparkles size={12} style={{ color: ACCENT }} />}
+          <span>Cargar tarifas base</span>
+        </button>
+      </div>
+
+      <div>
+        <label className={labelClass}>Saliendo desde (origen)</label>
+        <SelectLimpio
+          value={origen}
+          onChange={setOrigen}
+          options={zonasActivas.map((key) => ({ value: key, label: ZONAS_FLETE[key] || key }))}
+          placeholder="Selecciona origen..."
+          className={inputClass}
+        />
+      </div>
+
+      <label className="flex items-center gap-2 cursor-pointer text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+        <input
+          type="checkbox"
+          checked={idaYVuelta}
+          onChange={(e) => setIdaYVuelta(e.target.checked)}
+          className="w-4 h-4 accent-blue-600"
+        />
+        <span>Aplicar el mismo precio en ida y vuelta automáticamente</span>
+      </label>
+
+      <div className="border border-gray-200 rounded-xl divide-y divide-gray-100 overflow-hidden bg-white">
+        {zonasActivas.map((dest) => {
+          const val = tabla?.[origen]?.[dest] || ''
+          return (
+            <div key={dest} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-gray-900 truncate">
+                  {dest === origen ? `${ZONAS_FLETE[dest]} (mismo municipio)` : ZONAS_FLETE[dest]}
+                </p>
+                <p className="text-[10px] text-gray-400">
+                  {ZONAS_FLETE[origen]} → {ZONAS_FLETE[dest]}
+                </p>
+              </div>
+              <div className="relative w-32 flex-shrink-0">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">$</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={val ? Number(val).toLocaleString('es-CO') : ''}
+                  onChange={(e) => setPrecio(dest, e.target.value)}
+                  placeholder="Ej: 12.000"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-lg pl-7 pr-2.5 py-1.5 text-right text-xs font-bold text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {error && <p className="text-red-600 text-xs text-center">{error}</p>}
+      <button
+        type="button"
+        onClick={guardarTarifas}
+        disabled={guardando}
+        className="w-full py-3.5 text-white font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 text-sm cursor-pointer"
+        style={{ backgroundColor: ACCENT }}
+      >
+        {guardando ? 'Guardando...' : guardado ? '✓ Tarifas guardadas' : 'Guardar mis tarifas'}
+      </button>
+    </div>
+  )
+}
+
 function EnviosSection({ token, envios: enviosIniciales }) {
   const [envios, setEnvios] = useState(enviosIniciales || [])
   const [actualizando, setActualizando] = useState(null)
@@ -458,16 +637,21 @@ export default function TransportadoraPanelPage() {
               </div>
             )}
             <div className="flex border-b border-gray-200 mb-5">
-              <button type="button" onClick={() => setVista('envios')} className={`flex-1 py-2.5 text-xs font-black uppercase tracking-widest ${vista === 'envios' ? 'border-b-2' : 'text-gray-400'}`} style={vista === 'envios' ? { borderColor: ACCENT, color: ACCENT } : {}}>
+              <button type="button" onClick={() => setVista('envios')} className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider ${vista === 'envios' ? 'border-b-2' : 'text-gray-400'}`} style={vista === 'envios' ? { borderColor: ACCENT, color: ACCENT } : {}}>
                 Mis envíos
               </button>
-              <button type="button" onClick={() => setVista('perfil')} className={`flex-1 py-2.5 text-xs font-black uppercase tracking-widest ${vista === 'perfil' ? 'border-b-2' : 'text-gray-400'}`} style={vista === 'perfil' ? { borderColor: ACCENT, color: ACCENT } : {}}>
+              <button type="button" onClick={() => setVista('tarifas')} className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider ${vista === 'tarifas' ? 'border-b-2' : 'text-gray-400'}`} style={vista === 'tarifas' ? { borderColor: ACCENT, color: ACCENT } : {}}>
+                Mis tarifas
+              </button>
+              <button type="button" onClick={() => setVista('perfil')} className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider ${vista === 'perfil' ? 'border-b-2' : 'text-gray-400'}`} style={vista === 'perfil' ? { borderColor: ACCENT, color: ACCENT } : {}}>
                 Mi perfil
               </button>
             </div>
             {vista === 'envios'
               ? <EnviosSection token={token} envios={envios} />
-              : <PerfilSection token={token} transportadora={transportadora} onSaved={(nuevo) => setTransportadora((t) => ({ ...t, ...nuevo }))} />
+              : vista === 'tarifas'
+                ? <TarifasSection token={token} transportadora={transportadora} onSaved={(nuevo) => setTransportadora((t) => ({ ...t, ...nuevo }))} />
+                : <PerfilSection token={token} transportadora={transportadora} onSaved={(nuevo) => setTransportadora((t) => ({ ...t, ...nuevo }))} />
             }
           </>
         )}

@@ -226,7 +226,13 @@ export default function EstudioTiendaPage() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
-      <NavbarCategoryStore pageName={nombreTienda} hideMenu={esDueno} hideMobileActions />
+      <NavbarCategoryStore
+        pageName={nombreTienda}
+        hideMenu={esDueno}
+        hideMobileActions
+        showShare
+        shareUrl={`${import.meta.env.VITE_SITE_URL}/store/${estudio.slug || `estudio/${estudio.id}`}`}
+      />
 
       {/* Perfil (avatar/nombre/badge/bio/redes) en max-w-3xl, igual que
           EstudioLandingPage.jsx ("INK") — antes la bio tenía su propio

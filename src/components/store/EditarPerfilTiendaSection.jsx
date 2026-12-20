@@ -3,7 +3,7 @@ import { Camera, LoaderCircle, MapPin, Navigation, Check } from 'lucide-react'
 import PoliticaEnvioCard from '../pedido/PoliticaEnvioCard'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
-import { DEPARTAMENTOS_TIENDA, MUNICIPIOS_URABA_TIENDA } from '../../data/colombiaGeo'
+import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -49,9 +49,9 @@ export default function EditarPerfilTiendaSection({ token, estudio, cloud_name, 
   const set = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }))
   const setDepartamento = (nuevo) => setForm((f) => ({ ...f, departamento: nuevo, municipio: '' }))
   const setMunicipio = (nuevo) => setForm((f) => ({ ...f, municipio: nuevo }))
-  // Cobertura real de Store es solo Urabá de momento (2026-08-30, Jose)
-  // — mismo criterio que EstudioTiendaRegistroPage.jsx.
-  const municipiosDisponibles = MUNICIPIOS_URABA_TIENDA
+  // Store abierto a nivel nacional: el selector de transportadoras de Ruta del Golfo
+  // se desbloquea únicamente para tiendas en Urabá y zonas cubiertas.
+  const municipiosDisponibles = MUNICIPIOS_POR_DEPARTAMENTO[form.departamento] || []
 
   const usarMiUbicacion = () => {
     if (!navigator.geolocation) return
@@ -155,7 +155,7 @@ export default function EditarPerfilTiendaSection({ token, estudio, cloud_name, 
 
           <div>
             <label className={labelClass}>Departamento *</label>
-            <ComboboxBuscable value={form.departamento} onChange={setDepartamento} options={DEPARTAMENTOS_TIENDA} placeholder="Escribe para buscar..." inputClassName={inputClass} />
+            <ComboboxBuscable value={form.departamento} onChange={setDepartamento} options={DEPARTAMENTOS} placeholder="Escribe para buscar..." inputClassName={inputClass} />
           </div>
           <div>
             <label className={labelClass}>Municipio *</label>
@@ -165,7 +165,7 @@ export default function EditarPerfilTiendaSection({ token, estudio, cloud_name, 
           <div className="col-span-2">
             <label className={labelClass}>Dirección exacta *</label>
             <input required value={form.direccion} onChange={set('direccion')} placeholder="Calle, carrera, barrio..." className={inputClass} />
-            <p className="text-gray-400 text-[10px] mt-1">Para que Ruta del Golfo sepa dónde recoger tus pedidos — nunca se muestra públicamente.</p>
+            <p className="text-gray-400 text-[10px] mt-1">Dirección de tu tienda o punto de despacho (si estás en cobertura de Ruta del Golfo, servirá para las recogidas) — nunca se muestra públicamente.</p>
           </div>
 
           <div className="col-span-2">

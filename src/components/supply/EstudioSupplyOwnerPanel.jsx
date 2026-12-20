@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { X, ExternalLink, ChevronLeft, Pencil, ShoppingBag, Wallet, ChevronRight, Megaphone } from 'lucide-react'
+import { X, ExternalLink, ChevronLeft, Pencil, ShoppingBag, Wallet, ChevronRight, Megaphone, Truck } from 'lucide-react'
 import EditarPerfilSupplySection from './EditarPerfilSupplySection'
 import MisProductosSupplySection from './MisProductosSupplySection'
 import MisVentasSupplySection from './MisVentasSupplySection'
+import MisEnviosVendorSection from '../pedido/MisEnviosVendorSection'
 import PerfilCuentaHeader from '../artistas/PerfilCuentaHeader'
 import MetaAdsTiendaCard from '../common/MetaAdsTiendaCard'
 
@@ -16,9 +17,10 @@ const OPCIONES = [
   { key: 'perfil', label: 'Editar mi perfil', icon: Pencil },
   { key: 'productos', label: 'Mis productos en Supply', icon: ShoppingBag },
   { key: 'ventas', label: 'Mis ventas', icon: Wallet },
+  { key: 'envios', label: 'Mis envíos', icon: Truck },
 ]
 
-const TITULOS = { perfil: 'Editar mi perfil', productos: 'Mis productos en Supply', ventas: 'Mis ventas', meta: 'Anuncios en Facebook e Instagram' }
+const TITULOS = { perfil: 'Editar mi perfil', productos: 'Mis productos en Supply', ventas: 'Mis ventas', envios: 'Mis envíos', meta: 'Anuncios en Facebook e Instagram' }
 
 // Panel de gestión del catálogo (2026-09-12) — mismo espíritu que
 // EstudioTiendaOwnerPanel.jsx en Store, reconstruido tras el primer
@@ -151,6 +153,10 @@ export default function EstudioSupplyOwnerPanel({ estudio, token, cloud_name, up
 
         {vista === 'ventas' && (
           <MisVentasSupplySection token={token} standalone vendorNombre={estudio?.nombre_supply || estudio?.nombre} />
+        )}
+
+        {vista === 'envios' && (
+          <MisEnviosVendorSection token={token} module="supply" enCoberturaRuta={estudio.en_cobertura_ruta} />
         )}
 
         {vista === 'meta' && (

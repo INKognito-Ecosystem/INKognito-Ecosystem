@@ -32,7 +32,7 @@ import { leerMisCompras } from '../../lib/misCompras'
 // mismo prop/criterio que ya resolvió esto en Supply (NavbarCategory.jsx):
 // default false para no romper ningún consumidor viejo, las páginas que
 // ya suman su propio StoreMobileNav lo pasan explícito.
-export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMobileActions = false, logoOnly = false, showShare = false }) {
+export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMobileActions = false, logoOnly = false, showShare = true, shareUrl = '' }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -44,7 +44,16 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
   const { count } = useStoreCart()
 
   const handleShare = async () => {
-    const url = typeof window !== 'undefined' ? window.location.href : ''
+    let url = shareUrl
+    if (!url && typeof window !== 'undefined') {
+      try {
+        const u = new URL(window.location.href)
+        u.searchParams.delete('token')
+        url = u.toString()
+      } catch {
+        url = window.location.href
+      }
+    }
     if (!url) return
     if (navigator.share) {
       try {

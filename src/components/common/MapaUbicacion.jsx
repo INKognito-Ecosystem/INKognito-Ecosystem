@@ -132,25 +132,31 @@ export default function MapaUbicacion({
 
       <div ref={mapElRef} className={`w-full ${heightClass} bg-zinc-100 z-0`} />
 
-      <div className="p-3 bg-zinc-50 border-t border-zinc-100 flex flex-wrap items-center gap-2">
-        <a
-          href={urlGoogleRuta}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1 min-w-[155px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black transition-colors"
-        >
-          <Navigation size={13} />
-          <span>Iniciar ruta (Google Maps)</span>
-        </a>
-        <a
-          href={urlWaze}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 text-xs font-bold transition-colors"
-        >
-          <ExternalLink size={13} />
-          <span>Abrir en Waze</span>
-        </a>
+      <div className="p-3 bg-zinc-50 border-t border-zinc-100 space-y-2">
+        <p className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+          <Navigation size={11} style={{ color: accentColor }} className="shrink-0" />
+          <span>Iniciar ruta guiada</span>
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href={urlGoogleRuta}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black whitespace-nowrap transition-colors"
+          >
+            <Navigation size={12} className="shrink-0" />
+            <span>Google Maps</span>
+          </a>
+          <a
+            href={urlWaze}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 text-xs font-bold whitespace-nowrap transition-colors"
+          >
+            <ExternalLink size={12} className="shrink-0" />
+            <span>Waze</span>
+          </a>
+        </div>
       </div>
     </div>
   )
