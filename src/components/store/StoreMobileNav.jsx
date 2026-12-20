@@ -10,6 +10,7 @@ import logoStore from '../../assets/milogo/store.webp'
 import { irAMiTienda } from '../../lib/storeTienda'
 import { irAMiHotel } from '../../lib/storeHotel'
 import { leerMisCompras } from '../../lib/misCompras'
+import MobileNavPerfilAvatar from '../common/MobileNavPerfilAvatar'
 
 const GOLD = '#C9A84C'
 
@@ -65,6 +66,7 @@ export default function StoreMobileNav({ active = null }) {
           <CategoriesGridIcon open={isCategoriasPage && !drawerOpen && !menuOpen} size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
         </Link>
+        <MobileNavPerfilAvatar modulo="store" onBeforeNavigate={() => setMenuOpen(false)} />
         <button onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
           <ShoppingCart size={19} />
           {count > 0 && (

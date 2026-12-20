@@ -8,6 +8,7 @@ import CartDrawerGym from './CartDrawerGym'
 import LegalModal from '../legal/LegalModal'
 import { GYM_SECCIONES, gymSeccionHref } from '../../data/gymSecciones'
 import logoGym from '../../assets/milogo/gym.webp'
+import MobileNavPerfilAvatar from '../common/MobileNavPerfilAvatar'
 
 // 2026-09-21 (Jose: Gym pasa a fondo blanco como los demás módulos): variante
 // CLARA, calco de SupleMobileNav.jsx — barra blanca, íconos negros y barrita
@@ -63,6 +64,7 @@ export default function GymMobileNav({ active = null }) {
           <CategoriesGridIcon open={isCategoriasPage && !drawerOpen && !menuOpen} size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
         </Link>
+        <MobileNavPerfilAvatar modulo="gym" onBeforeNavigate={() => setMenuOpen(false)} />
         <button onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
           <ShoppingCart size={19} />
           {count > 0 && (

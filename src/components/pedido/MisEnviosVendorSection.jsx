@@ -91,6 +91,7 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
   const [mpCotizando, setMpCotizando] = useState(false)
   const [mpCotizacion, setMpCotizacion] = useState(null)
   const [mpGenerando, setMpGenerando] = useState(null)
+  const [marcandoEntregado, setMarcandoEntregado] = useState(null)
 
   const endpointPendientes = ENVIOS_PENDIENTES_ENDPOINT[module] || ENVIOS_PENDIENTES_ENDPOINT.store
   const endpointAsignar = ENVIOS_ASIGNAR_ENDPOINT[module] || ENVIOS_ASIGNAR_ENDPOINT.store
@@ -168,6 +169,20 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
       setError(err.message)
     } finally {
       setMpCotizando(false)
+    }
+  }
+
+  const marcarNacionalEntregado = async (envioId) => {
+    setMarcandoEntregado(envioId)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/envios-nacionales/marcar-entregado`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, envio_id: envioId }),
+      })
+      if (res.ok) setEnviosNacionales((prev) => prev.filter((en) => en.id !== envioId))
+    } finally {
+      setMarcandoEntregado(null)
     }
   }
 
@@ -315,7 +330,14 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
       {error && <p className="text-red-600 text-xs mb-3">{error}</p>}
 
       {pendientes.length === 0 ? (
-        <p className="text-gray-400 text-xs text-center py-6">No tienes compras pendientes de envío.</p>
+        <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 px-4 py-5 text-center space-y-1.5">
+          <p className="text-zinc-600 text-xs font-bold">No tienes compras pendientes de envío.</p>
+          <p className="text-zinc-400 text-[11px] leading-relaxed">
+            {tiendaEnRuta
+              ? 'Cuando te entre un pedido para Urabá podrás elegir transportadora de Ruta del Golfo aquí mismo. Si el comprador está en otra ciudad de Colombia, te saldrá automáticamente la opción para registrar la guía nacional (o generarla con MiPaquete) y avisarle por WhatsApp.'
+              : 'Cuando te entre una compra aprobada, aquí mismo podrás registrar la transportadora y el número de guía nacional (o generar la guía PDF con MiPaquete) para que al comprador le llegue el rastreo automático por WhatsApp.'}
+          </p>
+        </div>
       ) : (
         <div className="space-y-3">
           {pendientes.map((c) => {
@@ -622,6 +644,14 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
                       <FileDown size={11} /> Descargar guía PDF
                     </a>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => marcarNacionalEntregado(en.id)}
+                    disabled={marcandoEntregado === en.id}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-[11px] font-bold disabled:opacity-60 cursor-pointer"
+                  >
+                    <CheckCircle2 size={11} /> {marcandoEntregado === en.id ? 'Guardando...' : 'Marcar entregado'}
+                  </button>
                 </div>
               </div>
             ))}

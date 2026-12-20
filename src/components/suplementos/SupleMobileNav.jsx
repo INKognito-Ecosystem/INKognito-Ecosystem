@@ -11,6 +11,7 @@ import { CAT_ICONS } from './CategoriesSuple'
 import { irAMiSuple } from '../../lib/supleTienda'
 import { leerMisCompras } from '../../lib/misCompras'
 import logoSuple from '../../assets/milogo/gym.webp'
+import MobileNavPerfilAvatar from '../common/MobileNavPerfilAvatar'
 
 // Tab bar + menú de pantalla completa compartidos por TODAS las páginas de
 // Suple (2026-09-19, migración de Suple a fondo blanco) — mismo criterio que
@@ -65,6 +66,7 @@ export default function SupleMobileNav({ active = null }) {
           <CategoriesGridIcon open={isCategoriasPage && !drawerOpen && !menuOpen} size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
         </Link>
+        <MobileNavPerfilAvatar modulo="suple" onBeforeNavigate={() => setMenuOpen(false)} />
         <button onClick={() => setDrawerOpen(true)} className="relative flex flex-col items-center gap-1 text-black">
           <ShoppingCart size={19} />
           {count > 0 && (

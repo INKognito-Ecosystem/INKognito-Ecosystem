@@ -9,6 +9,7 @@ import MisComprasPanel from '../pedido/MisComprasPanel'
 import logoSupply from '../../assets/milogo/supply.webp'
 import { irAMiSupply } from '../../lib/supplyTienda'
 import { leerMisCompras } from '../../lib/misCompras'
+import MobileNavPerfilAvatar from '../common/MobileNavPerfilAvatar'
 
 // Tab bar + menú de pantalla completa para páginas de Supply DISTINTAS al
 // home (categorías, marcas, etc.) — 2026-09-15, mismo patrón visual que ya
@@ -79,6 +80,7 @@ export default function SupplyMobileNav({ active = null, light = false }) {
           <CategoriesGridIcon open={isCategoriasPage && !drawerOpen && !menuOpen} size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
         </Link>
+        <MobileNavPerfilAvatar modulo="supply" onBeforeNavigate={() => setMenuOpen(false)} />
         <button onClick={() => setDrawerOpen(true)} className={`relative flex flex-col items-center gap-1 ${cartIconClass}`}>
           <ShoppingCart size={19} />
           {count > 0 && (

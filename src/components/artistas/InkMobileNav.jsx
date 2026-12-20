@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router'
-import { Home, Flame, CalendarRange, Heart, Menu as MenuIcon } from 'lucide-react'
+import { Home, Flame, Heart, Menu as MenuIcon } from 'lucide-react'
 import { useInkFavoritos } from '../../contexts/InkFavoritosContext'
+import MobileNavPerfilAvatar from '../common/MobileNavPerfilAvatar'
 
 const ACCENT = '#B3202F'
 
@@ -13,11 +14,9 @@ export default function InkMobileNav({ menuOpen = false, onToggleMenu, onCloseMe
       ? 'inicio'
       : pathname.startsWith('/tattoo-artist-colombia/novedades')
         ? 'novedades'
-        : pathname.startsWith('/tattoo-artist-colombia/stands')
-          ? 'stands'
-          : pathname.startsWith('/tattoo-artist-colombia/favoritos')
-            ? 'favoritos'
-            : null
+        : pathname.startsWith('/tattoo-artist-colombia/favoritos')
+          ? 'favoritos'
+          : null
 
   const marca = (key) =>
     !menuOpen && active === key ? (
@@ -54,15 +53,10 @@ export default function InkMobileNav({ menuOpen = false, onToggleMenu, onCloseMe
         <span className="text-[9px] font-bold uppercase tracking-wide">Novedades</span>
       </Link>
 
-      <Link
-        to="/tattoo-artist-colombia/stands"
-        onClick={() => { if (menuOpen && onCloseMenu) onCloseMenu() }}
-        className="relative flex flex-col items-center gap-1 text-gray-900 min-w-[56px]"
-      >
-        {marca('stands')}
-        <CalendarRange size={19} />
-        <span className="text-[9px] font-bold uppercase tracking-wide">Stands</span>
-      </Link>
+      <MobileNavPerfilAvatar
+        modulo="ink"
+        onBeforeNavigate={() => { if (menuOpen && onCloseMenu) onCloseMenu() }}
+      />
 
       <Link
         to="/tattoo-artist-colombia/favoritos"
