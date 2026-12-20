@@ -37,12 +37,6 @@ export const GYM_SECCIONES = [
     texto: 'Fabricación bajo pedido, soporte técnico y reparación de máquinas para gimnasios con soldadura profesional.',
     link: '/gym/maquinas-pedido',
   },
-  {
-    icon: FileText,
-    titulo: 'Planos PDF',
-    texto: 'Planos técnicos con medidas exactas y lista de materiales para fabricar o mantener tus equipos.',
-    link: '/gym/maquinas-pedido#planos',
-  },
 ]
 
 // Ruta navegable de una sección desde cualquier página (Planos PDF cae a

@@ -471,7 +471,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
             // de categorías de MobileHomeSupply.jsx (px-4 py-3).
             <div className="md:hidden relative z-10 -mx-6 px-6 py-3 bg-blue-500">
               <div className="flex items-center gap-2">
-                <div className="flex-1 flex gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex-1 min-w-0 flex gap-4 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {categories.map(cat => (
                     <Link
                       key={cat.name}
@@ -509,7 +509,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
             </div>
           ) : (
             <div className="md:hidden relative z-10 flex items-center gap-2 mb-3 -mx-6 px-6">
-              <div className="flex-1 flex gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="flex-1 min-w-0 flex gap-4 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {categories.map(cat => (
                   <Link
                     key={cat.name}

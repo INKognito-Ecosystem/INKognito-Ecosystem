@@ -202,20 +202,22 @@ function useAutoScrollCarousel(active, speedPxPerSec = 26) {
   return { trackRef, pause, scheduleResume }
 }
 
-// Orden visual alternado (grande/ancho ↔ chico/compacto) para el carrusel:
-// evita agrupar logos anchos juntos (Tattoo Vision, WJX, Dynamic) o
-// cuadrados/compactos juntos (Royal Three, Don Melo, Difuso Galeria, Heaven Pro).
+// Orden visual alternado por color y proporción para el carrusel:
+// intercala los 5 logos negros (Tattoo Vision, Heaven Pro, Dynamic,
+// MamaCure, Difuso Galeria) con los 7 de color para que nunca queden
+// tonos negros consecutivos ni al cerrar el bucle.
 const MARQUEE_ORDER = [
   'TATTOO VISION',
-  'HEAVEN PRO',
-  'DYNAMIC',
-  'MAMACURE',
-  'HYPE INK',
-  'DON MELO',
   'WJX',
-  'ROYAL THREE',
+  'HEAVEN PRO',
   'VICE COLORS',
+  'DYNAMIC',
+  'HYPE INK',
+  'MAMACURE',
+  'PROTON',
+  'DON MELO',
   'DIFUSO GALERIA',
+  'ROYAL THREE',
   'INDUSTRIAS WARLOCK',
 ]
 

@@ -204,7 +204,6 @@ export default function NavbarGym({
             <Link to="/gym/para-gimnasios"  onClick={close} className={MOBILE_LINK}>Planes para gimnasios</Link>
             <Link to="/gym/mi-gimnasio"     onClick={close} className={MOBILE_LINK}>Mi Gimnasio</Link>
             <Link to="/gym/maquinas-pedido" onClick={close} className={MOBILE_LINK}>Máquinas</Link>
-            <button                         onClick={goToPlanos} className={MOBILE_BTN}>Planos</button>
             <Link to="/gym/tutoriales"      onClick={close} className={MOBILE_LINK}>Tutoriales</Link>
             <Link to="/gym/cursos"          onClick={close} className={MOBILE_LINK}>Cursos</Link>
             <Link to="/gym/recursos"        onClick={close} className={MOBILE_LINK}>Recursos</Link>

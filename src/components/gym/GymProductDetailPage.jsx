@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useLoaderData, useParams, useNavigate, Link } from 'react-router'
-import { ArrowLeft, ShoppingCart, Share2, Wrench, MapPin } from 'lucide-react'
+import { ArrowLeft, ShoppingCart, Share2, Wrench, MapPin, ExternalLink, Star, Flame } from 'lucide-react'
+import { getAffiliateMeta } from '../../data/affiliateMeta'
 import ProductImageGallery from '../ProductImageGallery'
 import ProductImageThumbs from '../ProductImageThumbs'
 import NavbarGym from './NavbarGym'
@@ -38,13 +39,15 @@ export async function loader({ params }) {
     const data = await res.json()
     if (data.error) return { product: null, otrasMaquinas: [], tienda: null }
 
-    // La tienda dueña de la máquina (o la de Gym por defecto si no tiene).
+    // La tienda dueña de la máquina (solo para físicos; los cursos afiliados van por Hotmart).
     let tienda = null
-    try {
-      const rt = await fetch(`${PANEL_URL}/api/estudios-por-slug/${data.estudio_slug || GYM_TIENDA_SLUG}`)
-      if (rt.ok) tienda = await rt.json()
-    } catch {
-      tienda = null
+    if (data.tipo !== 'afiliado') {
+      try {
+        const rt = await fetch(`${PANEL_URL}/api/estudios-por-slug/${data.estudio_slug || GYM_TIENDA_SLUG}`)
+        if (rt.ok) tienda = await rt.json()
+      } catch {
+        tienda = null
+      }
     }
 
     // "Otras máquinas" — 2 más del catálogo de Gym, con su propia foto
@@ -196,28 +199,83 @@ export default function GymProductDetailPage() {
     } catch {}
   }
 
+  const esAfiliado = product.tipo === 'afiliado'
+  const urlAfiliado = product.url_ventas || product.url_checkout || null
+  const affiliateMeta = esAfiliado ? getAffiliateMeta(product) : null
+
   const infoBlock = (
     <div className="flex flex-col gap-3">
-      <h1 className="text-sm font-medium leading-snug text-zinc-900">{product.name}</h1>
-      {resolvedPrice && <p className="text-zinc-900 font-bold text-2xl">{resolvedPrice}</p>}
-      {sinStock ? (
-        <p className="text-red-500 text-xs font-bold tracking-wide">Agotada</p>
-      ) : (sel.stock ?? 0) <= 3 && (sel.stock ?? 0) > 0 && (
-        <p className="text-amber-500 text-xs font-bold">Últimas {sel.stock}</p>
+      <h1 className="text-base md:text-lg font-bold leading-snug text-zinc-900">{product.name}</h1>
+      {esAfiliado && affiliateMeta ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          {affiliateMeta.priceLabel && (
+            <p className="text-zinc-900 font-black text-2xl">{affiliateMeta.priceLabel}</p>
+          )}
+          {affiliateMeta.rating && (
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-zinc-800">
+              <Star size={14} className="text-amber-500 fill-amber-500" />
+              {affiliateMeta.rating}
+              {affiliateMeta.reviews && <span className="font-normal text-zinc-500">({affiliateMeta.reviews} reseñas)</span>}
+            </span>
+          )}
+          {affiliateMeta.temperatura && (
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">
+              <Flame size={13} className="text-orange-500 fill-orange-500" />
+              {affiliateMeta.temperatura}° Hot
+            </span>
+          )}
+        </div>
+      ) : (
+        <>
+          {resolvedPrice && <p className="text-zinc-900 font-bold text-2xl">{resolvedPrice}</p>}
+          {sinStock ? (
+            <p className="text-red-500 text-xs font-bold tracking-wide">Agotada</p>
+          ) : (sel.stock ?? 0) <= 3 && (sel.stock ?? 0) > 0 && (
+            <p className="text-amber-500 text-xs font-bold">Últimas {sel.stock}</p>
+          )}
+        </>
       )}
       {product.descripcion && (
         <p className="text-zinc-600 text-sm leading-relaxed whitespace-pre-line">{product.descripcion}</p>
       )}
-      {/* Etiquetas abajo, una debajo de la otra (2026-09-21, Jose) — mismo
-          orden que la card de Máquinas: nombre y precio arriba. */}
-      <div className="flex flex-col items-start gap-1.5">
-        <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-widest bg-zinc-100 text-zinc-600 rounded-full px-2 py-0.5">Bajo pedido</span>
-        <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-widest bg-zinc-100 text-zinc-600 rounded-full px-2 py-0.5">Envío nacional</span>
-      </div>
+      {esAfiliado ? (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="whitespace-nowrap text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200 rounded-full px-2.5 py-0.5">
+            {product.plataforma || 'Hotmart'} · Acceso inmediato
+          </span>
+          <span className="whitespace-nowrap text-[10px] font-bold bg-zinc-100 text-zinc-700 rounded-full px-2.5 py-0.5">
+            100% en español
+          </span>
+        </div>
+      ) : (
+        <div className="flex flex-col items-start gap-1.5">
+          <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-widest bg-zinc-100 text-zinc-600 rounded-full px-2 py-0.5">Bajo pedido</span>
+          <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-widest bg-zinc-100 text-zinc-600 rounded-full px-2 py-0.5">Envío nacional</span>
+        </div>
+      )}
     </div>
   )
 
-  const ctaButtons = (
+  const ctaButtons = esAfiliado ? (
+    <div className="flex flex-col gap-2.5">
+      {urlAfiliado && (
+        <a
+          href={urlAfiliado}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          className="w-full py-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 bg-zinc-900 text-white hover:bg-black transition-colors"
+        >
+          Ir al curso en {product.plataforma || 'Hotmart'} <ExternalLink size={14} />
+        </a>
+      )}
+      <Link
+        to="/gym/cursos"
+        className="w-full py-3 rounded-xl font-bold text-xs text-center border border-zinc-300 text-zinc-700 hover:border-zinc-900 hover:text-zinc-900 transition-colors"
+      >
+        ← Ver más cursos de Gym System
+      </Link>
+    </div>
+  ) : (
     <div className="flex flex-col gap-3">
       <button
         onClick={handleComprarAhora}
@@ -257,7 +315,7 @@ export default function GymProductDetailPage() {
   // compartir sola. Entre los dos, "Otras máquinas".
   const tiendaNombre = tienda?.nombre || product.estudio_nombre_display || null
   const tiendaHref = tienda ? `/gym/${tienda.slug || `estudio/${tienda.id}`}` : '/gym/maquinas-pedido'
-  const origenBlock = (
+  const origenBlock = !esAfiliado && (
     <div className="border border-zinc-200 rounded-xl overflow-hidden">
       {tiendaNombre && (
         <Link to={tiendaHref} className="flex items-center gap-3 px-4 py-3">

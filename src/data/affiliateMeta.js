@@ -54,6 +54,37 @@ const AFFILIATE_META_BY_ID = {
     priceLabel: 'US$33.99',
     shipping: 'Envío a CO',
   },
+  // Hotmart Cursos Gym System (verificados en vivo 2026-12-20 en Mercado de Afiliación Hotmart)
+  250328: {
+    rating: 3.6,
+    reviews: '417',
+    temperatura: 150,
+    priceLabel: '$440.000 COP',
+  },
+  250329: {
+    rating: 4.3,
+    reviews: '3',
+    temperatura: 32,
+    priceLabel: '$50.000 COP',
+  },
+  250330: {
+    rating: 4.5,
+    reviews: '13',
+    temperatura: 32,
+    priceLabel: 'US$14.99',
+  },
+  250331: {
+    rating: 4.0,
+    reviews: '6',
+    temperatura: 25,
+    priceLabel: 'US$15.99',
+  },
+  250332: {
+    rating: 5.0,
+    reviews: '1',
+    temperatura: 21,
+    priceLabel: 'US$150.00',
+  },
 }
 
 const normaliza = (s) =>
@@ -74,6 +105,11 @@ const AFFILIATE_META_BY_KEYWORD = [
   { match: 'spirit', meta: AFFILIATE_META_BY_ID[250280] },
   { match: 'hustle butter', meta: AFFILIATE_META_BY_ID[250281] },
   { match: 'lampara led de pie para tatuajes 18w', meta: AFFILIATE_META_BY_ID[250282] },
+  { match: 'te vas a transformar', meta: AFFILIATE_META_BY_ID[250328] },
+  { match: 'sin quedar flacida', meta: AFFILIATE_META_BY_ID[250329] },
+  { match: '120 recetas para bajar de peso', meta: AFFILIATE_META_BY_ID[250330] },
+  { match: 'ectomorfo mejorado', meta: AFFILIATE_META_BY_ID[250331] },
+  { match: 'codigo hipertrofia', meta: AFFILIATE_META_BY_ID[250332] },
 ]
 
 export function getAffiliateMeta(item) {
