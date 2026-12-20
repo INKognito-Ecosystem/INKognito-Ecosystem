@@ -244,6 +244,8 @@ export default [
   route('tattoo-artist-colombia/consentimiento/ver/:codigoPublico', 'components/artistas/ConsentimientoFirmaPage.jsx', { id: 'ink-consentimiento-ver' }),
   route('tattoo-artist-colombia/cuidados/:tipo/:id', 'components/artistas/CuidadosGuiaPage.jsx'),
   route('tattoo-artist-colombia/stands', 'components/artistas/InkStandsPage.jsx'),
+  route('tattoo-artist-colombia/estilos', 'components/artistas/EstilosTatuajeIndicePage.jsx'),
+  route('tattoo-artist-colombia/estilos/:slug', 'components/artistas/EstiloTatuajeBlogPage.jsx'),
   route('tattoo-artist-colombia/favoritos', 'components/artistas/InkFavoritosPage.jsx'),
   route('tattoo-artist-colombia/unete', 'components/artistas/ArtistaRegistroPage.jsx'),
   // Verificación de correo + edición de perfil por token (2026-08-05) —

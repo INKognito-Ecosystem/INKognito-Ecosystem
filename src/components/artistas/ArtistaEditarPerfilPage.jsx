@@ -13,6 +13,8 @@ import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
 import { GremioAvalesSection, CuraduriaGremioSection } from './GremioCuraduriaSection'
 import ProyectosConsultasSection from './ProyectosConsultasSection'
 import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
+import SelectLimpio from '../common/SelectLimpio'
+import { ESTILOS_TATUAJE_OPCIONES } from '../../data/estilosTatuaje'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { MESES_CALENDARIO, celdasDelMes, fechaISO } from './calendarioUtil'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
@@ -1392,7 +1394,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         <div className="mx-4 lg:mx-0 mb-5 max-w-3xl rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3.5 text-xs text-amber-900 leading-relaxed">
           <p className="font-black uppercase tracking-wider text-[10px] text-amber-700 mb-0.5">Perfil en revisión del gremio</p>
           <p>
-            Tu perfil está en la cola de la <strong>Mesa de Curadores del Gremio INK</strong>. Aún no aparece en el buscador público; puedes seguir editando tus fotos y datos mientras recibe los <strong>2 votos de aprobación</strong>. Te avisaremos por correo apenas quede publicado.
+            Tu perfil está en la cola de la <strong>Mesa de Curadores del Gremio INK</strong>. Aún no aparece en el buscador público; puedes seguir editando tus fotos y datos mientras recibe los <strong>2 votos de aprobación</strong>. Te avisaremos por WhatsApp y correo apenas quede publicado.
           </p>
         </div>
       )}
@@ -1520,14 +1522,17 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
                   </span>
 
                   {editandoHero ? (
-                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <span className="inline-flex items-center gap-1.5 min-w-0 w-full">
                       <Palette size={12} className="flex-shrink-0 text-zinc-400" />
-                      <input
-                        value={form.estilo}
-                        onChange={set('estilo')}
-                        placeholder="Ej: Realismo, Blackwork"
-                        className="w-full min-w-0 bg-white border border-zinc-300 rounded px-1.5 py-0.5 text-[11px] sm:text-xs font-medium text-zinc-700 focus:outline-none focus:border-zinc-600"
-                      />
+                      <div className="w-full min-w-0">
+                        <SelectLimpio
+                          value={form.estilo}
+                          onChange={(v) => setForm((f) => ({ ...f, estilo: v }))}
+                          options={ESTILOS_TATUAJE_OPCIONES}
+                          placeholder="Selecciona tu estilo..."
+                          className="w-full min-w-0 bg-white border border-zinc-300 rounded px-2 py-1 text-[11px] sm:text-xs font-medium text-zinc-700"
+                        />
+                      </div>
                     </span>
                   ) : (
                     form.estilo && (
@@ -1653,6 +1658,30 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
               {!artista.mp_conectado && (
                 <p className="text-gray-400 text-[10px] mt-1.5">Sin esto conectado, nadie puede pagarte por tus diseños ni por Agenda en línea — la plata te llega directo a tu cuenta, sin pasar por INKognito.</p>
               )}
+            </div>
+          </div>
+
+          {/* Portafolio de 3 trabajos — arriba de la tarjeta de reserva,
+              igual que en el perfil público (ArtistaLandingPage.jsx). */}
+          <div className="pt-1">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 w-full">
+              {SLOTS.slice(2).map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => elegirFoto(key)}
+                  className="relative aspect-[4/5] rounded-xl bg-gray-100 border border-gray-200/80 overflow-hidden group cursor-pointer"
+                >
+                  {form[key] ? (
+                    <img src={form[key]} alt={label} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-gray-400 group-hover:text-gray-600 transition-colors">
+                      {subiendo === key ? <LoaderCircle size={16} className="animate-spin" /> : <Camera size={16} />}
+                      <span className="text-[9px] font-bold uppercase tracking-wide">{label}</span>
+                    </div>
+                  )}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -1844,36 +1873,6 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
               </div>
             </div>
           </div>
-          {!artista.mp_conectado && (
-            <p className="text-gray-400 text-[11px] max-w-xl mt-5">Sin esto conectado, nadie puede pagarte para agendar — conéctalo para empezar a recibir esos pagos directo a tu cuenta.</p>
-          )}
-        </div>
-      </div>
-
-      {/* aspect-[4/5] (2026-09-22, Jose: "el tamaño de las card de fotos
-          del portafolio... el que tienen las de Instagram, un poco más
-          largas de manera vertical") — antes aspect-square; mismo criterio
-          que el perfil público (ArtistaLandingPage.jsx), para que "mi
-          perfil editar" se vea igual a como queda publicado. */}
-      <div className="mt-5 max-w-3xl mx-auto lg:mx-0">
-        <div className="grid grid-cols-3 gap-0.5 sm:gap-1 w-full">
-          {SLOTS.slice(2).map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => elegirFoto(key)}
-              className="relative aspect-[4/5] bg-gray-50 overflow-hidden group"
-            >
-              {form[key] ? (
-                <img src={form[key]} alt={label} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-gray-300 group-hover:text-gray-400 transition-colors">
-                  {subiendo === key ? <LoaderCircle size={16} className="animate-spin" /> : <Camera size={16} />}
-                  <span className="text-[9px] font-bold uppercase tracking-wide">{label}</span>
-                </div>
-              )}
-            </button>
-          ))}
         </div>
       </div>
 

@@ -8,6 +8,7 @@ import AvatarLightbox from './AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
 import ContarIdeaModal from './ContarIdeaModal'
 import { municipioDesdeNombreIP } from '../../data/colombiaGeo'
+import { resolverEstilosDeTexto } from '../../data/estilosTatuaje'
 import { idDesdeParam, artistaUrl } from './artistaSlug'
 import { DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
 import { urlGoogleMaps } from './mapaUrl'
@@ -651,10 +652,30 @@ export default function ArtistaLandingPage() {
                     </a>
 
                     {artista.estilo && (
-                      <span className="inline-flex items-start gap-1.5 min-w-0">
-                        <Palette size={12} className="flex-shrink-0 mt-0.5 text-zinc-400" />
-                        <span className="leading-snug break-words">{artista.estilo}</span>
-                      </span>
+                      <div className="inline-flex items-start gap-1.5 min-w-0">
+                        <Palette size={12} className="flex-shrink-0 mt-1 text-zinc-400" />
+                        <div className="flex flex-wrap gap-1 min-w-0">
+                          {resolverEstilosDeTexto(artista.estilo).map((item, idx) =>
+                            item.estilo ? (
+                              <Link
+                                key={`${item.estilo.slug}-${idx}`}
+                                to={`/tattoo-artist-colombia/estilos/${item.estilo.slug}`}
+                                title={`Conoce la guía editorial de ${item.estilo.nombre}`}
+                                className="inline-flex items-center gap-0.5 rounded-full bg-zinc-100 hover:bg-zinc-900 hover:text-white border border-zinc-200/90 px-2 py-0.5 text-[10.5px] sm:text-[11px] font-semibold text-zinc-700 transition-colors leading-tight"
+                              >
+                                <span>{item.estilo.nombre}</span>
+                              </Link>
+                            ) : (
+                              <span
+                                key={`${item.label}-${idx}`}
+                                className="leading-snug break-words text-zinc-600"
+                              >
+                                {item.label}
+                              </span>
+                            )
+                          )}
+                        </div>
+                      </div>
                     )}
 
                     {artista.estudio && (
@@ -705,16 +726,9 @@ export default function ArtistaLandingPage() {
                   className="absolute inset-0 w-full h-full object-cover"
                   loading="eager"
                 />
-              ) : artista.foto_trabajo_1 ? (
-                <img
-                  src={cloudinaryFill(artista.foto_trabajo_1, 700, 900)}
-                  alt={`Trabajo de ${artista.nombre}`}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  loading="eager"
-                />
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-zinc-300 text-xs font-bold uppercase tracking-widest">
-                  Portada
+                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-100 to-zinc-200/80 text-zinc-400 text-[11px] font-bold uppercase tracking-widest">
+                  Sin portada
                 </div>
               )}
 

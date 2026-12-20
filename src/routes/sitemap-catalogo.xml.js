@@ -2,6 +2,8 @@
 // productos físicos, cursos, Equípate bien, Recursos y PDFs oficiales de
 // INKognito sin tener que editar sitemap.xml a mano cada vez que subes algo.
 
+import { ESTILOS_TATUAJE } from '../data/estilosTatuaje'
+
 const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://inkognito-ecosystem.com').replace(/\/$/, '')
 const PANEL_URL = (import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app').replace(/\/$/, '')
 
@@ -13,6 +15,12 @@ const STATIC_EXTRA = [
   { path: '/recursos/consentimiento-informado-tatuaje-colombia.pdf', priority: '0.8', changefreq: 'monthly' },
   { path: '/recursos/checklist-bioseguridad-estudio-colombia.pdf', priority: '0.8', changefreq: 'monthly' },
   { path: '/recursos/tabla-agujas-cartuchos-voltajes-inkognito.pdf', priority: '0.8', changefreq: 'monthly' },
+  { path: '/tattoo-artist-colombia/estilos', priority: '0.9', changefreq: 'weekly' },
+  ...ESTILOS_TATUAJE.map((e) => ({
+    path: `/tattoo-artist-colombia/estilos/${e.slug}`,
+    priority: '0.85',
+    changefreq: 'monthly',
+  })),
 ]
 
 function escXml(s) {

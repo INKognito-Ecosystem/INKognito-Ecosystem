@@ -6,6 +6,8 @@ import NavbarArtistas from './NavbarArtistas'
 import ComboboxBuscable from './ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
 import GoogleRegistroGate, { GoogleVerificadoPill } from '../common/GoogleRegistroGate'
+import SelectLimpio from '../common/SelectLimpio'
+import { ESTILOS_TATUAJE_OPCIONES } from '../../data/estilosTatuaje'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
 
@@ -741,8 +743,14 @@ export default function ArtistaRegistroPage() {
                     </div>
 
                     <div className="col-span-2">
-                      <label className={labelClass}>Estilo</label>
-                      <input className={inputClass} value={form.estilo} onChange={set('estilo')} placeholder="Ej: Realismo, Blackwork, Fine line" />
+                      <label className={labelClass}>Estilo principal</label>
+                      <SelectLimpio
+                        value={form.estilo}
+                        onChange={(v) => setForm((f) => ({ ...f, estilo: v }))}
+                        options={ESTILOS_TATUAJE_OPCIONES}
+                        placeholder="Selecciona tu estilo principal..."
+                        className={inputClass}
+                      />
                     </div>
 
                     <div className="col-span-2">
