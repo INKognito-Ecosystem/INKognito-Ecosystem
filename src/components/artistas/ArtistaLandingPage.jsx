@@ -8,6 +8,7 @@ import AvatarLightbox from './AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
 import ContarIdeaModal from './ContarIdeaModal'
 import ReportarContenidoButton from '../common/ReportarContenidoButton'
+import MapaUbicacion from '../common/MapaUbicacion'
 import { municipioDesdeNombreIP } from '../../data/colombiaGeo'
 import { resolverEstilosDeTexto } from '../../data/estilosTatuaje'
 import { idDesdeParam, artistaUrl } from './artistaSlug'
@@ -640,17 +641,17 @@ export default function ArtistaLandingPage() {
                   </h1>
 
                   <div className="mt-2 flex flex-col gap-1.5 text-[11px] sm:text-xs font-medium text-zinc-600">
-                    <a
-                      href={urlGoogleMaps(artista)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-start gap-1.5 hover:text-zinc-950 transition-colors min-w-0"
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById('mapa-artista')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                      className="inline-flex items-start gap-1.5 hover:text-zinc-950 transition-colors min-w-0 text-left cursor-pointer"
+                      title="Ver ubicación en el mapa"
                     >
-                      <MapPin size={12} className="flex-shrink-0 mt-0.5 text-zinc-400" />
-                      <span className="leading-snug break-words">
+                      <MapPin size={12} className="flex-shrink-0 mt-0.5 text-[#B3202F]" />
+                      <span className="leading-snug break-words underline decoration-zinc-300 underline-offset-2">
                         {artista.municipio}{artista.departamento ? `, ${artista.departamento}` : ''}
                       </span>
-                    </a>
+                    </button>
 
                     {artista.estilo && (
                       <div className="inline-flex items-start gap-1.5 min-w-0">
@@ -1357,6 +1358,19 @@ export default function ArtistaLandingPage() {
             </div>
             <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />
           </Link>
+        </div>
+
+        <div id="mapa-artista" className="w-full max-w-3xl mx-auto px-4 mt-6 scroll-mt-24">
+          <MapaUbicacion
+            lat={artista.lat}
+            lng={artista.lng}
+            departamento={artista.departamento}
+            municipio={artista.municipio}
+            nombre={artista.nombre}
+            direccion={artista.estudio?.nombre ? `${artista.estudio.nombre} · ${artista.municipio || ''}` : ''}
+            googleMapsUrl={safeHttpUrl(artista.google_maps_url) || ''}
+            accentColor="#B3202F"
+          />
         </div>
 
         <div className="max-w-3xl mx-auto px-4">

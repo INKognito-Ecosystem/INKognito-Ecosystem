@@ -12,6 +12,7 @@ import { urlGoogleMaps } from '../artistas/mapaUrl'
 import AvatarLightbox from '../artistas/AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
 import ReportarContenidoButton from '../common/ReportarContenidoButton'
+import MapaUbicacion from '../common/MapaUbicacion'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -277,15 +278,14 @@ export default function EstudioSuplePage() {
                       <CheckCircle2 size={12} /> Vendedor verificado
                     </span>
                     {estudio.municipio && (
-                      <a
-                        href={urlGoogleMaps(estudio)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200 text-[11px] font-semibold text-zinc-600 hover:text-zinc-900 active:scale-95 transition-all whitespace-nowrap"
+                      <button
+                        type="button"
+                        onClick={() => document.getElementById('mapa-suple')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200 text-[11px] font-semibold text-zinc-700 hover:text-zinc-900 active:scale-95 transition-all whitespace-nowrap cursor-pointer"
                       >
-                        <MapPin size={11} className="flex-shrink-0 text-zinc-400" />
-                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
-                      </a>
+                        <MapPin size={11} className="flex-shrink-0 text-zinc-700" />
+                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''} · Ver ubicación en el mapa
+                      </button>
                     )}
                   </div>
                 </div>
@@ -380,15 +380,14 @@ export default function EstudioSuplePage() {
               )}
             </div>
             {estudio.municipio && (
-              <a
-                href={urlGoogleMaps(estudio)}
-                target="_blank"
-                rel="noreferrer"
-                className="absolute -bottom-1 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-zinc-300 shadow-md text-[11px] font-semibold text-zinc-600 hover:text-zinc-900 active:scale-95 transition-all whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() => document.getElementById('mapa-suple')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                className="absolute -bottom-1 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-zinc-300 shadow-md text-[11px] font-semibold text-zinc-700 hover:text-zinc-900 active:scale-95 transition-all whitespace-nowrap cursor-pointer"
               >
-                <MapPin size={11} className="flex-shrink-0" />
-                {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
-              </a>
+                <MapPin size={11} className="flex-shrink-0 text-zinc-700" />
+                {estudio.municipio} · Ver ubicación en el mapa
+              </button>
             )}
           </div>
         </div>
@@ -505,6 +504,18 @@ export default function EstudioSuplePage() {
             </div>
           </>
         )}
+      </div>
+
+      <div id="mapa-suple" className="w-full max-w-5xl mx-auto px-4 mt-4 mb-6 scroll-mt-24">
+        <MapaUbicacion
+          lat={estudio.lat}
+          lng={estudio.lng}
+          departamento={estudio.departamento}
+          municipio={estudio.municipio}
+          nombre={estudio.nombre_suple || estudio.nombre}
+          direccion={estudio.direccion || ''}
+          accentColor="#3f3f46"
+        />
       </div>
 
       <div className="max-w-6xl mx-auto px-4 pb-5 flex justify-end">

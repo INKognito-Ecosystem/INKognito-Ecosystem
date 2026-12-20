@@ -10,6 +10,7 @@ import FooterStore from '../FooterStore'
 import HotelOwnerPanel from './HotelOwnerPanel'
 import SelectLimpio from '../../common/SelectLimpio'
 import ReportarContenidoButton from '../../common/ReportarContenidoButton'
+import MapaUbicacion from '../../common/MapaUbicacion'
 import {
   AMENIDADES_HOTEL, POLITICAS_CANCELACION, TEXTO_ESCNNA,
   guardarSesionHotel, leerTokenHotel,
@@ -346,49 +347,70 @@ export default function HotelDetallePage() {
           )}
         </div>
 
-        {/* Info principal */}
-        <div className="mb-6">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9A7B2C]">
-            {hotel.tipo_alojamiento || 'Hotel'} · {hotel.municipio}{hotel.departamento ? `, ${hotel.departamento}` : ''}
-          </p>
-          <div className="flex items-center gap-3 mt-1">
-            {hotel.logo_url && (
-              <img
-                src={hotel.logo_url}
-                alt={`Logo ${hotel.nombre}`}
-                className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border border-zinc-200 bg-white flex-shrink-0"
-              />
-            )}
-            <h1 className="text-2xl sm:text-3xl font-black text-zinc-900">{hotel.nombre}</h1>
-          </div>
-          {hotel.direccion && (
-            <p className="text-xs sm:text-sm text-zinc-600 flex items-center gap-1.5 mt-1.5">
-              <MapPin size={14} className="text-[#9A7B2C] flex-shrink-0" />
-              <span>{hotel.direccion}</span>
-              {safeHttpUrl(hotel.google_maps_url) && (
-                <a href={safeHttpUrl(hotel.google_maps_url)} target="_blank" rel="noopener noreferrer" className="text-[#9A7B2C] font-bold inline-flex items-center gap-0.5 ml-1 hover:underline">
-                  Mapa <ExternalLink size={11} />
-                </a>
-              )}
+        {/* Info principal + Mini-mapa lateral en PC (estilo Booking.com) */}
+        <div className="grid lg:grid-cols-12 gap-6 items-start mb-6">
+          <div className="lg:col-span-7 min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9A7B2C]">
+              {hotel.tipo_alojamiento || 'Hotel'} · {hotel.municipio}{hotel.departamento ? `, ${hotel.departamento}` : ''}
             </p>
-          )}
-          {hotel.bio && <p className="text-sm text-zinc-600 mt-3 leading-relaxed">{hotel.bio}</p>}
+            <div className="flex items-center gap-3 mt-1">
+              {hotel.logo_url && (
+                <img
+                  src={hotel.logo_url}
+                  alt={`Logo ${hotel.nombre}`}
+                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border border-zinc-200 bg-white flex-shrink-0"
+                />
+              )}
+              <h1 className="text-2xl sm:text-3xl font-black text-zinc-900">{hotel.nombre}</h1>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 mt-2">
+              {hotel.direccion && (
+                <p className="text-xs sm:text-sm text-zinc-600 inline-flex items-center gap-1.5">
+                  <MapPin size={14} className="text-[#9A7B2C] flex-shrink-0" />
+                  <span>{hotel.direccion}</span>
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => document.getElementById('mapa-hotel')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-[11px] font-bold transition-colors cursor-pointer"
+              >
+                <MapPin size={11} />
+                <span>Ver ubicación en el mapa</span>
+              </button>
+            </div>
+            {hotel.bio && <p className="text-sm text-zinc-600 mt-3 leading-relaxed">{hotel.bio}</p>}
 
-          <div className="flex flex-wrap gap-3 mt-4 text-xs text-zinc-600">
-            <span className="inline-flex items-center gap-1 bg-zinc-50 border border-zinc-200 px-3 py-1.5 rounded-full">
-              <Clock size={13} className="text-[#9A7B2C]" /> Entrada {hotel.checkin_hora || '15:00'} · Salida {hotel.checkout_hora || '12:00'}
-            </span>
+            <div className="flex flex-wrap gap-3 mt-4 text-xs text-zinc-600">
+              <span className="inline-flex items-center gap-1 bg-zinc-50 border border-zinc-200 px-3 py-1.5 rounded-full">
+                <Clock size={13} className="text-[#9A7B2C]" /> Entrada {hotel.checkin_hora || '15:00'} · Salida {hotel.checkout_hora || '12:00'}
+              </span>
+            </div>
+
+            {Array.isArray(hotel.amenidades) && hotel.amenidades.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-3">
+                {hotel.amenidades.map((a) => (
+                  <span key={a} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-semibold">
+                    <Check size={11} className="text-[#9A7B2C]" /> {amenidadesMap[a] || a}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
-          {Array.isArray(hotel.amenidades) && hotel.amenidades.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-3">
-              {hotel.amenidades.map((a) => (
-                <span key={a} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 text-[11px] font-semibold">
-                  <Check size={11} className="text-[#9A7B2C]" /> {amenidadesMap[a] || a}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="hidden lg:block lg:col-span-5">
+            <MapaUbicacion
+              lat={hotel.lat}
+              lng={hotel.lng}
+              departamento={hotel.departamento}
+              municipio={hotel.municipio}
+              nombre={hotel.nombre}
+              direccion={hotel.direccion}
+              googleMapsUrl={safeHttpUrl(hotel.google_maps_url) || ''}
+              accentColor="#9A7B2C"
+              heightClass="h-44"
+            />
+          </div>
         </div>
 
         {/* Selector de fechas */}
@@ -543,6 +565,20 @@ export default function HotelDetallePage() {
         </section>
 
         {/* Política y ESCNNA */}
+        {/* Mapa interactivo en móvil/tablet (en PC ya vive arriba a la derecha estilo Booking) */}
+        <section id="mapa-hotel" className="lg:hidden mb-6 scroll-mt-24">
+          <MapaUbicacion
+            lat={hotel.lat}
+            lng={hotel.lng}
+            departamento={hotel.departamento}
+            municipio={hotel.municipio}
+            nombre={hotel.nombre}
+            direccion={hotel.direccion}
+            googleMapsUrl={safeHttpUrl(hotel.google_maps_url) || ''}
+            accentColor="#9A7B2C"
+          />
+        </section>
+
         <section className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 space-y-2 text-xs text-zinc-600">
           <p><strong>Política de cancelación:</strong> {politicaLabel}.</p>
           <p><strong>Derecho de retracto (Ley 1480):</strong> Aplica dentro de los 5 días hábiles posteriores a la compra siempre que la fecha de entrada sea posterior a 5 días.</p>

@@ -14,6 +14,7 @@ import { urlGoogleMaps } from '../artistas/mapaUrl'
 import AvatarLightbox from '../artistas/AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
 import ReportarContenidoButton from '../common/ReportarContenidoButton'
+import MapaUbicacion from '../common/MapaUbicacion'
 import { filtrarProductosInteligente } from '../../lib/smartSearch'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -305,7 +306,7 @@ export default function EstudioSupplyPage() {
           producto: una línea, no un difuminado. */}
       <div className="bg-gray-50 text-gray-900 pt-20 md:pt-24 pb-5 px-4 md:px-6 border-b border-zinc-200">
         {portadaSupply ? (
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-3xl mx-auto">
             <div className="flex items-center -mr-4 sm:mr-0">
               <button
                 type="button"
@@ -335,15 +336,14 @@ export default function EstudioSupplyPage() {
                       </span>
                     )}
                     {estudio.municipio && (
-                      <a
-                        href={urlGoogleMaps(estudio)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200 text-[11px] font-semibold text-zinc-600 hover:text-zinc-950 active:scale-95 transition-all whitespace-nowrap"
+                      <button
+                        type="button"
+                        onClick={() => document.getElementById('mapa-supply')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200 text-[11px] font-semibold text-zinc-700 hover:text-zinc-950 active:scale-95 transition-all whitespace-nowrap cursor-pointer"
                       >
-                        <MapPin size={11} className="flex-shrink-0 text-zinc-400" />
-                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
-                      </a>
+                        <MapPin size={11} className="flex-shrink-0 text-[#2563EB]" />
+                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''} · Ver ubicación en el mapa
+                      </button>
                     )}
                   </div>
                 </div>
@@ -377,7 +377,7 @@ export default function EstudioSupplyPage() {
             </div>
           </div>
         ) : (
-        <div className="max-w-7xl mx-auto flex items-start gap-3 sm:gap-6">
+        <div className="max-w-3xl mx-auto flex items-start gap-3 sm:gap-6">
           <button
             type="button"
             onClick={() => logoSupply && setAvatarOpen(true)}
@@ -429,15 +429,14 @@ export default function EstudioSupplyPage() {
               )}
             </div>
             {estudio.municipio && (
-              <a
-                href={urlGoogleMaps(estudio)}
-                target="_blank"
-                rel="noreferrer"
-                className="absolute -bottom-1 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-gray-300 shadow-md text-[11px] font-semibold text-gray-600 hover:text-gray-900 active:scale-95 transition-all whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() => document.getElementById('mapa-supply')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                className="absolute -bottom-1 left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-gray-300 shadow-md text-[11px] font-semibold text-gray-700 hover:text-gray-900 active:scale-95 transition-all whitespace-nowrap cursor-pointer"
               >
-                <MapPin size={11} className="flex-shrink-0" />
-                {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
-              </a>
+                <MapPin size={11} className="flex-shrink-0 text-[#2563EB]" />
+                {estudio.municipio} · Ver ubicación en el mapa
+              </button>
             )}
           </div>
         </div>
@@ -449,7 +448,7 @@ export default function EstudioSupplyPage() {
             reflejadas en su propio catálogo. Bio queda afuera a propósito
             (Jose: "de momento no activemos la bio"). */}
         {(estudio.instagram || estudio.facebook || estudio.whatsapp) && (
-          <div className="max-w-7xl mx-auto flex items-center gap-3 mt-4">
+          <div className="max-w-3xl mx-auto flex items-center gap-3 mt-4">
             {estudio.whatsapp && (
               <a
                 href={`https://wa.me/${estudio.whatsapp}`}
@@ -561,6 +560,18 @@ export default function EstudioSupplyPage() {
             />
           ) : null
         })()}
+      </div>
+
+      <div id="mapa-supply" className="w-full max-w-5xl mx-auto px-4 mt-4 mb-6 scroll-mt-24">
+        <MapaUbicacion
+          lat={estudio.lat}
+          lng={estudio.lng}
+          departamento={estudio.departamento}
+          municipio={estudio.municipio}
+          nombre={estudio.nombre_supply || estudio.nombre}
+          direccion={estudio.direccion || ''}
+          accentColor="#2563EB"
+        />
       </div>
 
       <div className="max-w-6xl mx-auto px-4 pb-5 flex justify-end">

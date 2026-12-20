@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
-import { Dumbbell, MapPin, Clock, Search, QrCode, Activity, CreditCard, ChevronRight, X, Images } from 'lucide-react'
+import { Dumbbell, MapPin, Clock, Search, QrCode, Activity, CreditCard, ChevronRight, X, Images, Map as MapIcon, LayoutGrid } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
 import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
+import { MapaDirectorio } from '../../common/MapaUbicacion'
 import { DEMO_GYMS_DIRECTORIO } from '../../../data/demoGymSystem'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -31,6 +32,7 @@ export default function GymDirectorioPage() {
   const usandoDemo = import.meta.env.DEV && iniciales.length === 0
   const gimnasios = usandoDemo ? DEMO_GYMS_DIRECTORIO : iniciales
   const [busqueda, setBusqueda] = useState(() => searchParams.get('q') || '')
+  const [vistaMapa, setVistaMapa] = useState(false)
 
   useEffect(() => {
     const qUrl = searchParams.get('q') || ''
@@ -85,13 +87,39 @@ export default function GymDirectorioPage() {
           </div>
         </div>
 
-        {/* Listado de gimnasios */}
+        {/* Barra de vista: Lista vs Mapa (solo muestra los que pasan el filtro) */}
+        {filtrados.length > 0 && (
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <p className="text-xs font-semibold text-zinc-500">
+              {filtrados.length} {filtrados.length === 1 ? 'gimnasio disponible' : 'gimnasios disponibles'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setVistaMapa((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black transition-colors cursor-pointer"
+            >
+              {vistaMapa ? <LayoutGrid size={13} /> : <MapIcon size={13} />}
+              <span>{vistaMapa ? 'Ver en lista' : 'Ver todos en el mapa'}</span>
+            </button>
+          </div>
+        )}
+
+        {/* Listado o Mapa de gimnasios */}
         {filtrados.length === 0 ? (
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-8 text-center">
             <Dumbbell size={32} className="mx-auto text-zinc-300 mb-2" />
             <p className="text-sm font-bold text-zinc-700">No encontramos gimnasios con esa búsqueda.</p>
             <p className="text-xs text-zinc-500 mt-1">Prueba otro municipio o limpia el buscador.</p>
           </div>
+        ) : vistaMapa ? (
+          <MapaDirectorio
+            items={filtrados}
+            accentColor="#18181b"
+            getHref={(g) => `/gym/club/${encodeURIComponent(g.slug)}`}
+            getSubtitulo={(g) => g.horario || g.direccion || 'Ver planes y mensualidades'}
+            getFoto={(g) => g.foto_portada || g.logo_url || ''}
+            ctaLabel="Ver gimnasio →"
+          />
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtrados.map((g) => {

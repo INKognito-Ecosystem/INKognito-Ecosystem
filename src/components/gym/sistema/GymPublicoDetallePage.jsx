@@ -8,6 +8,7 @@ import { DEMO_GYMS_DIRECTORIO } from '../../../data/demoGymSystem'
 import { OBJETIVOS_GYM } from '../../../lib/gymSystem'
 import SelectLimpio from '../../common/SelectLimpio'
 import ReportarContenidoButton from '../../common/ReportarContenidoButton'
+import MapaUbicacion from '../../common/MapaUbicacion'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -167,10 +168,20 @@ export default function GymPublicoDetallePage() {
             )}
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl sm:text-3xl font-black text-zinc-900">{gym.nombre}</h1>
-              <p className="text-xs sm:text-sm text-zinc-600 flex items-center gap-1.5 mt-1">
-                <MapPin size={14} className="flex-shrink-0 text-zinc-400" />
-                <span>{gym.ciudad}{gym.direccion ? ` · ${gym.direccion}` : ''}</span>
-              </p>
+              <div className="flex flex-wrap items-center gap-2 mt-1">
+                <p className="text-xs sm:text-sm text-zinc-600 inline-flex items-center gap-1.5">
+                  <MapPin size={14} className="flex-shrink-0 text-zinc-400" />
+                  <span>{gym.ciudad}{gym.direccion ? ` · ${gym.direccion}` : ''}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => document.getElementById('mapa-gym')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-black text-white text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  <MapPin size={11} />
+                  <span>Ver ubicación en el mapa</span>
+                </button>
+              </div>
               {gym.horario && (
                 <p className="text-xs text-zinc-500 flex items-center gap-1.5 mt-1">
                   <Clock size={13} className="flex-shrink-0 text-zinc-400" />
@@ -371,6 +382,18 @@ export default function GymPublicoDetallePage() {
           </div>
         </div>
       )}
+
+      <div id="mapa-gym" className="w-full max-w-5xl mx-auto px-4 mt-2 mb-6 scroll-mt-24">
+        <MapaUbicacion
+          lat={gym.lat}
+          lng={gym.lng}
+          departamento={gym.departamento}
+          municipio={gym.ciudad}
+          nombre={gym.nombre}
+          direccion={gym.direccion || ''}
+          accentColor="#18181b"
+        />
+      </div>
 
       <div className="max-w-5xl mx-auto px-4 pb-5 flex justify-end">
         <ReportarContenidoButton

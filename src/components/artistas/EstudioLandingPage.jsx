@@ -7,6 +7,7 @@ import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
 import ReportarContenidoButton from '../common/ReportarContenidoButton'
+import MapaUbicacion from '../common/MapaUbicacion'
 import { idDesdeParam } from './artistaSlug'
 import { urlGoogleMaps } from './mapaUrl'
 import { safeHttpUrl } from '../../utils/safeUrl'
@@ -283,17 +284,16 @@ export default function EstudioLandingPage() {
                 </h1>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {estudio.municipio && (
-                    <a
-                      href={urlGoogleMaps(estudio)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-zinc-600 hover:text-zinc-950 bg-white border border-zinc-200/90 hover:border-zinc-300 active:scale-95 transition-all rounded-full px-2.5 py-1"
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById('mapa-estudio')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                      className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-zinc-700 hover:text-zinc-950 bg-white border border-zinc-200/90 hover:border-zinc-400 active:scale-95 transition-all rounded-full px-2.5 py-1 cursor-pointer"
                     >
-                      <MapPin size={11} className="flex-shrink-0 text-zinc-400" />
+                      <MapPin size={11} className="flex-shrink-0 text-[#B3202F]" />
                       <span>
-                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''}
+                        {estudio.municipio}{estudio.departamento ? `, ${estudio.departamento}` : ''} · Ver ubicación en el mapa
                       </span>
-                    </a>
+                    </button>
                   )}
                   <CatalogoCTA estudio={estudio} />
                 </div>
@@ -491,6 +491,19 @@ export default function EstudioLandingPage() {
             </Link>
           </div>
         </div>
+      </div>
+
+      <div id="mapa-estudio" className="w-full max-w-3xl mx-auto px-4 mt-2 mb-5 scroll-mt-24">
+        <MapaUbicacion
+          lat={estudio.lat}
+          lng={estudio.lng}
+          departamento={estudio.departamento}
+          municipio={estudio.municipio}
+          nombre={estudio.nombre}
+          direccion={estudio.direccion || ''}
+          googleMapsUrl={safeHttpUrl(estudio.google_maps_url) || ''}
+          accentColor="#B3202F"
+        />
       </div>
 
       <div className="max-w-3xl mx-auto px-4 pb-5 flex justify-end">

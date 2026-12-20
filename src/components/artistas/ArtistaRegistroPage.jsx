@@ -7,6 +7,7 @@ import ComboboxBuscable from './ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
 import GoogleRegistroGate, { GoogleVerificadoPill } from '../common/GoogleRegistroGate'
 import SelectLimpio from '../common/SelectLimpio'
+import { SelectorPinMapa } from '../common/MapaUbicacion'
 import { ESTILOS_TATUAJE_OPCIONES } from '../../data/estilosTatuaje'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
@@ -718,28 +719,16 @@ export default function ArtistaRegistroPage() {
                       />
                     </div>
 
-                    {/* Ubicación exacta opcional (2026-08-05): "municipio" no
-                        alcanza para saber quién está más cerca dentro de una
-                        ciudad grande — esto le da al buscador tu punto real
-                        en vez de solo el centro de tu municipio. No es
-                        obligatorio, el registro funciona igual sin esto. */}
                     <div className="col-span-2">
-                      <button
-                        type="button"
-                        onClick={usarMiUbicacion}
-                        disabled={ubicando}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold transition-all duration-200 disabled:opacity-60"
-                        style={form.lat ? { borderColor: '#16a34a', color: '#16a34a' } : { borderColor: '#4B5563', color: '#4B5563' }}
-                      >
-                        {ubicando
-                          ? <LoaderCircle size={14} className="animate-spin" />
-                          : form.lat ? <Check size={14} /> : <Navigation size={14} />}
-                        {ubicando ? 'Ubicando...' : form.lat ? 'Ubicación agregada' : 'Ubicación exacta'}
-                      </button>
-                      <p className="text-gray-400 text-[10px] mt-1.5 text-center leading-relaxed">
-                        Actívala estando físicamente en el punto exacto que quieres mostrar.
-                      </p>
-                      {ubicacionError && <p className="text-gray-400 text-[10px] mt-1 text-center">{ubicacionError}</p>}
+                      <label className={labelClass}>Ubicación exacta en el mapa (opcional)</label>
+                      <SelectorPinMapa
+                        lat={form.lat}
+                        lng={form.lng}
+                        departamento={form.departamento}
+                        municipio={form.municipio}
+                        accentColor={ACCENT}
+                        onChange={({ lat, lng }) => setForm((f) => ({ ...f, lat, lng }))}
+                      />
                     </div>
 
                     <div className="col-span-2">

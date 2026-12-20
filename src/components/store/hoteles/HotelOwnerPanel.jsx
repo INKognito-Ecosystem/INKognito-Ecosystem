@@ -6,6 +6,7 @@ import {
 import { AMENIDADES_HOTEL, TIPOS_ALOJAMIENTO, POLITICAS_CANCELACION } from '../../../lib/storeHotel'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 import SelectLimpio from '../../common/SelectLimpio'
+import { SelectorPinMapa } from '../../common/MapaUbicacion'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -40,6 +41,7 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
   })
   const [perfil, setPerfil] = useState({
     nombre: hotel?.nombre || '', bio: hotel?.bio || '', direccion: hotel?.direccion || '',
+    lat: hotel?.lat ?? null, lng: hotel?.lng ?? null,
     whatsapp: hotel?.whatsapp || '', google_maps_url: hotel?.google_maps_url || '',
     logo_url: hotel?.logo_url || '', foto_portada: hotel?.foto_portada || '',
     rnt_numero: hotel?.rnt_numero || '', tipo_alojamiento: hotel?.tipo_alojamiento || 'hotel',
@@ -852,6 +854,21 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
               <div>
                 <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Nombre del hotel</label>
                 <input value={perfil.nombre} onChange={(e) => setPerfil((p) => ({ ...p, nombre: e.target.value }))} className={inputCls} />
+              </div>
+              <div>
+                <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Dirección</label>
+                <input value={perfil.direccion} onChange={(e) => setPerfil((p) => ({ ...p, direccion: e.target.value }))} placeholder="Ej. Calle 98 #102-15" className={inputCls} />
+              </div>
+              <div>
+                <label className="text-[10px] font-bold uppercase text-zinc-500 block mb-1">Ubicación exacta en el mapa</label>
+                <SelectorPinMapa
+                  lat={perfil.lat}
+                  lng={perfil.lng}
+                  departamento={hotel?.departamento}
+                  municipio={hotel?.municipio}
+                  accentColor="#9A7B2C"
+                  onChange={({ lat, lng }) => setPerfil((p) => ({ ...p, lat, lng }))}
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>

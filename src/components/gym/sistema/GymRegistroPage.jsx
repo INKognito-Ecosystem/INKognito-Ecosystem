@@ -7,6 +7,7 @@ import GymMobileNav from '../GymMobileNav'
 import ComboboxBuscable from '../../artistas/ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
 import GoogleRegistroGate, { GoogleVerificadoPill } from '../../common/GoogleRegistroGate'
+import { SelectorPinMapa } from '../../common/MapaUbicacion'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
 import { PLANES_SAAS_GYM } from '../../../lib/gymSystem'
@@ -46,6 +47,8 @@ export default function GymRegistroPage() {
     departamento: 'Antioquia',
     ciudad: '',
     direccion: '',
+    lat: null,
+    lng: null,
     whatsapp: '',
     email: '',
     horario: 'Lun–Sáb 5:00 am – 9:00 pm',
@@ -273,6 +276,18 @@ export default function GymRegistroPage() {
               </div>
 
               {/* Foto principal (fachada) */}
+              <div>
+                <label className={labelCls}>Ubicación exacta en el mapa (para recorrido guiado)</label>
+                <SelectorPinMapa
+                  lat={form.lat}
+                  lng={form.lng}
+                  departamento={form.departamento}
+                  municipio={form.ciudad}
+                  accentColor="#18181b"
+                  onChange={({ lat, lng }) => setForm((f) => ({ ...f, lat, lng }))}
+                />
+              </div>
+
               <div>
                 <label className={labelCls}>Foto principal (fachada del gimnasio)</label>
                 <input ref={portadaRef} type="file" accept="image/*" className="hidden" onChange={(e) => subirImagen(e.target.files?.[0], (url) => setForm((f) => ({ ...f, foto_portada: url })))} />

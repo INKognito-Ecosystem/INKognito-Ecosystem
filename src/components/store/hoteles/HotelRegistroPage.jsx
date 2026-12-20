@@ -8,6 +8,7 @@ import ComboboxBuscable from '../../artistas/ComboboxBuscable'
 import SelectLimpio from '../../common/SelectLimpio'
 import TurnstileWidget, { tieneTurnstileKey } from '../../common/TurnstileWidget'
 import GoogleRegistroGate, { GoogleVerificadoPill } from '../../common/GoogleRegistroGate'
+import { SelectorPinMapa } from '../../common/MapaUbicacion'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../../data/colombiaGeo'
 import { AMENIDADES_HOTEL, TIPOS_ALOJAMIENTO, POLITICAS_CANCELACION, TEXTO_ESCNNA } from '../../../lib/storeHotel'
@@ -46,6 +47,8 @@ export default function HotelRegistroPage() {
     departamento: 'Antioquia',
     municipio: '',
     direccion: '',
+    lat: null,
+    lng: null,
     whatsapp: '',
     email: '',
     bio: '',
@@ -294,6 +297,17 @@ export default function HotelRegistroPage() {
                   <div>
                     <label className={labelClass}>Dirección y referencia</label>
                     <input value={form.direccion} onChange={set('direccion')} placeholder="Ej. Calle 98 #102-15, cerca al parque" className={inputClass} />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className={labelClass}>Ubicación exacta en el mapa (para recorrido guiado)</label>
+                    <SelectorPinMapa
+                      lat={form.lat}
+                      lng={form.lng}
+                      departamento={form.departamento}
+                      municipio={form.municipio}
+                      accentColor="#9A7B2C"
+                      onChange={({ lat, lng }) => setForm((f) => ({ ...f, lat, lng }))}
+                    />
                   </div>
                   <div>
                     <label className={labelClass}>Correo de administración *</label>

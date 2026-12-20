@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
-import { BedDouble, MapPin, ShieldCheck, Search, PlusCircle, Calendar, ChevronDown, X } from 'lucide-react'
+import { BedDouble, MapPin, ShieldCheck, Search, PlusCircle, Calendar, ChevronDown, X, Map as MapIcon, LayoutGrid } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import StoreMobileNav from '../StoreMobileNav'
 import FooterStore from '../FooterStore'
 import SelectLimpio from '../../common/SelectLimpio'
+import { MapaDirectorio } from '../../common/MapaUbicacion'
 import { AMENIDADES_HOTEL, TEXTO_ESCNNA } from '../../../lib/storeHotel'
 import { DEMO_HOTELES } from '../../../data/demoHoteles'
 
@@ -36,6 +37,7 @@ export default function HotelesDirectorioPage() {
   const [checkout, setCheckout] = useState('')
   const [huespedes, setHuespedes] = useState(2)
   const [amenidadFiltro, setAmenidadFiltro] = useState([])
+  const [vistaMapa, setVistaMapa] = useState(false)
   const [cargando, setCargando] = useState(false)
   const [consultaAbiertaId, setConsultaAbiertaId] = useState(null)
   const [cardFechas, setCardFechas] = useState({})
@@ -270,7 +272,24 @@ export default function HotelesDirectorioPage() {
           </p>
         )}
 
-        {/* Listado de hoteles */}
+        {/* Barra de cambio de vista: Lista vs Mapa estilo Airbnb */}
+        {filtrados.length > 0 && (
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <p className="text-xs font-semibold text-zinc-500">
+              {filtrados.length} {filtrados.length === 1 ? 'alojamiento disponible' : 'alojamientos disponibles'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setVistaMapa((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-black text-[#E6C767] text-xs font-black transition-colors cursor-pointer"
+            >
+              {vistaMapa ? <LayoutGrid size={13} /> : <MapIcon size={13} />}
+              <span>{vistaMapa ? 'Ver en lista' : 'Ver todos en el mapa'}</span>
+            </button>
+          </div>
+        )}
+
+        {/* Listado o Mapa de hoteles */}
         {filtrados.length === 0 ? (
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-8 text-center">
             <BedDouble size={36} className="mx-auto mb-3 text-zinc-300" />
@@ -282,6 +301,8 @@ export default function HotelesDirectorioPage() {
               <PlusCircle size={14} /> Registrar mi hotel ahora
             </Link>
           </div>
+        ) : vistaMapa ? (
+          <MapaDirectorio items={filtrados} accentColor="#9A7B2C" />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtrados.map((h) => {
@@ -327,6 +348,15 @@ export default function HotelesDirectorioPage() {
                           <MapPin size={12} className="flex-shrink-0" /> <span className="truncate">{h.direccion}</span>
                         </p>
                       )}
+                    </Link>
+                    <Link
+                      to={`${to}#mapa-hotel`}
+                      className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-[#9A7B2C] hover:text-zinc-900 transition-colors w-fit"
+                    >
+                      <MapPin size={11} />
+                      <span>Ver ubicación en el mapa</span>
+                    </Link>
+                    <Link to={to} className="block">
                       {Array.isArray(h.amenidades) && h.amenidades.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2.5">
                           {h.amenidades.slice(0, 3).map((a) => (
@@ -338,31 +368,31 @@ export default function HotelesDirectorioPage() {
                       )}
                     </Link>
 
-                    <div className="mt-auto pt-3 mt-3 border-t border-zinc-100 flex items-end justify-between gap-2">
-                      <div>
+                    <div className="mt-auto pt-3 mt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
                         {h.precio_desde ? (
                           <>
-                            <p className="text-[10px] text-zinc-400">Desde</p>
-                            <p className="text-base font-black text-zinc-900">
-                              ${Number(h.precio_desde).toLocaleString('es-CO')} <span className="text-[11px] font-normal text-zinc-500">/ noche</span>
+                            <p className="text-[10px] text-zinc-400 leading-none">Desde</p>
+                            <p className="text-sm sm:text-base font-black text-zinc-900 leading-tight mt-0.5 whitespace-nowrap">
+                              ${Number(h.precio_desde).toLocaleString('es-CO')} <span className="text-[10px] font-normal text-zinc-500">/ noche</span>
                             </p>
                           </>
                         ) : (
-                          <p className="text-xs text-zinc-500">Ver habitaciones</p>
+                          <p className="text-xs text-zinc-500 whitespace-nowrap">Ver habitaciones</p>
                         )}
                       </div>
                       <button
                         type="button"
                         onClick={() => setConsultaAbiertaId(abierta ? null : h.id)}
-                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                        className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10.5px] font-bold border transition-colors cursor-pointer ${
                           abierta
                             ? 'bg-zinc-900 text-[#E6C767] border-zinc-900'
                             : 'bg-amber-50/70 text-[#9A7B2C] border-[#C9A84C]/50 hover:bg-amber-50'
                         }`}
                       >
-                        <Calendar size={12} />
+                        <Calendar size={11} className="shrink-0" />
                         <span>Consultar disponibilidad</span>
-                        <ChevronDown size={13} className={`transition-transform ${abierta ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={12} className={`shrink-0 transition-transform ${abierta ? 'rotate-180' : ''}`} />
                       </button>
                     </div>
 
