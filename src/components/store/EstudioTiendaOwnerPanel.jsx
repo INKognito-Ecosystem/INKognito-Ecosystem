@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { X, ExternalLink, ChevronLeft, Pencil, ShoppingBag, Wallet, ChevronRight, Copy, Check, Truck, Megaphone } from 'lucide-react'
+import { X, ExternalLink, ChevronLeft, Pencil, ShoppingBag, Wallet, ChevronRight, Truck, Megaphone, PackageCheck } from 'lucide-react'
 import EditarPerfilTiendaSection from './EditarPerfilTiendaSection'
 import MisVentasVendorSection from '../pedido/MisVentasVendorSection'
 import MisProductosTiendaSection from './MisProductosTiendaSection'
 import MisEnviosVendorSection from '../pedido/MisEnviosVendorSection'
+import MiPaqueteConectorCard from '../pedido/MiPaqueteConectorCard'
 import MetaAdsTiendaCard from '../common/MetaAdsTiendaCard'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -20,7 +21,7 @@ const OPCIONES = [
   { key: 'envios', label: 'Mis envíos', icon: Truck },
 ]
 
-const TITULOS = { perfil: 'Editar mi perfil', productos: 'Mis productos en Store', ventas: 'Mis ventas', envios: 'Mis envíos', meta: 'Anuncios en Facebook e Instagram' }
+const TITULOS = { perfil: 'Editar mi perfil', productos: 'Mis productos en Store', ventas: 'Mis ventas', envios: 'Mis envíos', mipaquete: 'Envíos nacionales (MiPaquete)', meta: 'Anuncios en Facebook e Instagram' }
 
 // Panel de gestión de la tienda (Store multitenant, 2026-08-30) — lo que
 // abre el botón hamburguesa que solo ve el dueño en EstudioTiendaPage.jsx.
@@ -126,7 +127,22 @@ export default function EstudioTiendaOwnerPanel({ estudio, token, cloud_name, up
               })}
             </div>
 
-            <div className="border-t border-gray-200 pt-4">
+            <div className="border-t border-gray-200 pt-4 space-y-2.5">
+              <button
+                type="button"
+                onClick={() => setVista('mipaquete')}
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 hover:bg-zinc-100/80 px-3.5 py-3 flex items-center gap-3 text-left transition-colors cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700 flex-shrink-0">
+                  <PackageCheck size={15} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-zinc-900 leading-snug">Envíos nacionales automáticos (opcional)</p>
+                  <p className="text-[11px] text-zinc-500 truncate mt-0.5">Conecta MiPaquete para guías PDF con Servientrega, Envía y más.</p>
+                </div>
+                <ChevronRight size={16} className="text-zinc-400 flex-shrink-0" />
+              </button>
+
               <button
                 type="button"
                 onClick={() => setVista('meta')}
@@ -187,7 +203,11 @@ export default function EstudioTiendaOwnerPanel({ estudio, token, cloud_name, up
         )}
 
         {vista === 'envios' && (
-          <MisEnviosVendorSection token={token} module="store" enCoberturaRuta={estudio.en_cobertura_ruta} />
+          <MisEnviosVendorSection token={token} module="store" enCoberturaRuta={estudio.en_cobertura_ruta} onOpenMiPaquete={() => setVista('mipaquete')} />
+        )}
+
+        {vista === 'mipaquete' && (
+          <MiPaqueteConectorCard token={token} />
         )}
 
         {vista === 'meta' && (

@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Truck, CheckCircle2, AlertTriangle } from 'lucide-react'
+import { Truck, CheckCircle2, AlertTriangle, PackageCheck, ExternalLink, FileDown, LoaderCircle, Sparkles } from 'lucide-react'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
 import SelectLimpio from '../common/SelectLimpio'
+
+const TRANSPORTADORAS_NACIONALES = [
+  'Interrapidísimo',
+  'Envía',
+  'Servientrega',
+  'Coordinadora',
+  'TCC',
+  'Deprisa',
+  'Otra',
+].map((n) => ({ value: n, label: n }))
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 // Exportados (2026-09-22) — MisComprasPanel.jsx los reusa para el lado
@@ -58,9 +68,11 @@ function calcularFleteVisual(transFleteTabla, fleteRef, origenRaw, destinoRaw) {
   return Number.isFinite(fallback) && fallback > 0 ? Math.round(fallback) : 0
 }
 
-export default function MisEnviosVendorSection({ token, module = 'store', enCoberturaRuta }) {
+export default function MisEnviosVendorSection({ token, module = 'store', enCoberturaRuta, onOpenMiPaquete }) {
   const [pendientes, setPendientes] = useState(null)
   const [enCamino, setEnCamino] = useState([])
+  const [enviosNacionales, setEnviosNacionales] = useState([])
+  const [mipaqueteConectado, setMipaqueteConectado] = useState(false)
   const [municipioTienda, setMunicipioTienda] = useState(null)
   const [zonaFiltro, setZonaFiltro] = useState('')
   const [transportadoras, setTransportadoras] = useState([])
@@ -69,6 +81,16 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
   const [reasignarAbierto, setReasignarAbierto] = useState(null)
   const [reasignando, setReasignando] = useState(null)
   const [error, setError] = useState(null)
+
+  // Nivel 1 (guía manual) y Nivel 2 (MiPaquete) por compra_id
+  const [guiaForm, setGuiaForm] = useState({})
+  const [guardandoGuia, setGuardandoGuia] = useState(null)
+  const [mpPanelAbierto, setMpPanelAbierto] = useState(null)
+  const [mpPeso, setMpPeso] = useState('1')
+  const [mpModalidad, setMpModalidad] = useState('contraentrega')
+  const [mpCotizando, setMpCotizando] = useState(false)
+  const [mpCotizacion, setMpCotizacion] = useState(null)
+  const [mpGenerando, setMpGenerando] = useState(null)
 
   const endpointPendientes = ENVIOS_PENDIENTES_ENDPOINT[module] || ENVIOS_PENDIENTES_ENDPOINT.store
   const endpointAsignar = ENVIOS_ASIGNAR_ENDPOINT[module] || ENVIOS_ASIGNAR_ENDPOINT.store
@@ -82,6 +104,103 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
         setMunicipioTienda(data.municipioTienda || null)
       })
       .catch(() => setPendientes([]))
+
+    fetch(`${PANEL_URL}/api/envios-nacionales/por-token?token=${encodeURIComponent(token)}&modulo=${encodeURIComponent(module)}`)
+      .then((r) => r.ok ? r.json() : { envios: [], mipaquete_conectado: false })
+      .then((d) => {
+        setEnviosNacionales(d.envios || [])
+        setMipaqueteConectado(Boolean(d.mipaquete_conectado))
+      })
+      .catch(() => {})
+  }
+
+  const guardarGuiaManual = async (compraId) => {
+    const f = guiaForm[compraId] || {}
+    if (!f.transportadora || !f.numero_guia?.trim()) {
+      setError('Selecciona la transportadora nacional y escribe el número de guía.')
+      return
+    }
+    setError(null)
+    setGuardandoGuia(compraId)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/envios-nacionales/registrar-guia`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token,
+          modulo: module,
+          compra_id: compraId,
+          transportadora: f.transportadora,
+          numero_guia: f.numero_guia.trim(),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'No pudimos registrar la guía.')
+      setGuiaForm((prev) => { const n = { ...prev }; delete n[compraId]; return n })
+      cargar()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setGuardandoGuia(null)
+    }
+  }
+
+  const cotizarMiPaquete = async (compraId) => {
+    setError(null)
+    setMpCotizando(true)
+    setMpCotizacion(null)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/envios-nacionales/mipaquete-cotizar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token,
+          modulo: module,
+          compra_id: compraId,
+          peso_kg: Number(mpPeso) || 1,
+          modalidad_pago: mpModalidad,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'No pudimos cotizar con MiPaquete.')
+      setMpCotizacion({ compraId, ...data })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setMpCotizando(false)
+    }
+  }
+
+  const generarGuiaMiPaquete = async (compraId, opcion) => {
+    setError(null)
+    setMpGenerando(opcion.deliveryCompanyId)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/envios-nacionales/mipaquete-generar-guia`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token,
+          modulo: module,
+          compra_id: compraId,
+          delivery_company_id: opcion.deliveryCompanyId,
+          delivery_company_name: opcion.nombre,
+          origin_code: mpCotizacion.originCode,
+          destiny_code: mpCotizacion.destinyCode,
+          peso_kg: Number(mpPeso) || 1,
+          modalidad_pago: mpModalidad,
+          monto_flete: opcion.precio,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'No pudimos generar la guía en MiPaquete.')
+      setMpPanelAbierto(null)
+      setMpCotizacion(null)
+      cargar()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setMpGenerando(null)
+    }
   }
 
   useEffect(cargar, [token, module])
@@ -244,11 +363,121 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
                   </div>
                 </>
               ) : (
-                <p className="text-[11px] font-semibold text-zinc-600 bg-white border border-zinc-200 rounded-lg px-3 py-2">
-                  {tiendaEnRuta
-                    ? 'Destino fuera de cobertura de Ruta del Golfo — coordina el envío nacional directamente con el cliente.'
-                    : 'Envío directo — coordina la entrega directamente con el cliente por WhatsApp.'}
-                </p>
+                <div className="space-y-2.5 bg-white border border-zinc-200 rounded-xl p-3">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">
+                    Envío nacional · Registrar número de guía
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <SelectLimpio
+                      value={guiaForm[c.id]?.transportadora || ''}
+                      onChange={(v) => setGuiaForm((prev) => ({ ...prev, [c.id]: { ...(prev[c.id] || {}), transportadora: v } }))}
+                      options={TRANSPORTADORAS_NACIONALES}
+                      placeholder="Transportadora..."
+                      className="w-full bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-2 text-xs text-zinc-900"
+                    />
+                    <input
+                      type="text"
+                      value={guiaForm[c.id]?.numero_guia || ''}
+                      onChange={(e) => setGuiaForm((prev) => ({ ...prev, [c.id]: { ...(prev[c.id] || {}), numero_guia: e.target.value } }))}
+                      placeholder="Número de guía..."
+                      className="w-full bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-600"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => guardarGuiaManual(c.id)}
+                    disabled={guardandoGuia === c.id}
+                    className="w-full py-2 rounded-lg bg-zinc-900 hover:bg-black text-white text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer"
+                  >
+                    {guardandoGuia === c.id ? 'Guardando y avisando...' : 'Guardar guía y avisar por WhatsApp'}
+                  </button>
+
+                  {/* Nivel 2: Cotizar y generar guía PDF vía cuenta MiPaquete de la tienda */}
+                  <div className="pt-2 border-t border-zinc-100">
+                    {mipaqueteConectado ? (
+                      mpPanelAbierto === c.id ? (
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1">
+                              <Sparkles size={11} /> Cotizar con tu cuenta MiPaquete
+                            </p>
+                            <button type="button" onClick={() => { setMpPanelAbierto(null); setMpCotizacion(null) }} className="text-[11px] text-zinc-400 hover:text-zinc-700">Cerrar</button>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-[10px] font-bold text-zinc-500 block mb-1">Peso aprox. (kg)</label>
+                              <input type="number" min="1" max="50" value={mpPeso} onChange={(e) => setMpPeso(e.target.value)} className="w-full bg-zinc-50 border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs" />
+                            </div>
+                            <div>
+                              <label className="text-[10px] font-bold text-zinc-500 block mb-1">Pago del flete</label>
+                              <SelectLimpio
+                                value={mpModalidad}
+                                onChange={setMpModalidad}
+                                options={[
+                                  { value: 'contraentrega', label: 'Contraentrega (paga cliente)' },
+                                  { value: 'prepago', label: 'Prepago (tu saldo / envío gratis)' },
+                                ]}
+                                className="w-full bg-zinc-50 border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs"
+                              />
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => cotizarMiPaquete(c.id)}
+                            disabled={mpCotizando}
+                            className="w-full py-2 rounded-lg border border-zinc-900 text-zinc-900 hover:bg-zinc-900 hover:text-white text-xs font-bold transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            {mpCotizando && <LoaderCircle size={12} className="animate-spin" />}
+                            <span>{mpCotizando ? 'Cotizando transportadoras...' : 'Cotizar Servientrega / Envía / Coordinadora'}</span>
+                          </button>
+
+                          {mpCotizacion?.compraId === c.id && (
+                            <div className="space-y-1.5 pt-1">
+                              {mpCotizacion.opciones?.length ? mpCotizacion.opciones.slice(0, 5).map((op) => (
+                                <div key={op.deliveryCompanyId} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 border border-zinc-200">
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-black text-zinc-900 truncate">{op.nombre}</p>
+                                    <p className="text-[10px] text-zinc-500">
+                                      ${op.precio.toLocaleString('es-CO')} COP{op.dias ? ` · ${op.dias} días` : ''}
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => generarGuiaMiPaquete(c.id, op)}
+                                    disabled={mpGenerando === op.deliveryCompanyId}
+                                    className="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                                  >
+                                    {mpGenerando === op.deliveryCompanyId ? 'Generando...' : 'Generar guía'}
+                                  </button>
+                                </div>
+                              )) : (
+                                <p className="text-[11px] text-amber-700">No encontramos tarifas automáticas para esta ruta — usa el registro manual arriba.</p>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => { setMpPanelAbierto(c.id); setMpCotizacion(null) }}
+                          className="w-full py-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <PackageCheck size={13} />
+                          <span>Cotizar y generar guía PDF con MiPaquete →</span>
+                        </button>
+                      )
+                    ) : (
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500">
+                        <span>¿Quieres generar guías PDF automáticas?</span>
+                        {onOpenMiPaquete && (
+                          <button type="button" onClick={onOpenMiPaquete} className="font-bold text-zinc-900 underline whitespace-nowrap cursor-pointer">
+                            Conectar MiPaquete
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
             )
@@ -352,6 +581,48 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
                     )}
                   </div>
                 )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {enviosNacionales.length > 0 && (
+        <div className="mt-6 pt-5 border-t border-gray-200">
+          <p className="text-[9px] font-bold uppercase tracking-wide text-gray-400 mb-2.5">Envíos nacionales despachados</p>
+          <div className="space-y-3">
+            {enviosNacionales.map((en) => (
+              <div key={en.id} className="-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-xl px-4 py-3.5 space-y-1.5">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-black text-sm text-gray-900">{en.cliente_nombre || 'Cliente'}</p>
+                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
+                    {en.transportadora}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500">{en.cliente_direccion || 'Sin dirección'}, {en.cliente_municipio}</p>
+                <p className="text-xs font-mono font-bold text-gray-800">Guía: {en.numero_guia}</p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {en.url_rastreo && (
+                    <a
+                      href={en.url_rastreo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-gray-300 text-[11px] font-bold text-gray-800 hover:bg-gray-100"
+                    >
+                      <ExternalLink size={11} /> Rastrear
+                    </a>
+                  )}
+                  {en.url_guia_pdf && (
+                    <a
+                      href={en.url_guia_pdf}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-zinc-900 text-white text-[11px] font-bold hover:bg-black"
+                    >
+                      <FileDown size={11} /> Descargar guía PDF
+                    </a>
+                  )}
+                </div>
               </div>
             ))}
           </div>
