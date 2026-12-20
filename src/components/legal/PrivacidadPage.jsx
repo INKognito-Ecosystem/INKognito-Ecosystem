@@ -1,7 +1,7 @@
 import LegalPage from './LegalPage'
 
 export const PRIVACIDAD_TITLE = 'Política de Privacidad, Datos Personales y Cookies'
-export const PRIVACIDAD_UPDATED = '19 de diciembre de 2026'
+export const PRIVACIDAD_UPDATED = '20 de diciembre de 2026'
 const DESCRIPTION =
   'Política de tratamiento de datos personales y cookies de INKognito Ecosystem (Ley 1581 de 2012, Decreto 1377 de 2013): datos por rol, hoteles, Gym System (datos sensibles de antropometría e imagen), Mercado Pago, derechos ARCO y plazos legales.'
 
@@ -85,8 +85,8 @@ export function PrivacidadContent() {
               </tr>
               <tr>
                 <td><strong>Tiendas y Proveedores (Supply, Store, Suple)</strong></td>
-                <td>Nombre comercial, ubicación, dirección, WhatsApp, correo, logo, portada, catálogo, política de envío y credenciales OAuth/clave pública de Mercado Pago.</td>
-                <td>Operar el catálogo multitenant, cumplir el registro de oferentes (Art. 53 Ley 1480) y dispersar pagos.</td>
+                <td>Nombre comercial, NIT (obligatorio en Supply; opcional en Store y Suple), ubicación y coordenadas GPS, dirección, WhatsApp, correo, logo, portada, catálogo, política de envío, credenciales OAuth/clave pública de Mercado Pago y, de forma opcional, API Key propia de MiPaquete para envíos nacionales.</td>
+                <td>Operar el catálogo multitenant, cumplir el registro de oferentes (Art. 53 Ley 1480), mostrar ubicación en mapa, gestionar despachos y dispersar pagos.</td>
               </tr>
               <tr>
                 <td><strong>Huéspedes y Hoteles (Store · Hospedaje)</strong></td>
@@ -95,13 +95,13 @@ export function PrivacidadContent() {
               </tr>
               <tr>
                 <td><strong>Gimnasios, Entrenadores y Alumnos (Gym System)</strong></td>
-                <td>Gimnasios y entrenadores: datos del establecimiento, logo, fotos, planes, tarifas y tokens de acceso. Alumnos: nombre, cédula, WhatsApp, correo, objetivo físico, historial de entradas QR, pagos y —de forma facultativa— valoraciones antropométricas y fotografías de progreso.</td>
+                <td>Gimnasios y entrenadores: datos del establecimiento, NIT obligatorio, coordenadas GPS, logo, fotos, planes, tarifas y tokens de acceso. Alumnos: nombre, cédula, WhatsApp, correo, objetivo físico, historial de entradas QR, pagos y —de forma facultativa— valoraciones antropométricas y fotografías de progreso.</td>
                 <td>Operar el control de acceso QR, administrar mensualidades y liquidaciones de entrenadores, y mostrar al alumno su evolución física en su portal privado.</td>
               </tr>
               <tr>
                 <td><strong>Transportadoras y Envíos Directos (Ruta del Golfo)</strong></td>
-                <td>Nombre, NIT, dirección, municipio, logo, WhatsApp, correo, zonas de cobertura, vehículos/tarifas; en envíos directos: datos de remitente, destinatario y recaudo.</td>
-                <td>Coordinar recogidas, entregas, trazabilidad de envíos y liquidaciones de flete.</td>
+                <td>Nombre, NIT obligatorio (validado por dígito de verificación DIAN), dirección, municipio, logo, foto de portada, WhatsApp, correo, zonas de cobertura y tarifas propias; en envíos directos: datos de remitente, destinatario, pines GPS exactos de recogida/entrega y recaudo.</td>
+                <td>Coordinar recogidas, entregas con ruta guiada, trazabilidad de envíos, alertas por WhatsApp y liquidaciones de flete.</td>
               </tr>
               <tr>
                 <td><strong>Cuentas de acceso (Google OAuth / Enlace seguro)</strong></td>
@@ -260,8 +260,8 @@ export function PrivacidadContent() {
           <li><strong>Vendedores, proveedores, hoteles, gimnasios, entrenadores asignados, artistas y estudios:</strong> reciben únicamente los datos indispensables para ejecutar tu pedido, reserva, membresía o valoración física.</li>
           <li><strong>Transportadoras de Ruta del Golfo:</strong> reciben nombre, teléfono, dirección y valor de flete/recaudo para realizar la entrega.</li>
           <li><strong>Mercado Pago (Transferencia internacional / Responsable independiente):</strong> procesa pagos, tokenización, prevención de fraude y dispersión OAuth.</li>
-          <li><strong>Proveedores tecnológicos (Transmisión internacional / Encargados):</strong> <strong>Vercel</strong> (alojamiento web), <strong>Railway</strong> (servidor y base de datos PostgreSQL), <strong>Cloudflare</strong> (almacenamiento de imágenes y archivos en <strong>Cloudflare R2</strong> y protección anti-bots con <strong>Turnstile</strong>), <strong>Resend</strong> (correos transaccionales y verificación) y <strong>Google Sheets API</strong> (control interno de liquidaciones).</li>
-          <li><strong>Autenticación, analítica y mensajería oficial:</strong> <strong>Google LLC</strong> (inicio de sesión con Google Identity Services OAuth 2.0 —accediendo únicamente a nombre, correo verificado y foto básica— y Google Analytics 4) y <strong>Meta Platforms, Inc.</strong> (Meta Pixel y <strong>WhatsApp Business Cloud API oficial</strong> para notificaciones automáticas de pedidos, reservas, citas, carnets QR y curaduría).</li>
+          <li><strong>Proveedores tecnológicos (Transmisión internacional / Encargados):</strong> <strong>Vercel</strong> (alojamiento web), <strong>Railway</strong> (servidor y base de datos PostgreSQL), <strong>Cloudflare</strong> (almacenamiento de imágenes y archivos en <strong>Cloudflare R2</strong> y protección anti-bots con <strong>Turnstile</strong>), <strong>Resend</strong> (correos transaccionales y verificación), <strong>OpenStreetMap / Leaflet</strong> (mapas interactivos en vivo; las rutas guiadas se abren externamente en Google Maps o Waze), <strong>MiPaquete</strong> (solo cuando una tienda conecta voluntariamente su propia API Key para envíos nacionales) y <strong>Google Sheets API</strong> (control interno de liquidaciones).</li>
+          <li><strong>Autenticación, moderación, analítica y mensajería oficial:</strong> <strong>Google LLC</strong> (inicio de sesión con Google Identity Services OAuth 2.0 —accediendo únicamente a nombre, correo verificado y foto básica—, moderación automatizada de seguridad de contenido con Gemini AI y Google Analytics 4) y <strong>Meta Platforms, Inc.</strong> (Meta Pixel y <strong>WhatsApp Business Cloud API oficial</strong> para notificaciones automáticas de pedidos, reservas, citas, carnets QR, guías nacionales, Ruta del Golfo y curaduría).</li>
         </ul>
         <p>
           Al registrarte, comprar o usar la plataforma otorgas tu autorización previa, expresa e informada para el

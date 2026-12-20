@@ -1,7 +1,7 @@
 import LegalPage from '../legal/LegalPage'
 
 export const PRIVACIDAD_ARTISTAS_TITLE = 'Política de Privacidad — INK (Tattoo Artist Colombia)'
-export const PRIVACIDAD_ARTISTAS_UPDATED = '19 de diciembre de 2026'
+export const PRIVACIDAD_ARTISTAS_UPDATED = '20 de diciembre de 2026'
 const DESCRIPTION =
   'Política de privacidad y tratamiento de datos personales del buscador nacional INK (Tattoo Artist Colombia) bajo la Ley 1581 de 2012: datos de artistas, estudios y clientes, infraestructura y derechos ARCO.'
 
@@ -35,10 +35,11 @@ export function PrivacidadArtistasContent() {
         <h2>2. Datos de Artistas y Estudios</h2>
         <p>
           Al registrar un perfil de <strong>artista</strong> o de <strong>estudio de tatuaje</strong> recolectamos:
-          nombre, departamento, municipio, dirección/ubicación exacta (si la activas), estilo, biografía, WhatsApp,
-          redes sociales, correo electrónico, horarios/bloqueos de agenda y las fotos de perfil, portafolio o diseños
-          que subas. Si conectas <strong>Mercado Pago</strong>, almacenamos únicamente los tokens OAuth necesarios
-          para crear los cobros de tus ventas y reservas (nunca tus contraseñas ni datos bancarios).
+          nombre, departamento, municipio, dirección/coordenadas GPS (si activas el mapa interactivo en tu perfil),
+          NIT opcional en estudios (validado por dígito de verificación DIAN), estilo, biografía, WhatsApp, redes
+          sociales, correo electrónico, horarios/bloqueos de agenda y las fotos de perfil, portafolio o diseños que
+          subas. Si conectas <strong>Mercado Pago</strong>, almacenamos únicamente los tokens OAuth necesarios para
+          crear los cobros de tus ventas y reservas (nunca tus contraseñas ni datos bancarios).
         </p>
         <p>
           El acceso para editar tu perfil funciona mediante <strong>Continuar con Google</strong> (accediendo únicamente
@@ -87,7 +88,7 @@ export function PrivacidadArtistasContent() {
         <ul>
           <li><strong>Artista o estudio elegido:</strong> recibe los datos de contacto del cliente que reserva o compra un diseño.</li>
           <li><strong>Mercado Pago:</strong> procesa los pagos, prevención de fraude y dispersión OAuth.</li>
-          <li><strong>Infraestructura y operación:</strong> <strong>Vercel</strong> (alojamiento web), <strong>Railway</strong> (servidor y base de datos), <strong>Cloudflare</strong> (almacenamiento de fotos, portafolios y diseños en <strong>Cloudflare R2</strong> y protección anti-bots <strong>Turnstile</strong>) y <strong>Resend</strong> (correos de verificación, enlaces de edición y confirmaciones).</li>
+          <li><strong>Infraestructura y operación:</strong> <strong>Vercel</strong> (alojamiento web), <strong>Railway</strong> (servidor y base de datos), <strong>Cloudflare</strong> (almacenamiento de fotos, portafolios y diseños en <strong>Cloudflare R2</strong> y protección anti-bots <strong>Turnstile</strong>), <strong>OpenStreetMap / Leaflet</strong> (visualización del mapa interactivo de ubicación; rutas guiadas externas vía Google Maps o Waze) y <strong>Resend</strong> (correos de verificación, enlaces de edición y confirmaciones).</li>
           <li><strong>Autenticación, mensajería y analítica:</strong> <strong>Google LLC</strong> (Google Identity Services OAuth 2.0 y Google Analytics 4) y <strong>Meta Platforms, Inc.</strong> (Meta Pixel y <strong>WhatsApp Business Cloud API oficial</strong> para notificaciones de citas, stands, proyectos y curaduría del Gremio INK).</li>
         </ul>
       </div>

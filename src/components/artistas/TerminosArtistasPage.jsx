@@ -1,7 +1,7 @@
 import LegalPage from '../legal/LegalPage'
 
 export const TERMINOS_ARTISTAS_TITLE = 'Términos y Condiciones — INK (Tattoo Artist Colombia)'
-export const TERMINOS_ARTISTAS_UPDATED = '19 de diciembre de 2026'
+export const TERMINOS_ARTISTAS_UPDATED = '20 de diciembre de 2026'
 const DESCRIPTION =
   'Términos y condiciones del buscador nacional INK (Tattoo Artist Colombia): perfiles de artistas y estudios, reservas con anticipo, propiedad de diseños digitales, pagos vía Mercado Pago y responsabilidades.'
 
@@ -136,8 +136,9 @@ export function TerminosArtistasContent() {
           Las compras de diseños y las reservas con anticipo se procesan mediante{' '}
           <strong>Mercado Pago Checkout Pro</strong> con dispersión automática directa a la cuenta de Mercado Pago
           del artista (split OAuth). INKognito cobra una comisión fija transparente por transacción y en ningún
-          momento retiene ni administra el dinero del artista. Para pagos electrónicos aplican las reglas legales de
-          reversión del pago del <strong>Decreto 587 de 2016</strong> cuando se configure alguna de sus 5 causales.
+          momento retiene ni administra el dinero del artista; adicionalmente, Mercado Pago aplica su tarifa propia
+          de pasarela al pago recibido por el artista. Para pagos electrónicos aplican las reglas legales de reversión
+          del pago del <strong>Decreto 587 de 2016</strong> cuando se configure alguna de sus 5 causales.
         </p>
       </div>
 

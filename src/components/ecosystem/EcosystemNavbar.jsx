@@ -389,20 +389,20 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
             {
               num: '01',
               icon: Sparkles,
-              title: 'Origen',
-              text: 'Disciplina, arte, identidad. Nace de alguien que pregunta demasiado — que quiso construir algo real, desde cero, con intención.',
+              title: 'Identidad y origen',
+              text: 'Nacimos en Chigorodó, Urabá, Antioquia (Colombia), bajo tres principios innegociables: arte, disciplina e identidad. Somos una plataforma tecnológica colombiana desarrollada con ingeniería propia para profesionalizar, conectar y escalar negocios independientes en todo el país.',
             },
             {
               num: '02',
               icon: Layers,
-              title: 'Qué es hoy',
-              text: 'Un ecosistema digital que nació del tatuaje y creció hacia el comercio, el hospedaje turístico y la tecnología deportiva: catálogos con proveedores verificados, reservas de hoteles, software para gimnasios (Gym System), suplementación y logística desde Urabá para toda Colombia.',
+              title: 'Qué integra el ecosistema',
+              text: 'Seis verticales conectadas sobre un mismo núcleo seguro: directorio nacional de tatuadores y estudios (INK), distribución B2B de insumos (Supply), comercio multitenant y reservas de hoteles con RNT (Store), suplementación deportiva (Suple), software SaaS con acceso QR y antropometría para gimnasios (Gym System) y red logística con envíos nacionales (Ruta del Golfo).',
             },
             {
               num: '03',
               icon: Compass,
-              title: 'Visión',
-              text: 'Construir, desde Urabá, la infraestructura digital que conecte proveedores y compradores de todas partes de Colombia de manera online.',
+              title: 'Estándar y visión',
+              text: 'Operamos con pagos directos sin retención de fondos (Mercado Pago Split), validación de NIT, mapas interactivos y notificaciones oficiales por WhatsApp. Nuestra visión es consolidar, desde Chigorodó y Urabá para toda Colombia, la infraestructura digital más confiable para el comercio, el talento y los servicios.',
             },
           ].map((b) => {
             const Icon = b.icon

@@ -1,7 +1,7 @@
 import LegalPage from './LegalPage'
 
 const TITLE = 'Envíos, Cambios y Devoluciones'
-const UPDATED = '9 de diciembre de 2026'
+const UPDATED = '20 de diciembre de 2026'
 const DESCRIPTION =
   'Política de envíos, cambios, garantías, derecho de retracto (Ley 2439 de 2024) y reversión del pago (Decreto 587 de 2016) para Supply, Store, Suple, Gym y Ruta del Golfo.'
 
@@ -43,20 +43,29 @@ export default function EnviosPage() {
       </div>
 
       <div>
-        <h2>2. Envío y Red Logística Ruta del Golfo</h2>
+        <h2>2. Envío Regional (Ruta del Golfo) y Envíos Nacionales</h2>
         <ul>
           <li>
-            <strong>Ruta del Golfo (transportadoras multitenant):</strong> cuando la tienda o proveedor tiene
-            cobertura en tu zona, el checkout muestra antes de pagar el costo de envío según tu municipio y la tabla
-            de fletes vigente.
+            <strong>Ruta del Golfo (cobertura Urabá y zonas de referencia):</strong> los módulos Store, Suple y Supply
+            están abiertos a todo Colombia, pero la asignación directa a transportadoras de <strong>Ruta del Golfo</strong>{' '}
+            se habilita automáticamente cuando la tienda y el destino se encuentran dentro de su cobertura regional.
+            Cada transportadora maneja su propia tabla de tarifas, mostrada transparentemente antes de confirmar.
+          </li>
+          <li>
+            <strong>Envíos directos con pin GPS:</strong> cualquier persona puede agendar una recogida o envío
+            directamente desde el perfil público de una transportadora en Ruta del Golfo, fijando pines GPS exactos y
+            eligiendo si el flete lo paga quien envía o quien recibe.
+          </li>
+          <li>
+            <strong>Envíos nacionales (fuera de Urabá):</strong> las tiendas de Store, Suple y Supply despachan a todo
+            el país con transportadoras nacionales (Servientrega, Interrapidísimo, Coordinadora, Envía, entre otras)
+            registrando el número de guía en su panel —lo que envía un aviso automático por{' '}
+            <strong>WhatsApp oficial</strong> al comprador— o conectando voluntariamente su propia cuenta de{' '}
+            <strong>MiPaquete</strong>.
           </li>
           <li>
             <strong>Política de envío del vendedor:</strong> cada proveedor o tienda define si asume el envío, si es
             gratis desde un monto mínimo o si corre por cuenta del comprador (siempre visible antes de pagar).
-          </li>
-          <li>
-            <strong>Supply y envíos nacionales:</strong> cuando el despacho es fuera de ruta local o en compras de
-            Supply, el proveedor coordina la transportadora y guía contigo por WhatsApp.
           </li>
           <li>
             <strong>Plazo máximo legal (Art. 50, Ley 1480 de 2011):</strong> si no se pacta un plazo distinto antes
@@ -66,14 +75,15 @@ export default function EnviosPage() {
       </div>
 
       <div>
-        <h2>3. Seguimiento del Pedido</h2>
+        <h2>3. Seguimiento del Pedido y Alertas por WhatsApp</h2>
         <p>
-          Al confirmar tu compra recibes un enlace de seguimiento y tu orden queda guardada en{' '}
+          Al confirmar tu compra recibes un enlace de seguimiento, notificaciones automáticas por{' '}
+          <strong>WhatsApp Business Cloud API</strong> ante cada cambio de estado y tu orden queda guardada en{' '}
           <strong>&quot;Mis compras&quot;</strong> en el navegador donde realizaste el pago:
         </p>
         <ul>
-          <li><strong>Store y Suple:</strong> Pedido realizado → Pago aprobado → Preparando envío → En camino → Entregado (con trazabilidad de la transportadora asignada).</li>
-          <li><strong>Supply:</strong> Pedido realizado → Pago aprobado → Recibido (confirmado por el comprador al recibir del proveedor).</li>
+          <li><strong>Store, Suple y Supply (con Ruta del Golfo):</strong> Pedido realizado → Pago aprobado → Preparando envío → En camino → Entregado (con trazabilidad en tiempo real de la transportadora asignada).</li>
+          <li><strong>Envíos nacionales:</strong> Pago aprobado → Guía nacional registrada (notificada por WhatsApp con transportadora y código de rastreo) → Entregado.</li>
         </ul>
       </div>
 

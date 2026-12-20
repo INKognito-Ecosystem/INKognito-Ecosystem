@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import LegalPage from './LegalPage'
 
 export const TERMINOS_TITLE = 'Términos y Condiciones de Uso'
-export const TERMINOS_UPDATED = '19 de diciembre de 2026'
+export const TERMINOS_UPDATED = '20 de diciembre de 2026'
 const DESCRIPTION =
   'Términos y condiciones de INKognito Ecosystem (Colombia): marketplace, hoteles y hospedaje (RNT), software SaaS para gimnasios (Gym System), máquinas bajo pedido, Mercado Pago, retracto (Ley 2439 de 2024) y reversión del pago.'
 
@@ -177,9 +177,12 @@ export function TerminosContent() {
             100%. El saldo restante y el flete nacional, cuando apliquen, se coordinan antes del despacho.
           </li>
           <li>
-            <strong>Transparencia de precios:</strong> Antes de confirmar el pago se muestra el vendedor, el precio
-            total (con comisión de plataforma incluida cuando aplica, así como recargos por cajas surtidas
-            personalizadas en Supply si el proveedor los configura) y la política de envío aplicable.
+            <strong>Transparencia de precios y comisión de pasarela:</strong> Antes de confirmar el pago se muestra el
+            vendedor, el precio total (con comisión de plataforma incluida cuando aplica, así como recargos por cajas
+            surtidas personalizadas en Supply si el proveedor los configura) y la política de envío aplicable. Adicionalmente,{' '}
+            <strong>Mercado Pago</strong> descuenta su propia tarifa de procesamiento por transacción (variable según
+            medio de pago y plazo de acreditación), la cual es asumida por el comercio o aliado receptor del pago y se
+            informa de forma transparente en su panel de administración.
           </li>
           <li>
             <strong>Disponibilidad:</strong> El stock se valida al momento del pago. Si un producto no pudiera
@@ -236,10 +239,24 @@ export function TerminosContent() {
             antes del pago.
           </li>
           <li>
-            <strong>Ruta del Golfo (Transportadoras Multitenant y Envíos Directos):</strong> Las transportadoras
-            registradas son aliados logísticos independientes responsables de la recogida, custodia, entrega y,
-            cuando aplique, del recaudo contraentrega. Al recibir un paquete, revisa su estado externo y reporta de
-            inmediato cualquier avería o faltante.
+            <strong>Ruta del Golfo (Transportadoras Multitenant, Envíos Directos y Envíos Nacionales):</strong> Las
+            transportadoras registradas en Ruta del Golfo son aliados logísticos independientes con{' '}
+            <strong>NIT obligatorio</strong> que definen sus propias tarifas en Urabá y zonas de referencia, y son
+            responsables de la recogida, custodia, entrega y recaudo contraentrega. En envíos directos solicitados
+            desde el perfil público de una transportadora, el usuario elige quién paga el flete (remitente o
+            destinatario) y puede fijar pines GPS exactos. Para envíos nacionales fuera de cobertura local, cada
+            tienda de Store, Suple o Supply coordina el despacho con su transportadora nacional (o conectando
+            voluntariamente su propia cuenta de <strong>MiPaquete</strong>) y registra la guía para aviso automático al
+            comprador por WhatsApp. Al recibir un paquete, revisa su estado externo y reporta de inmediato cualquier
+            avería o faltante.
+          </li>
+          <li>
+            <strong>Verificación de NIT (Módulo 11 DIAN):</strong> Para mayor confianza del consumidor, el registro de
+            NIT es <strong>obligatorio</strong> para Transportadoras (Ruta del Golfo), Proveedores Supply y Gimnasios
+            (Gym System), y <strong>opcional</strong> para Estudios de tatuaje, Tiendas Store y Tiendas Suple (otorgando
+            el sello de <em>NIT verificado</em>). INKognito valida automáticamente la estructura y el dígito de
+            verificación oficial de la DIAN (Módulo 11); dicha validación técnica previene errores y números
+            inventados, sin reemplazar la verificación tributaria oficial del RUT/RUES cuando el usuario lo requiera.
           </li>
         </ul>
       </div>
