@@ -7,6 +7,7 @@ import GymMobileNav from '../GymMobileNav'
 import { DEMO_GYMS_DIRECTORIO } from '../../../data/demoGymSystem'
 import { OBJETIVOS_GYM } from '../../../lib/gymSystem'
 import SelectLimpio from '../../common/SelectLimpio'
+import ReportarContenidoButton from '../../common/ReportarContenidoButton'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -370,6 +371,15 @@ export default function GymPublicoDetallePage() {
           </div>
         </div>
       )}
+
+      <div className="max-w-5xl mx-auto px-4 pb-5 flex justify-end">
+        <ReportarContenidoButton
+          tipoEntidad="gimnasio"
+          entidadId={gym.id}
+          entidadNombre={gym.nombre}
+          label="Reportar gimnasio"
+        />
+      </div>
 
       <FooterGym />
       <GymMobileNav active="inicio" />

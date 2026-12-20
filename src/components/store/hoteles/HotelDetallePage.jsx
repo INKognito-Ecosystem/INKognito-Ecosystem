@@ -9,6 +9,7 @@ import StoreMobileNav from '../StoreMobileNav'
 import FooterStore from '../FooterStore'
 import HotelOwnerPanel from './HotelOwnerPanel'
 import SelectLimpio from '../../common/SelectLimpio'
+import ReportarContenidoButton from '../../common/ReportarContenidoButton'
 import {
   AMENIDADES_HOTEL, POLITICAS_CANCELACION, TEXTO_ESCNNA,
   guardarSesionHotel, leerTokenHotel,
@@ -698,6 +699,15 @@ export default function HotelDetallePage() {
           onRefresh={() => refrescar()}
         />
       )}
+
+      <div className="max-w-5xl mx-auto px-4 pb-5 flex justify-end">
+        <ReportarContenidoButton
+          tipoEntidad="hotel"
+          entidadId={hotel.id}
+          entidadNombre={hotel.nombre}
+          label="Reportar alojamiento"
+        />
+      </div>
 
       <FooterStore />
       <StoreMobileNav active="inicio" />

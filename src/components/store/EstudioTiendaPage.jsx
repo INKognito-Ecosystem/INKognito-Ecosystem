@@ -11,6 +11,7 @@ import { fetchCatalogEstudio, toProdCard } from '../../hooks/useCatalog'
 import { urlGoogleMaps } from '../artistas/mapaUrl'
 import AvatarLightbox from '../artistas/AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
+import ReportarContenidoButton from '../common/ReportarContenidoButton'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
@@ -498,6 +499,15 @@ export default function EstudioTiendaPage() {
             </div>
           </>
         )}
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 pb-5 flex justify-end">
+        <ReportarContenidoButton
+          tipoEntidad="tienda_store"
+          entidadId={estudio.id}
+          entidadNombre={estudio.nombre_tienda || estudio.nombre}
+          label="Reportar tienda"
+        />
       </div>
 
       <FooterStore paginaTienda />

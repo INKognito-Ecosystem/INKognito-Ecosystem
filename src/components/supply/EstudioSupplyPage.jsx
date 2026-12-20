@@ -13,6 +13,7 @@ import { SUPPLY_CATEGORIES_ORDER } from '../../data/supplyCategoriesOrder'
 import { urlGoogleMaps } from '../artistas/mapaUrl'
 import AvatarLightbox from '../artistas/AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
+import ReportarContenidoButton from '../common/ReportarContenidoButton'
 import { filtrarProductosInteligente } from '../../lib/smartSearch'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -560,6 +561,15 @@ export default function EstudioSupplyPage() {
             />
           ) : null
         })()}
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 pb-5 flex justify-end">
+        <ReportarContenidoButton
+          tipoEntidad="proveedor_supply"
+          entidadId={estudio.id}
+          entidadNombre={estudio.nombre_supply || estudio.nombre}
+          label="Reportar proveedor"
+        />
       </div>
 
       <FooterSupply light />

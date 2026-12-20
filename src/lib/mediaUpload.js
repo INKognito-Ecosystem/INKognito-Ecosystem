@@ -91,8 +91,34 @@ export async function comprimirImagenWebp(file, { maxDimension = 1600, quality =
   }
 }
 
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onloadend = () => {
+      const res = String(reader.result || '')
+      resolve(res.includes(',') ? res.split(',')[1] : res)
+    }
+    reader.onerror = reject
+    reader.readAsDataURL(blob)
+  })
+}
+
+async function crearMiniaturaModeracion(file) {
+  if (!file || !file.type?.startsWith('image/')) return null
+  try {
+    const { blob, contentType } = await comprimirImagenWebp(file, { maxDimension: 384, quality: 0.65 })
+    if (!blob || blob.size > 400_000) return null
+    const base64 = await blobToBase64(blob)
+    return { previewBase64: base64, previewMimeType: contentType || 'image/webp' }
+  } catch {
+    return null
+  }
+}
+
 /**
  * Sube una imagen (o PDF) con compresión .webp automática directo a Cloudflare R2.
+ * Antes de emitir la URL de subida, envía una miniatura liviana (~15 KB) al motor
+ * autónomo de moderación de INKognito para bloquear contenido prohibido.
  *
  * @returns {Promise<string>} URL pública final lista para guardar en DB.
  */
@@ -107,16 +133,29 @@ export async function subirImagenMedia(
   if (!file) throw new Error('No se seleccionó ningún archivo')
 
   const esPdf = file.type === 'application/pdf'
-  const { blob, contentType } = esPdf
-    ? { blob: file, contentType: 'application/pdf' }
-    : await comprimirImagenWebp(file, { maxDimension, quality })
+  const [{ blob, contentType }, preview] = await Promise.all([
+    esPdf
+      ? Promise.resolve({ blob: file, contentType: 'application/pdf' })
+      : comprimirImagenWebp(file, { maxDimension, quality }),
+    esPdf ? Promise.resolve(null) : crearMiniaturaModeracion(file),
+  ])
 
   const presignRes = await fetch(`${PANEL_URL}/api/upload-r2-presign`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ folder, contentType }),
+    body: JSON.stringify({
+      folder,
+      contentType,
+      ...(preview || {}),
+    }),
   })
   const presignData = await presignRes.json().catch(() => ({}))
+  if (presignRes.status === 422 || presignRes.status === 429 || presignData.blocked) {
+    throw new Error(
+      presignData.error ||
+        'Esta imagen infringe las Normas de Comunidad de INKognito y no puede publicarse.'
+    )
+  }
   if (!presignRes.ok || !presignData.uploadUrl || !presignData.publicUrl) {
     throw new Error(presignData.error || 'No se pudo autorizar la subida a Cloudflare R2.')
   }

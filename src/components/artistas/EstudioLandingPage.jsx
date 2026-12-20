@@ -6,6 +6,7 @@ import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
+import ReportarContenidoButton from '../common/ReportarContenidoButton'
 import { idDesdeParam } from './artistaSlug'
 import { urlGoogleMaps } from './mapaUrl'
 import { safeHttpUrl } from '../../utils/safeUrl'
@@ -490,6 +491,15 @@ export default function EstudioLandingPage() {
             </Link>
           </div>
         </div>
+      </div>
+
+      <div className="max-w-3xl mx-auto px-4 pb-5 flex justify-end">
+        <ReportarContenidoButton
+          tipoEntidad="estudio"
+          entidadId={estudio.id}
+          entidadNombre={estudio.nombre}
+          label="Reportar estudio"
+        />
       </div>
 
       <footer className="border-t border-gray-200 py-3.5 px-4">

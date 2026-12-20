@@ -7,6 +7,7 @@ import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
 import SalidaExternaModal from '../SalidaExternaModal'
 import ContarIdeaModal from './ContarIdeaModal'
+import ReportarContenidoButton from '../common/ReportarContenidoButton'
 import { municipioDesdeNombreIP } from '../../data/colombiaGeo'
 import { resolverEstilosDeTexto } from '../../data/estilosTatuaje'
 import { idDesdeParam, artistaUrl } from './artistaSlug'
@@ -1359,10 +1360,16 @@ export default function ArtistaLandingPage() {
         </div>
 
         <div className="max-w-3xl mx-auto px-4">
-          <div className="border-t border-gray-200 pt-5 mt-6 pb-10">
+          <div className="border-t border-gray-200 pt-5 mt-6 pb-10 flex items-center justify-between gap-4">
             <Link to="/tattoo-artist-colombia" className="text-gray-400 hover:text-gray-900 text-xs transition-colors">
               ← Ver más artistas
             </Link>
+            <ReportarContenidoButton
+              tipoEntidad="artista"
+              entidadId={artista.id}
+              entidadNombre={artista.nombre}
+              label="Reportar perfil"
+            />
           </div>
         </div>
       </div>
