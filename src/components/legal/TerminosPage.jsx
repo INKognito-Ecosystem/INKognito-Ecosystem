@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import LegalPage from './LegalPage'
 
 export const TERMINOS_TITLE = 'Términos y Condiciones de Uso'
-export const TERMINOS_UPDATED = '9 de diciembre de 2026'
+export const TERMINOS_UPDATED = '19 de diciembre de 2026'
 const DESCRIPTION =
   'Términos y condiciones de INKognito Ecosystem (Colombia): marketplace, hoteles y hospedaje (RNT), software SaaS para gimnasios (Gym System), máquinas bajo pedido, Mercado Pago, retracto (Ley 2439 de 2024) y reversión del pago.'
 
@@ -329,19 +329,53 @@ export function TerminosContent() {
       </div>
 
       <div>
-        <h2>10. Edad Mínima y Uso Permitido</h2>
+        <h2>10. Edad Mínima, Normas de Comunidad y Tolerancia Cero</h2>
+        <p>
+          INKognito Ecosystem es una comunidad profesional basada en el respeto, la seguridad y la transparencia. Todo
+          usuario, comprador, artista, estudio, tienda, hotel, gimnasio o transportadora acepta las siguientes reglas
+          de estricto cumplimiento:
+        </p>
         <ul>
           <li>
-            Las compras, contrataciones, registros de aliados y reservas de citas de tatuaje están dirigidas a{' '}
-            <strong>mayores de 18 años</strong> con plena capacidad legal en Colombia.
+            <strong>Edad mínima:</strong> Las compras, contrataciones, registros de aliados y reservas de citas de
+            tatuaje están dirigidas exclusivamente a <strong>mayores de 18 años</strong> con plena capacidad legal en
+            Colombia.
           </li>
           <li>
-            Te comprometes a usar la plataforma de forma lícita, sin vulnerar su seguridad, extraer información
-            masivamente (<em>scraping</em>), suplantar identidades ni publicar contenido ilegal o engañoso.
+            <strong>Tolerancia cero frente a la violencia y el odio:</strong> Queda estrictamente prohibido publicar,
+            enviar o promover contenido que muestre o incite violencia física o verbal, crueldad, gore real,
+            autolesiones, armas o explosivos, apología al delito o al terrorismo, amenazas, acoso o discursos de odio
+            por motivos de raza, género, orientación, religión o condición social.
           </li>
           <li>
-            INKognito podrá suspender o retirar perfiles, catálogos o cuentas de aliados que incumplan estos términos,
-            reciban reportes reiterados de incumplimiento o afecten la seguridad de los usuarios.
+            <strong>Protección absoluta a menores (ESCNNA):</strong> Prohibición total e irrevocable de cualquier
+            contenido que involucre explotación, abuso o sexualización de niños, niñas o adolescentes (Leyes 679 de
+            2001 y 1336 de 2009). Cualquier intento será bloqueado de inmediato y reportado a las autoridades
+            competentes en Colombia (Fiscalía / Policía Cibernética).
+          </li>
+          <li>
+            <strong>Imágenes y contenido prohibido vs. arte corporal:</strong> Queda prohibida la pornografía, el
+            contenido sexual explícito y las imágenes ofensivas o engañosas. Se permiten fotografías legítimas de
+            tatuajes artísticos (INK) y progreso físico privado (Gym System) siempre que sean respetuosas y no
+            expongan contenido sexual explícito.
+          </li>
+          <li>
+            <strong>Buen trato y convivencia:</strong> Se exige trato respetuoso en salas de proyectos, reservas,
+            soporte y comunicaciones. No se tolerarán insultos, hostigamiento, extorsión ni maltrato hacia clientes,
+            artistas, comercios o transportadoras.
+          </li>
+          <li>
+            <strong>Integridad comercial y anti-fraude:</strong> Queda prohibida la suplantación de identidad, el uso
+            de portafolios o fotografías robadas de otros artistas o comercios, la venta de productos falsificados,
+            ilegales o sin registro sanitario cuando aplique, el spam, el <em>scraping</em> masivo y cualquier intento
+            de vulnerar la seguridad técnica de la plataforma.
+          </li>
+          <li>
+            <strong>Moderación automatizada y consecuencias:</strong> INKognito podrá utilizar sistemas automatizados
+            de detección y revisión humana para identificar infracciones. Ante incumplimientos aplicaremos medidas
+            proporcionales: retiro inmediato del contenido, advertencia, suspensión temporal o{' '}
+            <strong>expulsión definitiva y bloqueo de cuenta sin derecho a compensación</strong>, sin perjuicio de
+            remitir la evidencia a las autoridades judiciales o a la SIC cuando exista presunción de delito o fraude.
           </li>
         </ul>
       </div>

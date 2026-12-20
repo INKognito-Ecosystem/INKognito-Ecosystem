@@ -1,7 +1,7 @@
 import LegalPage from '../legal/LegalPage'
 
 export const PRIVACIDAD_ARTISTAS_TITLE = 'Política de Privacidad — INK (Tattoo Artist Colombia)'
-export const PRIVACIDAD_ARTISTAS_UPDATED = '23 de noviembre de 2026'
+export const PRIVACIDAD_ARTISTAS_UPDATED = '19 de diciembre de 2026'
 const DESCRIPTION =
   'Política de privacidad y tratamiento de datos personales del buscador nacional INK (Tattoo Artist Colombia) bajo la Ley 1581 de 2012: datos de artistas, estudios y clientes, infraestructura y derechos ARCO.'
 
@@ -41,8 +41,10 @@ export function PrivacidadArtistasContent() {
           para crear los cobros de tus ventas y reservas (nunca tus contraseñas ni datos bancarios).
         </p>
         <p>
-          El acceso para editar tu perfil funciona mediante enlaces y tokens personales almacenados en tu navegador
-          (<code>localStorage</code>); cuida esos enlaces para que nadie más edite tu información.
+          El acceso para editar tu perfil funciona mediante <strong>Continuar con Google</strong> (accediendo únicamente
+          a tu nombre, correo verificado y foto básica, nunca a tu Gmail ni archivos privados) o mediante enlaces y
+          tokens personales almacenados en tu navegador (<code>localStorage</code>); cuida esos enlaces para que nadie
+          más edite tu información.
         </p>
       </div>
 
@@ -85,8 +87,8 @@ export function PrivacidadArtistasContent() {
         <ul>
           <li><strong>Artista o estudio elegido:</strong> recibe los datos de contacto del cliente que reserva o compra un diseño.</li>
           <li><strong>Mercado Pago:</strong> procesa los pagos, prevención de fraude y dispersión OAuth.</li>
-          <li><strong>Infraestructura y operación:</strong> <strong>Vercel</strong> (alojamiento web), <strong>Railway</strong> (servidor y base de datos), <strong>Cloudinary</strong> (almacenamiento de fotos, portafolios y diseños) y <strong>Resend</strong> (correos de verificación, enlaces de edición y confirmaciones).</li>
-          <li><strong>Analítica y medición global del sitio:</strong> <strong>Google Analytics 4</strong> y <strong>Meta Pixel</strong> (puedes bloquear sus cookies desde la configuración de tu navegador).</li>
+          <li><strong>Infraestructura y operación:</strong> <strong>Vercel</strong> (alojamiento web), <strong>Railway</strong> (servidor y base de datos), <strong>Cloudflare</strong> (almacenamiento de fotos, portafolios y diseños en <strong>Cloudflare R2</strong> y protección anti-bots <strong>Turnstile</strong>) y <strong>Resend</strong> (correos de verificación, enlaces de edición y confirmaciones).</li>
+          <li><strong>Autenticación, mensajería y analítica:</strong> <strong>Google LLC</strong> (Google Identity Services OAuth 2.0 y Google Analytics 4) y <strong>Meta Platforms, Inc.</strong> (Meta Pixel y <strong>WhatsApp Business Cloud API oficial</strong> para notificaciones de citas, stands, proyectos y curaduría del Gremio INK).</li>
         </ul>
       </div>
 

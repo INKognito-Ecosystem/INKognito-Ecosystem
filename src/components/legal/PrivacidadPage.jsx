@@ -1,7 +1,7 @@
 import LegalPage from './LegalPage'
 
 export const PRIVACIDAD_TITLE = 'Política de Privacidad, Datos Personales y Cookies'
-export const PRIVACIDAD_UPDATED = '9 de diciembre de 2026'
+export const PRIVACIDAD_UPDATED = '19 de diciembre de 2026'
 const DESCRIPTION =
   'Política de tratamiento de datos personales y cookies de INKognito Ecosystem (Ley 1581 de 2012, Decreto 1377 de 2013): datos por rol, hoteles, Gym System (datos sensibles de antropometría e imagen), Mercado Pago, derechos ARCO y plazos legales.'
 
@@ -104,7 +104,12 @@ export function PrivacidadContent() {
                 <td>Coordinar recogidas, entregas, trazabilidad de envíos y liquidaciones de flete.</td>
               </tr>
               <tr>
-                <td><strong>Visitantes ("Cerca de ti" y navegación)</strong></td>
+                <td><strong>Cuentas de acceso (Google OAuth / Enlace seguro)</strong></td>
+                <td>Identificador único de Google (<code>google_sub</code>), correo electrónico verificado, nombre y foto de perfil básica (solo si eliges &quot;Continuar con Google&quot;).</td>
+                <td>Autenticar tu acceso en un toque a tus paneles y verificar tu correo al registrarte sin acceder jamás a tu Gmail, Drive ni archivos privados.</td>
+              </tr>
+              <tr>
+                <td><strong>Visitantes (&quot;Cerca de ti&quot; y navegación)</strong></td>
                 <td>Identificador anónimo aleatorio (<code>inkognito_visitor_id</code>), ruta visitada y coordenadas aproximadas solo si autorizas geolocalización.</td>
                 <td>Ordenar artistas por cercanía (sin asociarlo a tu identidad) y medir visitas por módulo sin guardar IP.</td>
               </tr>
@@ -255,8 +260,8 @@ export function PrivacidadContent() {
           <li><strong>Vendedores, proveedores, hoteles, gimnasios, entrenadores asignados, artistas y estudios:</strong> reciben únicamente los datos indispensables para ejecutar tu pedido, reserva, membresía o valoración física.</li>
           <li><strong>Transportadoras de Ruta del Golfo:</strong> reciben nombre, teléfono, dirección y valor de flete/recaudo para realizar la entrega.</li>
           <li><strong>Mercado Pago (Transferencia internacional / Responsable independiente):</strong> procesa pagos, tokenización, prevención de fraude y dispersión OAuth.</li>
-          <li><strong>Proveedores tecnológicos (Transmisión internacional / Encargados):</strong> <strong>Vercel</strong> (alojamiento web), <strong>Railway</strong> (servidor y base de datos PostgreSQL), <strong>Cloudinary</strong> (almacenamiento de fotos, portafolios, diseños y comprobantes), <strong>Resend</strong> (correos transaccionales y verificación) y <strong>Google Sheets API</strong> (control interno de liquidaciones).</li>
-          <li><strong>Analítica y mensajería:</strong> <strong>Google LLC</strong> (Google Analytics 4) y <strong>Meta Platforms, Inc.</strong> (Meta Pixel y WhatsApp).</li>
+          <li><strong>Proveedores tecnológicos (Transmisión internacional / Encargados):</strong> <strong>Vercel</strong> (alojamiento web), <strong>Railway</strong> (servidor y base de datos PostgreSQL), <strong>Cloudflare</strong> (almacenamiento de imágenes y archivos en <strong>Cloudflare R2</strong> y protección anti-bots con <strong>Turnstile</strong>), <strong>Resend</strong> (correos transaccionales y verificación) y <strong>Google Sheets API</strong> (control interno de liquidaciones).</li>
+          <li><strong>Autenticación, analítica y mensajería oficial:</strong> <strong>Google LLC</strong> (inicio de sesión con Google Identity Services OAuth 2.0 —accediendo únicamente a nombre, correo verificado y foto básica— y Google Analytics 4) y <strong>Meta Platforms, Inc.</strong> (Meta Pixel y <strong>WhatsApp Business Cloud API oficial</strong> para notificaciones automáticas de pedidos, reservas, citas, carnets QR y curaduría).</li>
         </ul>
         <p>
           Al registrarte, comprar o usar la plataforma otorgas tu autorización previa, expresa e informada para el

@@ -1,7 +1,7 @@
 import LegalPage from '../legal/LegalPage'
 
 export const TERMINOS_ARTISTAS_TITLE = 'Términos y Condiciones — INK (Tattoo Artist Colombia)'
-export const TERMINOS_ARTISTAS_UPDATED = '23 de noviembre de 2026'
+export const TERMINOS_ARTISTAS_UPDATED = '19 de diciembre de 2026'
 const DESCRIPTION =
   'Términos y condiciones del buscador nacional INK (Tattoo Artist Colombia): perfiles de artistas y estudios, reservas con anticipo, propiedad de diseños digitales, pagos vía Mercado Pago y responsabilidades.'
 
@@ -51,12 +51,19 @@ export function TerminosArtistasContent() {
       </div>
 
       <div>
-        <h2>2. Registro de Artistas y Estudios</h2>
+        <h2>2. Registro, Curaduría del Gremio INK y Niveles</h2>
         <ul>
           <li>
-            Los artistas tatuadores y estudios de tatuaje pueden crear su perfil de forma gratuita y verificada por
-            correo electrónico. Los estudios pueden vincular a los artistas que integran su equipo mediante
-            invitaciones dentro de la plataforma.
+            Los artistas tatuadores y estudios de tatuaje pueden crear su perfil verificando su correo electrónico
+            (mediante <strong>Continuar con Google</strong> o enlace seguro al correo). Los estudios pueden vincular a
+            los artistas que integran su equipo mediante invitaciones dentro de la plataforma.
+          </li>
+          <li>
+            <strong>Mesa de Curadores y avales:</strong> Para proteger la calidad del directorio, el ingreso público de
+            nuevos artistas puede requerir aprobación de la <strong>Mesa de Curadores del Gremio INK</strong> (2 votos
+            de curadores) o aval verificado de un estudio o mentor activo. La plataforma diferencia con transparencia
+            entre <strong>Aprendiz</strong> y <strong>Profesional</strong>, y permite cargar certificados de
+            bioseguridad.
           </li>
           <li>
             Cada artista o estudio es responsable de mantener veraz y actualizada su información (ciudad, ubicación,
@@ -145,12 +152,27 @@ export function TerminosArtistasContent() {
       </div>
 
       <div>
-        <h2>8. Remoción de Perfiles o Contenido</h2>
-        <p>
-          INKognito podrá suspender, desactivar o eliminar perfiles, estudios, horarios o diseños que incumplan estos
-          términos, presenten reportes verificados de fraude o suplantación, o afecten la seguridad de la comunidad,
-          sin que ello genere derecho a compensación.
-        </p>
+        <h2>8. Normas de Comunidad, Contenido Prohibido y Remoción de Perfiles</h2>
+        <ul>
+          <li>
+            <strong>Tolerancia cero:</strong> Queda estrictamente prohibido publicar violencia explícita, gore real,
+            discurso de odio, símbolos o mensajes que promuevan violencia, acoso, amenazas, contenido sexual explícito
+            o cualquier material que involucre a menores de edad.
+          </li>
+          <li>
+            <strong>Arte corporal legítimo:</strong> Se permiten fotografías reales de tatuajes artísticos siempre que
+            sean respetuosas, no muestren actos sexuales ni pornografía y cuenten con autorización del cliente tatuado.
+          </li>
+          <li>
+            <strong>Portafolio auténtico y buen trato:</strong> Está prohibido subir trabajos robados de otros
+            tatuadores, suplantar estudios o usar lenguaje abusivo en consultas de proyectos y citas.
+          </li>
+          <li>
+            <strong>Sanciones:</strong> INKognito podrá emplear herramientas de moderación automatizada y revisión
+            humana para retirar contenido, suspender o eliminar definitivamente perfiles, estudios, stands o diseños
+            que incumplan estas normas, sin derecho a compensación y reportando a las autoridades cuando corresponda.
+          </li>
+        </ul>
       </div>
 
       <div>

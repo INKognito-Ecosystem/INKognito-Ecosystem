@@ -2,15 +2,16 @@ import { Link, useLoaderData } from 'react-router'
 import {
   ArrowLeft,
   ArrowRight,
+  BadgeCheck,
   BookOpen,
   CheckCircle2,
   Clock,
-  MapPin,
   Palette,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
+import FavoritoButton from './FavoritoButton'
 import { ESTILOS_TATUAJE, buscarEstiloPorSlug } from '../../data/estilosTatuaje'
 import { artistaUrl } from './artistaSlug'
 import { cloudinaryFill } from '../../lib/cloudinary'
@@ -26,7 +27,7 @@ export async function loader({ params }) {
   let artistas = []
   try {
     const res = await fetch(
-      `${PANEL_URL}/api/artistas?q=${encodeURIComponent(estilo.queryArtistas)}&limit=6`
+      `${PANEL_URL}/api/artistas?q=${encodeURIComponent(estilo.queryArtistas)}&limit=16`
     )
     if (res.ok) {
       const data = await res.json()
@@ -220,17 +221,12 @@ export default function EstiloTatuajeBlogPage() {
           </ul>
         </section>
 
-        {/* Artistas verificados en INK */}
+        {/* Artistas en INK que manejan este estilo */}
         <section className="pt-2">
-          <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-widest text-[#B3202F]">
-                Directorio verificado INK
-              </p>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-zinc-900">
-                Artistas de {estilo.nombre} en Colombia
-              </h2>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-zinc-900">
+              Artistas de {estilo.nombre} en Colombia
+            </h2>
             <Link
               to={`/tattoo-artist-colombia?q=${encodeURIComponent(estilo.queryArtistas)}`}
               className="inline-flex items-center gap-1 text-xs font-bold text-zinc-700 hover:text-black"
@@ -241,41 +237,99 @@ export default function EstiloTatuajeBlogPage() {
           </div>
 
           {artistas.length > 0 ? (
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {artistas.map((a) => (
-                <Link
-                  key={a.id}
-                  to={artistaUrl(a)}
-                  className="group rounded-2xl border border-zinc-200 bg-white overflow-hidden hover:border-zinc-400 transition-all shadow-xs"
-                >
-                  <div className="aspect-[4/3] bg-zinc-100 overflow-hidden">
-                    {a.foto_trabajo_1 || a.foto_url ? (
-                      <img
-                        src={cloudinaryFill(a.foto_trabajo_1 || a.foto_url, 600, 450)}
-                        alt={a.nombre}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
+            <div
+              className={`grid grid-flow-col auto-cols-[14rem] gap-3 overflow-x-auto snap-x snap-mandatory pb-2 scrollbar-hide ${
+                artistas.length > 2 ? 'grid-rows-2' : 'grid-rows-1'
+              }`}
+            >
+              {artistas.map((a) => {
+                const fotos = [a.foto_trabajo_1, a.foto_trabajo_2].filter(Boolean)
+                return (
+                  <Link
+                    key={a.id}
+                    to={artistaUrl(a)}
+                    className="w-56 snap-start rounded-xl border border-gray-200 hover:border-gray-300 bg-white overflow-hidden transition-colors flex flex-col"
+                  >
+                    <div className="relative bg-gray-100 flex gap-0.5 h-28">
+                      {fotos.length > 0 ? (
+                        fotos.map((f, i) => (
+                          <img
+                            key={i}
+                            src={cloudinaryFill(f, Math.round(250 / fotos.length), 150)}
+                            alt=""
+                            className="flex-1 h-full object-cover"
+                            loading="lazy"
+                          />
+                        ))
+                      ) : (
+                        <div className="flex-1 h-full flex items-center justify-center text-gray-300 text-3xl font-black">
+                          {a.nombre?.[0]?.toUpperCase() || '?'}
+                        </div>
+                      )}
+                      <FavoritoButton
+                        tipo="artistas"
+                        item={{
+                          id: a.id,
+                          nombre: a.nombre,
+                          municipio: a.municipio,
+                          departamento: a.departamento,
+                          estilo: a.estilo,
+                          foto_url: a.foto_url || a.foto_trabajo_1 || null,
+                          url: artistaUrl(a),
+                        }}
+                        size={14}
+                        className="absolute top-2 right-2 z-10 w-7 h-7"
                       />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-zinc-300 text-2xl font-black">
-                        {a.nombre?.[0]?.toUpperCase() || 'I'}
+                    </div>
+                    <div className="p-3">
+                      <div className="flex items-center gap-2 flex-nowrap">
+                        <div className="w-7 h-7 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
+                          {a.foto_url ? (
+                            <img
+                              src={cloudinaryFill(a.foto_url, 80, 80)}
+                              alt={a.nombre}
+                              className="w-full h-full object-cover"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="text-gray-300 text-[10px] font-black">
+                              {a.nombre?.[0]?.toUpperCase() || '?'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-black text-xs leading-tight truncate text-gray-900 min-w-0 flex-1">
+                          {a.nombre}
+                        </p>
+                        <BadgeCheck size={13} className="flex-shrink-0 text-gray-600" />
                       </div>
-                    )}
-                  </div>
-                  <div className="p-3.5">
-                    <p className="text-sm font-black text-zinc-900 truncate">{a.nombre}</p>
-                    <p className="text-[11px] text-zinc-500 flex items-center gap-1 mt-0.5 truncate">
-                      <MapPin size={11} className="shrink-0" />
-                      <span>{a.municipio || a.departamento || 'Colombia'}</span>
-                    </p>
-                    {a.estilo && (
-                      <p className="text-[11px] font-semibold text-[#B3202F] mt-1 truncate">
-                        {a.estilo}
+                      <p className="text-gray-500 text-[11px] mt-1.5 truncate">
+                        {a.municipio || 'Colombia'}
+                        {a.departamento ? `, ${a.departamento}` : ''}
                       </p>
-                    )}
-                  </div>
-                </Link>
-              ))}
+                      {(a.nivel_experiencia === 'aprendiz' || a.bioseguridad_verificada) && (
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {a.nivel_experiencia === 'aprendiz' && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[9.5px] font-bold">
+                              Aprendiz
+                            </span>
+                          )}
+                          {a.bioseguridad_verificada && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-bold">
+                              Bioseguridad ✓
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {a.estilo && (
+                        <p className="text-gray-500 text-[11px] mt-1 truncate">{a.estilo}</p>
+                      )}
+                      {a.bio && (
+                        <p className="text-gray-400 text-[10px] mt-1 truncate">{a.bio}</p>
+                      )}
+                    </div>
+                  </Link>
+                )
+              })}
             </div>
           ) : (
             <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-center">
