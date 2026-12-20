@@ -28,46 +28,23 @@ const REVEAL = {
 // Solid Ink) siguen existiendo como páginas reales, ya conectadas a
 // inventario real y sin productos/precios inventados, solo que no se listan
 // acá. Si se necesitan de nuevo, sus rutas ya funcionan.
-// Orden (2026-09-15, Jose: "pon heaven pro al lado izquierdo de tattoo
-// vision, y a wjx al lado derecho de tattoo vision") — Heaven Pro se
-// movió de su lugar viejo (después de Dynamic) a primero; el resto
-// conserva su orden relativo de siempre.
+// Orden balanceado por color (2026-12-20, Jose: "no hayan 3 tonos negros
+// consecutivos") — intercala los 5 logos negros (Tattoo Vision, Heaven Pro,
+// Dynamic, MamaCure, Difuso Galeria) con los 7 logos a color para que
+// nunca queden dos logos negros pegados, ni siquiera al cerrar el bucle.
 export const brands = [
-  { name: 'HEAVEN PRO', to: '/supply/brands/heaven-pro', img: '/marcas-marquee/heaven-pro.png' },
   { name: 'TATTOO VISION', to: '/supply/brands/tattoo-vision' },
   { name: 'WJX', to: '/supply/cartridges/wjx' },
-  // Antes era Kwadron (cartuchos) — reemplazada por Industrias Warlock
-  // (mobiliario), decisión de Jose (2026-08-01). imgKey se fija a mano
-  // porque el logo ya se subió en el panel bajo la clave vieja
-  // (supply_brand_kwadron) — si dejáramos que brandKey() la recalculara
-  // del nombre nuevo, apuntaría a una clave distinta y el logo
-  // desaparecería. Ruta movida a /supply/mobiliario/warlock (antes
-  // /supply/cartridges/kwadron — no tenía sentido para una marca de
-  // mobiliario, ver KwadronCartridgesPage.jsx movido a marcasProfesionales/).
-  // imgFit:'cover' porque el archivo subido tiene fondo negro sólido (no
-  // transparente) alrededor del logo — con object-contain (el patrón de
-  // todas las demás) se veía chico dentro de la misma caja h-36. cover
-  // recorta un poco el piñón del diseño pero llena el espacio parejo con
-  // las demás marcas — decisión de Jose, prefiere esto a que se vea chico.
-  { name: 'INDUSTRIAS WARLOCK', to: '/supply/mobiliario/warlock', imgKey: 'supply_brand_kwadron', imgFit: 'cover' },
+  { name: 'HEAVEN PRO', to: '/supply/brands/heaven-pro', img: '/marcas-marquee/heaven-pro.png' },
   { name: 'VICE COLORS', to: '/supply/ink/vice-colors' },
   { name: 'DYNAMIC', to: '/supply/ink/dynamic' },
   { name: 'HYPE INK', to: '/supply/ink/hype-ink', img: '/marcas-marquee/hype-ink.png' },
-  { name: 'ROYAL THREE', to: '/supply/brands/royal-three' },
   { name: 'MAMACURE', to: '/supply/brands/mamacure', img: '/marcas-marquee/mamacure.png' },
   { name: 'PROTON', to: '/supply/brands/proton', img: '/marcas-marquee/proton.png' },
-  // Don Melo y Difuso Galeria (2026-09-15, Jose) — todavía sin página
-  // propia ni logo cargado en el panel (sin fila en `settings`, así que
-  // `imgs[key]` nunca las va a encontrar) — `to: null` hasta que se les
-  // construya su página como al resto; mientras tanto solo se exhiben, sin
-  // ser clicables (ver `brand.to` en el render de abajo y en
-  // BrandsMarquee.jsx). `img` es un archivo local propio (no viene de
-  // Cloudinary/settings todavía) — mismo public/marcas-marquee/ que ya usa
-  // el recorte a mano de otras marcas en BrandsMarquee.jsx, reusado acá
-  // también para que la sección "Marcas" de escritorio (que solo lee
-  // `imgs[key]`) las muestre igual.
   { name: 'DON MELO', to: '/supply/brands/don-melo', img: '/marcas-marquee/don-melo.png' },
   { name: 'DIFUSO GALERIA', to: '/supply/brands/difuso-galeria', img: '/marcas-marquee/difuso-galeria.png' },
+  { name: 'ROYAL THREE', to: '/supply/brands/royal-three' },
+  { name: 'INDUSTRIAS WARLOCK', to: '/supply/mobiliario/warlock', imgKey: 'supply_brand_kwadron', imgFit: 'cover' },
 ]
 
 // imgs viene del loader de SupplyPage.jsx (2026-09-13, Jose: "al volver

@@ -288,18 +288,6 @@ export default function GymRegistroPage() {
 
               {/* Foto principal (fachada) */}
               <div>
-                <label className={labelCls}>Ubicación exacta en el mapa (para recorrido guiado)</label>
-                <SelectorPinMapa
-                  lat={form.lat}
-                  lng={form.lng}
-                  departamento={form.departamento}
-                  municipio={form.ciudad}
-                  accentColor="#18181b"
-                  onChange={({ lat, lng }) => setForm((f) => ({ ...f, lat, lng }))}
-                />
-              </div>
-
-              <div>
                 <label className={labelCls}>Foto principal (fachada del gimnasio)</label>
                 <input ref={portadaRef} type="file" accept="image/*" className="hidden" onChange={(e) => subirImagen(e.target.files?.[0], (url) => setForm((f) => ({ ...f, foto_portada: url })))} />
                 {form.foto_portada ? (
@@ -392,6 +380,18 @@ export default function GymRegistroPage() {
                   <label className={labelCls}>Horario de atención</label>
                   <input value={form.horario} onChange={set('horario')} placeholder="Lun–Sáb 5:00 am – 9:00 pm" className={inputCls} />
                 </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>Ubicación exacta en el mapa (para recorrido guiado)</label>
+                <SelectorPinMapa
+                  lat={form.lat}
+                  lng={form.lng}
+                  departamento={form.departamento}
+                  municipio={form.ciudad}
+                  accentColor="#18181b"
+                  onChange={({ lat, lng }) => setForm((f) => ({ ...f, lat, lng }))}
+                />
               </div>
 
               <div>

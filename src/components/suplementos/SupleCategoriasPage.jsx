@@ -349,12 +349,12 @@ export default function SupleCategoriasPage() {
           )}
         </div>
       ) : (
-        /* LAYOUT 2 COLUMNAS ESTILO MERCADO LIBRE (mismo formato que Supply y Store) */
-        <div className="pt-16 md:pt-20 flex-1 flex max-w-7xl mx-auto w-full">
+        /* LAYOUT 2 COLUMNAS ESTILO MERCADO LIBRE — scroll independiente por columna */
+        <div className="mt-16 md:mt-20 h-[calc(100dvh-4rem)] md:h-[calc(100dvh-5rem)] flex items-start max-w-7xl mx-auto w-full overflow-hidden">
           {/* COLUMNA IZQUIERDA: CATEGORÍAS PRINCIPALES */}
           <aside
             aria-label="Categorías de Suple"
-            className="w-[104px] sm:w-[144px] md:w-[230px] flex-shrink-0 bg-zinc-100/90 border-r border-zinc-200 overflow-y-auto pb-4 md:pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="w-[104px] sm:w-[144px] md:w-[230px] max-h-full flex-shrink-0 bg-zinc-100/90 border-r border-zinc-200 overflow-y-auto pb-24 md:pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {SUPLE_CATEGORIES.map((cat) => {
               const Icon = cat.icon
@@ -401,7 +401,7 @@ export default function SupleCategoriasPage() {
           {/* PANEL DERECHO: SUBCATEGORÍAS Y PRODUCTOS DE LA CATEGORÍA ACTIVA */}
           <main
             ref={rightPaneRef}
-            className="flex-1 min-w-0 bg-white overflow-y-auto px-3.5 sm:px-5 md:px-8 pt-4 md:pt-6 pb-6 md:pb-10"
+            className="flex-1 min-w-0 h-full bg-white overflow-y-auto px-3.5 sm:px-5 md:px-8 pt-4 md:pt-6 pb-24 md:pb-10"
           >
             {/* ENCABEZADO DE LA CATEGORÍA ACTIVA */}
             <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-100">

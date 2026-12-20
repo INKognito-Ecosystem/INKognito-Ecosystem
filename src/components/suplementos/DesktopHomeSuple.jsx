@@ -129,7 +129,6 @@ function SupleCarouselRow({ title, subtitle, linkTo, linkLabel, items, emptyText
 
 export default function DesktopHomeSuple({
   counts = {},
-  afiliados = [],
   products = [],
   nextCursor = null,
   hasMore = false,
@@ -588,48 +587,6 @@ export default function DesktopHomeSuple({
             ) : null}
             renderItem={(item) => <SuplCard item={item} />}
           />
-
-          {/* ── CARRIL 2: SUPLEMENTOS INTERNACIONALES / RECOMENDADOS (si existen) ── */}
-          {afiliados.length > 0 && (
-            <SupleCarouselRow
-              subtitle="Selección internacional"
-              title="Suplementos recomendados"
-              items={afiliados}
-              emptyText="Sin suplementos recomendados."
-              renderItem={(item) => {
-                const url = item.url_ventas || item.url_checkout || null
-                const card = (
-                  <div className="border border-zinc-200 bg-white rounded-xl overflow-hidden flex flex-col h-full hover:border-zinc-400 hover:shadow-sm transition-all">
-                    <div className="aspect-square w-full bg-zinc-50 overflow-hidden flex items-center justify-center p-2">
-                      {item.image_url ? (
-                        <img src={item.image_url} alt={item.name} className="w-full h-full object-contain" loading="lazy" />
-                      ) : (
-                        <ExternalLink size={24} className="text-zinc-300" strokeWidth={1.2} />
-                      )}
-                    </div>
-                    <div className="p-2.5 flex flex-col gap-1 flex-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 truncate">
-                        {item.plataforma || item.categoria || 'Externo'}
-                      </span>
-                      <h3 className="text-xs font-bold leading-snug text-zinc-900 line-clamp-2">
-                        {item.name}
-                      </h3>
-                      {url && (
-                        <span className="mt-auto pt-1.5 text-[10px] font-bold text-zinc-700 inline-flex items-center gap-1">
-                          Ver oferta <ExternalLink size={10} />
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )
-                return url ? (
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="block h-full">
-                    {card}
-                  </a>
-                ) : card
-              }}
-            />
-          )}
 
           {/* ── DESTACADO GYM SYSTEM (foto encuadrada + degradado fluido) ── */}
           <section className="max-w-7xl mx-auto px-6">

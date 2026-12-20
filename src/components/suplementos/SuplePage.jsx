@@ -6,15 +6,13 @@ import { getVitrinaSeed, seleccionarVitrinaJusta } from '../../lib/homeVitrina'
 
 export async function loader() {
   const seed = getVitrinaSeed()
-  const [counts, afiliadosPage, productosPage] = await Promise.all([
+  const [counts, productosPage] = await Promise.all([
     fetchCatalogCounts('suplementos'),
-    fetchCatalogPage('suplementos', { tipo: 'afiliado', limit: 100 }),
     fetchCatalogPage('suplementos', { tipo: 'fisico', limit: 120 }),
   ])
   const vitrinaFisicos = seleccionarVitrinaJusta(productosPage.items, { max: 20, seed })
   return {
     counts,
-    afiliados: afiliadosPage.items,
     products: vitrinaFisicos,
     nextCursor: null,
     hasMore: false,
@@ -34,7 +32,7 @@ export function meta() {
 }
 
 export default function SuplePage() {
-  const { counts, afiliados: apiAfiliados, products, nextCursor, hasMore } = useLoaderData()
+  const { counts, products, nextCursor, hasMore } = useLoaderData()
 
   return (
     <>
@@ -42,7 +40,6 @@ export default function SuplePage() {
       <div className="hidden md:block">
         <DesktopHomeSuple
           counts={counts}
-          afiliados={apiAfiliados}
           products={products}
           nextCursor={nextCursor}
           hasMore={hasMore}
@@ -51,7 +48,6 @@ export default function SuplePage() {
 
       {/* ── VERSIÓN MÓVIL (intacta) ── */}
       <MobileHomeSuple
-        afiliados={apiAfiliados}
         products={products}
         nextCursor={nextCursor}
         hasMore={hasMore}

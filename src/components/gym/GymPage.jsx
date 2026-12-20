@@ -272,10 +272,10 @@ export default function GymPage() {
                   Taller y soporte para gimnasios · Zona de Urabá
                 </p>
                 <h2 className="text-sm font-black text-zinc-900 mt-0.5">
-                  Fabricación bajo pedido, reparación de máquinas y planos técnicos
+                  Fabricación bajo pedido y reparación de máquinas
                 </h2>
                 <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
-                  Acompañamos a los gimnasios de la zona de Urabá con soporte técnico, mantenimiento y reparación de equipos, además de fabricación a medida y planos técnicos.
+                  Acompañamos a los gimnasios de la zona de Urabá con soporte técnico, mantenimiento y reparación de equipos, además de fabricación a medida.
                 </p>
               </div>
             </div>
@@ -284,7 +284,7 @@ export default function GymPage() {
                 to="/gym/maquinas-pedido"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold hover:bg-black transition-colors"
               >
-                Catálogo y planos <ArrowRight size={13} />
+                Ver catálogo de máquinas <ArrowRight size={13} />
               </Link>
               <button
                 type="button"

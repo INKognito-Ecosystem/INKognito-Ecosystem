@@ -258,7 +258,8 @@ export default function MaquinasPedidoPage() {
         </div>
       </section>
 
-      {/* PLANOS DIGITALES — debajo de Cómo funciona tu pedido */}
+      {/* PLANOS DIGITALES — oculto temporalmente hasta subir biblioteca y conectar Mercado Pago */}
+      {false && (
       <section id="planos" className="border-t border-zinc-200 bg-white py-12 md:py-16 px-4 md:px-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-7">
@@ -322,6 +323,7 @@ export default function MaquinasPedidoPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* PIEZAS Y MATERIALES — sección fija, siempre visible */}
       <section className="border-t border-zinc-200 bg-white px-4 md:px-6 py-12 md:py-16">

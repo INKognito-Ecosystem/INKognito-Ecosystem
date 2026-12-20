@@ -17,7 +17,6 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL
 const GYM_CATEGORIES = [
   { id: 'gimnasios', name: 'Gimnasios', path: '/gym/gimnasios', icon: Dumbbell },
   { id: 'maquinas', name: 'Máquinas', path: '/gym/maquinas-pedido', icon: Wrench },
-  { id: 'planos', name: 'Planos PDF', path: '/gym/maquinas-pedido#planos', icon: FileText },
   { id: 'tutoriales', name: 'Tutoriales', path: '/gym/tutoriales', icon: PlayCircle },
   { id: 'cursos', name: 'Cursos', path: '/gym/cursos', icon: GraduationCap },
   { id: 'recursos', name: 'Recursos', path: '/gym/recursos', icon: BookOpen },
@@ -245,7 +244,6 @@ export default function GymCategoriasPage() {
       ...cursos.map((c, i) => ({ id: `c-${i}`, name: c.name, badge: 'Curso', image: c.image_url, href: c.url_ventas || c.url_checkout, to: '/gym/cursos' })),
       ...recursos.map((r, i) => ({ id: `r-${i}`, name: r.name, badge: 'Recurso', image: r.image_url, href: r.url_ventas || r.url_checkout, to: '/gym/recursos' })),
       ...TUTORIALES_ITEMS,
-      ...PLANOS_ITEMS,
     ].filter((x) => normaliza(x.name).includes(qNorm) || normaliza(x.badge).includes(qNorm))
 
     return {
@@ -277,7 +275,7 @@ export default function GymCategoriasPage() {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
-              placeholder="Buscar gimnasios, máquinas, planos, cursos..."
+              placeholder="Buscar gimnasios, máquinas, tutoriales, cursos..."
               className="w-full bg-zinc-100 border border-zinc-200 text-zinc-900 text-sm rounded-full pl-9 pr-4 py-2 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900"
             />
           </div>
@@ -360,7 +358,7 @@ export default function GymCategoriasPage() {
 
               {resultadosBusqueda.otros.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-bold text-zinc-400 mb-3">Planos, tutoriales y recursos</p>
+                  <p className="text-[11px] font-bold text-zinc-400 mb-3">Tutoriales y recursos</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                     {resultadosBusqueda.otros.map((item) => {
                       const inner = (
@@ -382,12 +380,12 @@ export default function GymCategoriasPage() {
           )}
         </div>
       ) : (
-        /* LAYOUT 2 COLUMNAS ESTILO MERCADO LIBRE (consistente con Supply, Store y Suple) */
-        <div className="pt-16 md:pt-20 flex-1 flex max-w-7xl mx-auto w-full">
+        /* LAYOUT 2 COLUMNAS ESTILO MERCADO LIBRE — scroll independiente por columna */
+        <div className="mt-16 md:mt-20 h-[calc(100dvh-4rem)] md:h-[calc(100dvh-5rem)] flex items-start max-w-7xl mx-auto w-full overflow-hidden">
           {/* COLUMNA IZQUIERDA: CATEGORÍAS PRINCIPALES */}
           <aside
             aria-label="Categorías de Gym System"
-            className="w-[104px] sm:w-[144px] md:w-[230px] flex-shrink-0 bg-zinc-100/90 border-r border-zinc-200 overflow-y-auto pb-4 md:pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="w-[104px] sm:w-[144px] md:w-[230px] max-h-full flex-shrink-0 bg-zinc-100/90 border-r border-zinc-200 overflow-y-auto pb-24 md:pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {GYM_CATEGORIES.map((cat) => {
               const Icon = cat.icon
@@ -434,7 +432,7 @@ export default function GymCategoriasPage() {
           {/* PANEL DERECHO: CONTENIDO DE LA CATEGORÍA ACTIVA */}
           <main
             ref={rightPaneRef}
-            className="flex-1 min-w-0 bg-white overflow-y-auto px-3.5 sm:px-5 md:px-8 pt-4 md:pt-6 pb-6 md:pb-10"
+            className="flex-1 min-w-0 h-full bg-white overflow-y-auto px-3.5 sm:px-5 md:px-8 pt-4 md:pt-6 pb-24 md:pb-10"
           >
             {/* ENCABEZADO DE LA CATEGORÍA ACTIVA */}
             <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-100">

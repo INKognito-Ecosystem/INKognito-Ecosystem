@@ -6,7 +6,7 @@ import FooterSuple from './FooterSuple'
 import SupleMobileNav from './SupleMobileNav'
 import { SuplCard } from './SuplCard'
 import SupleCategoryRibbon from './SupleCategoryRibbon'
-import { AfiliadosSuple, CoberturaMovilSuple } from './SupleHomeSections'
+import { CoberturaMovilSuple } from './SupleHomeSections'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
 import { fetchCatalogPage, useLoadMore } from '../../hooks/useCatalog'
 import logoSuple from '../../assets/milogo/gym.webp'
@@ -22,7 +22,7 @@ const normaliza = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
 // copy del hero de escritorio (titular, chips por objetivo, stats) — no hay
 // imagen de banner propia todavía. Debajo del grid se conservan las
 // secciones que ya tenía el home (afiliados y cobertura) y el footer.
-export default function MobileHomeSuple({ afiliados = [], products = [], nextCursor = null, hasMore = false }) {
+export default function MobileHomeSuple({ products = [], nextCursor = null, hasMore = false }) {
   const [busqueda, setBusqueda] = useState('')
   const [buscando, setBuscando] = useState(false)
   const [resultados, setResultados] = useState(null) // null = sin búsqueda activa
@@ -233,10 +233,7 @@ export default function MobileHomeSuple({ afiliados = [], products = [], nextCur
       </div>
 
       {!(busqueda.trim().length >= 2 || resultados !== null) && (
-        <>
-          <AfiliadosSuple afiliados={afiliados} />
-          <CoberturaMovilSuple />
-        </>
+        <CoberturaMovilSuple />
       )}
           </>
         )

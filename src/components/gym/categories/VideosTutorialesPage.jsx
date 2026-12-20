@@ -174,27 +174,7 @@ export default function VideosTutorialesPage() {
 
       {/* SIGUIENTE PASO */}
       <section className="border-t border-zinc-200 bg-zinc-50 py-12 md:py-16 px-4 md:px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="bg-white border border-zinc-200 rounded-2xl p-6 md:p-8 flex flex-col justify-between gap-5">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-zinc-400">
-                <FileText size={13} /> Fabricación con medidas exactas
-              </span>
-              <h2 className="text-xl md:text-2xl font-black text-zinc-900 mt-2">
-                ¿Prefieres fabricar con planos técnicos?
-              </h2>
-              <p className="text-sm text-zinc-600 leading-relaxed mt-2">
-                En nuestra membresía de Planos PDF encuentras cortes, medidas exactas y lista de materiales para construir máquinas metálicas completas.
-              </p>
-            </div>
-            <Link
-              to="/gym#planos"
-              className="inline-flex items-center justify-center gap-2 self-start border border-zinc-300 hover:border-zinc-900 text-zinc-900 text-xs font-bold px-5 py-3 rounded-xl transition-colors"
-            >
-              Ver planos digitales <ArrowRight size={14} />
-            </Link>
-          </div>
-
+        <div className="max-w-3xl mx-auto">
           <div className="bg-zinc-950 text-white rounded-2xl p-6 md:p-8 flex flex-col justify-between gap-5">
             <div>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-zinc-400">
