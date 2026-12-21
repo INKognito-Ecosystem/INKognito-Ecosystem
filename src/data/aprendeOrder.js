@@ -4,7 +4,6 @@
 // categorías, pero la misma lógica prev/next envuelta al llegar al final.
 export const APRENDE_ORDER = [
   { name: 'Cursos', slug: 'cursos' },
-  { name: 'Equípate bien', slug: 'kit' },
   { name: 'Recursos', slug: 'recursos' },
 ]
 

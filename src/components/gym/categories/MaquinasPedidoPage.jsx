@@ -325,56 +325,26 @@ export default function MaquinasPedidoPage() {
       </section>
       )}
 
-      {/* PIEZAS Y MATERIALES — sección fija, siempre visible */}
-      <section className="border-t border-zinc-200 bg-white px-4 md:px-6 py-12 md:py-16">
-        <div className="max-w-7xl mx-auto">
-          <div className="max-w-2xl mb-8">
-            <p className="text-amber-700 text-[11px] font-bold mb-1">
-              ✦ Componentes recomendados
+      {/* PUENTE A REPUESTOS Y ACCESORIOS (página propia /gym/materiales) */}
+      <section className="border-t border-zinc-200 bg-zinc-50 px-4 md:px-6 py-8 md:py-10">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-zinc-200 rounded-2xl p-5 md:p-6">
+          <div>
+            <p className="text-amber-700 text-[10px] font-bold uppercase tracking-widest mb-1">
+              Repuestos y accesorios · Mercado Libre Colombia
             </p>
-            <h2 className="text-2xl md:text-3xl font-black tracking-tight text-zinc-900">
-              Piezas y materiales para fabricar
+            <h2 className="text-base md:text-lg font-black text-zinc-900">
+              ¿Buscas guayas, agarres de polea, mosquetones o collarines?
             </h2>
-            <p className="text-zinc-600 text-sm md:text-base mt-2 leading-relaxed">
-              Ruedas, poleas, cables y accesorios verificados en AliExpress y Mercado Libre con envío a toda Colombia para que armes o mejores tu propio equipo sin improvisar.
+            <p className="text-xs text-zinc-500 mt-1">
+              Explora nuestra selección dedicada de piezas y accesorios para mantener o complementar tus máquinas.
             </p>
           </div>
-          {gymAfiliados.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {gymAfiliados.map((item, i) => {
-                const url = item.url_ventas || item.url_checkout || null
-                const inner = (
-                  <div className="border border-zinc-200 bg-white rounded-2xl overflow-hidden flex flex-col h-full hover:border-zinc-900 hover:shadow-md transition-all duration-300">
-                    <div className="aspect-square w-full bg-zinc-50 overflow-hidden flex-shrink-0 flex items-center justify-center">
-                      {item.image_url
-                        ? <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" loading="lazy" />
-                        : <ExternalLink size={28} className="text-zinc-300" strokeWidth={1} />
-                      }
-                    </div>
-                    <div className="p-4 flex flex-col gap-1.5 flex-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-amber-700">
-                        {item.plataforma || item.categoria || 'Externo'}
-                      </span>
-                      <h3 className="text-xs md:text-sm font-black leading-snug text-zinc-900">{item.name}</h3>
-                      {item.descripcion && (
-                        <p className="text-zinc-500 text-xs leading-relaxed flex-1 line-clamp-3">{item.descripcion}</p>
-                      )}
-                      {url && (
-                        <span className="mt-auto pt-2 text-xs font-bold text-zinc-900 flex items-center gap-1">
-                          Ver producto <ExternalLink size={11} />
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )
-                return url
-                  ? <a key={i} href={url} target="_blank" rel="noopener noreferrer">{inner}</a>
-                  : <div key={i}>{inner}</div>
-              })}
-            </div>
-          ) : (
-            <CategoriaVaciaCard className="border border-zinc-200 bg-zinc-50" />
-          )}
+          <Link
+            to="/gym/materiales"
+            className="inline-flex items-center justify-center gap-2 self-start sm:self-center bg-zinc-900 hover:bg-black text-white text-xs font-bold px-5 py-3 rounded-xl transition-colors shrink-0"
+          >
+            Ver repuestos <ArrowRight size={14} />
+          </Link>
         </div>
       </section>
 

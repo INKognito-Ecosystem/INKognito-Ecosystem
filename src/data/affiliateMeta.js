@@ -85,6 +85,15 @@ const AFFILIATE_META_BY_ID = {
     temperatura: 21,
     priceLabel: 'US$150.00',
   },
+  // Mercado Libre Colombia — Piezas y repuestos Gym System (verificados 2026-12-20)
+  250333: { rating: 4.9, reviews: '286', priceLabel: '$39.999 COP', shipping: 'Envío nacional CO' },
+  250334: { rating: 4.9, reviews: '9', priceLabel: '$8.890 COP', shipping: 'Envío nacional CO' },
+  250335: { rating: 4.9, reviews: '52', priceLabel: '$62.045 COP', shipping: 'Envío nacional CO' },
+  250336: { rating: 4.9, reviews: '78', priceLabel: '$137.990 COP', shipping: 'Envío nacional CO' },
+  250337: { rating: 4.9, reviews: '113', priceLabel: '$34.990 COP', shipping: 'Envío nacional CO' },
+  250338: { rating: 4.8, reviews: '139', priceLabel: '$20.947 COP', shipping: 'Envío nacional CO' },
+  250339: { rating: 4.9, reviews: '36', priceLabel: '$29.900 COP', shipping: 'Envío nacional CO' },
+  250340: { rating: 4.9, reviews: '66', priceLabel: '$42.990 COP', shipping: 'Envío nacional CO' },
 }
 
 const normaliza = (s) =>
@@ -110,6 +119,14 @@ const AFFILIATE_META_BY_KEYWORD = [
   { match: '120 recetas para bajar de peso', meta: AFFILIATE_META_BY_ID[250330] },
   { match: 'ectomorfo mejorado', meta: AFFILIATE_META_BY_ID[250331] },
   { match: 'codigo hipertrofia', meta: AFFILIATE_META_BY_ID[250332] },
+  { match: 'lazo triceps polea', meta: AFFILIATE_META_BY_ID[250333] },
+  { match: 'guaya de gimnasio', meta: AFFILIATE_META_BY_ID[250334] },
+  { match: 'doble agarre polea tipo v', meta: AFFILIATE_META_BY_ID[250335] },
+  { match: 'set adaptaciones polea', meta: AFFILIATE_META_BY_ID[250336] },
+  { match: 'adaptador de polea estandar', meta: AFFILIATE_META_BY_ID[250337] },
+  { match: 'mosqueton de acero', meta: AFFILIATE_META_BY_ID[250338] },
+  { match: 'seguros collarin barra olimpica', meta: AFFILIATE_META_BY_ID[250339] },
+  { match: 'tobilleras arnes ajustables', meta: AFFILIATE_META_BY_ID[250340] },
 ]
 
 export function getAffiliateMeta(item) {

@@ -359,6 +359,9 @@ export default function DesktopHomeGym({
               <Link to="/gym/maquinas-pedido" className="font-medium hover:text-zinc-950 transition-colors">
                 Máquinas
               </Link>
+              <Link to="/gym/materiales" className="font-medium hover:text-zinc-950 transition-colors">
+                Repuestos
+              </Link>
               <Link to="/gym/tutoriales" className="font-medium hover:text-zinc-950 transition-colors">
                 Tutoriales
               </Link>

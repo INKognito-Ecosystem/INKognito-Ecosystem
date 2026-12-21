@@ -571,7 +571,6 @@ export default function SupplyProductDetailPage() {
   )
 
   const relacionadosConfig = {
-    'Kit Externo': { titulo: 'Más en Equípate bien', ruta: '/supply/aprende/kit' },
     Cursos: { titulo: 'Más cursos disponibles', ruta: '/supply/aprende/cursos' },
     Recursos: { titulo: 'Más recursos', ruta: '/supply/aprende/recursos' },
   }[product.categoria] || { titulo: `Más en ${product.categoria || 'Supply'}`, ruta: '/supply' }

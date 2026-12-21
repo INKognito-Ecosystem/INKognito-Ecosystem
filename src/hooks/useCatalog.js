@@ -84,34 +84,17 @@ export async function fetchCatalogCategoria(module, categoria, { limit = 12, ord
     // afiliados ni el filtro de proveedor (las 5 categorías de Suple) se
     // ahorran esas 2 llamadas al panel en cada navegación; con la base a
     // ~150 ms por consulta, cada llamada de más pesaba de verdad.
-    const [fisicos, afiliadosPage, kitExternoPage, providers] = await Promise.all([
+    const [fisicos, afiliadosPage, providers] = await Promise.all([
       fetchCatalogPage(module, { categoria, tipo: 'fisico', limit, orden, q }),
       soloFisicos ? { items: [] } : fetchCatalogPage(module, { categoria, tipo: 'afiliado', limit: 100 }),
-      !soloFisicos && module === 'supply'
-        ? fetchCatalogPage('supply', { categoria: 'Kit Externo', tipo: 'afiliado', limit: 100 })
-        : { items: [] },
       soloFisicos ? [] : fetchCatalogProviders(module, categoria),
     ])
-
-    // Productos físicos de afiliados (Amazon / Mercado Libre en "Kit Externo")
-    // se clasifican en su categoría correspondiente y van a la sección dedicada
-    // de "Importación internacional · bajo pedido" (`afiliados`), manteniendo
-    // `products` limpio con el inventario local de proveedores en Colombia.
-    const afiliadosFisicosDeCategoria = (kitExternoPage.items || []).filter(
-      (item) => inferPhysicalCategoryForAffiliate(item) === categoria
-    )
-
-    const afiliadosMap = new Map()
-    for (const item of [...(afiliadosPage.items || []), ...afiliadosFisicosDeCategoria]) {
-      const key = `${item.name || ''}-${item.url_ventas || item.url_checkout || ''}`
-      if (!afiliadosMap.has(key)) afiliadosMap.set(key, item)
-    }
 
     return {
       products: fisicos.items,
       nextCursor: fisicos.nextCursor,
       hasMore: fisicos.hasMore,
-      afiliados: [...afiliadosMap.values()],
+      afiliados: afiliadosPage.items || [],
       providers,
     }
   } catch {

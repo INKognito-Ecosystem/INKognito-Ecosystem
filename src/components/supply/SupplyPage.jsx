@@ -89,10 +89,6 @@ const EDUCACION_DESC = {
     titulo: 'Domina tu oficio',
     texto: 'Formación en técnica, higiene y gestión de estudio. Acceso ilimitado para aprender a tu propio ritmo.',
   },
-  kit: {
-    titulo: 'Equípate bien',
-    texto: 'Equipamiento complementario y referencias internacionales seleccionadas con criterio profesional para tu mesa de trabajo.',
-  },
   recursos: {
     titulo: 'Conocimiento',
     texto: 'Guías, plantillas y herramientas descargables diseñadas para potenciar tu técnica y el rendimiento de tu trabajo.',
@@ -114,46 +110,6 @@ export default function SupplyPage() {
       <div className="md:hidden">
         {/* Home móvil — formato marketplace limpio con tab bar */}
         <MobileHomeSupply imgs={imgs} initialProducts={productsInitial} onOpenEducacionDesc={setDescAbierta} />
-
-        {/* Sección educación móvil: Equípate bien a ancho completo (mismo diseño ejecutivo) */}
-        <section id="educacion" className="bg-zinc-50/70 border-t border-zinc-200 py-6">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="group relative overflow-hidden w-full bg-white border border-zinc-200/90 rounded-2xl shadow-xs flex flex-col">
-              <div className="h-1 w-full bg-gradient-to-r from-blue-600 to-sky-500" />
-              <div className="p-4 flex flex-col">
-                <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200/70 flex items-center justify-center text-blue-600 flex-shrink-0">
-                      <Package size={16} />
-                    </div>
-                    <h3 className="text-sm font-black leading-tight text-zinc-900">Equípate bien</h3>
-                  </div>
-                  <span className="text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 flex-shrink-0">
-                    Amazon · ML
-                  </span>
-                </div>
-                <p className="text-zinc-500 text-xs leading-relaxed">
-                  Equipamiento complementario y referencias internacionales seleccionadas con criterio profesional para tu mesa de trabajo.
-                </p>
-                <div className="mt-4 flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setDescAbierta('kit')}
-                    className="text-zinc-500 hover:text-zinc-900 text-[11px] font-semibold underline underline-offset-2 cursor-pointer"
-                  >
-                    Ver detalles
-                  </button>
-                  <Link
-                    to="/supply/aprende/kit"
-                    className="flex-1 max-w-[200px] bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2.5 px-4 rounded-xl text-center shadow-xs transition-colors"
-                  >
-                    Ver kit →
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {descAbierta && (
           <div

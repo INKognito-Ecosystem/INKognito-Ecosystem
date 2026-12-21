@@ -81,7 +81,6 @@ export default [
   // #cursos/#kit/#recursos mostraba las 3 categorías juntas sin importar
   // cuál card se tocara. Ahora cada una es su propia ruta/página.
   route('supply/aprende/cursos', 'components/supply/aprende/CursosPage.jsx'),
-  route('supply/aprende/kit', 'components/supply/aprende/KitPage.jsx'),
   route('supply/aprende/recursos', 'components/supply/aprende/RecursosPage.jsx'),
   // La ficha de un curso individual vive en supply/producto/:id (ver más
   // abajo) — MISMA ficha que abren Destacados y cualquier tienda para
@@ -175,6 +174,7 @@ export default [
   // producto/:id. Antes de la categoría fija, por claridad.
   route('gym/producto/:id', 'components/gym/GymProductDetailPage.jsx'),
   route('gym/maquinas-pedido', 'components/gym/categories/MaquinasPedidoPage.jsx'),
+  route('gym/materiales', 'components/gym/categories/MaterialesPage.jsx'),
   route('gym/tutoriales', 'components/gym/categories/VideosTutorialesPage.jsx'),
   route('gym/cursos', 'components/gym/categories/CursosPage.jsx'),
   route('gym/recursos', 'components/gym/categories/RecursosPage.jsx'),

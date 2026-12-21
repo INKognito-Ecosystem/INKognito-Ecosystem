@@ -37,6 +37,12 @@ export const GYM_SECCIONES = [
     texto: 'Fabricación bajo pedido, soporte técnico y reparación de máquinas para gimnasios con soldadura profesional.',
     link: '/gym/maquinas-pedido',
   },
+  {
+    icon: Wrench,
+    titulo: 'Repuestos',
+    texto: 'Guayas aceradas, agarres de polea, mosquetones y accesorios verificados en Mercado Libre Colombia.',
+    link: '/gym/materiales',
+  },
 ]
 
 // Ruta navegable de una sección desde cualquier página (Planos PDF cae a

@@ -241,10 +241,10 @@ export default function GymProductDetailPage() {
       {esAfiliado ? (
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="whitespace-nowrap text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200 rounded-full px-2.5 py-0.5">
-            {product.plataforma || 'Hotmart'} · Acceso inmediato
+            {product.plataforma || 'Hotmart'} · {product.categoria === 'Materiales' ? 'Compra protegida' : 'Acceso inmediato'}
           </span>
           <span className="whitespace-nowrap text-[10px] font-bold bg-zinc-100 text-zinc-700 rounded-full px-2.5 py-0.5">
-            100% en español
+            {product.categoria === 'Materiales' ? 'Envío a toda Colombia' : '100% en español'}
           </span>
         </div>
       ) : (
@@ -265,14 +265,17 @@ export default function GymProductDetailPage() {
           rel="noopener noreferrer sponsored"
           className="w-full py-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 bg-zinc-900 text-white hover:bg-black transition-colors"
         >
-          Ir al curso en {product.plataforma || 'Hotmart'} <ExternalLink size={14} />
+          {product.categoria === 'Materiales'
+            ? `Ver en ${product.plataforma || 'Mercado Libre'}`
+            : `Ir al curso en ${product.plataforma || 'Hotmart'}`}{' '}
+          <ExternalLink size={14} />
         </a>
       )}
       <Link
-        to="/gym/cursos"
+        to={product.categoria === 'Materiales' ? '/gym/materiales' : '/gym/cursos'}
         className="w-full py-3 rounded-xl font-bold text-xs text-center border border-zinc-300 text-zinc-700 hover:border-zinc-900 hover:text-zinc-900 transition-colors"
       >
-        ← Ver más cursos de Gym System
+        {product.categoria === 'Materiales' ? '← Ver más piezas y repuestos' : '← Ver más cursos de Gym System'}
       </Link>
     </div>
   ) : (

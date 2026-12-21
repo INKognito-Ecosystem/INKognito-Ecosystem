@@ -166,7 +166,7 @@ export default function GymCategoriasPage() {
           name: 'Piezas y materiales para fabricar',
           badge: `${materiales.length} disp.`,
           image: materiales[0]?.image_url || null,
-          to: '/gym/maquinas-pedido',
+          to: '/gym/materiales',
           available: true,
         })
       }

@@ -28,22 +28,19 @@ const REVEAL = {
 // Solid Ink) siguen existiendo como páginas reales, ya conectadas a
 // inventario real y sin productos/precios inventados, solo que no se listan
 // acá. Si se necesitan de nuevo, sus rutas ya funcionan.
-// Orden balanceado por color (2026-12-20, Jose: "no hayan 3 tonos negros
-// consecutivos") — intercala los 5 logos negros (Tattoo Vision, Heaven Pro,
-// Dynamic, MamaCure, Difuso Galeria) con los 7 logos a color para que
-// nunca queden dos logos negros pegados, ni siquiera al cerrar el bucle.
+// Orden doblemente alternado (Ancho ↔ Compacto y Negro ↔ Color):
 export const brands = [
   { name: 'TATTOO VISION', to: '/supply/brands/tattoo-vision' },
+  { name: 'DON MELO', to: '/supply/brands/don-melo', img: '/marcas-marquee/don-melo.png' },
   { name: 'WJX', to: '/supply/cartridges/wjx' },
   { name: 'HEAVEN PRO', to: '/supply/brands/heaven-pro', img: '/marcas-marquee/heaven-pro.png' },
   { name: 'VICE COLORS', to: '/supply/ink/vice-colors' },
-  { name: 'DYNAMIC', to: '/supply/ink/dynamic' },
-  { name: 'HYPE INK', to: '/supply/ink/hype-ink', img: '/marcas-marquee/hype-ink.png' },
   { name: 'MAMACURE', to: '/supply/brands/mamacure', img: '/marcas-marquee/mamacure.png' },
-  { name: 'PROTON', to: '/supply/brands/proton', img: '/marcas-marquee/proton.png' },
-  { name: 'DON MELO', to: '/supply/brands/don-melo', img: '/marcas-marquee/don-melo.png' },
+  { name: 'HYPE INK', to: '/supply/ink/hype-ink', img: '/marcas-marquee/hype-ink.png' },
   { name: 'DIFUSO GALERIA', to: '/supply/brands/difuso-galeria', img: '/marcas-marquee/difuso-galeria.png' },
+  { name: 'PROTON', to: '/supply/brands/proton', img: '/marcas-marquee/proton.png' },
   { name: 'ROYAL THREE', to: '/supply/brands/royal-three' },
+  { name: 'DYNAMIC', to: '/supply/ink/dynamic' },
   { name: 'INDUSTRIAS WARLOCK', to: '/supply/mobiliario/warlock', imgKey: 'supply_brand_kwadron', imgFit: 'cover' },
 ]
 

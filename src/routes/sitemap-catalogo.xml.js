@@ -10,7 +10,6 @@ const PANEL_URL = (import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pr
 const STATIC_EXTRA = [
   { path: '/supply/categorias', priority: '0.8', changefreq: 'weekly' },
   { path: '/supply/aprende/cursos', priority: '0.9', changefreq: 'weekly' },
-  { path: '/supply/aprende/kit', priority: '0.9', changefreq: 'weekly' },
   { path: '/supply/aprende/recursos', priority: '0.9', changefreq: 'weekly' },
   { path: '/recursos/consentimiento-informado-tatuaje-colombia.pdf', priority: '0.8', changefreq: 'monthly' },
   { path: '/recursos/checklist-bioseguridad-estudio-colombia.pdf', priority: '0.8', changefreq: 'monthly' },

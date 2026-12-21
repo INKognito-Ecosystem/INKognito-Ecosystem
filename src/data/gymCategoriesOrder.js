@@ -6,6 +6,7 @@
 // (/suplementos, fuera de Gym) — ver SuplePage.jsx.
 export const GYM_CATEGORIES_ORDER = [
   { name: 'Máquinas', slug: 'maquinas-pedido' },
+  { name: 'Repuestos', slug: 'materiales' },
   { name: 'Tutoriales', slug: 'tutoriales' },
   { name: 'Cursos', slug: 'cursos' },
   { name: 'Recursos', slug: 'recursos' },

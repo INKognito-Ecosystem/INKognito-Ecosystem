@@ -188,18 +188,15 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
   }, [busqueda])
 
   // Separación limpia por tipo de oferta (igual que MobileHomeSupply, cero mezclas)
-  const { productosFisicos, productosInternacionales, cursosAfiliados } = useMemo(() => {
+  const { productosFisicos, cursosAfiliados } = useMemo(() => {
     const fisicos = []
-    const internacionales = []
     const cursos = []
     for (const p of products) {
       if (p.categoria === 'Cursos') cursos.push(p)
-      else if (p.tipo === 'afiliado' && p.categoria !== 'Recursos') internacionales.push(p)
       else if (p.tipo !== 'afiliado') fisicos.push(p)
     }
     return {
       productosFisicos: fisicos,
-      productosInternacionales: internacionales,
       cursosAfiliados: cursos,
     }
   }, [products])
@@ -360,9 +357,6 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
 
               <Link to="/supply/proveedores" className="font-medium hover:text-blue-600 transition-colors">
                 Proveedores
-              </Link>
-              <Link to="/supply/aprende/kit" className="font-medium hover:text-blue-600 transition-colors">
-                Equípate bien
               </Link>
               <Link to="/supply/aprende/cursos" className="font-medium hover:text-blue-600 transition-colors inline-flex items-center gap-1">
                 <GraduationCap size={14} className="text-amber-500" /> Cursos
@@ -540,20 +534,7 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
             ) : null}
           />
 
-          {/* ── CARRIL 2: SELECCIÓN INTERNACIONAL (AMAZON / MERCADO LIBRE) ── */}
-          {productosInternacionales.length > 0 && (
-            <ProductCarouselRow
-              subtitle="Amazon · Mercado Libre"
-              title="Selección internacional"
-              linkTo="/supply/aprende/kit"
-              linkLabel="Ver selección completa"
-              items={productosInternacionales}
-              categoria="Equípate bien"
-              emptyText="Sin productos internacionales en esta vista."
-            />
-          )}
-
-          {/* ── CARRIL 3: CURSOS Y RECURSOS PARA TATUADORES ── */}
+          {/* ── CARRIL 2: CURSOS Y RECURSOS PARA TATUADORES ── */}
           {cursosAfiliados.length > 0 && (
             <ProductCarouselRow
               subtitle="Formación para tatuadores"

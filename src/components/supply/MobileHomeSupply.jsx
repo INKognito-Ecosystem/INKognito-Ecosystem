@@ -147,7 +147,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
   }, [categoriaResultadoNorm])
 
   const aliadosItems = items.filter(i => i.tipo !== 'afiliado')
-  const kitItems = items.filter(i => i.tipo === 'afiliado' && i.categoria === 'Kit Externo')
   const cursosItems = items.filter(i => i.tipo === 'afiliado' && i.categoria === 'Cursos')
   const recursosItems = items.filter(i => i.tipo === 'afiliado' && i.categoria === 'Recursos')
 
@@ -469,30 +468,7 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
               </section>
             )}
 
-            {/* 2. EQUÍPATE BIEN (SELECCIÓN INTERNACIONAL — AMAZON / MERCADO LIBRE) */}
-            {kitItems.length > 0 && (
-              <section className="pt-2 border-t border-zinc-100">
-                <div className="flex items-end justify-between gap-2 mb-3">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                      Amazon · Mercado Libre
-                    </p>
-                    <h2 className="text-lg font-black leading-tight text-zinc-900">
-                      Selección internacional
-                    </h2>
-                  </div>
-                  <Link
-                    to="/supply/aprende/kit"
-                    className="text-[11px] font-bold text-blue-600 hover:text-blue-700 whitespace-nowrap pb-0.5"
-                  >
-                    Ver todo →
-                  </Link>
-                </div>
-                {renderStaggeredGrid(kitItems)}
-              </section>
-            )}
-
-            {/* 3. CURSOS (FORMACIÓN DIGITAL — HOTMART) */}
+            {/* 2. CURSOS (FORMACIÓN DIGITAL — HOTMART) */}
             {cursosItems.length > 0 && (
               <section className="pt-2 border-t border-zinc-100">
                 <div className="flex items-end justify-between gap-2 mb-3">

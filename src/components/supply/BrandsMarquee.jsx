@@ -202,23 +202,22 @@ function useAutoScrollCarousel(active, speedPxPerSec = 26) {
   return { trackRef, pause, scheduleResume }
 }
 
-// Orden visual alternado por color y proporción para el carrusel:
-// intercala los 5 logos negros (Tattoo Vision, Heaven Pro, Dynamic,
-// MamaCure, Difuso Galeria) con los 7 de color para que nunca queden
-// tonos negros consecutivos ni al cerrar el bucle.
+// Orden visual doblemente alternado (Ancho ↔ Compacto y Negro ↔ Color):
+// 6 logos anchos y 6 compactos intercalados 1 a 1, sin juntar nunca dos
+// logos negros ni dos compactos, incluso al cerrar el bucle infinito.
 const MARQUEE_ORDER = [
-  'TATTOO VISION',
-  'WJX',
-  'HEAVEN PRO',
-  'VICE COLORS',
-  'DYNAMIC',
-  'HYPE INK',
-  'MAMACURE',
-  'PROTON',
-  'DON MELO',
-  'DIFUSO GALERIA',
-  'ROYAL THREE',
-  'INDUSTRIAS WARLOCK',
+  'TATTOO VISION',      // Ancho · Negro
+  'DON MELO',           // Compacto · Dorado
+  'WJX',                // Ancho · Azul
+  'HEAVEN PRO',         // Compacto · Negro
+  'VICE COLORS',        // Ancho · Rojo
+  'MAMACURE',           // Compacto · Negro
+  'HYPE INK',           // Ancho · Cobre
+  'DIFUSO GALERIA',     // Compacto · Negro
+  'PROTON',             // Ancho · Celeste
+  'ROYAL THREE',        // Compacto · Rojo
+  'DYNAMIC',            // Ancho · Negro
+  'INDUSTRIAS WARLOCK', // Compacto · Azul
 ]
 
 const marqueeBrands = [

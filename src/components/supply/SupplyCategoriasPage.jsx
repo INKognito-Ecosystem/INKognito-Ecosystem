@@ -17,16 +17,12 @@ const ORDEN_OPTIONS = [
 ]
 
 export async function loader() {
-  const [counts, inicialProductos, kitExterno, imgs] = await Promise.all([
+  const [counts, inicialProductos, imgs] = await Promise.all([
     fetchCatalogCounts('supply'),
     fetchCatalogPage('supply', { tipo: 'fisico', limit: 100 }),
-    fetchCatalogPage('supply', { tipo: 'afiliado', categoria: 'Kit Externo', limit: 100 }),
     fetch(`${PANEL_URL}/api/visual/supply`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
   ])
-  const productosFisicos = [
-    ...(inicialProductos.items || []),
-    ...(kitExterno.items || []),
-  ]
+  const productosFisicos = inicialProductos.items || []
   return { counts, productosFisicos, imgs }
 }
 
