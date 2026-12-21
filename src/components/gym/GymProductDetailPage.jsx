@@ -37,7 +37,7 @@ export async function loader({ params }) {
   try {
     const res = await fetch(`${PANEL_URL}/api/product/${params.id}`)
     const data = await res.json()
-    if (data.error) return { product: null, otrasMaquinas: [], tienda: null }
+    if (data.error) return { product: null, otrasMaquinas: [], relacionadosAfiliados: [], tienda: null }
 
     // La tienda dueña de la máquina (solo para físicos; los cursos afiliados van por Hotmart).
     let tienda = null
@@ -53,6 +53,7 @@ export async function loader({ params }) {
     // "Otras máquinas" — 2 más del catálogo de Gym, con su propia foto
     // (fetchCatalogPage, paginado, nunca el catálogo completo).
     let otrasMaquinas = []
+    let relacionadosAfiliados = []
     if (data.tipo !== 'afiliado') {
       try {
         const page = await fetchCatalogPage('gym', { tipo: 'fisico', limit: 6 })
@@ -69,11 +70,29 @@ export async function loader({ params }) {
       } catch {
         otrasMaquinas = []
       }
+    } else if (data.categoria) {
+      try {
+        const page = await fetchCatalogPage('gym', { tipo: 'afiliado', categoria: data.categoria, limit: 12 })
+        relacionadosAfiliados = (page.items || [])
+          .filter(p => p.name !== data.name)
+          .slice(0, 8)
+          .map(p => ({
+            id: p.variantes?.[0]?.id ?? null,
+            name: p.name,
+            tipo: 'afiliado',
+            categoria: p.categoria,
+            price: p.variantes?.[0]?.price ?? null,
+            image_url: p.variantes?.[0]?.image_url ?? p.image_url ?? null,
+          }))
+          .filter(p => p.id != null)
+      } catch {
+        relacionadosAfiliados = []
+      }
     }
 
-    return { product: data, otrasMaquinas, tienda }
+    return { product: data, otrasMaquinas, relacionadosAfiliados, tienda }
   } catch {
-    return { product: null, otrasMaquinas: [], tienda: null }
+    return { product: null, otrasMaquinas: [], relacionadosAfiliados: [], tienda: null }
   }
 }
 
@@ -98,7 +117,7 @@ export function meta({ data, params }) {
 }
 
 export default function GymProductDetailPage() {
-  const { product, otrasMaquinas, tienda } = useLoaderData()
+  const { product, otrasMaquinas, relacionadosAfiliados = [], tienda } = useLoaderData()
   const { id } = useParams()
   const navigate = useNavigate()
   const { items: cartItems, addItem, removeItem, setSingleItem } = useGymCart()
@@ -393,6 +412,66 @@ export default function GymProductDetailPage() {
     </section>
   ) : null
 
+  const relacionadosConfig = product.categoria === 'Materiales'
+    ? { titulo: 'Más repuestos y accesorios', ruta: '/gym/materiales' }
+    : { titulo: 'Más cursos disponibles', ruta: '/gym/cursos' }
+
+  const relacionadosBlock = esAfiliado && relacionadosAfiliados.length > 0 ? (
+    <section aria-label={relacionadosConfig.titulo} className="w-full pt-4 border-t border-zinc-200">
+      <div className="flex items-center justify-between gap-2 mb-3.5">
+        <h2 className="text-sm md:text-base font-black text-zinc-900">{relacionadosConfig.titulo}</h2>
+        <Link
+          to={relacionadosConfig.ruta}
+          className="text-xs font-bold text-zinc-600 hover:text-zinc-950 transition-colors"
+        >
+          Ver todos →
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        {relacionadosAfiliados.map((rel) => {
+          const rMeta = getAffiliateMeta(rel)
+          const rPrice =
+            rMeta?.priceLabel ||
+            (rel.price ? `$${Number(rel.price).toLocaleString('es-CO')} COP` : null)
+          return (
+            <Link
+              key={rel.id}
+              to={`/gym/producto/${rel.id}`}
+              className="group border border-zinc-200 hover:border-zinc-900 bg-white rounded-2xl overflow-hidden flex flex-col transition-all"
+            >
+              <div className="aspect-square w-full bg-zinc-50 p-2 flex items-center justify-center overflow-hidden border-b border-zinc-100">
+                {rel.image_url ? (
+                  <img
+                    src={rel.image_url}
+                    alt={rel.name}
+                    className={`w-full h-full ${rel.categoria === 'Materiales' ? 'object-contain' : 'object-cover'} group-hover:scale-105 transition-transform duration-300`}
+                    loading="lazy"
+                  />
+                ) : (
+                  <Wrench size={24} className="text-zinc-300" />
+                )}
+              </div>
+              <div className="p-2.5 flex flex-col gap-1 flex-1 min-w-0">
+                <p className="text-[11px] font-semibold text-zinc-900 leading-snug line-clamp-2">
+                  {rel.name}
+                </p>
+                <div className="mt-auto pt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px]">
+                  {rMeta?.rating && (
+                    <span className="inline-flex items-center gap-0.5 font-bold text-zinc-800">
+                      <Star size={10} className="text-amber-500 fill-amber-500" />
+                      {rMeta.rating}
+                    </span>
+                  )}
+                  {rPrice && <span className="font-black text-zinc-900">{rPrice}</span>}
+                </div>
+              </div>
+            </Link>
+          )
+        })}
+      </div>
+    </section>
+  ) : null
+
   return (
     <div className="min-h-screen bg-white text-zinc-900">
 
@@ -442,12 +521,13 @@ export default function GymProductDetailPage() {
           </div>
         )}
 
-        <div className="px-5 py-6 pb-6 flex flex-col gap-6">
+        <div className="px-5 py-6 pb-20 flex flex-col gap-6">
           <ProductImageThumbs images={images} activeIndex={imgIdx} onSelect={setImgIdx} />
           {infoBlock}
           {ctaButtons}
           {origenBlock}
           {fichaBlock}
+          {relacionadosBlock}
         </div>
 
         <GymMobileNav />
@@ -485,6 +565,7 @@ export default function GymProductDetailPage() {
             </div>
           </div>
           {fichaBlock && <div className="mt-12 max-w-3xl">{fichaBlock}</div>}
+          {relacionadosBlock && <div className="mt-10">{relacionadosBlock}</div>}
         </div>
       </div>
 
