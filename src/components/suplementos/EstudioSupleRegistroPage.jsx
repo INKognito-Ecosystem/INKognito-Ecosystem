@@ -7,6 +7,7 @@ import SupleMobileNav from './SupleMobileNav'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import TurnstileWidget, { tieneTurnstileKey } from '../common/TurnstileWidget'
 import GoogleRegistroGate, { GoogleVerificadoPill } from '../common/GoogleRegistroGate'
+import { SelectorPinMapa } from '../common/MapaUbicacion'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
 
@@ -316,20 +317,15 @@ export default function EstudioSupleRegistroPage() {
                   </div>
 
                   <div className="col-span-2">
-                    <button
-                      type="button"
-                      onClick={usarMiUbicacion}
-                      disabled={ubicando}
-                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-[10px] font-bold uppercase tracking-wide transition-all duration-200 disabled:opacity-60"
-                      style={form.lat ? { borderColor: '#16a34a', color: '#16a34a' } : { borderColor: '#4B5563', color: '#4B5563' }}
-                    >
-                      {ubicando ? <LoaderCircle size={12} className="animate-spin" /> : form.lat ? <Check size={12} /> : <Navigation size={12} />}
-                      {ubicando ? 'Ubicando...' : form.lat ? 'Ubicación agregada' : 'Ubicación exacta'}
-                    </button>
-                    <p className="text-gray-400 text-[10px] mt-1.5 text-center leading-relaxed">
-                      Actívala estando físicamente en el punto exacto que quieres mostrar.
-                    </p>
-                    {ubicacionError && <p className="text-gray-400 text-[10px] mt-1 text-center">{ubicacionError}</p>}
+                    <label className={labelClass}>Ubicación exacta en el mapa (opcional)</label>
+                    <SelectorPinMapa
+                      lat={form.lat}
+                      lng={form.lng}
+                      departamento={form.departamento}
+                      municipio={form.municipio}
+                      accentColor={ACCENT}
+                      onChange={({ lat, lng }) => setForm((f) => ({ ...f, lat, lng }))}
+                    />
                   </div>
 
                   <div className="col-span-2">

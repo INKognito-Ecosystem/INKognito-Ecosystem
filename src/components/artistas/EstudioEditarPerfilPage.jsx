@@ -13,6 +13,7 @@ import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
 import { subirImagenMedia } from '../../lib/mediaUpload'
 import MisStandsEstudioSection from './MisStandsEstudioSection'
 import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
+import { SelectorPinMapa } from '../common/MapaUbicacion'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
@@ -830,19 +831,19 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
               <ComboboxBuscable value={form.municipio} onChange={setMunicipio} options={municipiosDisponibles} disabled={!form.departamento} placeholder="Escribe para buscar..." inputClassName={inputClass} />
             </div>
           </div>
-          <div>
-            <button
-              type="button"
-              onClick={usarMiUbicacion}
-              disabled={ubicando}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold transition-all duration-200 disabled:opacity-60"
-              style={form.lat ? { borderColor: '#16a34a', color: '#16a34a' } : { borderColor: '#4B5563', color: '#4B5563' }}
-            >
-              {ubicando ? <LoaderCircle size={14} className="animate-spin" /> : form.lat ? <Check size={14} /> : <Navigation size={14} />}
-              {ubicando ? 'Ubicando...' : form.lat ? 'Ubicación agregada' : 'Ubicación exacta'}
-            </button>
-            <p className="text-gray-400 text-[10px] mt-1.5 text-center">Actívala estando físicamente en el punto exacto que quieres mostrar. Es independiente del link de Google Maps — actívala siempre.</p>
-          </div>
+          {estudio.tipo !== 'empresa' && (
+            <div>
+              <label className={labelClass}>Ubicación exacta en el mapa</label>
+              <SelectorPinMapa
+                lat={form.lat}
+                lng={form.lng}
+                departamento={form.departamento}
+                municipio={form.municipio}
+                accentColor={ACCENT}
+                onChange={({ lat, lng }) => setForm((f) => ({ ...f, lat, lng }))}
+              />
+            </div>
+          )}
           {estudio.tipo === 'empresa' && (
             <div>
               <label className={labelClass}>Link de tu catálogo (opcional)</label>

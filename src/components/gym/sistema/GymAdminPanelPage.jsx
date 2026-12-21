@@ -8,6 +8,7 @@ import {
 import QrLocalImg from '../../artistas/QrLocalImg'
 import CamaraProgresoModal from './CamaraProgresoModal'
 import SelectLimpio from '../../common/SelectLimpio'
+import { SelectorPinMapa } from '../../common/MapaUbicacion'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import { guardarSesionGym, leerTokenGym, OBJETIVOS_GYM, METODOS_PAGO_GYM } from '../../../lib/gymSystem'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
@@ -2077,6 +2078,17 @@ export default function GymAdminPanelPage() {
 
                 <input value={perfilForm.nombre || ''} onChange={(e) => setPerfilForm((f) => ({ ...f, nombre: e.target.value }))} placeholder="Nombre del gimnasio" className={inputCls} />
                 <input value={perfilForm.direccion || ''} onChange={(e) => setPerfilForm((f) => ({ ...f, direccion: e.target.value }))} placeholder="Dirección" className={inputCls} />
+                <div>
+                  <p className="text-[11px] font-bold text-zinc-500 mb-1.5">Ubicación exacta en el mapa</p>
+                  <SelectorPinMapa
+                    lat={perfilForm.lat ?? null}
+                    lng={perfilForm.lng ?? null}
+                    departamento={perfilForm.departamento || ''}
+                    municipio={perfilForm.municipio || ''}
+                    accentColor="#18181b"
+                    onChange={({ lat, lng }) => setPerfilForm((f) => ({ ...f, lat, lng }))}
+                  />
+                </div>
                 <input value={perfilForm.horario || ''} onChange={(e) => setPerfilForm((f) => ({ ...f, horario: e.target.value }))} placeholder="Horario" className={inputCls} />
                 <input value={perfilForm.whatsapp || ''} onChange={(e) => setPerfilForm((f) => ({ ...f, whatsapp: e.target.value }))} placeholder="WhatsApp" className={inputCls} />
                 <button type="submit" className="w-full py-2.5 rounded-full bg-zinc-900 text-white text-xs font-black tracking-wider cursor-pointer">
