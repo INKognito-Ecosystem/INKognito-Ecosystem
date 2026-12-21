@@ -27,6 +27,7 @@ import inkognitoInkMark from '../../assets/artistas-ink-mark.png'
 // vuelve a ser rojo, pero reservado para UNA sola acción principal por
 // pantalla (acá: "Unirme como artista") — el resto de elementos usa clases
 // gray-* de Tailwind directamente, ya no depende de esta constante.
+const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
 
 // Puntitos oscuros y muy sutiles sobre fondo blanco (antes eran claros
@@ -73,7 +74,20 @@ export async function loader({ request }) {
   // resolvió o no. Los datos reales se piden bajo demanda desde el
   // navegador (ver useDirectorioBusqueda en el componente) recién cuando
   // la persona escribe algo o toca "Cerca de ti".
-  return { ciudadDetectada, categoriaInicial }
+  // Verificamos si existen marcas profesionales activas para mostrar el botón
+  // "Marcas" al lado de Supply en el listón de INK (solo si hay al menos una).
+  let marcasCount = 0
+  try {
+    const resMarcas = await fetch(`${PANEL_URL}/api/marcas`, { signal: AbortSignal.timeout(2500) })
+    if (resMarcas.ok) {
+      const dataMarcas = await resMarcas.json()
+      marcasCount = Number(dataMarcas?.total ?? (Array.isArray(dataMarcas?.items) ? dataMarcas.items.length : 0))
+    }
+  } catch {
+    marcasCount = 0
+  }
+
+  return { ciudadDetectada, categoriaInicial, marcasCount }
 }
 
 export function meta() {
@@ -657,7 +671,7 @@ function ModalInfoArtista({ artista, onClose }) {
 // el nombre del módulo al navbar propio (NavbarArtistas.jsx) — el eyebrow
 // que vivía arriba del H1 alejaba demasiado el título del navbar.
 export default function ArtistasColombiaPage() {
-  const { ciudadDetectada, categoriaInicial } = useLoaderData()
+  const { ciudadDetectada, categoriaInicial, marcasCount = 0 } = useLoaderData()
   // Nada se precarga desde el servidor (2026-08-11, ver comentario en el
   // loader) — arranca vacío y useDirectorioBusqueda pide bajo demanda, la
   // primera vez que la persona escribe algo o toca "Cerca de ti".
@@ -1015,6 +1029,7 @@ export default function ArtistasColombiaPage() {
         cercaDeTiActivo={cercaDeTiActivo}
         tooltipUbicacion={tooltipUbicacionVisible}
         onCerrarTooltipUbicacion={cerrarTooltipUbicacion}
+        mostrarMarcas={marcasCount > 0}
       />
 
       {/* Hero fusionado con el navbar (2026-08-05, Jose: "funde el hero...

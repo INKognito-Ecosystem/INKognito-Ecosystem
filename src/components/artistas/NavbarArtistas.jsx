@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
-import { Menu, X, Search, Palette, Building2, UserPlus, UserCircle, FileText, Shield, Navigation, LoaderCircle, Store, Globe, GraduationCap, Flame, CalendarRange, Heart, Share2 } from 'lucide-react'
+import { Menu, X, Search, Palette, Building2, UserPlus, UserCircle, FileText, Shield, Navigation, LoaderCircle, Store, Globe, GraduationCap, Flame, CalendarRange, Heart, Share2, Award } from 'lucide-react'
 // Recorte del logo genérico (assets/ecosystem/logo.png) sin el margen
 // transparente que trae de fábrica — ese margen hacía que se viera más
 // chico que los logos por módulo (supply.webp, etc.) aunque la caja
@@ -106,7 +106,7 @@ function MenuLink({ to, icon: Icon, onClick, children }) {
 // listón, mismo criterio opcional que el resto (onUbicacion ausente = no
 // se renderiza). El estado (ubicando, tooltip, etc.) sigue viviendo en la
 // page — acá solo se refleja, igual que categoria/onCategoriaChange.
-export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, searchValue = null, onSearchChange = null, searchPlaceholder = 'Buscar', categoria = null, onCategoriaChange = null, ubicando = false, onUbicacion = null, cercaDeTiActivo = false, tooltipUbicacion = false, onCerrarTooltipUbicacion = null, hideBottomNav = false }) {
+export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, searchValue = null, onSearchChange = null, searchPlaceholder = 'Buscar', categoria = null, onCategoriaChange = null, ubicando = false, onUbicacion = null, cercaDeTiActivo = false, tooltipUbicacion = false, onCerrarTooltipUbicacion = null, mostrarMarcas = false, marcasActivo = false, hideBottomNav = false }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const close = () => setMenuOpen(false)
   // legalOpen (2026-09-15, Jose: "el modal abre directo donde estoy...
@@ -324,6 +324,17 @@ export default function NavbarArtistas({ ciudadDetectada = null, titulo = null, 
               <Store size={13} />
               Supply
             </Link>
+            {mostrarMarcas && (
+              <Link
+                to="/tattoo-artist-colombia/marcas"
+                className={`flex-shrink-0 flex items-center gap-1.5 pb-1.5 border-b-2 text-[12.5px] font-semibold transition-colors ${
+                  marcasActivo ? 'border-stone-800 text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-700'
+                }`}
+              >
+                <Award size={13} />
+                Marcas
+              </Link>
+            )}
           </div>
           {/* Tooltip de onboarding "Cerca de mí" montado FUERA del contenedor
               overflow-x-auto para que CSS no lo recorte verticalmente; calcula

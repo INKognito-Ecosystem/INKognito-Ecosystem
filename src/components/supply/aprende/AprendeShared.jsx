@@ -6,6 +6,7 @@ import FooterSupply from '../FooterSupply'
 import SupplyMobileNav from '../SupplyMobileNav'
 import { APRENDE_ORDER } from '../../../data/aprendeOrder'
 import { getAffiliateMeta } from '../../../data/affiliateMeta'
+import { trackAffiliateClick } from '../../../lib/trackAffiliateClick'
 
 import CategoriaVaciaCard from '../../CategoriaVaciaCard'
 // Piezas compartidas por las 3 páginas de /supply/aprende/* (cursos, kit,
@@ -202,7 +203,20 @@ export function AfiliadoCard({ item, color, onShowDesc }) {
       {card}
     </Link>
   ) : item.categoria !== 'Kit Externo' && url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="contents">
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => trackAffiliateClick({
+        inventoryId: detailId || null,
+        product: item.name,
+        module: 'supply',
+        categoria: item.categoria,
+        plataforma: item.plataforma || 'Hotmart',
+        destinoUrl: url,
+      })}
+      className="contents"
+    >
       {card}
     </a>
   ) : card

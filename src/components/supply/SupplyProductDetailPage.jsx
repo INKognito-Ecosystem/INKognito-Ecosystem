@@ -13,6 +13,7 @@ import { fetchCatalogEstudio } from '../../hooks/useCatalog'
 import { seleccionarMuestraDinamica } from '../../lib/homeVitrina'
 import { cloudinaryFill } from '../../lib/cloudinary'
 import { getAffiliateMeta } from '../../data/affiliateMeta'
+import { trackAffiliateClick } from '../../lib/trackAffiliateClick'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL
 // Mismo azul que ya usa Mercado Libre/Mercado Pago para su marca (y que
@@ -452,6 +453,14 @@ export default function SupplyProductDetailPage() {
         href={afiliadoUrl}
         target="_blank"
         rel="noopener noreferrer sponsored"
+        onClick={() => trackAffiliateClick({
+          inventoryId: sel?.id ?? Number(id) ?? null,
+          product: product.name,
+          module: 'supply',
+          categoria: product.categoria,
+          plataforma: product.plataforma || 'Hotmart',
+          destinoUrl: afiliadoUrl,
+        })}
         className="w-full inline-flex items-center justify-center gap-2 py-4 rounded-xl font-bold tracking-[0.1em] text-xs bg-amber-500 text-black hover:bg-amber-400 transition-all duration-300"
       >
         {ctaLabel} <ExternalLink size={14} />

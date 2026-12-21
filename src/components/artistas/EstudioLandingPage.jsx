@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Link, useLoaderData, redirect, useSearchParams } from 'react-router'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
-import { MapPin, Users, Building2, ShoppingBag, Award, MessageSquareText, ChevronRight, ArrowLeft } from 'lucide-react'
+import { MapPin, Users, Building2, ShoppingBag, Award, MessageSquareText, ChevronRight, ArrowLeft, BookOpen, ArrowUpRight } from 'lucide-react'
 import NavbarArtistas from './NavbarArtistas'
 import FavoritoButton from './FavoritoButton'
 import AvatarLightbox from './AvatarLightbox'
@@ -89,6 +89,51 @@ function CatalogoCTA({ estudio }) {
   )
 }
 
+function MarcaResenaSupplyCard({ estudio }) {
+  if (estudio.tipo !== 'empresa') return null
+  if (!(estudio.catalogo_url || (estudio.vende_supply && estudio.n_productos_supply > 0))) return null
+  const base = estudio.catalogo_url || `/supply/${estudio.slug || `estudio/${estudio.id}`}`
+  const externo = /^https?:\/\//.test(base)
+  const destino = externo ? base : `${base}${base.includes('?') ? '&' : '?'}flechas=0`
+
+  const inner = (
+    <div className="mt-4 rounded-2xl border border-zinc-200 bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800 text-white p-4 sm:p-5 shadow-sm hover:shadow-md transition-all group">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <BookOpen size={18} className="text-white" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.14em] text-zinc-400">
+              INKognito Supply · Reseña oficial
+            </p>
+            <h2 className="text-sm sm:text-[15px] font-black text-white leading-snug mt-0.5">
+              Conoce la reseña de {estudio.nombre} en Supply
+            </h2>
+            <p className="text-xs text-zinc-300 mt-0.5 leading-relaxed">
+              Explora su trayectoria, línea profesional y productos destacados dentro de INKognito Supply.
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-zinc-950 text-xs font-black whitespace-nowrap flex-shrink-0 group-hover:bg-zinc-100 active:scale-95 transition-all">
+          Ver reseña en Supply
+          <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+        </span>
+      </div>
+    </div>
+  )
+
+  return externo ? (
+    <a href={destino} target="_blank" rel="noreferrer" className="block">
+      {inner}
+    </a>
+  ) : (
+    <Link to={destino} className="block">
+      {inner}
+    </Link>
+  )
+}
+
 export default function EstudioLandingPage() {
   const { estudio } = useLoaderData()
   const [avatarOpen, setAvatarOpen] = useState(false)
@@ -168,7 +213,7 @@ export default function EstudioLandingPage() {
           individual (2026-08-07, Jose) — la insignia de abajo ya deja
           claro que es un estudio, así que el nombre del estudio en sí
           puede ser corto (ej. "INKognito") sin perder contexto. */}
-      <NavbarArtistas titulo="Tattoo Studios Colombia" />
+      <NavbarArtistas titulo={estudio.tipo === 'empresa' ? 'Marca Profesional' : 'Tattoo Studios Colombia'} />
 
       {esVistaPrevia && (
         <Link
@@ -224,7 +269,6 @@ export default function EstudioLandingPage() {
                       </span>
                     </a>
                   )}
-                  <CatalogoCTA estudio={estudio} />
                 </div>
               </div>
             </div>
@@ -305,6 +349,8 @@ export default function EstudioLandingPage() {
               </div>
             </>
           )}
+
+          <MarcaResenaSupplyCard estudio={estudio} />
 
           {estudio.bio && (
             <div className="relative mt-6 max-w-xl">

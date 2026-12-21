@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useLoaderData, useParams, useNavigate, Link } from 'react-router'
 import { ArrowLeft, ShoppingCart, Share2, Wrench, MapPin, ExternalLink, Star, Flame } from 'lucide-react'
 import { getAffiliateMeta } from '../../data/affiliateMeta'
+import { trackAffiliateClick } from '../../lib/trackAffiliateClick'
 import ProductImageGallery from '../ProductImageGallery'
 import ProductImageThumbs from '../ProductImageThumbs'
 import NavbarGym from './NavbarGym'
@@ -282,6 +283,14 @@ export default function GymProductDetailPage() {
           href={urlAfiliado}
           target="_blank"
           rel="noopener noreferrer sponsored"
+          onClick={() => trackAffiliateClick({
+            inventoryId: sel?.id ?? Number(id) ?? null,
+            product: product.name,
+            module: 'gym',
+            categoria: product.categoria,
+            plataforma: product.plataforma || (product.categoria === 'Materiales' ? 'Mercado Libre' : 'Hotmart'),
+            destinoUrl: urlAfiliado,
+          })}
           className="w-full py-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 bg-zinc-900 text-white hover:bg-black transition-colors"
         >
           {product.categoria === 'Materiales'
