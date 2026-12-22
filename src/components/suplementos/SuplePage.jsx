@@ -20,8 +20,8 @@ export async function loader() {
   }
 }
 
-export async function clientLoader() {
-  return withRouteCache('home:suple', () => loader(), 60_000)
+export async function clientLoader({ serverLoader }) {
+  return withRouteCache('home:suple', () => serverLoader(), 60_000)
 }
 
 export function meta() {

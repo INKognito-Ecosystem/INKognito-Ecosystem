@@ -316,72 +316,6 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
                   : 'w-full min-w-0 bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs rounded-lg pl-8 pr-2 py-2 placeholder:text-zinc-600 focus:outline-none focus:border-blue-500'}
               />
             </div>
-            {proveedoresOrdenados.length > 0 && (
-              <div className="relative flex-shrink-0" ref={provRefM}>
-                <button
-                  type="button"
-                  onClick={() => setProvAbiertoM(o => !o)}
-                  aria-label="Filtrar por proveedor"
-                  aria-expanded={provAbiertoM}
-                  className={`flex items-center justify-center w-9 h-9 border rounded-lg transition-colors ${light ? 'bg-zinc-100' : 'bg-zinc-900'} ${
-                    provAbiertoM || provFiltro !== 'todos' ? 'border-blue-500 text-blue-500' : light ? 'border-zinc-200 text-zinc-500' : 'border-zinc-800 text-zinc-400'
-                  }`}
-                >
-                  <MapPin size={14} />
-                </button>
-                {provAbiertoM && (
-                  <div className={`absolute right-0 top-full mt-1.5 z-20 w-64 border rounded-lg shadow-xl overflow-hidden ${light ? 'bg-white border-zinc-200' : 'bg-zinc-900 border-zinc-800'}`}>
-                    <div className={`p-2 border-b ${light ? 'border-zinc-100' : 'border-zinc-800'}`}>
-                      <div className="relative">
-                        <Search size={12} className={`absolute left-2 top-1/2 -translate-y-1/2 ${light ? 'text-zinc-400' : 'text-zinc-600'} pointer-events-none`} />
-                        <input
-                          type="text"
-                          value={provBusqueda}
-                          onChange={(e) => setProvBusqueda(e.target.value)}
-                          placeholder="Buscar proveedor o ciudad"
-                          className={`w-full border text-xs rounded-md pl-7 pr-2 py-1.5 focus:outline-none focus:border-blue-500 ${light ? 'bg-zinc-50 border-zinc-200 text-zinc-900 placeholder:text-zinc-400' : 'bg-zinc-950 border-zinc-800 text-zinc-300 placeholder:text-zinc-600'}`}
-                        />
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => { setProvFiltro('todos'); setProvBusqueda(''); setProvAbiertoM(false) }}
-                      className={`w-full text-left px-3 py-2 text-xs font-bold transition-colors ${
-                        provFiltro === 'todos' ? 'text-blue-500 bg-blue-50' : light ? 'text-zinc-700 hover:bg-zinc-50' : 'text-zinc-300'
-                      }`}
-                    >
-                      Todos los proveedores
-                    </button>
-                    <div className={`max-h-60 overflow-y-auto border-t ${light ? 'border-zinc-100' : 'border-zinc-800'}`}>
-                      {proveedoresFiltrados.length === 0 ? (
-                        <p className={`px-3 py-3 text-xs ${light ? 'text-zinc-400' : 'text-zinc-600'}`}>Ningún proveedor coincide</p>
-                      ) : proveedoresFiltrados.map(p => (
-                        <div key={p.id} className="flex items-center">
-                          <button
-                            type="button"
-                            onClick={() => { setProvFiltro(String(p.id)); setProvBusqueda(''); setProvAbiertoM(false) }}
-                            className={`flex-1 min-w-0 text-left px-3 py-2 text-xs truncate transition-colors ${
-                              provFiltro === String(p.id) ? 'text-blue-500 bg-blue-50 font-bold' : light ? 'text-zinc-700 hover:bg-zinc-50' : 'text-zinc-300'
-                            }`}
-                          >
-                            {p.nombre}
-                            {p.municipio && <span className={`${light ? 'text-zinc-400' : 'text-zinc-600'} font-normal`}> · {p.municipio}</span>}
-                          </button>
-                          <Link
-                            to={`/supply/${p.slug || `estudio/${p.id}`}`}
-                            onClick={(e) => e.stopPropagation()}
-                            title={`Ver catálogo completo de ${p.nombre}`}
-                            className={`flex-shrink-0 px-2.5 py-2 transition-colors ${light ? 'text-zinc-400 hover:text-blue-600' : 'text-zinc-600'}`}
-                          >
-                            <ExternalLink size={12} />
-                          </Link>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
             <div className="relative flex-shrink-0" ref={ordenRefM}>
               <button
                 type="button"
@@ -432,7 +366,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
       <div className={`${t.pageBg} pt-0 md:pt-24 min-h-screen flex flex-col`}>
 
         {/* HERO — H1 + ícono de categoría en móvil */}
-        <div className="relative overflow-hidden px-6 max-w-7xl mx-auto pb-5 md:pb-10">
+        <div className="relative overflow-hidden w-full px-6 max-w-7xl mx-auto pb-5 md:pb-10">
           <div className={`absolute inset-0 ${t.dotOpacity}`} style={DOT_PATTERN} />
           {/* Desktop — flechas prev/next + "Categoría", sin cambios */}
           <div className="relative z-10 hidden md:flex items-center gap-3 mb-2">

@@ -67,8 +67,8 @@ export async function loader() {
   return { counts, imgs, productsInitial }
 }
 
-export async function clientLoader() {
-  return withRouteCache('home:supply', () => loader(), 60_000)
+export async function clientLoader({ serverLoader }) {
+  return withRouteCache('home:supply', () => serverLoader(), 60_000)
 }
 
 export function meta() {

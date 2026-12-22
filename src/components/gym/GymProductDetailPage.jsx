@@ -90,8 +90,8 @@ export async function loader({ params }) {
   }
 }
 
-export async function clientLoader({ params }) {
-  return withRouteCache(`prod:gym:${params.id}`, () => loader({ params }), 90_000)
+export async function clientLoader({ params, serverLoader }) {
+  return withRouteCache(`prod:gym:${params.id}`, () => serverLoader(), 90_000)
 }
 
 export function meta({ data, params }) {
