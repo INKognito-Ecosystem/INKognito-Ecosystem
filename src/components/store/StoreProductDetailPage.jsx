@@ -5,12 +5,14 @@ import ProductImageGallery from '../ProductImageGallery'
 import ProductImageThumbs from '../ProductImageThumbs'
 import { SizeSelector } from './StoreProductCard'
 import NavbarCategoryStore from './NavbarCategoryStore'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import StoreMobileNav from './StoreMobileNav'
 import FooterStore from './FooterStore'
 import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import { useStoreCart } from '../../contexts/StoreCartContext'
 import { fetchCatalogEstudio } from '../../hooks/useCatalog'
 import { seleccionarMuestraDinamica } from '../../lib/homeVitrina'
+import { withRouteCache } from '../../lib/routeCache'
 import { cloudinaryFill } from '../../lib/cloudinary'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL
@@ -81,6 +83,10 @@ export async function loader({ params }) {
   } catch {
     return { product: null, otrosProductos: [], tienda: null }
   }
+}
+
+export async function clientLoader({ params }) {
+  return withRouteCache(`prod:store:${params.id}`, () => loader({ params }), 90_000)
 }
 
 export function meta({ data, params }) {
@@ -437,13 +443,18 @@ export default function StoreProductDetailPage() {
               <ArrowLeft size={18} />
             </button>
             <span />
-            <button
-              onClick={handleShare}
-              aria-label="Compartir"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${scrolled ? 'text-zinc-900' : 'bg-white/80 backdrop-blur-md text-zinc-900'}`}
-            >
-              <Share2 size={18} />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <div className={`rounded-full transition-colors duration-300 ${scrolled ? '' : 'bg-white/80 backdrop-blur-md'}`}>
+                <EcosystemAppLauncher current="store" theme="light" />
+              </div>
+              <button
+                onClick={handleShare}
+                aria-label="Compartir"
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${scrolled ? 'text-zinc-900' : 'bg-white/80 backdrop-blur-md text-zinc-900'}`}
+              >
+                <Share2 size={18} />
+              </button>
+            </div>
           </div>
         </div>
 

@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { MapPin, ShieldCheck, Search } from 'lucide-react'
 import NavbarSuple from './NavbarSuple'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
+import SharePageButton from '../common/SharePageButton'
 import SupleMobileNav from './SupleMobileNav'
 import FooterSuple from './FooterSuple'
 import { cloudinaryFill } from '../../lib/cloudinary'
@@ -68,6 +70,8 @@ export default function SupleTiendasDirectorioPage() {
             className="w-full min-w-0 bg-zinc-100 border border-zinc-200 text-zinc-900 text-xs rounded-lg pl-8 pr-2 py-2 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-700"
           />
         </div>
+        <EcosystemAppLauncher current="suple" theme="light" />
+        <SharePageButton title="Tiendas verificadas | INKognito Suple" theme="light" />
       </div>
 
       <div className="bg-gray-50 pt-0 md:pt-24 pb-4 px-4 md:px-6">

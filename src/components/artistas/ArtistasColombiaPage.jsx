@@ -8,6 +8,7 @@ import { municipioDesdeNombreIP, getCoordsMunicipio } from '../../data/colombiaG
 import { useDirectorioBusqueda, fetchArtistasPage, RADIO_CERCA_KM, PAGE_SIZE } from '../../hooks/useDirectorio'
 import { artistaUrl } from './artistaSlug'
 import { cloudinaryFill } from '../../lib/cloudinary'
+import { withRouteCache } from '../../lib/routeCache'
 // Mismo ícono (el sombrero) que ya usa NavbarArtistas.jsx — reutilizado acá
 // como logo recortado del banner del hero (2026-09-15).
 import inkognitoLogo from '../../assets/artistas-logo-mark.png'
@@ -88,6 +89,11 @@ export async function loader({ request }) {
   }
 
   return { ciudadDetectada, categoriaInicial, marcasCount }
+}
+
+export async function clientLoader({ request, serverLoader }) {
+  const key = `home:ink:${new URL(request.url).search}`
+  return withRouteCache(key, () => serverLoader(), 60_000)
 }
 
 export function meta() {

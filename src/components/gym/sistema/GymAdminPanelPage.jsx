@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import QrLocalImg from '../../artistas/QrLocalImg'
 import CamaraProgresoModal from './CamaraProgresoModal'
+import CalculadoraComposicionCard from './CalculadoraComposicionCard'
 import SelectLimpio from '../../common/SelectLimpio'
 import { SelectorPinMapa } from '../../common/MapaUbicacion'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
@@ -1023,24 +1024,30 @@ export default function GymAdminPanelPage() {
           </div>
         ) : (
         <>
-        {/* AVISO DE PRUEBA / SUSCRIPCIÓN */}
-        {(gym.estado_suscripcion === 'prueba' || (gym.suscripcion_dias_restantes != null && gym.suscripcion_dias_restantes <= 5)) && (
-          <div className="rounded-2xl bg-zinc-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        {/* AVISO DE PRUEBA / DÍAS DE GRACIA / RENOVACIÓN */}
+        {(gym.suscripcion_en_gracia || gym.estado_suscripcion === 'prueba' || (gym.suscripcion_dias_restantes != null && gym.suscripcion_dias_restantes <= 5)) && (
+          <div className={`rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 ${
+            gym.suscripcion_en_gracia ? 'bg-red-600 text-white shadow-sm' : 'bg-zinc-900 text-white'
+          }`}>
             <p className="text-xs font-semibold flex items-center gap-2">
-              <Crown size={15} className="text-amber-400 flex-shrink-0" />
+              {gym.suscripcion_en_gracia
+                ? <AlertTriangle size={15} className="text-amber-200 flex-shrink-0" />
+                : <Crown size={15} className="text-amber-400 flex-shrink-0" />}
               <span>
                 <strong>{esPro ? 'Plan Pro' : 'Plan Inicial'}</strong> ·{' '}
-                {gym.estado_suscripcion === 'prueba'
-                  ? `Te quedan ${Math.max(0, gym.suscripcion_dias_restantes ?? 14)} días de prueba gratis.`
-                  : `Tu mensualidad vence en ${Math.max(0, gym.suscripcion_dias_restantes ?? 0)} días.`}
+                {gym.suscripcion_en_gracia
+                  ? `Tu suscripción venció — te ${gym.suscripcion_dias_gracia_restantes === 1 ? 'queda 1 día de gracia' : `quedan ${gym.suscripcion_dias_gracia_restantes || 2} días de gracia`} antes de pausar el panel, entrenadores y QR de entrada.`
+                  : gym.estado_suscripcion === 'prueba'
+                    ? `Te quedan ${Math.max(0, gym.suscripcion_dias_restantes ?? 14)} días de prueba gratis.`
+                    : `Tu mensualidad vence en ${Math.max(0, gym.suscripcion_dias_restantes ?? 0)} días.`}
               </span>
             </p>
             <button
               type="button"
               onClick={irASuscripcion}
-              className="px-4 py-1.5 rounded-full bg-white hover:bg-zinc-200 text-zinc-900 text-[11px] font-black cursor-pointer flex-shrink-0"
+              className="px-4 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-zinc-900 text-[11px] font-black cursor-pointer flex-shrink-0"
             >
-              Activar / Renovar plan
+              {gym.suscripcion_en_gracia ? 'Renovar ahora' : 'Activar / Renovar plan'}
             </button>
           </div>
         )}
@@ -1520,12 +1527,13 @@ export default function GymAdminPanelPage() {
                       </Link>
                       {a.telefono && (
                         <a
-                          href={`https://wa.me/${String(a.telefono).replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${a.nombre}, aquí puedes ver tus días vigentes y tu progreso físico en ${gym.nombre}: ${(typeof window !== 'undefined' ? window.location.origin : 'https://inkognito-ecosystem.com')}/gym/carnet/${a.codigo_qr}`)}`}
+                          href={`https://wa.me/${(() => { const d = String(a.telefono).replace(/\D/g, ''); return d.startsWith('57') ? d : (d.length === 10 ? `57${d}` : d) })()}?text=${encodeURIComponent(`Hola ${a.nombre}, aquí tienes el enlace de tu portal en ${gym.nombre} para ver tus días vigentes, tu progreso físico y renovar en línea: ${(typeof window !== 'undefined' ? window.location.origin : 'https://inkognito-ecosystem.com')}/gym/carnet/${a.codigo_qr}`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
+                          title="Envía al alumno el enlace de su portal personal (días vigentes, progreso y renovación)"
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100"
                         >
-                          <MessageCircle size={12} /> Enviar por WhatsApp
+                          <MessageCircle size={12} /> Enviar portal por WhatsApp
                         </a>
                       )}
                       <button
@@ -1604,19 +1612,41 @@ export default function GymAdminPanelPage() {
                       </span>
                     )}
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                    <div><label className="text-[10px] font-bold text-zinc-500">Fecha</label><input type="date" value={nuevaAntro.fecha} onChange={(e) => setNuevaAntro((f) => ({ ...f, fecha: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Peso (kg)</label><input type="number" step="0.1" placeholder="75.5" value={nuevaAntro.peso_kg} onChange={(e) => setNuevaAntro((f) => ({ ...f, peso_kg: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Estatura (cm)</label><input type="number" step="0.5" placeholder="175" value={nuevaAntro.estatura_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, estatura_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">% Grasa</label><input type="number" step="0.1" placeholder="15.0" value={nuevaAntro.grasa_pct} onChange={(e) => setNuevaAntro((f) => ({ ...f, grasa_pct: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">% Músculo</label><input type="number" step="0.1" placeholder="44.0" value={nuevaAntro.musculo_pct} onChange={(e) => setNuevaAntro((f) => ({ ...f, musculo_pct: e.target.value }))} className={inputCls} /></div>
+                  <div className="space-y-2">
+                    <p className="text-[10.5px] font-black uppercase tracking-wider text-zinc-500">
+                      1. Datos base y composición corporal
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                      <div><label className="text-[10px] font-bold text-zinc-500">Fecha</label><input type="date" value={nuevaAntro.fecha} onChange={(e) => setNuevaAntro((f) => ({ ...f, fecha: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Peso (kg)</label><input type="number" step="0.1" placeholder="75.5" value={nuevaAntro.peso_kg} onChange={(e) => setNuevaAntro((f) => ({ ...f, peso_kg: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Estatura (cm)</label><input type="number" step="0.5" placeholder="175" value={nuevaAntro.estatura_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, estatura_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">% Grasa</label><input type="number" step="0.1" placeholder="15.0" value={nuevaAntro.grasa_pct} onChange={(e) => setNuevaAntro((f) => ({ ...f, grasa_pct: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">% Músculo</label><input type="number" step="0.1" placeholder="44.0" value={nuevaAntro.musculo_pct} onChange={(e) => setNuevaAntro((f) => ({ ...f, musculo_pct: e.target.value }))} className={inputCls} /></div>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                    <div><label className="text-[10px] font-bold text-zinc-500">Pecho (cm)</label><input type="number" step="0.5" value={nuevaAntro.pecho_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, pecho_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Cintura (cm)</label><input type="number" step="0.5" value={nuevaAntro.cintura_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, cintura_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Abdomen (cm)</label><input type="number" step="0.5" value={nuevaAntro.abdomen_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, abdomen_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Brazo Der (cm)</label><input type="number" step="0.5" value={nuevaAntro.brazo_der_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, brazo_der_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Muslo Der (cm)</label><input type="number" step="0.5" value={nuevaAntro.muslo_der_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, muslo_der_cm: e.target.value }))} className={inputCls} /></div>
+                  <CalculadoraComposicionCard
+                    pesoKg={nuevaAntro.peso_kg}
+                    estaturaCm={nuevaAntro.estatura_cm}
+                    cinturaCm={nuevaAntro.cintura_cm}
+                    caderaCm={nuevaAntro.cadera_cm}
+                    onAplicar={({ grasa_pct, musculo_pct }) => setNuevaAntro((f) => ({ ...f, grasa_pct, musculo_pct }))}
+                  />
+                  <div className="pt-2 border-t border-zinc-100 space-y-2">
+                    <div>
+                      <p className="text-[10.5px] font-black uppercase tracking-wider text-zinc-700">
+                        2. Perímetros corporales (cm)
+                      </p>
+                      <p className="text-[10.5px] text-zinc-500 mt-0.5 leading-relaxed">
+                        Registro antropométrico esencial para evaluar la evolución física real del alumno (recomposición corporal, reducción de perímetro abdominal y ganancia muscular por zona). La medida de cintura también alimenta el cálculo con cinta métrica.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                      <div><label className="text-[10px] font-bold text-zinc-500">Pecho (cm)</label><input type="number" step="0.5" value={nuevaAntro.pecho_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, pecho_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Cintura (cm)</label><input type="number" step="0.5" value={nuevaAntro.cintura_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, cintura_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Abdomen (cm)</label><input type="number" step="0.5" value={nuevaAntro.abdomen_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, abdomen_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Brazo Der (cm)</label><input type="number" step="0.5" value={nuevaAntro.brazo_der_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, brazo_der_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Muslo Der (cm)</label><input type="number" step="0.5" value={nuevaAntro.muslo_der_cm} onChange={(e) => setNuevaAntro((f) => ({ ...f, muslo_der_cm: e.target.value }))} className={inputCls} /></div>
+                    </div>
                   </div>
                   <input placeholder="Observaciones del entrenador (postura, metas, recomendaciones)..." value={nuevaAntro.notas} onChange={(e) => setNuevaAntro((f) => ({ ...f, notas: e.target.value }))} className={inputCls} />
 
@@ -1985,8 +2015,8 @@ export default function GymAdminPanelPage() {
                   </div>
                   <p className="text-[11px] text-zinc-600 leading-relaxed">
                     {gym.mp_conectado
-                      ? `Tu cuenta de Mercado Pago está vinculada. Los pagos de mensualidades online se acreditan directo a tu cuenta (tarifa fija por transacción online: $${Number(gym.tarifa_transaccion_cop || 2000).toLocaleString('es-CO')} COP).`
-                      : `Vincula tu cuenta de Mercado Pago con un clic para que tus alumnos renueven su mensualidad en línea. El dinero llega directo a tu cuenta (tarifa fija por transacción online: $${Number(gym.tarifa_transaccion_cop || 2000).toLocaleString('es-CO')} COP).`}
+                      ? `Tu cuenta de Mercado Pago está vinculada. Cuando un alumno paga su mensualidad en línea, el valor completo de tu plan se acredita directo a tu cuenta. Al alumno se le suma aparte una tarifa fija de servicio digital de $${Number(gym.tarifa_transaccion_cop || 2000).toLocaleString('es-CO')} COP para INKognito (no se descuenta del valor de tu plan).`
+                      : `Vincula tu cuenta de Mercado Pago con un clic para que tus alumnos se inscriban y renueven en línea. El valor de tu plan llega directo a tu cuenta; al alumno se le suma aparte una tarifa fija de servicio digital de $${Number(gym.tarifa_transaccion_cop || 2000).toLocaleString('es-CO')} COP para INKognito.`}
                   </p>
                   <p className="text-[11px] text-zinc-500">
                     Plan SaaS actual: <strong>{gym.plan_saas === 'pro' ? 'Pro ($99.000/mes)' : 'Inicial ($59.000/mes)'}</strong>

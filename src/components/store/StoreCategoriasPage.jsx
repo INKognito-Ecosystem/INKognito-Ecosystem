@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { matchStoreProductsToSubcategories } from '../../data/storeSubcategories'
 import StoreMobileNav from './StoreMobileNav'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import FooterStore from './FooterStore'
 import StoreProductCard from './StoreProductCard'
 import { fetchCatalogCounts, fetchCatalogPage, toProdCard } from '../../hooks/useCatalog'
@@ -219,6 +220,7 @@ export default function StoreCategoriasPage() {
             />
           </div>
 
+          <EcosystemAppLauncher current="store" theme="light" />
           <button
             type="button"
             onClick={handleShare}

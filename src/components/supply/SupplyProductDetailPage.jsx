@@ -5,12 +5,14 @@ import ProductImageGallery from '../ProductImageGallery'
 import ProductImageThumbs from '../ProductImageThumbs'
 import { VariantSelectorSupply } from './SupplyProductCard'
 import NavbarCategory from './NavbarCategory'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import SupplyMobileNav from './SupplyMobileNav'
 import FooterSupply from './FooterSupply'
 import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import { useSupplyCart } from '../../contexts/SupplyCartContext'
-import { fetchCatalogEstudio } from '../../hooks/useCatalog'
+import { fetchCatalogEstudio, fetchCatalogPage } from '../../hooks/useCatalog'
 import { seleccionarMuestraDinamica } from '../../lib/homeVitrina'
+import { withRouteCache } from '../../lib/routeCache'
 import { cloudinaryFill } from '../../lib/cloudinary'
 import { getAffiliateMeta } from '../../data/affiliateMeta'
 import { trackAffiliateClick } from '../../lib/trackAffiliateClick'
@@ -72,23 +74,19 @@ export async function loader({ params }) {
 
     if (data.tipo === 'afiliado' && data.categoria) {
       try {
-        const catRes = await fetch(`${PANEL_URL}/api/catalog/supply`)
-        if (catRes.ok) {
-          const catData = await catRes.json()
-          relacionadosAfiliados = Object.values(catData)
-            .flat()
-            .filter(p => p.tipo === 'afiliado' && p.categoria === data.categoria && p.name !== data.name)
-            .map(p => ({
-              id: p.variantes?.[0]?.id ?? p.id ?? null,
-              name: p.name,
-              categoria: p.categoria,
-              tipo: p.tipo,
-              plataforma: p.plataforma,
-              image_url: p.variantes?.[0]?.image_url ?? p.image_url ?? null,
-              variantes: p.variantes,
-            }))
-            .filter(p => p.id != null)
-        }
+        const page = await fetchCatalogPage('supply', { categoria: data.categoria, tipo: 'afiliado', limit: 12 })
+        relacionadosAfiliados = (page.items || [])
+          .filter(p => p.name !== data.name)
+          .map(p => ({
+            id: p.variantes?.[0]?.id ?? p.id ?? null,
+            name: p.name,
+            categoria: p.categoria,
+            tipo: p.tipo,
+            plataforma: p.plataforma,
+            image_url: p.variantes?.[0]?.image_url ?? p.image_url ?? null,
+            variantes: p.variantes,
+          }))
+          .filter(p => p.id != null)
       } catch {}
     } else if (data.estudio_id) {
       const [catalogoRes, estudioRes] = await Promise.all([
@@ -114,6 +112,10 @@ export async function loader({ params }) {
   } catch {
     return { product: null, otrosProductos: [], tienda: null, relacionadosAfiliados: [] }
   }
+}
+
+export async function clientLoader({ params }) {
+  return withRouteCache(`prod:supply:${params.id}`, () => loader({ params }), 90_000)
 }
 
 export function meta({ data, params }) {
@@ -688,13 +690,18 @@ export default function SupplyProductDetailPage() {
                 navbar cuando hago scroll") — la barra sólida se queda sin
                 título, solo volver/compartir. */}
             <span />
-            <button
-              onClick={handleShare}
-              aria-label="Compartir"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${scrolled ? 'text-zinc-900' : 'bg-white/80 backdrop-blur-md text-zinc-900'}`}
-            >
-              <Share2 size={18} />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <div className={`rounded-full transition-colors duration-300 ${scrolled ? '' : 'bg-white/80 backdrop-blur-md'}`}>
+                <EcosystemAppLauncher current="supply" theme="light" />
+              </div>
+              <button
+                onClick={handleShare}
+                aria-label="Compartir"
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${scrolled ? 'text-zinc-900' : 'bg-white/80 backdrop-blur-md text-zinc-900'}`}
+              >
+                <Share2 size={18} />
+              </button>
+            </div>
           </div>
         </div>
 

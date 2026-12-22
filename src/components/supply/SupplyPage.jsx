@@ -7,6 +7,7 @@ import FooterSupply from './FooterSupply'
 import { GraduationCap, Package, BookOpen } from 'lucide-react'
 import { fetchCatalogCounts, fetchCatalogPage } from '../../hooks/useCatalog'
 import { getVitrinaSeed, seleccionarVitrinaJusta } from '../../lib/homeVitrina'
+import { withRouteCache } from '../../lib/routeCache'
 const ogSupply = '/og/supply.webp'
 
 const DOT_PATTERN = {
@@ -54,8 +55,8 @@ export async function loader() {
     fetch(`${PANEL_URL}/api/visual/supply`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
     // Separar físicos y afiliados evita que importaciones masivas de tiendas
     // desplacen Selección internacional, Cursos y Recursos del Home.
-    fetchCatalogPage('supply', { tipo: 'fisico', limit: 120 }),
-    fetchCatalogPage('supply', { tipo: 'afiliado', limit: 60 }),
+    fetchCatalogPage('supply', { tipo: 'fisico', limit: 48 }),
+    fetchCatalogPage('supply', { tipo: 'afiliado', limit: 24 }),
   ])
   const vitrinaFisicos = seleccionarVitrinaJusta(fisicosPage.items, { max: 20, seed })
   const productsInitial = {
@@ -64,6 +65,10 @@ export async function loader() {
     hasMore: false,
   }
   return { counts, imgs, productsInitial }
+}
+
+export async function clientLoader() {
+  return withRouteCache('home:supply', () => loader(), 60_000)
 }
 
 export function meta() {

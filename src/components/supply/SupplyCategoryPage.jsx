@@ -2,6 +2,8 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'motion/react'
 import NavbarCategory from './NavbarCategory'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
+import SharePageButton from '../common/SharePageButton'
 import SupplyMobileNav from './SupplyMobileNav'
 import FooterSupply from './FooterSupply'
 import logoSupply from '../../assets/milogo/supply.webp'
@@ -410,6 +412,8 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
               )}
             </div>
         </>
+        <EcosystemAppLauncher current="supply" theme={light ? 'light' : 'dark'} />
+        <SharePageButton title={`${title} | INKognito Supply`} theme={light ? 'light' : 'dark'} />
       </div>
       <SupplyMobileNav active="categorias" light={light} />
 
@@ -471,7 +475,26 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
             // de categorías de MobileHomeSupply.jsx (px-4 py-3).
             <div className="md:hidden relative z-10 -mx-6 px-6 py-3 bg-blue-500">
               <div className="flex items-center gap-2">
-                <div className="flex-1 min-w-0 flex gap-4 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex-1 min-w-0 flex items-center gap-4 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <Link
+                    to="/supply"
+                    className="flex-shrink-0 text-[12px] font-extrabold pb-1 border-b-2 whitespace-nowrap text-blue-100 hover:text-white border-transparent"
+                  >
+                    Todos
+                  </Link>
+                  <Link
+                    to="/supply/aprende/cursos"
+                    className="flex-shrink-0 text-[12px] font-extrabold pb-1 border-b-2 whitespace-nowrap text-blue-100 hover:text-white border-transparent"
+                  >
+                    Cursos
+                  </Link>
+                  <Link
+                    to="/supply/aprende/recursos"
+                    className="flex-shrink-0 text-[12px] font-extrabold pb-1 border-b-2 whitespace-nowrap text-blue-100 hover:text-white border-transparent"
+                  >
+                    Recursos
+                  </Link>
+                  <span className="flex-shrink-0 w-px h-3.5 bg-white/30 mb-1" aria-hidden="true" />
                   {categories.map(cat => (
                     <Link
                       key={cat.name}
@@ -509,7 +532,26 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
             </div>
           ) : (
             <div className="md:hidden relative z-10 flex items-center gap-2 mb-3 -mx-6 px-6">
-              <div className="flex-1 min-w-0 flex gap-4 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="flex-1 min-w-0 flex items-center gap-4 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <Link
+                  to="/supply"
+                  className={`flex-shrink-0 text-[12px] font-extrabold pb-1 border-b-2 whitespace-nowrap ${t.textMuted} hover:text-white border-transparent`}
+                >
+                  Todos
+                </Link>
+                <Link
+                  to="/supply/aprende/cursos"
+                  className={`flex-shrink-0 text-[12px] font-extrabold pb-1 border-b-2 whitespace-nowrap ${t.textMuted} hover:text-white border-transparent`}
+                >
+                  Cursos
+                </Link>
+                <Link
+                  to="/supply/aprende/recursos"
+                  className={`flex-shrink-0 text-[12px] font-extrabold pb-1 border-b-2 whitespace-nowrap ${t.textMuted} hover:text-white border-transparent`}
+                >
+                  Recursos
+                </Link>
+                <span className="flex-shrink-0 w-px h-3.5 bg-zinc-700 mb-1" aria-hidden="true" />
                 {categories.map(cat => (
                   <Link
                     key={cat.name}

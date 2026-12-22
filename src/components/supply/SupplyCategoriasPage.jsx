@@ -4,6 +4,7 @@ import { Search, MapPin, SlidersHorizontal, Share2, ChevronRight } from 'lucide-
 import { categories, catKey } from './CategoriesSupply'
 import { CATEGORY_PRIORITY_IMG, getEffectiveSupplyCategory, matchProductsToSubcategories } from '../../data/supplySubcategories'
 import SupplyMobileNav from './SupplyMobileNav'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import FooterSupply from './FooterSupply'
 import SupplyProductCard from './SupplyProductCard'
 import { fetchCatalogCounts, fetchCatalogPage } from '../../hooks/useCatalog'
@@ -192,6 +193,7 @@ export default function SupplyCategoriasPage() {
             />
           </div>
 
+          <EcosystemAppLauncher current="supply" theme="light" />
           <button
             type="button"
             onClick={handleShare}

@@ -7,6 +7,7 @@ import TechMarquee from '../TechMarquee'
 import LlegamosDondeEstas from './LlegamosDondeEstas'
 import { fetchCatalogPage } from '../../hooks/useCatalog'
 import { getVitrinaSeed, seleccionarVitrinaJusta } from '../../lib/homeVitrina'
+import { withRouteCache } from '../../lib/routeCache'
 
 const ogStore = '/og/store.webp'
 
@@ -35,13 +36,17 @@ const storeJsonLd = {
 
 export async function loader() {
   const seed = getVitrinaSeed()
-  const page = await fetchCatalogPage('store', { limit: 120 })
+  const page = await fetchCatalogPage('store', { limit: 48 })
   const vitrina = seleccionarVitrinaJusta(page.items, { max: 20, seed })
   return {
     items: vitrina,
     nextCursor: null,
     hasMore: false,
   }
+}
+
+export async function clientLoader() {
+  return withRouteCache('home:store', () => loader(), 60_000)
 }
 
 export function meta() {

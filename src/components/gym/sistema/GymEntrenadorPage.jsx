@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Dumbbell, Activity, Camera, ImagePlus, Eye, Search, UserCheck, Lock } from 'lucide-react'
 import CamaraProgresoModal from './CamaraProgresoModal'
+import CalculadoraComposicionCard from './CalculadoraComposicionCard'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 
@@ -265,19 +266,40 @@ export default function GymEntrenadorPage() {
                       </span>
                     )}
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                    <div><label className="text-[10px] font-bold text-zinc-500">Fecha</label><input type="date" value={form.fecha} onChange={(e) => setForm((f) => ({ ...f, fecha: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Peso (kg)</label><input type="number" step="0.1" value={form.peso_kg} onChange={(e) => setForm((f) => ({ ...f, peso_kg: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Estatura (cm)</label><input type="number" step="0.5" value={form.estatura_cm} onChange={(e) => setForm((f) => ({ ...f, estatura_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">% Grasa</label><input type="number" step="0.1" value={form.grasa_pct} onChange={(e) => setForm((f) => ({ ...f, grasa_pct: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">% Músculo</label><input type="number" step="0.1" value={form.musculo_pct} onChange={(e) => setForm((f) => ({ ...f, musculo_pct: e.target.value }))} className={inputCls} /></div>
+                  <div className="space-y-2">
+                    <p className="text-[10.5px] font-black uppercase tracking-wider text-zinc-500">
+                      1. Datos base y composición corporal
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      <div><label className="text-[10px] font-bold text-zinc-500">Fecha</label><input type="date" value={form.fecha} onChange={(e) => setForm((f) => ({ ...f, fecha: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Peso (kg)</label><input type="number" step="0.1" value={form.peso_kg} onChange={(e) => setForm((f) => ({ ...f, peso_kg: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Estatura (cm)</label><input type="number" step="0.5" value={form.estatura_cm} onChange={(e) => setForm((f) => ({ ...f, estatura_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">% Grasa</label><input type="number" step="0.1" value={form.grasa_pct} onChange={(e) => setForm((f) => ({ ...f, grasa_pct: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">% Músculo</label><input type="number" step="0.1" value={form.musculo_pct} onChange={(e) => setForm((f) => ({ ...f, musculo_pct: e.target.value }))} className={inputCls} /></div>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                    <div><label className="text-[10px] font-bold text-zinc-500">Pecho (cm)</label><input type="number" step="0.5" value={form.pecho_cm} onChange={(e) => setForm((f) => ({ ...f, pecho_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Cintura (cm)</label><input type="number" step="0.5" value={form.cintura_cm} onChange={(e) => setForm((f) => ({ ...f, cintura_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Abdomen (cm)</label><input type="number" step="0.5" value={form.abdomen_cm} onChange={(e) => setForm((f) => ({ ...f, abdomen_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Brazo (cm)</label><input type="number" step="0.5" value={form.brazo_der_cm} onChange={(e) => setForm((f) => ({ ...f, brazo_der_cm: e.target.value }))} className={inputCls} /></div>
-                    <div><label className="text-[10px] font-bold text-zinc-500">Muslo (cm)</label><input type="number" step="0.5" value={form.muslo_der_cm} onChange={(e) => setForm((f) => ({ ...f, muslo_der_cm: e.target.value }))} className={inputCls} /></div>
+                  <CalculadoraComposicionCard
+                    pesoKg={form.peso_kg}
+                    estaturaCm={form.estatura_cm}
+                    cinturaCm={form.cintura_cm}
+                    onAplicar={({ grasa_pct, musculo_pct }) => setForm((f) => ({ ...f, grasa_pct, musculo_pct }))}
+                  />
+                  <div className="pt-2 border-t border-zinc-100 space-y-2">
+                    <div>
+                      <p className="text-[10.5px] font-black uppercase tracking-wider text-zinc-700">
+                        2. Perímetros corporales (cm)
+                      </p>
+                      <p className="text-[10.5px] text-zinc-500 mt-0.5 leading-relaxed">
+                        Registro antropométrico esencial para evaluar la evolución física real del alumno (recomposición corporal, reducción de perímetro abdominal y ganancia muscular por zona). La medida de cintura también alimenta el cálculo con cinta métrica.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      <div><label className="text-[10px] font-bold text-zinc-500">Pecho (cm)</label><input type="number" step="0.5" value={form.pecho_cm} onChange={(e) => setForm((f) => ({ ...f, pecho_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Cintura (cm)</label><input type="number" step="0.5" value={form.cintura_cm} onChange={(e) => setForm((f) => ({ ...f, cintura_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Abdomen (cm)</label><input type="number" step="0.5" value={form.abdomen_cm} onChange={(e) => setForm((f) => ({ ...f, abdomen_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Brazo (cm)</label><input type="number" step="0.5" value={form.brazo_der_cm} onChange={(e) => setForm((f) => ({ ...f, brazo_der_cm: e.target.value }))} className={inputCls} /></div>
+                      <div><label className="text-[10px] font-bold text-zinc-500">Muslo (cm)</label><input type="number" step="0.5" value={form.muslo_der_cm} onChange={(e) => setForm((f) => ({ ...f, muslo_der_cm: e.target.value }))} className={inputCls} /></div>
+                    </div>
                   </div>
                   <input placeholder="Observaciones del entrenador..." value={form.notas} onChange={(e) => setForm((f) => ({ ...f, notas: e.target.value }))} className={inputCls} />
 

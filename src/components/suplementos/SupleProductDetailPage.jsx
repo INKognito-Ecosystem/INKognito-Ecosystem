@@ -5,12 +5,14 @@ import ProductImageGallery from '../ProductImageGallery'
 import ProductImageThumbs from '../ProductImageThumbs'
 import { VariantSelectorSupl } from './SuplCard'
 import NavbarSuple from './NavbarSuple'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import SupleMobileNav from './SupleMobileNav'
 import FooterSuple from './FooterSuple'
 import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 import { useSupleCart } from '../../contexts/SupleCartContext'
 import { fetchCatalogEstudio, fetchCatalogPage } from '../../hooks/useCatalog'
 import { seleccionarMuestraDinamica } from '../../lib/homeVitrina'
+import { withRouteCache } from '../../lib/routeCache'
 import { getSupleCategoryByCategoria } from '../../data/supleCategoriesOrder'
 import { SUPLE_CART_CATEGORY, supleCartKey, supleCartItem, supleFormatPrice } from '../../lib/supleCart'
 import { cloudinaryFill } from '../../lib/cloudinary'
@@ -54,17 +56,22 @@ export async function loader({ params }) {
     const data = await res.json()
     if (data.error) return { product: null, otrosProductos: [], tienda: null }
 
-    // Muestra dinámica de 2 productos de la misma tienda (o categoría si no
-    // tiene estudio_id) — rota en cada visita para no repetir siempre los 2 últimos.
-    let otrosProductos = []
-    if (data.tipo !== 'afiliado') {
-      try {
-        const pool = data.estudio_id
-          ? (await fetchCatalogEstudio('suplementos', data.estudio_id, { limit: 30 })).products
-          : data.categoria
-            ? (await fetchCatalogPage('suplementos', { categoria: data.categoria, tipo: 'fisico', limit: 24 })).items
-            : []
-        otrosProductos = seleccionarMuestraDinamica(pool, {
+    // Paralelizar productos relacionados y datos de la tienda (antes eran 2 awaits en serie).
+    const [poolRes, tiendaRes] = await Promise.all([
+      data.tipo !== 'afiliado'
+        ? (data.estudio_id
+            ? fetchCatalogEstudio('suplementos', data.estudio_id, { limit: 24 }).then(r => r.products).catch(() => [])
+            : data.categoria
+              ? fetchCatalogPage('suplementos', { categoria: data.categoria, tipo: 'fisico', limit: 18 }).then(r => r.items).catch(() => [])
+              : Promise.resolve([]))
+        : Promise.resolve([]),
+      data.estudio_id
+        ? fetch(`${PANEL_URL}/api/estudios/${data.estudio_id}`).then(r => r.ok ? r.json() : null).catch(() => null)
+        : Promise.resolve(null),
+    ])
+
+    const otrosProductos = data.tipo !== 'afiliado'
+      ? seleccionarMuestraDinamica(poolRes, {
           count: 2,
           excludeName: data.name,
           seed: Date.now(),
@@ -76,28 +83,18 @@ export async function loader({ params }) {
             image_url: p.variantes?.[0]?.image_url ?? p.image_url ?? null,
           }))
           .filter(p => p.id != null)
-      } catch {
-        otrosProductos = []
-      }
-    }
+      : []
 
-    // Vendedor real (Suple multitenant, 2026-09-20) — mismos datos que ya
-    // muestran SupleTiendasDirectorioPage.jsx/EstudioSuplePage.jsx: logo,
-    // municipio/departamento vía GET /api/estudios/:id, público y sin auth.
-    let tienda = null
-    if (data.estudio_id) {
-      try {
-        const estudioRes = await fetch(`${PANEL_URL}/api/estudios/${data.estudio_id}`)
-        tienda = estudioRes.ok ? await estudioRes.json() : null
-      } catch {
-        tienda = null
-      }
-    }
+    const tienda = tiendaRes
 
     return { product: data, otrosProductos, tienda }
   } catch {
     return { product: null, otrosProductos: [], tienda: null }
   }
+}
+
+export async function clientLoader({ params }) {
+  return withRouteCache(`prod:suple:${params.id}`, () => loader({ params }), 90_000)
 }
 
 export function meta({ data, params }) {
@@ -458,13 +455,18 @@ export default function SupleProductDetailPage() {
               <ArrowLeft size={18} />
             </button>
             <span />
-            <button
-              onClick={handleShare}
-              aria-label="Compartir"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${scrolled ? 'text-zinc-900' : 'bg-white/80 backdrop-blur-md text-zinc-900'}`}
-            >
-              <Share2 size={18} />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <div className={`rounded-full transition-colors duration-300 ${scrolled ? '' : 'bg-white/80 backdrop-blur-md'}`}>
+                <EcosystemAppLauncher current="suple" theme="light" />
+              </div>
+              <button
+                onClick={handleShare}
+                aria-label="Compartir"
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${scrolled ? 'text-zinc-900' : 'bg-white/80 backdrop-blur-md text-zinc-900'}`}
+              >
+                <Share2 size={18} />
+              </button>
+            </div>
           </div>
         </div>
 

@@ -3,8 +3,10 @@ import { useLoaderData, useParams, useNavigate, Link } from 'react-router'
 import { ArrowLeft, ShoppingCart, Share2, Wrench, MapPin, ExternalLink, Star, Flame } from 'lucide-react'
 import { getAffiliateMeta } from '../../data/affiliateMeta'
 import { trackAffiliateClick } from '../../lib/trackAffiliateClick'
+import { withRouteCache } from '../../lib/routeCache'
 import ProductImageGallery from '../ProductImageGallery'
 import ProductImageThumbs from '../ProductImageThumbs'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import NavbarGym from './NavbarGym'
 import GymMobileNav from './GymMobileNav'
 import FooterGym from './FooterGym'
@@ -40,37 +42,28 @@ export async function loader({ params }) {
     const data = await res.json()
     if (data.error) return { product: null, otrasMaquinas: [], relacionadosAfiliados: [], tienda: null }
 
-    // La tienda dueña de la máquina (solo para físicos; los cursos afiliados van por Hotmart).
     let tienda = null
-    if (data.tipo !== 'afiliado') {
-      try {
-        const rt = await fetch(`${PANEL_URL}/api/estudios-por-slug/${data.estudio_slug || GYM_TIENDA_SLUG}`)
-        if (rt.ok) tienda = await rt.json()
-      } catch {
-        tienda = null
-      }
-    }
-
-    // "Otras máquinas" — 2 más del catálogo de Gym, con su propia foto
-    // (fetchCatalogPage, paginado, nunca el catálogo completo).
     let otrasMaquinas = []
     let relacionadosAfiliados = []
+
     if (data.tipo !== 'afiliado') {
-      try {
-        const page = await fetchCatalogPage('gym', { tipo: 'fisico', limit: 6 })
-        otrasMaquinas = page.items
-          .filter(p => p.name !== data.name)
-          .slice(0, 2)
-          .map(p => ({
-            id: p.variantes?.[0]?.id ?? null,
-            name: p.name,
-            price: p.variantes?.[0]?.price ?? null,
-            image_url: resolveGymMachineImage(p.name, p.variantes?.[0]?.image_url ?? p.image_url ?? null),
-          }))
-          .filter(p => p.id != null)
-      } catch {
-        otrasMaquinas = []
-      }
+      const [tiendaRes, maquinasRes] = await Promise.all([
+        fetch(`${PANEL_URL}/api/estudios-por-slug/${data.estudio_slug || GYM_TIENDA_SLUG}`)
+          .then(r => r.ok ? r.json() : null)
+          .catch(() => null),
+        fetchCatalogPage('gym', { tipo: 'fisico', limit: 6 }).catch(() => ({ items: [] })),
+      ])
+      tienda = tiendaRes
+      otrasMaquinas = (maquinasRes.items || [])
+        .filter(p => p.name !== data.name)
+        .slice(0, 2)
+        .map(p => ({
+          id: p.variantes?.[0]?.id ?? null,
+          name: p.name,
+          price: p.variantes?.[0]?.price ?? null,
+          image_url: resolveGymMachineImage(p.name, p.variantes?.[0]?.image_url ?? p.image_url ?? null),
+        }))
+        .filter(p => p.id != null)
     } else if (data.categoria) {
       try {
         const page = await fetchCatalogPage('gym', { tipo: 'afiliado', categoria: data.categoria, limit: 12 })
@@ -95,6 +88,10 @@ export async function loader({ params }) {
   } catch {
     return { product: null, otrasMaquinas: [], relacionadosAfiliados: [], tienda: null }
   }
+}
+
+export async function clientLoader({ params }) {
+  return withRouteCache(`prod:gym:${params.id}`, () => loader({ params }), 90_000)
 }
 
 export function meta({ data, params }) {
@@ -514,13 +511,18 @@ export default function GymProductDetailPage() {
               <ArrowLeft size={18} />
             </button>
             <span />
-            <button
-              onClick={handleShare}
-              aria-label="Compartir"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${scrolled ? 'text-white' : 'bg-black/50 backdrop-blur-md text-white'}`}
-            >
-              <Share2 size={18} />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <div className={`rounded-full transition-colors duration-300 ${scrolled ? '' : 'bg-black/50 backdrop-blur-md'}`}>
+                <EcosystemAppLauncher current="gym" theme="dark" />
+              </div>
+              <button
+                onClick={handleShare}
+                aria-label="Compartir"
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${scrolled ? 'text-white' : 'bg-black/50 backdrop-blur-md text-white'}`}
+              >
+                <Share2 size={18} />
+              </button>
+            </div>
           </div>
         </div>
 

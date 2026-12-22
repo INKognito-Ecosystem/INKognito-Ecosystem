@@ -5,6 +5,7 @@ import {
   PlayCircle, GraduationCap, BookOpen, FlaskConical, MapPin, ExternalLink,
 } from 'lucide-react'
 import GymMobileNav from './GymMobileNav'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import FooterGym from './FooterGym'
 import GymMaquinaCard from './GymMaquinaCard'
 import { fetchCatalogPage } from '../../hooks/useCatalog'
@@ -280,6 +281,7 @@ export default function GymCategoriasPage() {
             />
           </div>
 
+          <EcosystemAppLauncher current="gym" theme="light" />
           <button
             type="button"
             onClick={handleShare}

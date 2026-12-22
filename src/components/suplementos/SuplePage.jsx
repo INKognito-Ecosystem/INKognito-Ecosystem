@@ -3,12 +3,13 @@ import MobileHomeSuple from './MobileHomeSuple'
 import DesktopHomeSuple from './DesktopHomeSuple'
 import { fetchCatalogCounts, fetchCatalogPage } from '../../hooks/useCatalog'
 import { getVitrinaSeed, seleccionarVitrinaJusta } from '../../lib/homeVitrina'
+import { withRouteCache } from '../../lib/routeCache'
 
 export async function loader() {
   const seed = getVitrinaSeed()
   const [counts, productosPage] = await Promise.all([
     fetchCatalogCounts('suplementos'),
-    fetchCatalogPage('suplementos', { tipo: 'fisico', limit: 120 }),
+    fetchCatalogPage('suplementos', { tipo: 'fisico', limit: 48 }),
   ])
   const vitrinaFisicos = seleccionarVitrinaJusta(productosPage.items, { max: 20, seed })
   return {
@@ -17,6 +18,10 @@ export async function loader() {
     nextCursor: null,
     hasMore: false,
   }
+}
+
+export async function clientLoader() {
+  return withRouteCache('home:suple', () => loader(), 60_000)
 }
 
 export function meta() {

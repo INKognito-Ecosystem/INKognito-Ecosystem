@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { matchSupleProductsToSubcategories } from '../../data/supleSubcategories'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
+import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import SupleMobileNav from './SupleMobileNav'
 import FooterSuple from './FooterSuple'
 import { SuplCard } from './SuplCard'
@@ -227,6 +228,7 @@ export default function SupleCategoriasPage() {
             />
           </div>
 
+          <EcosystemAppLauncher current="suple" theme="light" />
           <button
             type="button"
             onClick={handleShare}

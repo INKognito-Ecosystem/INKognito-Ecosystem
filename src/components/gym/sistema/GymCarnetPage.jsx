@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
-import { Dumbbell, CheckCircle2, AlertTriangle, XCircle, Activity, CreditCard, MessageCircle, Eye, EyeOff, Lock, CalendarCheck, UserCheck } from 'lucide-react'
+import { Dumbbell, CheckCircle2, AlertTriangle, XCircle, Activity, CreditCard, MessageCircle, Eye, EyeOff, Lock, CalendarCheck, UserCheck, Flame, Trophy, Award, Share2, Globe, Sparkles } from 'lucide-react'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import SelectLimpio from '../../common/SelectLimpio'
+import { compartirTarjetaConstancia } from '../../../lib/gymStoryCard'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -27,8 +28,47 @@ export async function loader({ params }) {
         },
         antropometria: DEMO_GYM_DATA.antropometria_por_alumno[demoAl.id] || [],
         valoraciones_total: (DEMO_GYM_DATA.antropometria_por_alumno[demoAl.id] || []).length,
-        asistencias_mes: 11,
+        asistencias_mes: 15,
         asistencias_recientes: [],
+        disciplina: {
+          total_dias: 88,
+          asistencias_mes: 15,
+          medalla_mes: 'Plata',
+          dias_sin_entrenar: 1,
+          racha_semanas: 5,
+          nivel: 8,
+          rango: 'Plata',
+          rango_color: '#64748b',
+          progreso_nivel: 4,
+          meta_siguiente_nivel: 12,
+          niveles_perdidos: 0,
+          en_riesgo: false,
+          en_caida: false,
+        },
+        ranking: {
+          gym: {
+            puesto: 2,
+            total: 42,
+            top: [
+              { puesto: 1, nombre: 'Andrés M.', gym_nombre: DEMO_GYM_DATA.gym.nombre, nivel: 11, rango: 'Oro', asistencias_mes: 19, es_yo: false },
+              { puesto: 2, nombre: `${demoAl.nombre.split(' ')[0]} ${(demoAl.nombre.split(' ')[1]?.[0] || 'A')}.`, gym_nombre: DEMO_GYM_DATA.gym.nombre, nivel: 8, rango: 'Plata', asistencias_mes: 15, es_yo: true },
+              { puesto: 3, nombre: 'Laura G.', gym_nombre: DEMO_GYM_DATA.gym.nombre, nivel: 7, rango: 'Plata', asistencias_mes: 14, es_yo: false },
+              { puesto: 4, nombre: 'Mateo R.', gym_nombre: DEMO_GYM_DATA.gym.nombre, nivel: 6, rango: 'Plata', asistencias_mes: 12, es_yo: false },
+              { puesto: 5, nombre: 'Sofía V.', gym_nombre: DEMO_GYM_DATA.gym.nombre, nivel: 5, rango: 'Bronce', asistencias_mes: 11, es_yo: false },
+            ],
+          },
+          nacional: {
+            puesto: 9,
+            total: 318,
+            top: [
+              { puesto: 1, nombre: 'Sebastián P.', gym_nombre: 'Titan Force Medellín', nivel: 16, rango: 'Titanio', asistencias_mes: 22, es_yo: false },
+              { puesto: 2, nombre: 'Valentina C.', gym_nombre: 'Atlas Club Apartadó', nivel: 13, rango: 'Oro', asistencias_mes: 20, es_yo: false },
+              { puesto: 3, nombre: 'Andrés M.', gym_nombre: DEMO_GYM_DATA.gym.nombre, nivel: 11, rango: 'Oro', asistencias_mes: 19, es_yo: false },
+              { puesto: 4, nombre: 'Camila D.', gym_nombre: 'Forja Gym Montería', nivel: 10, rango: 'Oro', asistencias_mes: 18, es_yo: false },
+              { puesto: 5, nombre: 'Diego L.', gym_nombre: 'Iron Urabá', nivel: 9, rango: 'Plata', asistencias_mes: 17, es_yo: false },
+            ],
+          },
+        },
         planes: DEMO_GYM_DATA.planes,
         entrenadores: DEMO_GYM_DATA.entrenadores || [],
         entrenador_actual: (DEMO_GYM_DATA.entrenadores || []).find((e) => e.id === demoAl.entrenador_id) || null,
@@ -56,6 +96,8 @@ export default function GymCarnetPage() {
     entrenadores = [],
     entrenador_actual = null,
     asistencias_mes = 0,
+    disciplina = null,
+    ranking = null,
     valoraciones_total = antropometria.length,
   } = useLoaderData() || {}
   const [planSel, setPlanSel] = useState(planes[0]?.id || '')
@@ -65,6 +107,10 @@ export default function GymCarnetPage() {
   const [pagoConfirmadoMsg, setPagoConfirmadoMsg] = useState(null)
   const [demoOverride, setDemoOverride] = useState(null)
   const [mostrarFotos, setMostrarFotos] = useState(false)
+  const [rankTab, setRankTab] = useState('gym') // 'gym' | 'nacional'
+  const [fraseStory, setFraseStory] = useState('')
+  const [compartiendoStory, setCompartiendoStory] = useState(false)
+  const [storyMsg, setStoryMsg] = useState(null)
 
   if (!alumno) {
     return (
@@ -190,23 +236,262 @@ export default function GymCarnetPage() {
           </div>
         </div>
 
-        {/* ASISTENCIAS DEL MES (cuando el Pase Digital está activo) */}
-        {paseDigitalActivo && (
-          <div className="rounded-2xl bg-white border border-zinc-200 px-4 py-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
-                <CalendarCheck size={17} />
+        {/* DISCIPLINA INFINITA, RACHA, DOBLE RANKING Y TARJETA PARA REDES */}
+        {(() => {
+          const disc = disciplina || {
+            total_dias: asistencias_mes,
+            asistencias_mes,
+            medalla_mes: null,
+            dias_sin_entrenar: null,
+            racha_semanas: 0,
+            nivel: 1,
+            rango: 'Hierro',
+            rango_color: '#71717a',
+            progreso_nivel: asistencias_mes % 12,
+            meta_siguiente_nivel: 12,
+            niveles_perdidos: 0,
+            en_riesgo: false,
+            en_caida: false,
+          }
+          const pctNivel = Math.min(100, Math.round((disc.progreso_nivel / (disc.meta_siguiente_nivel || 12)) * 100))
+          const faltanNivel = Math.max(1, (disc.meta_siguiente_nivel || 12) - disc.progreso_nivel)
+          const rankActivo = rankTab === 'nacional' ? ranking?.nacional : ranking?.gym
+
+          const handleCompartirStory = async () => {
+            setCompartiendoStory(true)
+            setStoryMsg(null)
+            try {
+              const res = await compartirTarjetaConstancia({
+                alumnoNombre: alumnoVista.nombre,
+                gymNombre: alumnoVista.gym_nombre,
+                gymCiudad: alumnoVista.gym_ciudad || '',
+                asistenciasMes: disc.asistencias_mes,
+                totalDias: disc.total_dias,
+                nivel: disc.nivel,
+                rango: disc.rango,
+                rangoColor: disc.rango_color || '#dc2626',
+                rachaSemanas: disc.racha_semanas,
+                medallaMes: disc.medalla_mes,
+                puestoGym: ranking?.gym?.puesto || null,
+                puestoNacional: ranking?.nacional?.puesto || null,
+                frasePersonal: fraseStory.trim().slice(0, 45),
+              })
+              if (res === 'downloaded') setStoryMsg('Tarjeta 1080×1920 descargada — lista para subir a Historias de Instagram o Estados de WhatsApp.')
+              else if (res === 'shared') setStoryMsg('¡Tarjeta lista para compartir!')
+            } finally {
+              setCompartiendoStory(false)
+            }
+          }
+
+          if (!paseDigitalActivo) {
+            return (
+              <div className="rounded-3xl bg-zinc-900 text-white p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+                      <Lock size={16} className="text-amber-300" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-black">Nivel de Disciplina y Ranking Nacional</p>
+                      <p className="text-[11px] text-zinc-400">Exclusivo con Pase Digital activo (pago online)</p>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  Renueva tu mensualidad en línea para activar tu <strong>Pase Digital</strong>: sube de nivel sin techo, compite en el <strong>Ranking de {alumnoVista.gym_nombre} y de Colombia</strong>, protege tu racha semanal (3+ días/sem) y genera tu tarjeta personalizada para Historias de Instagram y WhatsApp.
+                </p>
               </div>
-              <div>
-                <p className="text-xs font-black text-zinc-900">Tu constancia este mes</p>
-                <p className="text-[11px] text-zinc-500">Pase digital activo</p>
+            )
+          }
+
+          return (
+            <div className="space-y-4">
+              {/* Tarjeta principal de Nivel Infinito + Constancia */}
+              <div className="rounded-3xl bg-white border border-zinc-200 p-5 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className="w-10 h-10 rounded-xl text-white flex items-center justify-center flex-shrink-0 font-black text-sm shadow-xs"
+                      style={{ backgroundColor: disc.rango_color || '#18181b' }}
+                    >
+                      N{disc.nivel}
+                    </div>
+                    <div>
+                      <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
+                        Nivel {disc.nivel} · {disc.rango}
+                        {disc.medalla_mes && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                            Medalla {disc.medalla_mes}
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-[11px] text-zinc-500">
+                        Pase digital activo · {disc.total_dias} entrenamientos acumulados
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full whitespace-nowrap">
+                    {disc.asistencias_mes} {disc.asistencias_mes === 1 ? 'día' : 'días'} / mes
+                  </span>
+                </div>
+
+                {/* Barra de progreso hacia el siguiente nivel infinito */}
+                <div>
+                  <div className="flex items-center justify-between text-[10.5px] font-bold text-zinc-500 mb-1">
+                    <span>Progreso al Nivel {disc.nivel + 1}</span>
+                    <span>{disc.progreso_nivel}/{disc.meta_siguiente_nivel || 12} días (faltan {faltanNivel})</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-zinc-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${pctNivel}%`, backgroundColor: disc.rango_color || '#18181b' }}
+                    />
+                  </div>
+                </div>
+
+                {/* Métricas rápidas: Racha 3+ días/sem + Puestos */}
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-xl bg-zinc-50 border border-zinc-100 p-2.5">
+                    <p className="text-[10px] font-bold uppercase text-zinc-400 flex items-center justify-center gap-1">
+                      <Flame size={11} className="text-orange-500" /> Racha
+                    </p>
+                    <p className="text-sm font-black text-zinc-900 mt-0.5">
+                      {disc.racha_semanas > 0 ? `${disc.racha_semanas} sem` : '0 sem'}
+                    </p>
+                    <p className="text-[9.5px] text-zinc-400">3+ días/sem</p>
+                  </div>
+                  <div className="rounded-xl bg-zinc-50 border border-zinc-100 p-2.5">
+                    <p className="text-[10px] font-bold uppercase text-zinc-400 flex items-center justify-center gap-1">
+                      <Trophy size={11} className="text-amber-500" /> En tu gym
+                    </p>
+                    <p className="text-sm font-black text-zinc-900 mt-0.5">
+                      {ranking?.gym?.puesto ? `#${ranking.gym.puesto}` : '—'}
+                    </p>
+                    <p className="text-[9.5px] text-zinc-400">de {ranking?.gym?.total || 1}</p>
+                  </div>
+                  <div className="rounded-xl bg-zinc-50 border border-zinc-100 p-2.5">
+                    <p className="text-[10px] font-bold uppercase text-zinc-400 flex items-center justify-center gap-1">
+                      <Globe size={11} className="text-blue-500" /> Colombia
+                    </p>
+                    <p className="text-sm font-black text-zinc-900 mt-0.5">
+                      {ranking?.nacional?.puesto ? `#${ranking.nacional.puesto}` : '—'}
+                    </p>
+                    <p className="text-[9.5px] text-zinc-400">de {ranking?.nacional?.total || 1}</p>
+                  </div>
+                </div>
+
+                {/* Aviso de riesgo o pérdida de nivel por +7 días sin entrenar */}
+                {disc.en_caida ? (
+                  <div className="rounded-xl bg-red-50 border border-red-200 px-3 py-2.5 text-[11px] text-red-800 leading-relaxed flex items-start gap-2">
+                    <AlertTriangle size={14} className="flex-shrink-0 mt-0.5 text-red-600" />
+                    <span>
+                      Llevas <strong>{disc.dias_sin_entrenar} días</strong> sin entrenar{disc.niveles_perdidos > 0 ? ` (−${disc.niveles_perdidos} nivel por inactividad)` : ''}. Vuelve hoy al gimnasio para frenar la caída y recuperar tu racha.
+                    </span>
+                  </div>
+                ) : disc.en_riesgo ? (
+                  <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-[11px] text-amber-900 leading-relaxed flex items-start gap-2">
+                    <AlertTriangle size={14} className="flex-shrink-0 mt-0.5 text-amber-600" />
+                    <span>
+                      Llevas <strong>{disc.dias_sin_entrenar} días</strong> sin entrenar. Al cumplir 7 días bajarás 1 nivel — ¡vuelve antes de 48h para proteger tu rango!
+                    </span>
+                  </div>
+                ) : null}
+
+                {/* Compartir tarjeta personalizada en Instagram / WhatsApp */}
+                <div className="pt-3 border-t border-zinc-100 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-black text-zinc-800 flex items-center gap-1.5">
+                      <Sparkles size={12} className="text-amber-500" /> Tu frase para la tarjeta (opcional)
+                    </label>
+                    <span className="text-[10px] font-bold text-zinc-400">{fraseStory.length}/45</span>
+                  </div>
+                  <input
+                    type="text"
+                    maxLength={45}
+                    value={fraseStory}
+                    onChange={(e) => setFraseStory(e.target.value)}
+                    placeholder="Ej: Un día más fuerte · Sin negociar la disciplina"
+                    className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+                  />
+                  <button
+                    type="button"
+                    disabled={compartiendoStory}
+                    onClick={handleCompartirStory}
+                    className="w-full py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-black tracking-wide inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  >
+                    <Share2 size={14} />
+                    {compartiendoStory ? 'Generando tarjeta...' : 'Compartir mi constancia (Historia IG / WhatsApp)'}
+                  </button>
+                  {storyMsg && (
+                    <p className="text-[11px] font-semibold text-emerald-700 text-center">{storyMsg}</p>
+                  )}
+                </div>
               </div>
+
+              {/* DOBLE RANKING: TU GIMNASIO vs NACIONAL INKOGNITO */}
+              {ranking && (ranking.gym?.top?.length > 0 || ranking.nacional?.top?.length > 0) && (
+                <div className="rounded-3xl bg-white border border-zinc-200 p-5 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
+                      <Award size={14} className="text-amber-500" /> Ranking de Disciplina
+                    </p>
+                    <div className="inline-flex rounded-full bg-zinc-100 p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setRankTab('gym')}
+                        className={`px-3 py-1 rounded-full text-[10.5px] font-black transition-colors cursor-pointer ${
+                          rankTab === 'gym' ? 'bg-zinc-900 text-white' : 'text-zinc-600'
+                        }`}
+                      >
+                        Mi gym
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRankTab('nacional')}
+                        className={`px-3 py-1 rounded-full text-[10.5px] font-black transition-colors cursor-pointer ${
+                          rankTab === 'nacional' ? 'bg-zinc-900 text-white' : 'text-zinc-600'
+                        }`}
+                      >
+                        Colombia
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {(rankActivo?.top || []).map((row) => (
+                      <div
+                        key={`${rankTab}-${row.puesto}-${row.nombre}`}
+                        className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${
+                          row.es_yo
+                            ? 'bg-zinc-900 text-white border-zinc-900'
+                            : 'bg-zinc-50 text-zinc-800 border-zinc-100'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className={`w-6 text-center font-black text-xs ${row.puesto <= 3 ? 'text-amber-500' : row.es_yo ? 'text-zinc-300' : 'text-zinc-400'}`}>
+                            #{row.puesto}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-bold truncate">
+                              {row.nombre} {row.es_yo && <span className="text-[10px] font-normal opacity-80">(Tú)</span>}
+                            </p>
+                            {rankTab === 'nacional' && row.gym_nombre && (
+                              <p className={`text-[10px] truncate ${row.es_yo ? 'text-zinc-300' : 'text-zinc-500'}`}>{row.gym_nombre}</p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <p className="font-black text-[11px]">Nv.{row.nivel} · {row.rango}</p>
+                          <p className={`text-[10px] ${row.es_yo ? 'text-zinc-300' : 'text-zinc-500'}`}>{row.asistencias_mes}d mes</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-            <span className="text-sm font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-              {asistencias_mes} {asistencias_mes === 1 ? 'día' : 'días'}
-            </span>
-          </div>
-        )}
+          )
+        })()}
 
         {/* EVOLUCIÓN ANTROPOMÉTRICA */}
         {ultimaVal && (

@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLoaderData } from 'react-router'
-import { ArrowLeft, ArrowRight, BookOpen, X, Search } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, X, Search, BedDouble } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
+import EcosystemAppLauncher from '../../common/EcosystemAppLauncher'
+import SharePageButton from '../../common/SharePageButton'
 import StoreMobileNav from '../StoreMobileNav'
 import FooterStore from '../FooterStore'
 import LlegamosDondeEstas from '../LlegamosDondeEstas'
@@ -113,6 +115,8 @@ export default function TenisGuayoPage() {
             className="w-full min-w-0 bg-zinc-100 border border-zinc-200 text-zinc-900 text-xs rounded-lg pl-8 pr-2 py-2 placeholder:text-zinc-500 focus:outline-none focus:border-[#C9A84C]"
           />
         </div>
+        <EcosystemAppLauncher current="store" theme="light" />
+        <SharePageButton title={`${TITLE} | INKognito Store`} theme="light" />
       </div>
 
       {scrolled && prev && (
@@ -155,7 +159,19 @@ export default function TenisGuayoPage() {
           {/* Móvil — listón dorado de categorías + ícono de libro para la descripción */}
           <div className="md:hidden -mx-6 px-6 py-3 mb-3" style={{ backgroundColor: '#C9A84C' }}>
             <div className="flex items-center gap-2">
-              <div className="flex-1 flex gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="flex-1 min-w-0 flex gap-4 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <Link
+                  to="/store"
+                  className="flex-shrink-0 text-[12px] font-extrabold pb-1 border-b-2 whitespace-nowrap text-black/60 hover:text-black border-transparent"
+                >
+                  Todos
+                </Link>
+                <Link
+                  to="/store/hoteles"
+                  className="flex-shrink-0 inline-flex items-center gap-1 text-[12px] font-extrabold pb-1 border-b-2 whitespace-nowrap text-black/80 hover:text-black border-transparent"
+                >
+                  <BedDouble size={13} /> Hoteles
+                </Link>
                 {categories.map(cat => (
                   <Link
                     key={cat.id}

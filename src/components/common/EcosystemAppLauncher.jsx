@@ -122,6 +122,7 @@ export default function EcosystemAppLauncher({
       <Link
         key={app.id}
         to={app.to}
+        prefetch="intent"
         onClick={() => setOpen(false)}
         className={tileClass}
       >
