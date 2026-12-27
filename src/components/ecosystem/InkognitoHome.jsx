@@ -477,7 +477,7 @@ export default function InkognitoHome() {
         <p className="text-white text-[9.5px] sm:text-[12px]">
           © 2026 INKognito Ecosystem. Todos los derechos reservados.
         </p>
-        <div className="flex justify-center items-center gap-3 mt-1.5 text-[11px] sm:text-[12px]">
+        <div className="flex justify-center items-center flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[11px] sm:text-[12px]">
           <button type="button" onClick={() => setLegalOpen('terminos')} className="text-white/90 hover:text-white hover:underline underline-offset-2 transition-colors">
             Términos
           </button>
@@ -485,6 +485,10 @@ export default function InkognitoHome() {
           <button type="button" onClick={() => setLegalOpen('privacidad')} className="text-white/90 hover:text-white hover:underline underline-offset-2 transition-colors">
             Privacidad
           </button>
+          <span className="text-white/35" aria-hidden="true">·</span>
+          <a href="mailto:alianzas@inkognito-ecosystem.com?subject=Alianzas%20y%20pautas%20INKognito" className="text-white/90 hover:text-white hover:underline underline-offset-2 transition-colors">
+            Alianzas y pautas
+          </a>
         </div>
       </div>
 

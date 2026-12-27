@@ -164,6 +164,13 @@ export default function GymParaGimnasiosPage() {
               Ver directorio de gimnasios →
             </Link>
           </div>
+
+          <p className="text-center text-xs text-zinc-500 pt-1">
+            ¿Administras varias sedes, cadenas o buscas un convenio corporativo? Escríbenos a{' '}
+            <a href="mailto:alianzas@inkognito-ecosystem.com?subject=Alianza%20Corporativa%20—%20INKognito%20Gym%20System" className="font-bold text-zinc-800 hover:underline">
+              alianzas@inkognito-ecosystem.com
+            </a>
+          </p>
         </div>
       </main>
 

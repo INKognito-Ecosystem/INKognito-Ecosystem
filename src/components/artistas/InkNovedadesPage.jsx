@@ -774,9 +774,9 @@ export default function InkNovedadesPage() {
             </div>
 
             {eventosOficiales.length > 0 && (
-              <div className="space-y-4 mb-5">
+              <div className="space-y-3 md:space-y-4 mb-5">
                 {eventosOficiales.map((ev) => (
-                  <article key={ev.id} className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-sm">
+                  <article key={ev.id} className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-gray-200 bg-white overflow-hidden md:shadow-sm">
                     {(ev.imagen_url || ev.banner_url) && (
                       <div className="bg-zinc-950 overflow-hidden">
                         <img
@@ -829,8 +829,8 @@ export default function InkNovedadesPage() {
             )}
 
             {filtro === 'convencion' ? (
-              /* Card específica de Convenciones y Expos */
-              <div className="rounded-2xl border border-gray-200 bg-gradient-to-br from-stone-900 via-gray-900 to-black text-white p-5 sm:p-6">
+              /* Bloque de Convenciones y Expos — ancho completo en móvil, tarjeta en PC */
+              <div className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-gray-200 bg-gradient-to-br from-stone-900 via-gray-900 to-black text-white px-4 py-5 sm:p-6">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center flex-shrink-0">
                     <Megaphone size={18} className="text-white" />
@@ -859,8 +859,8 @@ export default function InkNovedadesPage() {
                 </div>
               </div>
             ) : (
-              /* Card específica de Seminarios y Masterclasses */
-              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5 sm:p-6">
+              /* Bloque de Seminarios y Masterclasses — ancho completo en móvil, tarjeta en PC */
+              <div className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-gray-200 bg-gray-50 px-4 py-5 sm:p-6">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-stone-800 text-white flex items-center justify-center flex-shrink-0">
                     <GraduationCap size={18} />

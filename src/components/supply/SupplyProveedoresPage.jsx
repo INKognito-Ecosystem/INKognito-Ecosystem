@@ -194,6 +194,12 @@ export default function SupplyProveedoresPage() {
           >
             Registrar mi Supply
           </Link>
+          <p className="text-zinc-400 text-xs mt-4">
+            ¿Representas una marca oficial o distribución mayorista? Escríbenos a{' '}
+            <a href="mailto:alianzas@inkognito-ecosystem.com?subject=Alianza%20de%20Marca%20—%20INKognito%20Supply" className="text-zinc-700 font-semibold hover:underline">
+              alianzas@inkognito-ecosystem.com
+            </a>
+          </p>
         </div>
       </div>
 
