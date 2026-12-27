@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
 import {
   Flame, Calendar, Award, MessageCircle, Heart, ShieldCheck, Megaphone,
   UserCircle, Building2, Send, ImagePlus, Trash2, MapPin, ExternalLink,
@@ -12,6 +12,46 @@ import { safeHttpUrl } from '../../utils/safeUrl'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
+const FEED_CACHE = new Map()
+const FEED_CACHE_TTL_MS = 60 * 1000
+
+async function fetchNovedadesIniciales(urlStr) {
+  try {
+    const u = new URL(urlStr, 'https://inkognito-ecosystem.com')
+    const autorTipo = u.searchParams.get('autor') || null
+    const autorId = u.searchParams.get('autor_id') || null
+    const qs = new URLSearchParams({ categoria: 'comunidad', limit: '20' })
+    if (autorTipo && autorId) {
+      qs.set('autor_tipo', autorTipo)
+      qs.set('autor_id', autorId)
+    }
+    const res = await fetch(`${PANEL_URL}/api/novedades?${qs.toString()}`)
+    if (!res.ok) return { items: [], hasMore: false, nextCursor: null }
+    const data = await res.json()
+    return {
+      items: Array.isArray(data.items) ? data.items : [],
+      hasMore: !!data.hasMore,
+      nextCursor: data.nextCursor || null,
+    }
+  } catch {
+    return { items: [], hasMore: false, nextCursor: null }
+  }
+}
+
+export async function loader({ request }) {
+  return fetchNovedadesIniciales(request.url)
+}
+
+export async function clientLoader({ request, serverLoader }) {
+  const u = new URL(request.url)
+  const key = `comunidad:${u.searchParams.get('autor') || ''}:${u.searchParams.get('autor_id') || ''}`
+  const hit = FEED_CACHE.get(key)
+  if (hit && Date.now() - hit.ts < FEED_CACHE_TTL_MS) return hit.data
+  const data = await serverLoader()
+  FEED_CACHE.set(key, { ts: Date.now(), data })
+  return data
+}
+clientLoader.hydrate = false
 
 export function meta() {
   return [
@@ -47,6 +87,7 @@ function etiquetaCategoria(cat) {
 }
 
 export default function InkNovedadesPage() {
+  const initialFeed = useLoaderData() || { items: [], hasMore: false, nextCursor: null }
   const [searchParams, setSearchParams] = useSearchParams()
   const autorFiltroTipo = searchParams.get('autor') || null // 'artista' | 'estudio'
   const autorFiltroId = searchParams.get('autor_id') || null
@@ -60,11 +101,12 @@ export default function InkNovedadesPage() {
   const identidad = perfilActivoKey ? identidades[perfilActivoKey]?.data || null : null
   const [ciudadAuto, setCiudadAuto] = useState(null)
 
-  const [items, setItems] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [hasMore, setHasMore] = useState(false)
-  const [nextCursor, setNextCursor] = useState(null)
+  const [items, setItems] = useState(() => initialFeed.items || [])
+  const [cargando, setCargando] = useState(() => !(initialFeed.items && initialFeed.items.length > 0))
+  const [hasMore, setHasMore] = useState(() => !!initialFeed.hasMore)
+  const [nextCursor, setNextCursor] = useState(() => initialFeed.nextCursor || null)
   const [cargandoMas, setCargandoMas] = useState(false)
+  const hydratedInitialRef = useRef(true)
 
   // Composer estilo Facebook (solo artistas/estudios verificados):
   // una sola caja de texto + foto opcional; la ubicación se resuelve sola.
@@ -146,10 +188,22 @@ export default function InkNovedadesPage() {
     }
   }
 
-  // 2. Cargar feed de novedades
-  const cargarFeed = useCallback(async ({ cursor = null, append = false } = {}) => {
-    if (append) setCargandoMas(true)
-    else setCargando(true)
+  // 2. Cargar feed de novedades (con caché instantáneo en memoria para cero spinner al cambiar pestaña)
+  const cargarFeed = useCallback(async ({ cursor = null, append = false, silent = false } = {}) => {
+    const cacheKey = `${filtro}:${filtro === 'comunidad' && filtrandoPorAutor ? `${autorFiltroTipo}:${autorFiltroId}` : ':'}`
+    if (append) {
+      setCargandoMas(true)
+    } else if (!silent) {
+      const cached = FEED_CACHE.get(cacheKey)
+      if (cached && cached.data?.items?.length) {
+        setItems(cached.data.items)
+        setHasMore(!!cached.data.hasMore)
+        setNextCursor(cached.data.nextCursor || null)
+        setCargando(false)
+      } else {
+        setCargando(true)
+      }
+    }
     try {
       const qs = new URLSearchParams({ categoria: filtro, limit: '20' })
       if (cursor) qs.set('cursor', String(cursor))
@@ -160,7 +214,7 @@ export default function InkNovedadesPage() {
       }
       const res = await fetch(`${PANEL_URL}/api/novedades?${qs.toString()}`)
       if (!res.ok) {
-        if (!append) setItems([])
+        if (!append && !silent) setItems([])
         setHasMore(false)
         setNextCursor(null)
         return
@@ -170,8 +224,11 @@ export default function InkNovedadesPage() {
       setItems(prev => (append ? [...prev, ...nuevos] : nuevos))
       setHasMore(!!data.hasMore)
       setNextCursor(data.nextCursor || null)
+      if (!append) {
+        FEED_CACHE.set(cacheKey, { ts: Date.now(), data: { items: nuevos, hasMore: !!data.hasMore, nextCursor: data.nextCursor || null } })
+      }
     } catch {
-      if (!append) setItems([])
+      if (!append && !silent) setItems([])
       setHasMore(false)
     } finally {
       setCargando(false)
@@ -180,7 +237,15 @@ export default function InkNovedadesPage() {
   }, [filtro, tokenActivo, filtrandoPorAutor, autorFiltroTipo, autorFiltroId])
 
   useEffect(() => {
-    cargarFeed({ append: false })
+    if (hydratedInitialRef.current && filtro === 'comunidad' && !tokenActivo && initialFeed.items?.length > 0) {
+      hydratedInitialRef.current = false
+      const cacheKey = `comunidad:${filtrandoPorAutor ? `${autorFiltroTipo}:${autorFiltroId}` : ':'}`
+      FEED_CACHE.set(cacheKey, { ts: Date.now(), data: initialFeed })
+      return
+    }
+    hydratedInitialRef.current = false
+    cargarFeed({ append: false, silent: filtro === 'comunidad' && items.length > 0 && Boolean(tokenActivo) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cargarFeed])
 
   // 3. Subir foto opcional a Cloudflare R2
