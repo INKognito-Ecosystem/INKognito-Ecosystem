@@ -197,7 +197,7 @@ export default function PromocionarEventoPage() {
         </Link>
 
         {enviadoId ? (
-          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6 sm:p-8 text-center">
+          <div className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-gray-200 bg-gray-50 px-4 py-6 sm:p-8 text-center">
             <div className="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 size={24} />
             </div>
@@ -223,7 +223,7 @@ export default function PromocionarEventoPage() {
         ) : (
           <>
             {/* Encabezado institucional */}
-            <div className="rounded-2xl border border-gray-200 bg-gradient-to-br from-stone-900 via-gray-900 to-black text-white p-5 sm:p-6 mb-6">
+            <div className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-gray-200 bg-gradient-to-br from-stone-900 via-gray-900 to-black text-white px-4 py-5 sm:p-6 mb-5 md:mb-6">
               <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-gray-200">
                 <ShieldCheck size={11} /> Alianzas comerciales · INKognito Ecosystem
               </span>
@@ -237,7 +237,7 @@ export default function PromocionarEventoPage() {
 
             <form onSubmit={enviarSolicitud} className="space-y-6">
               {/* BLOQUE 1: Tipo e identidad del evento */}
-              <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5 space-y-4">
+              <section className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-gray-200 bg-gray-50/70 px-4 py-5 sm:p-5 space-y-4">
                 <p className="text-[11px] font-black text-gray-900 flex items-center gap-1.5">
                   <Award size={14} className="text-[#B3202F]" /> 1. Identidad del evento
                 </p>
@@ -391,7 +391,7 @@ export default function PromocionarEventoPage() {
               </section>
 
               {/* BLOQUE 2: Fechas, sede y alcance */}
-              <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5 space-y-4">
+              <section className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-gray-200 bg-gray-50/70 px-4 py-5 sm:p-5 space-y-4">
                 <p className="text-[11px] font-black text-gray-900 flex items-center gap-1.5">
                   <MapPin size={14} className="text-[#B3202F]" /> 2. Fechas, sede y verificación digital
                 </p>
@@ -471,7 +471,7 @@ export default function PromocionarEventoPage() {
               </section>
 
               {/* BLOQUE 3: Modalidad de alianza comercial */}
-              <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5 space-y-4">
+              <section className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-gray-200 bg-gray-50/70 px-4 py-5 sm:p-5 space-y-4">
                 <p className="text-[11px] font-black text-gray-900 flex items-center gap-1.5">
                   <Briefcase size={14} className="text-[#B3202F]" /> 3. Modalidad de alianza con INKognito
                 </p>
@@ -515,7 +515,7 @@ export default function PromocionarEventoPage() {
               </section>
 
               {/* BLOQUE 4: Datos del responsable */}
-              <section className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5 space-y-4">
+              <section className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-gray-200 bg-gray-50/70 px-4 py-5 sm:p-5 space-y-4">
                 <p className="text-[11px] font-black text-gray-900 flex items-center gap-1.5">
                   <Building2 size={14} className="text-[#B3202F]" /> 4. Organizador responsable
                 </p>
