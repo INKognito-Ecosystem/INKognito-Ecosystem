@@ -1265,7 +1265,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
               </div>
             </div>
 
-            <div className="flex-1 bg-zinc-50 border border-zinc-200/90 rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between gap-2.5 min-w-0 overflow-hidden">
+            <div className={`flex-1 bg-zinc-50 border border-zinc-200/90 rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between gap-2.5 min-w-0 ${editandoHero ? 'relative z-20 overflow-visible' : 'overflow-hidden'}`}>
               <div className="min-w-0">
                 {editandoHero ? (
                   <input
