@@ -583,7 +583,7 @@ export default function PromocionarEventoPage() {
               </button>
 
               <p className="text-center text-[11px] text-gray-400">
-                Canal institucional: <strong>soporte@inkognito-ecosystem.com</strong> · Respuesta en 24–48 h hábiles.
+                Canal comercial y pautas: <strong>alianzas@inkognito-ecosystem.com</strong> · Respuesta en 24–48 h hábiles.
               </p>
             </form>
           </>
