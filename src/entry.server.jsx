@@ -74,7 +74,10 @@ const esRutaPrivada = (request) => {
       pathname.includes('/mi-perfil') ||
       pathname.includes('/mi-panel') ||
       pathname.includes('/seguimiento') ||
-      pathname.includes('/consentimiento/')
+      pathname.includes('/consentimiento/') ||
+      pathname.includes('/proyecto/') ||
+      pathname.includes('/gym/carnet/') ||
+      pathname.includes('/tattoo-artist-colombia/tarjeta/')
     )
   } catch {
     return false

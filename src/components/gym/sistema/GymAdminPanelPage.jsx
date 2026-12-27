@@ -213,15 +213,24 @@ export default function GymAdminPanelPage() {
     : `https://inkognito-ecosystem.com/gym/entrada/${gym?.slug || 'mi-gimnasio'}`
 
   const imprimirPosterQr = () => {
+    const esc = (s) =>
+      String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
     const imgEl = document.querySelector('#gym-poster-qr-wrap img')
-    const qrSrc = imgEl?.src || ''
+    const rawQrSrc = imgEl?.src || ''
+    const safeQrSrc = /^(data:image\/(png|jpeg|webp);base64,|https?:\/\/)/i.test(rawQrSrc) ? esc(rawQrSrc) : ''
+    const safeGymName = esc(gym?.nombre || 'Mi Gimnasio')
     const w = window.open('', '_blank', 'width=680,height=860')
     if (!w) return
-    w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Póster QR · ${gym?.nombre || ''}</title>
+    w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Póster QR · ${safeGymName}</title>
       <style>
         body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:36px;text-align:center;color:#111;background:#fff}
         .card{max-width:460px;margin:0 auto;border:3px solid #111;border-radius:28px;padding:36px 28px}
-        .tag{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:;color:#666}
+        .tag{font-size:12px;font-weight:800;letter-spacing:.2em;color:#666}
         h1{font-size:30px;margin:10px 0 6px;font-weight:900}
         p{font-size:15px;color:#444;line-height:1.5;margin:0 0 22px}
         img{width:280px;height:280px;border:1px solid #ddd;border-radius:18px;padding:12px}
@@ -230,9 +239,9 @@ export default function GymAdminPanelPage() {
       </style></head><body>
       <div class="card">
         <div class="tag">Control de entrada · QR oficial</div>
-        <h1>${gym?.nombre || 'Mi Gimnasio'}</h1>
+        <h1>${safeGymName}</h1>
         <p>Escanea este código con la cámara de tu celular al llegar para registrar tu entrada y consultar tus días vigentes.</p>
-        ${qrSrc ? `<img src="${qrSrc}" alt="QR entrada" />` : ''}
+        ${safeQrSrc ? `<img src="${safeQrSrc}" alt="QR entrada" />` : ''}
         <div class="steps">
           <strong>¿Cómo funciona?</strong><br/>
           1. Abre la cámara de tu celular y apunta al QR.<br/>

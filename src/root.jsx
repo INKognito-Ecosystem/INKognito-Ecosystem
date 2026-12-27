@@ -266,7 +266,10 @@ function useAnalyticsScripts() {
       path.includes('/mi-perfil') ||
       path.includes('/mi-panel') ||
       path.includes('/seguimiento') ||
-      path.includes('/consentimiento/')
+      path.includes('/consentimiento/') ||
+      path.includes('/proyecto/') ||
+      path.includes('/gym/carnet/') ||
+      path.includes('/tattoo-artist-colombia/tarjeta/')
     if (esPrivada) return
 
     const gtagScript = document.createElement('script')

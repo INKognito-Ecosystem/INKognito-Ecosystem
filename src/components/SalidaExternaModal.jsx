@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { ShieldCheck, CheckCircle2, Clock, ExternalLink, X } from 'lucide-react'
+import { safeHttpUrl } from '../utils/safeUrl'
 
 const MODULE_ACCENT = {
   supply: 'bg-blue-600 hover:bg-blue-700 text-white',
@@ -123,16 +124,18 @@ export default function SalidaExternaModal({ destino, modulo = 'supply', onClose
           >
             {esInk ? 'Seguir en INKognito' : 'Seguir comprando en INKognito'}
           </button>
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onClose}
-            className="w-full py-2 px-4 rounded-xl text-xs font-semibold text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 inline-flex items-center justify-center gap-1.5 transition-colors"
-          >
-            <span>Continuar a {canal}</span>
-            <ExternalLink size={12} />
-          </a>
+          {safeHttpUrl(url) && (
+            <a
+              href={safeHttpUrl(url)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onClose}
+              className="w-full py-2 px-4 rounded-xl text-xs font-semibold text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 inline-flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <span>Continuar a {canal}</span>
+              <ExternalLink size={12} />
+            </a>
+          )}
         </div>
       </div>
     </div>
