@@ -198,31 +198,6 @@ export default function TransportadoraRegistroPage() {
             onChange={(e) => subirFoto(e.target.files?.[0], 'foto_portada')}
           />
 
-          <div className="rounded-2xl overflow-hidden border border-gray-200 bg-white mb-6">
-            <div className="relative h-28 sm:h-36 w-full bg-gradient-to-r from-[#003b99] via-[#0057D9] to-[#0ea5e9]">
-              {form.foto_portada && <img src={form.foto_portada} alt="Portada" className="w-full h-full object-cover" />}
-              <button
-                type="button"
-                onClick={() => elegirFoto('foto_portada')}
-                className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 hover:bg-black/80 text-white text-[11px] font-bold cursor-pointer"
-              >
-                {subiendo === 'foto_portada' ? <LoaderCircle size={12} className="animate-spin" /> : <ImageIcon size={12} />}
-                <span>{form.foto_portada ? 'Cambiar portada' : 'Portada (opcional)'}</span>
-              </button>
-            </div>
-            <div className="px-4 pb-3 flex items-end gap-3 -mt-8 relative z-10">
-              <button
-                type="button"
-                onClick={() => elegirFoto('logo_url')}
-                className="relative w-16 h-16 rounded-full bg-gray-100 border-4 border-white shadow-md overflow-hidden flex-shrink-0 cursor-pointer"
-              >
-                {form.logo_url ? <img src={form.logo_url} alt="" className="w-full h-full object-cover" /> : <Camera size={18} className="absolute inset-0 m-auto text-gray-400" />}
-                {subiendo === 'logo_url' && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-blue-600" />}
-              </button>
-              <p className="text-gray-400 text-[10px] pb-1">Toca el círculo para subir tu foto de perfil / logo (opcional)</p>
-            </div>
-          </div>
-
           {!pasoFormulario ? (
             <GoogleRegistroGate
               titulo="Registra tu transportadora"
@@ -237,6 +212,30 @@ export default function TransportadoraRegistroPage() {
           ) : (
           <form onSubmit={enviar}>
             <GoogleVerificadoPill email={form.google_credential ? form.email : ''} />
+            <div className="-mx-4 md:mx-0 rounded-none md:rounded-2xl overflow-hidden border-y md:border border-gray-200 bg-white mb-6">
+              <div className="relative h-28 sm:h-36 w-full bg-gradient-to-r from-[#003b99] via-[#0057D9] to-[#0ea5e9]">
+                {form.foto_portada && <img src={form.foto_portada} alt="Portada" className="w-full h-full object-cover" />}
+                <button
+                  type="button"
+                  onClick={() => elegirFoto('foto_portada')}
+                  className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 hover:bg-black/80 text-white text-[11px] font-bold cursor-pointer"
+                >
+                  {subiendo === 'foto_portada' ? <LoaderCircle size={12} className="animate-spin" /> : <ImageIcon size={12} />}
+                  <span>{form.foto_portada ? 'Cambiar portada' : 'Portada (opcional)'}</span>
+                </button>
+              </div>
+              <div className="px-4 pb-3 flex items-end gap-3 -mt-8 relative z-10">
+                <button
+                  type="button"
+                  onClick={() => elegirFoto('logo_url')}
+                  className="relative w-16 h-16 rounded-full bg-gray-100 border-4 border-white shadow-md overflow-hidden flex-shrink-0 cursor-pointer"
+                >
+                  {form.logo_url ? <img src={form.logo_url} alt="" className="w-full h-full object-cover" /> : <Camera size={18} className="absolute inset-0 m-auto text-gray-400" />}
+                  {subiendo === 'logo_url' && <LoaderCircle size={16} className="animate-spin absolute inset-0 m-auto text-blue-600" />}
+                </button>
+                <p className="text-gray-400 text-[10px] pb-1">Toca el círculo para subir tu foto de perfil / logo (opcional)</p>
+              </div>
+            </div>
             {/* CARD 1 — Datos de la empresa */}
             <div className={cardClass}>
               <h2 className={cardTitleClass}>Datos de la empresa</h2>
