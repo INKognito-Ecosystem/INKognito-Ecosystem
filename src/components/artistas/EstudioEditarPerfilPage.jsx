@@ -763,7 +763,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
                 lng={form.lng}
                 departamento={form.departamento}
                 municipio={form.municipio}
-                accentColor={ACCENT}
+                accentColor={BTN}
                 onChange={({ lat, lng }) => setForm((f) => ({ ...f, lat, lng }))}
               />
             </div>
