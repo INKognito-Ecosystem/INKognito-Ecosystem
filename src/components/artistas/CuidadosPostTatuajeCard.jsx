@@ -1,13 +1,23 @@
 import { useState } from 'react'
 import { ecosystemConfirm } from '../common/EcosystemConfirmHost'
 import { Sparkles, Send, QrCode, Copy, Check, ExternalLink, LoaderCircle, CheckCircle2, Pencil, Plus, Trash2, RotateCcw, X } from 'lucide-react'
-import { CUIDADOS_DEFAULT_INTRO, clonarEtapasDefault } from './cuidadosDefault'
+import {
+  CUIDADOS_DEFAULT_INTRO,
+  clonarEtapasDefault,
+  CUIDADOS_ANTES_DEFAULT_INTRO,
+  clonarEtapasAntesDefault,
+} from './cuidadosDefault'
 import QrLocalImg from './QrLocalImg'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
 export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
   const esEstudio = tipo === 'estudio'
+  const [momento, setMomento] = useState('antes')
+  const esAntes = momento === 'antes'
+  const defaultIntro = esAntes ? CUIDADOS_ANTES_DEFAULT_INTRO : CUIDADOS_DEFAULT_INTRO
+  const clonarDefault = esAntes ? clonarEtapasAntesDefault : clonarEtapasDefault
+
   const [email, setEmail] = useState('')
   const [nombre, setNombre] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -20,11 +30,46 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
   const [editandoGuia, setEditandoGuia] = useState(false)
   const [cargandoGuia, setCargandoGuia] = useState(false)
   const [personalizada, setPersonalizada] = useState(false)
-  const [introGuia, setIntroGuia] = useState(CUIDADOS_DEFAULT_INTRO)
-  const [etapas, setEtapas] = useState(() => clonarEtapasDefault())
+  const [introGuia, setIntroGuia] = useState(CUIDADOS_ANTES_DEFAULT_INTRO)
+  const [etapas, setEtapas] = useState(() => clonarEtapasAntesDefault())
   const [guardandoGuia, setGuardandoGuia] = useState(false)
   const [guiaGuardada, setGuiaGuardada] = useState(false)
   const [errorGuia, setErrorGuia] = useState(null)
+
+  const cargarGuia = async (m) => {
+    const defIntro = m === 'antes' ? CUIDADOS_ANTES_DEFAULT_INTRO : CUIDADOS_DEFAULT_INTRO
+    const clonar = m === 'antes' ? clonarEtapasAntesDefault : clonarEtapasDefault
+    setErrorGuia(null)
+    setGuiaGuardada(false)
+    setCargandoGuia(true)
+    try {
+      const r = await fetch(`${PANEL_URL}/api/cuidados-guia-por-token?token=${encodeURIComponent(token)}&momento=${m}`)
+      const data = r.ok ? await r.json() : null
+      if (data?.personalizada && Array.isArray(data.etapas) && data.etapas.length > 0) {
+        setPersonalizada(true)
+        setIntroGuia(data.introduccion || defIntro)
+        setEtapas(data.etapas.map((et) => ({ ...et, puntos: [...(et.puntos || [])] })))
+      } else {
+        setPersonalizada(false)
+        setIntroGuia(defIntro)
+        setEtapas(clonar())
+      }
+    } catch {
+      setIntroGuia(defIntro)
+      setEtapas(clonar())
+    } finally {
+      setCargandoGuia(false)
+    }
+  }
+
+  const cambiarMomento = (m) => {
+    if (m === momento) return
+    setMomento(m)
+    setEnviado(false)
+    setError(null)
+    setCopiado(false)
+    if (editandoGuia) cargarGuia(m)
+  }
 
   const abrirEditorGuia = async () => {
     if (editandoGuia) {
@@ -32,27 +77,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
       return
     }
     setEditandoGuia(true)
-    setErrorGuia(null)
-    setGuiaGuardada(false)
-    setCargandoGuia(true)
-    try {
-      const r = await fetch(`${PANEL_URL}/api/cuidados-guia-por-token?token=${encodeURIComponent(token)}`)
-      const data = r.ok ? await r.json() : null
-      if (data?.personalizada && Array.isArray(data.etapas) && data.etapas.length > 0) {
-        setPersonalizada(true)
-        setIntroGuia(data.introduccion || CUIDADOS_DEFAULT_INTRO)
-        setEtapas(data.etapas.map((et) => ({ ...et, puntos: [...(et.puntos || [])] })))
-      } else {
-        setPersonalizada(false)
-        setIntroGuia(CUIDADOS_DEFAULT_INTRO)
-        setEtapas(clonarEtapasDefault())
-      }
-    } catch {
-      setIntroGuia(CUIDADOS_DEFAULT_INTRO)
-      setEtapas(clonarEtapasDefault())
-    } finally {
-      setCargandoGuia(false)
-    }
+    await cargarGuia(momento)
   }
 
   const actualizarEtapa = (idx, campo, valor) => {
@@ -101,7 +126,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
       const res = await fetch(`${PANEL_URL}/api/cuidados-guia-por-token`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, introduccion: introGuia, etapas }),
+        body: JSON.stringify({ token, momento, introduccion: introGuia, etapas }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || 'No pudimos guardar tu guía.')
@@ -124,12 +149,12 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
       const res = await fetch(`${PANEL_URL}/api/cuidados-guia-por-token`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, restaurar: true }),
+        body: JSON.stringify({ token, momento, restaurar: true }),
       })
       if (!res.ok) throw new Error('No pudimos restaurar la guía.')
       setPersonalizada(false)
-      setIntroGuia(CUIDADOS_DEFAULT_INTRO)
-      setEtapas(clonarEtapasDefault())
+      setIntroGuia(defaultIntro)
+      setEtapas(clonarDefault())
       setGuiaGuardada(true)
       setTimeout(() => setGuiaGuardada(false), 3000)
     } catch (err) {
@@ -142,7 +167,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
   const origin = typeof window !== 'undefined'
     ? window.location.origin
     : (import.meta.env.VITE_SITE_URL || 'https://inkognito-ecosystem.com')
-  const rutaGuia = `/tattoo-artist-colombia/cuidados/${tipo}/${autorId}`
+  const rutaGuia = `/tattoo-artist-colombia/cuidados/${tipo}/${autorId}${esAntes ? '?momento=antes' : ''}`
   const urlGuia = `${origin}${rutaGuia}`
   const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&format=svg&data=${encodeURIComponent(urlGuia)}`
 
@@ -157,6 +182,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           token,
+          momento,
           cliente_email: email.trim(),
           cliente_nombre: nombre.trim() || null,
         }),
@@ -183,15 +209,41 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
 
   return (
     <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6 space-y-4">
-      <div>
-        <h2 className="text-sm font-black tracking-tight text-gray-900 flex items-center gap-2">
-          <Sparkles size={15} className="text-emerald-600" />
-          Cuidados post-tatuaje
-        </h2>
-        <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-          {esEstudio
-            ? 'Envía desde recepción la guía paso a paso (Día 1 a Día 30) firmada con el nombre de tu estudio, o muestra el QR en caja al finalizar cada sesión.'
-            : 'Envía a tu cliente la guía paso a paso (Día 1 a Día 30) firmada con tu perfil, o muéstrale tu QR en cabina al terminar la sesión.'}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-black tracking-tight text-gray-900 flex items-center gap-2">
+            <Sparkles size={15} className="text-emerald-600" />
+            Guías de cuidados del tatuaje
+          </h2>
+          <div className="inline-flex p-0.5 rounded-xl bg-white border border-gray-200">
+            <button
+              type="button"
+              onClick={() => cambiarMomento('antes')}
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                esAntes ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Antes de la sesión
+            </button>
+            <button
+              type="button"
+              onClick={() => cambiarMomento('despues')}
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                !esAntes ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Después del tatuaje
+            </button>
+          </div>
+        </div>
+        <p className="text-xs text-gray-500 leading-relaxed">
+          {esAntes
+            ? (esEstudio
+                ? 'Envía a tus clientes las recomendaciones previas a la cita (descanso, hidratación, cero alcohol) firmadas con tu estudio y enlace directo a tu perfil.'
+                : 'Envía a tu cliente cómo prepararse antes de la cita (se incluye automáticamente en la confirmación de cita) firmada con tu perfil.')
+            : (esEstudio
+                ? 'Envía desde recepción la guía paso a paso (Día 1 a Día 30) firmada con el nombre de tu estudio, o muestra el QR en caja al finalizar cada sesión.'
+                : 'Envía a tu cliente la guía paso a paso (Día 1 a Día 30) firmada con tu perfil, o muéstrale tu QR en cabina al terminar la sesión.')}
         </p>
       </div>
 

@@ -4,6 +4,55 @@ import { ChevronRight, User } from 'lucide-react'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const CACHE_TTL_MS = 10 * 60 * 1000
+const MEMORY_CACHE = new Map()
+const MODULOS_TODOS = ['ink', 'store', 'supply', 'suple', 'gym']
+let _clientHydrated = false
+let _prewarmed = false
+
+function buildCacheKey(modulo, candidatos) {
+  const firma = candidatos.map((c) => `${c.tipo}:${c.token.slice(0, 12)}`).join('|')
+  return `ink_nav_avatar_${modulo}_${firma}`
+}
+
+function leerPerfilesSync(modulo) {
+  if (typeof window === 'undefined') return []
+  const candidatos = obtenerCandidatos(modulo)
+  if (!candidatos.length) return []
+  const cacheKey = buildCacheKey(modulo, candidatos)
+  const mem = MEMORY_CACHE.get(cacheKey)
+  if (mem && Date.now() - mem.ts < CACHE_TTL_MS) return mem.items
+  try {
+    const cached = sessionStorage.getItem(cacheKey)
+    if (cached) {
+      const parsed = JSON.parse(cached)
+      if (parsed?.ts && Date.now() - parsed.ts < CACHE_TTL_MS && Array.isArray(parsed.items)) {
+        MEMORY_CACHE.set(cacheKey, parsed)
+        return parsed.items
+      }
+    }
+  } catch {}
+  return []
+}
+
+function precalentarOtrosModulos(moduloActual) {
+  if (_prewarmed || typeof window === 'undefined') return
+  _prewarmed = true
+  for (const mod of MODULOS_TODOS) {
+    if (mod === moduloActual) continue
+    const cands = obtenerCandidatos(mod)
+    if (!cands.length) continue
+    const ck = buildCacheKey(mod, cands)
+    if (leerPerfilesSync(mod).length > 0) continue
+    Promise.all(cands.map(resolverPerfil))
+      .then((res) => {
+        const validos = res.filter(Boolean)
+        const entry = { ts: Date.now(), items: validos }
+        MEMORY_CACHE.set(ck, entry)
+        try { sessionStorage.setItem(ck, JSON.stringify(entry)) } catch {}
+      })
+      .catch(() => {})
+  }
+}
 
 const ACCENT_POR_MODULO = {
   ink: '#B3202F',
@@ -157,38 +206,37 @@ async function resolverPerfil(c) {
  */
 export default function MobileNavPerfilAvatar({ modulo, onBeforeNavigate }) {
   const navigate = useNavigate()
-  const [perfiles, setPerfiles] = useState([])
+  const [perfiles, setPerfiles] = useState(() => (_clientHydrated ? leerPerfilesSync(modulo) : []))
   const [abierto, setAbierto] = useState(false)
   const wrapRef = useRef(null)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
+    _clientHydrated = true
     const candidatos = obtenerCandidatos(modulo)
     if (!candidatos.length) {
       setPerfiles([])
       return
     }
-    const firma = candidatos.map((c) => `${c.tipo}:${c.token.slice(0, 12)}`).join('|')
-    const cacheKey = `ink_nav_avatar_${modulo}_${firma}`
-    try {
-      const cached = sessionStorage.getItem(cacheKey)
-      if (cached) {
-        const parsed = JSON.parse(cached)
-        if (parsed?.ts && Date.now() - parsed.ts < CACHE_TTL_MS && Array.isArray(parsed.items)) {
-          setPerfiles(parsed.items)
-          return
-        }
-      }
-    } catch {}
+    const cacheKey = buildCacheKey(modulo, candidatos)
+    const cachedSync = leerPerfilesSync(modulo)
+    if (cachedSync.length > 0) {
+      setPerfiles(cachedSync)
+      precalentarOtrosModulos(modulo)
+      return
+    }
 
     let active = true
     Promise.all(candidatos.map(resolverPerfil)).then((res) => {
       if (!active) return
       const validos = res.filter(Boolean)
+      const entry = { ts: Date.now(), items: validos }
+      MEMORY_CACHE.set(cacheKey, entry)
       setPerfiles(validos)
       try {
-        sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: validos }))
+        sessionStorage.setItem(cacheKey, JSON.stringify(entry))
       } catch {}
+      precalentarOtrosModulos(modulo)
     })
     return () => { active = false }
   }, [modulo])
