@@ -1,12 +1,3 @@
-// Barra de progreso hacia el envío gratis — Ruta del Golfo (2026-09-22,
-// Jose: "en el carrito, los productos relacionados a esa tienda, deberá
-// mostrar una barra, que carga, cuando el valor de los productos se
-// acercan a ese valor, y cuando cumplan con el valor, entonces el envío
-// será gratis"). Compartida por CartDrawerStore.jsx y CartDrawerSuple.jsx
-// — lee `vendorLock` (ya trae politicaEnvio/envioGratisMonto desde
-// StoreCartContext.jsx/SupleCartContext.jsx, mismo mecanismo que
-// mpConectado) y el subtotal ya calculado por cada carrito
-// (selectedTotal ?? total, misma convención que ya usa cada drawer).
 export default function EnvioGratisBar({ vendorLock, subtotal }) {
   if (!vendorLock) return null
   const politica = vendorLock.politicaEnvio || 'cliente_paga'

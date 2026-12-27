@@ -43,21 +43,6 @@ async function subirImagenReferencia(file) {
   })
 }
 
-// Formulario de agendamiento directo desde la web — sin pasar por WhatsApp.
-// Pensado para mientras Kapso/Twilio no estén operativos (2026-07-26): la
-// cita queda en 'pending' en el panel, Jose confirma precio/anticipo aparte.
-// La disponibilidad ('Pequeño' caben 2/día, 'Mediano'/'Grande' ocupan el día
-// completo) se re-valida siempre en el servidor — esto solo es la vista.
-// showHeading (2026-08-30) — AgendaEnLineaPage.jsx ya trae su propio
-// título "Agenda tu Cita" arriba de todo; sin esto se repetía dos veces
-// en esa página. Por defecto true — no cambia nada donde ya se usa
-// (JhumaneztattooAgenda.jsx, que no tiene ese título en ningún otro lado).
-// compactTop (2026-08-30, Jose: "lo que sigue después del título está muy
-// lejos") — el py-10 md:py-16 de abajo está pensado para separar esta
-// sección de lo que sea que venga arriba (Gallery en JhumaneztattooAgenda.jsx);
-// en AgendaEnLineaPage.jsx eso duplicaba el espacio ya dejado por el título
-// de esa página. Solo achica el padding SUPERIOR — el inferior (antes del
-// footer) se queda igual en los dos casos.
 export default function AgendaPublica({ showHeading = true, compactTop = false }) {
   const [disponibilidad, setDisponibilidad] = useState({})
   const [monthOffset, setMonthOffset] = useState(0)

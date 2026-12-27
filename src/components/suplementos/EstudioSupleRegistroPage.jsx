@@ -14,12 +14,6 @@ import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } fr
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#3f3f46' // zinc-700, mismo acento que ya usa Suple (carrito, marca de tab activo)
 
-// Registro de vendedor — Suple multitenant (2026-09-20). Calcado de
-// EstudioProveedorSupplyRegistroPage.jsx (cobertura nacional — un vendedor
-// de suplementos no está atado a Urabá) + dirección obligatoria y botón de
-// ubicación GPS de EstudioTiendaRegistroPage.jsx (Ruta del Golfo, Suple se
-// suma a la misma red que Store). Público desde el día uno, mismo criterio
-// que ambos moldes: sin aprobación manual, solo honeypot+captcha.
 export async function loader({ request }) {
   let ciudadDetectada = null
   try {

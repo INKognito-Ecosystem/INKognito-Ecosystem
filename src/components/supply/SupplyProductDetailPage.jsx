@@ -22,12 +22,6 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL
 // ya reutiliza el resto del ecosistema, ver MP_BLUE en ArtistaLandingPage.jsx).
 const MP_BLUE = '#3483FA'
 
-// Íconos reales de cada medio de pago, en circulitos como en Mercado Libre
-// (Jose, 2026-09-27) — Visa/Mastercard/Efecty: URLs oficiales de la
-// respuesta real de GET /v1/payment_methods de Mercado Pago (mlstatic.com).
-// PSE: Mercado Pago solo ofrece un gif de 17x18px (se veía borroso
-// agrandado) — reemplazado por el logo real de PSE, sacado de su propio
-// sitio oficial (pse.com.co), no una insignia de texto inventada.
 const MEDIOS_PAGO_ICONS = [
   { alt: 'Visa', src: 'https://http2.mlstatic.com/storage/logos-api-admin/d589be70-eb86-11e9-b9a8-097ac027487d-xl.png' },
   { alt: 'Mastercard', src: 'https://http2.mlstatic.com/storage/logos-api-admin/0daa1670-5c81-11ec-ae75-df2bef173be2-xl.svg' },
@@ -48,20 +42,6 @@ const PLATAFORMA_LABEL = {
   mercadolibre: 'Mercado Libre',
 }
 
-// Ficha de producto estilo Mercado Libre (2026-09-15) — piloto: solo se
-// llega acá desde SupplyProductCard.jsx cuando light=true (hoy solo
-// Cartuchos, ver CartridgesPage.jsx). El :id es un inventory.id de
-// CUALQUIER variante del producto — mismo contrato que ya usa /p/:id
-// (ProductLandingPage.jsx) contra /api/product/:id, sin cambios de
-// backend. A diferencia de esa landing (pensada para tráfico externo de
-// anuncios, 2 columnas, fondo negro), esta es navegación interna desde el
-// grid: en móvil la foto va en un cuadro ESTÁNDAR (aspect-square, igual
-// para todos los productos sin importar las proporciones reales de la
-// foto — 2026-09-15, Jose: "esa foto es algo larga por eso quedó tan
-// grande... el cuadro que contenga la foto debe ser estándar") con navbar
-// transparente que se vuelve sólido apenas la foto pasa detrás; en PC,
-// donde "aún no se ha organizado bien" este rediseño, se queda en un
-// layout simple de 2 columnas.
 export async function loader({ params }) {
   try {
     const res = await fetch(`${PANEL_URL}/api/product/${params.id}`)
@@ -251,22 +231,10 @@ export default function SupplyProductDetailPage() {
     : []
   const sinStock = (sel.stock ?? 0) <= 0
 
-  // Productos afiliados (Hotmart/Amazon/AliExpress) — cursos, kit externo,
-  // recursos, o cualquier producto futuro con tipo='afiliado' en CUALQUIER
-  // categoría (2026-09-15, Jose: "si un x producto se muestra en
-  // destacados... debería poder abrir la page de ese producto, sea físico
-  // o afiliado, inclusive si estoy en una tienda"). Antes esta ficha solo
-  // se abría para productos físicos (SupplyProductCard.jsx bloqueaba el
-  // clic con `!esAfiliado`); ahora cualquier producto abre ESTA misma
-  // ficha, sin duplicar la ficha de producto de afiliados vs. física en
-  // dos archivos distintos — sin carrito, variantes ni stock (no aplican),
-  // con un solo CTA hacia la plataforma real.
   const esAfiliado = product.tipo === 'afiliado'
   const afiliadoUrl = product.url_ventas || product.url_checkout
   const plataformaLabel = PLATAFORMA_LABEL[product.plataforma] || product.plataforma || 'Afiliado'
   const affiliateMeta = esAfiliado ? getAffiliateMeta({ ...product, id: sel.id ?? product.id }) : null
-  // "Adquirir curso en X" (2026-09-15, Jose) — solo para Cursos; cualquier
-  // otra categoría afiliada usa un verbo genérico que no asume qué es.
   const ctaLabel = product.categoria === 'Cursos' ? `Adquirir curso en ${plataformaLabel}` : `Ver en ${plataformaLabel}`
 
   const proveedorId = sel.estudio_id ?? product.estudio_id ?? null
@@ -301,9 +269,6 @@ export default function SupplyProductDetailPage() {
     }
   }
 
-  // Parpadeo del botón al agregar (2026-09-15, Jose: "el agregar al
-  // carrito debería de parpadear cuando agregue") — feedback visual corto,
-  // no cambia el estado real del carrito (eso ya lo hace enCarrito).
   const handleToggle = () => {
     if (enCarrito) {
       removeItem(cartKey)
@@ -314,10 +279,6 @@ export default function SupplyProductDetailPage() {
     setTimeout(() => setJustAdded(false), 500)
   }
 
-  // "Comprar ahora" (2026-09-15, referencia de Mercado Libre) — mismo
-  // patrón que PedidoOnlineButton en ProductLandingPage.jsx:
-  // setSingleItem() REEMPLAZA todo el carrito por este único producto
-  // (no lo suma a lo que ya había) y navega directo a /pedido/supply.
   const handleComprarAhora = () => {
     if (sinStock) return
     const resultado = setSingleItem({
@@ -344,12 +305,6 @@ export default function SupplyProductDetailPage() {
     navigate('/pedido/supply')
   }
 
-  // Compartir (2026-09-15, Jose: "quitar el botón del carrito y poner un
-  // botón de compartir, para que puedan compartir el producto con otros
-  // tatuadores") — reemplaza al botón de carrito del navbar superior
-  // (el carrito sigue accesible desde la barra inferior). Web Share API
-  // nativa en móvil (abre el selector de WhatsApp/etc. del sistema); en
-  // navegadores sin soporte, copia el link.
   const handleShare = async () => {
     const url = `${window.location.origin}/supply/producto/${sel.id ?? id}`
     if (navigator.share) {
@@ -365,11 +320,6 @@ export default function SupplyProductDetailPage() {
 
   const infoBlock = (
     <div className="flex flex-col gap-3">
-      {/* Título chico, sin mayúsculas forzadas (2026-09-15, Jose: "el
-          nombre del producto ahora será mucho más pequeño, lo que ayuda a
-          poner más datos en él") — mismo criterio que un título real de
-          marketplace: deja espacio para nombres largos/con más
-          información (marca, calibre, cantidad) sin dominar la pantalla. */}
       {esAfiliado && (
         <p className="uppercase tracking-[0.2em] text-amber-600 text-[10px] font-bold">
           {plataformaLabel}{product.categoria ? ` · ${product.categoria}` : ''}
@@ -403,15 +353,8 @@ export default function SupplyProductDetailPage() {
       )}
       {!esAfiliado && (
         <>
-          {/* Precio con el peso estándar de marketplace, no font-black (Jose:
-              "la tipografía de los precios está algo gruesa"). */}
           {resolvedPrice && <p className="text-zinc-900 font-bold text-2xl">{resolvedPrice}</p>}
           <EnvioGratisBadge tipo={product.envio_gratis_tipo} ciudad={tienda?.municipio || product.estudio_municipio} variant="detail" />
-          {/* Medio de pago (2026-09-15, Jose: "debajo del precio, por el
-              método de pago, que es Mercado Pago") — solo si ESTE proveedor
-              está conectado (proveedorMp): si no, el cobro real no pasa por
-              Mercado Pago (cae al flujo manual de WhatsApp/Nequi), mostrar el
-              logo igual sería prometer algo que no aplica para este producto. */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-sm font-semibold mr-0.5" style={{ color: MP_BLUE }}>Medios de pago:</span>
             {MEDIOS_PAGO_ICONS.map(({ alt, src, fill }) => (
@@ -436,19 +379,12 @@ export default function SupplyProductDetailPage() {
       {esAfiliado && product.categoria === 'Cursos' && (
         <p className="text-zinc-500 text-[10px] uppercase tracking-widest">Acceso inmediato · Aprende a tu ritmo</p>
       )}
-      {/* TODO fase 2: "productos similares" (de OTRAS tiendas, por
-          categoría/afinidad) — distinto de "más de esta tienda", que ya
-          se construyó más abajo en proveedorBlock (2026-09-15). */}
       {bloqueoMsg && (
         <p className="text-[11px] leading-snug text-amber-700 bg-amber-100 border border-amber-200 rounded-lg px-3 py-2">{bloqueoMsg}</p>
       )}
     </div>
   )
 
-  // Afiliado (Hotmart/Amazon/AliExpress) — un solo CTA hacia la
-  // plataforma real, nunca "agregar al carrito" (no hay carrito real acá).
-  // "Adquirir curso en X" para Cursos (2026-09-15, Jose), "Ver en X" para
-  // cualquier otra categoría afiliada.
   const ctaButtons = esAfiliado ? (
     afiliadoUrl && (
       <a
@@ -469,9 +405,6 @@ export default function SupplyProductDetailPage() {
       </a>
     )
   ) : (
-    // Orden tomado de la referencia real de Mercado Libre que mandó Jose:
-    // "Comprar ahora" primero (acción principal, resuelve carrito+checkout
-    // de una), "Agregar al carrito" debajo como secundaria.
     <div className="flex flex-col gap-3">
       <button
         onClick={handleComprarAhora}
@@ -482,11 +415,6 @@ export default function SupplyProductDetailPage() {
       >
         {sinStock ? 'Sin stock' : 'Comprar ahora'}
       </button>
-      {/* Sin estado "Agregado" (verde) a propósito (2026-09-15, Jose: "que
-          no se modifique a verde, solo parpadea, y se suma el número uno
-          encima del ícono, y se quita si presiono nuevamente, esta vez
-          sin parpadeo") — el único feedback es el parpadeo (solo al
-          agregar, ver handleToggle) y el badge sobre el ícono. */}
       <button
         onClick={handleToggle}
         disabled={sinStock}
@@ -507,22 +435,10 @@ export default function SupplyProductDetailPage() {
     </div>
   )
 
-  // Cantidad disponible (2026-09-27, Jose) — antes solo se veía dentro del
-  // carrito ("Quedan X", solo si stock bajo); esta es informativa y siempre
-  // visible en la ficha, justo debajo del producto y encima de la tienda.
   const cantidadBlock = !esAfiliado && typeof sel.stock === 'number' && (
     <p className="text-sm"><span className="font-bold text-zinc-900">Cantidad:</span> <span className="font-semibold text-zinc-700">{sel.stock}</span></p>
   )
 
-  // Módulo de tienda — debajo de los botones (2026-09-15, referencia real
-  // de Mercado Libre que mandó Jose, corregida: "no debe aparecer un
-  // ícono de una tienda sino el logo de la tienda real, tal como aparece
-  // en proveedores... debe mostrar sus datos geográficos, su producto
-  // también debe cargar su propia foto"). Mismos campos reales que ya usan
-  // SupplyProveedoresPage.jsx/EstudioSupplyPage.jsx (logo_url, municipio,
-  // departamento vía GET /api/estudios/:id) — nada inventado. Sin
-  // reputación/seguidores/MercadoLíder: no tenemos ese sistema. Lleva a
-  // la tienda real de ese proveedor dentro del ecosistema.
   const proveedorBlock = proveedorNombre && (
     <div className="border border-zinc-200 rounded-xl overflow-hidden">
       <Link to={`/supply/${proveedorSlug || `estudio/${proveedorId}`}`} className="flex items-center gap-3 px-4 py-3">
@@ -551,9 +467,6 @@ export default function SupplyProductDetailPage() {
               to={`/supply/producto/${p.id}`}
               className="flex items-center gap-3 px-4 py-3 border-b border-zinc-100 last:border-b-0 hover:bg-zinc-50"
             >
-              {/* Foto más grande + nombre/precio en dos filas (2026-09-15,
-                  Jose: "la imagen del producto más grande, y que el
-                  nombre y precio ocupen dos filas, y no una como ahora"). */}
               <div className="w-20 h-20 rounded-lg bg-zinc-50 overflow-hidden flex-shrink-0">
                 {p.image_url && <img src={p.image_url} alt={p.name} className="w-full h-full object-contain" />}
               </div>
@@ -685,10 +598,6 @@ export default function SupplyProductDetailPage() {
             >
               <ArrowLeft size={18} />
             </button>
-            {/* Antes mostraba el nombre del producto acá al hacer scroll
-                (2026-09-15, Jose: "quita el texto que aparece en el
-                navbar cuando hago scroll") — la barra sólida se queda sin
-                título, solo volver/compartir. */}
             <span />
             <div className="flex items-center gap-1.5">
               <div className={`rounded-full transition-colors duration-300 ${scrolled ? '' : 'bg-white/80 backdrop-blur-md'}`}>

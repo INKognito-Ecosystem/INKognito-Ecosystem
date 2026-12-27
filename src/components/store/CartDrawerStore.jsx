@@ -10,15 +10,6 @@ import GuardarDireccionButton from '../pedido/GuardarDireccionButton'
 const GOLD = '#C9A84C'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Rediseño al nivel de CartDrawerSupply.jsx (2026-09-16, Jose: "actualiza
-// como se ve el modal del carrito... ahora es diferente, pues también
-// trae la foto del producto en carrito, actualizalo en su totalidad, al
-// nivel de el de supply") — mismo lenguaje visual: foto real por fila,
-// casilla de selección, stock real consultado al abrir, tipografía limpia
-// (nada de /font-black), pantalla completa en móvil. A
-// diferencia de Supply, Store SÍ conserva las dos vías de checkout
-// (Agendar en línea + WhatsApp) — es su flujo real, no se quita nada,
-// solo se le da el mismo acabado visual.
 export default function CartDrawerStore({ open, onClose }) {
   const {
     items, removeItem, changeQty, count,
@@ -38,16 +29,6 @@ export default function CartDrawerStore({ open, onClose }) {
     return () => { document.body.style.overflow = '' }
   }, [open])
 
-  // Stock real (2026-09-16, mismo patrón que CartDrawerSupply.jsx) — ya NO
-  // espera a que `open` sea true (Jose: "el quedan x producto sigue
-  // apareciendo luego" — items agregados ANTES de este fix, ya guardados en
-  // localStorage sin `.stock` propio, seguían mostrando el hueco hasta que
-  // el usuario abría el carrito y el fetch resolvía). Ahora dispara apenas
-  // el carrito (siempre montado, ver NavbarCategoryStore/StoreMobileNav)
-  // tiene items, sin importar si el drawer está visible — para cuando el
-  // usuario de verdad lo abre, la mayoría de las veces ya resolvió en
-  // segundo plano; el fallback a item.stock en el render de abajo sigue
-  // cubriendo la ventana corta mientras tanto.
   const [stockMap, setStockMap] = useState({})
   useEffect(() => {
     const ids = [...new Set(items.map(i => i.inventoryId).filter(Boolean))]
@@ -135,7 +116,6 @@ export default function CartDrawerStore({ open, onClose }) {
           )}
         </div>
 
-        {/* GUARDAR DIRECCIÓN (2026-09-23) — arriba de "Todos los productos" */}
         {items.length > 0 && <GuardarDireccionButton />}
 
         {/* SELECCIONAR TODOS */}

@@ -13,12 +13,6 @@ import { validarNitColombia } from '../../lib/nitColombia'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#0057D9'
 
-// Registro de transportadora — "Ruta del Golfo" (2026-08-30). Mismo
-// patrón de siempre (honeypot+captcha, POST público, correo de
-// verificación) pero construido genérico y sin marca de Store — esta
-// pieza conecta a varios módulos con el tiempo (Jose: "que crezca más
-// allá de Store el día de mañana"), así que a propósito no usa
-// NavbarCategoryStore ni ningún navbar de otro módulo.
 export async function loader() {
   const captchaA = Math.floor(Math.random() * 8) + 1
   const captchaB = Math.floor(Math.random() * 8) + 1
@@ -229,12 +223,6 @@ export default function TransportadoraRegistroPage() {
             </div>
           </div>
 
-          {/* Jerarquía en tarjetas (2026-09-17, Jose: "organiza todos los
-              formularios del ecosistema, para que tengan esa estructura y
-              sea súper claro de entender") — mismo patrón que los demás
-              registros: "Datos de la empresa" agrupa lo propio del
-              negocio (municipio, cobertura, bio), "Contacto" agrupa
-              WhatsApp/correo/Facebook. */}
           {!pasoFormulario ? (
             <GoogleRegistroGate
               titulo="Registra tu transportadora"

@@ -9,18 +9,7 @@ import EcosystemNavbar from './EcosystemNavbar'
 import EcosystemBootIntro from './EcosystemBootIntro'
 import LegalModal from '../legal/LegalModal'
 import ecosystemBg from '../../assets/ecosystem/ecosystem-bg.jpg'
-// Imagen nueva subida a Obsidian (2026-09-15, Jose: "esta imagen la usarás
-// para el fondo del home del ecosistema... solo para móvil de momento") —
-// retrato (encaja mejor en pantalla de celular que el hoyo negro panorámico
-// de ecosystemBg); desktop se queda con el fondo de siempre hasta que Jose
-// decida algo para esa vista.
 import ecosystemBgMobile from '../../assets/ecosystem/ecosystem-bg-mobile.jpg'
-// Máscara de las líneas del fondo móvil (2026-11-21, Jose: "que esas texturas
-// parecidas a neuronas se iluminen también, del color de la card que esté al
-// frente") — mismo dibujo que ecosystem-bg-mobile.jpg pero solo el trazo:
-// blanco con transparencia donde hay línea y transparente en el resto (sin el
-// blob turquesa ni la marca de agua). Se usa como mask-image de las capas de
-// color de abajo, así el color solo se ve sobre las líneas.
 import ecosystemLinesMobile from '../../assets/ecosystem/ecosystem-lines-mobile.png'
 import cardInkImg from '../../assets/ecosystem/cards/card-ink.webp'
 import cardSupplyImg from '../../assets/ecosystem/cards/card-supply.webp'
@@ -43,11 +32,6 @@ export function meta() {
   ]
 }
 
-// Tipografía propia para "INK" en el home (2026-11-21, Jose: "deja las
-// letras como estaban antes, pero usando una tipografía diferente a la que
-// tiene ognito"). Cinzel es una serif de inscripción romana —el aire de
-// letra grabada/tatuaje— y contrasta con el sans itálico pesado de OGNITO.
-// Se carga solo en esta ruta para no tocar el resto del ecosistema.
 export function links() {
   return [
     { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -59,16 +43,6 @@ export function links() {
   ]
 }
 
-// Carrusel de módulos (2026-11-20) — reemplaza la lista vertical de 5
-// botones. Mismas 5 rutas, mismo orden. `color` sale de los hover que ya
-// tenía cada botón (rojo INK, azul Supply, dorado #C9A84C Store, gris Gym,
-// gris claro Suple) y se usa para: borde de la card activa, botón "Entrar",
-// punto de la paginación y tinte del fondo. `on` = color del texto sobre ese
-// color (negro sobre dorado/gris claro, igual que el hover viejo de Store).
-//
-// TODO Jose: los textos de `tagline` y `facts` de INK/Supply/Store salen de
-// lo que ya dice el sitio (menú, "Sobre INKognito", meta). Los de Gym y Suple
-// son provisionales — cámbialos por lo que realmente ofrece cada módulo.
 const ECOSYSTEM_SCHEMA_JSON = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
@@ -227,10 +201,6 @@ export default function InkognitoHome() {
         .ink-float { animation: inkFloat 4.2s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .ink-float { animation: none; } }
 
-        /* Corrientazo del fondo móvil (2026-11-21). Tailwind no cubre las
-           máscaras, por eso viven acá. La textura se usa SOLO como máscara:
-           el fondo queda negro como antes y lo único que se enciende es la
-           luz que la recorre (--corriente). */
         .ink-lines { mix-blend-mode: screen; }
         .ink-mod { position: absolute; inset: 0; }
         .ink-ln {
@@ -273,18 +243,8 @@ export default function InkognitoHome() {
         }
       ` }} />
 
-      {/* NAVBAR — mobileLight (2026-09-15, ver EcosystemNavbar.jsx) SOLO
-          afecta la hamburguesa en móvil ahora (caja blanca + barras
-          negras) — el logo se revirtió a blanco (Jose: "que el logo sea
-          blanco y no negro"). */}
       <EcosystemNavbar mobileLight hideLogo={showBoot} />
 
-      {/* FONDO — imagen distinta en móvil (ver import arriba), desktop se
-          queda con el hoyo negro de siempre. opacity-80 de vuelta en móvil
-          (2026-09-15, Jose: "revierte los cambios, deja la opacidad" —
-          deshace el "quítale la opacidad" de un mensaje anterior).
-          Lleva adentro el overlay oscuro, el tinte por módulo y las líneas
-          iluminadas para que las líneas sigan pegadas a los trazos de la imagen. */}
       <div className="absolute inset-0">
         <img
           src={ecosystemBgMobile}
@@ -297,30 +257,8 @@ export default function InkognitoHome() {
           className="hidden md:block absolute inset-0 w-full h-full object-cover opacity-80"
         />
 
-        {/* OVERLAY OSCURO — de vuelta en móvil también (2026-09-15, Jose:
-            "revierte los cambios, deja la opacidad"). Con la opacidad
-            restaurada, los colores originales (blancos) de "Disciplina · Arte
-            · Identidad" y "Select Module" vuelven a leerse bien — por eso
-            esos dos textos también vuelven a su color de siempre más abajo.
-            2026-11-21: móvil baja de /45 a /35 (Jose, probando la vista
-            previa del brillo de líneas: "oscurecer fondo lo dejé en 35");
-            escritorio se queda en /60. */}
         <div className="absolute inset-0 bg-black/35 md:bg-black/60"></div>
 
-        {/* CORRIENTAZO (2026-11-21) — SOLO móvil, que es donde el fondo es la
-            imagen de líneas; el de escritorio es otra imagen y no tiene
-            líneas. El fondo ya no se tiñe ni se ilumina con el color del
-            módulo: queda negro como antes. La textura (ecosystemLinesMobile)
-            se usa solo como máscara y lo único que se enciende es una banda
-            de luz que la recorre de un borde al otro.
-            Dirección: los módulos pares (INK, Store, Suple) la suben de
-            abajo hacia arriba; los impares (Supply, Gym) la bajan. Pasa una
-            sola vez al pararse en cada módulo, no en bucle.
-            La luz es una hoja (.ink-core-light) dentro de la máscara y se
-            mueve con transform: la GPU la desliza sin repintar el fondo. La
-            animación se lanza desde el useEffect de la sección (ver lightRefs).
-            mix-blend-mode: screen suma la luz a la imagen oscurecida en vez
-            de taparla. */}
         <div
           aria-hidden="true"
           className="md:hidden absolute inset-0 pointer-events-none ink-lines"
@@ -535,27 +473,11 @@ export default function InkognitoHome() {
 
       </div>
 
-      {/* COPYRIGHT — mismo tamaño/estilo que los footers de los módulos
-          (2026-09-16, Jose: "que sea consistente con los que ya están
-          dentro de los módulos" — el texto acá era text-xs uppercase
-          tracking-widest, mucho más grande/pesado que el
-          text-[9.5px] sm:text-[12px] en frase normal que ya usan
-          FooterSupply.jsx y el resto). */}
-      {/* Texto blanco (2026-09-21, Jose: "el copyright en la home del
-          ecosistema debería ser más claro, o blanco, para que se pueda
-          entender") — era text-zinc-600, casi invisible sobre la imagen
-          oscura del fondo. Con una sombra suave para que también se lea
-          donde la imagen tiene zonas claras (el fondo de móvil). Los links
-          de Términos/Privacidad ya no pueden usar "hover:text-white" como
-          señal (ahora son blancos de base): subrayan al pasar el mouse. */}
       <div className="relative z-10 w-full text-center pb-2 sm:pb-3 shrink-0" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.75)' }}>
         <p className="text-white text-[9.5px] sm:text-[12px]">
           © 2026 INKognito Ecosystem. Todos los derechos reservados.
         </p>
         <div className="flex justify-center items-center gap-3 mt-1.5 text-[11px] sm:text-[12px]">
-          {/* Botones, no Links (2026-09-15) — abren el modal en vez de
-              navegar a /terminos //privacidad, ver comentario de estado
-              arriba. */}
           <button type="button" onClick={() => setLegalOpen('terminos')} className="text-white/90 hover:text-white hover:underline underline-offset-2 transition-colors">
             Términos
           </button>

@@ -14,10 +14,6 @@ const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
 const cardClass = '-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-2xl px-4 py-5 sm:p-6'
 const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
-// Formulario de perfil de vendedor — Suple multitenant (2026-09-20). Calco
-// exacto de EditarPerfilTiendaSection.jsx (Store), con cobertura nacional
-// (DEPARTAMENTOS/MUNICIPIOS_POR_DEPARTAMENTO) en vez de solo Urabá — un
-// vendedor de suplementos no está atado a la misma zona que Store.
 export default function EditarPerfilSupleSection({ token, estudio, cloud_name, upload_preset, onSaved }) {
   const [form, setForm] = useState({
     nombre: estudio.nombre || '', nit: estudio.nit || '', departamento: estudio.departamento || '', municipio: estudio.municipio || '',

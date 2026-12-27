@@ -17,9 +17,6 @@ const STACK = [
   { name: 'Mercado Pago', Icon: SiMercadopago },
 ]
 
-// light (2026-09-15, piloto en SupplyPage.jsx móvil: "convierte la page
-// principal, en formato blanco") — default false, no toca StorePage.jsx
-// ni la versión desktop de Supply (siguen oscuras).
 function TechLogo({ name, Icon, light = false }) {
   return (
     <div className="group flex flex-col items-center gap-2 flex-shrink-0">
@@ -31,19 +28,6 @@ function TechLogo({ name, Icon, light = false }) {
   )
 }
 
-// Franja de confianza "construido con estas tecnologías" (2026-08-30, Jose
-// — inspirado en fractaill.com). Marquee CSS puro, sin librería.
-//
-// El truco de "duplicar la lista y deslizar -50%" se ve perfecto solo si el
-// ancho total es EXACTAMENTE el doble del ancho de una copia. Con `gap` en
-// un solo contenedor eso falla: el gap que separa la copia 1 de la copia 2
-// cuenta una sola vez, así que la mitad del ancho total no coincide con el
-// ancho real de una copia — queda corto por gap/2, y ese faltante se ve
-// como un salto/corte en cada vuelta (reportado 2026-08-30). Por eso acá
-// cada copia es su propio contenedor con `pr` igual a su propio `gap` (el
-// "espacio de cierre" que en el otro enfoque solo existía entre copias) —
-// así cada copia mide lo mismo empaquetada, el contenedor exterior no
-// necesita gap propio, y -50% del total cae exactamente donde debe.
 export default function TechMarquee({ light = false }) {
   return (
     <motion.section

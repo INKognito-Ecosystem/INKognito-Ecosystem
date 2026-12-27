@@ -2,42 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import { normalize } from '../../data/colombiaGeo'
 
-// Reemplaza el <select> nativo para listas largas (departamentos,
-// municipios — hasta ~125 opciones por departamento) — el <select> nativo
-// abre un modal enorme sin forma de escribir para filtrar (Jose,
-// 2026-08-05: "deberia permitirme escribir el departamento o el municipio
-// y que este aparesca mientras escribo... deberia desplegarce la lista
-// abajo"). Combobox simple: input de texto que filtra la lista mostrada
-// debajo, sin librería externa (no hay ninguna en el proyecto todavía).
-//
-// El valor solo se confirma (onChange) al elegir una opción de la lista o
-// al salir del campo con un texto que matchea una opción exacta (sin
-// importar tildes/mayúsculas) — si no matchea nada, revierte al último
-// valor válido. Esto evita que quede guardado un municipio mal escrito
-// que después no encuentre coordenadas ni aparezca bien en el buscador.
-// labelFor (opcional): cuando la opción guardada no es el texto que se
-// debe mostrar (ej. marca: se guarda el slug "vice-colors" pero se
-// muestra "Vice Colors") — por defecto identidad, no cambia nada para
-// los usos existentes (departamento/municipio, donde valor y texto son
-// lo mismo).
 export default function ComboboxBuscable({ value, onChange, options, placeholder, disabled, inputClassName, labelFor }) {
   const getLabel = labelFor || ((v) => v)
-  // Sin valor elegido, el campo debe verse VACÍO — no basta con
-  // "getLabel(value) || ''", porque una opción como marca='' ("— Sin
-  // marca / genérica —") tiene una etiqueta NO vacía. Si esa etiqueta
-  // quedaba precargada en el input, la búsqueda arrancaba filtrando
-  // sobre ese texto y escondía el resto de opciones hasta borrarlo a
-  // mano (reportado 2026-08-09: "el filtro no se está efectuando").
   const textoInicial = (v) => (v ? getLabel(v) : '')
   const [texto, setTexto] = useState(textoInicial(value))
-  // filtro: lo que se usa para BUSCAR, separado de lo que se MUESTRA.
-  // Antes se filtraba directo sobre `texto` — si el campo ya tenía algo
-  // elegido (ej. categoría arranca en "Tintas" por defecto) y el
-  // proveedor le daba clic, el filtro arrancaba buscando "tintas" y solo
-  // mostraba esa una opción, pareciendo que no pasaba nada al hacer clic
-  // (Jose, 2026-08-09: "me toca eliminar y empezar a escribir algo para
-  // que se despliegue"). Ahora abrir SIEMPRE muestra la lista completa;
-  // el filtro solo se activa cuando el usuario de verdad escribe algo.
   const [filtro, setFiltro] = useState('')
   const [abierto, setAbierto] = useState(false)
   const wrapRef = useRef(null)
@@ -57,14 +25,6 @@ export default function ComboboxBuscable({ value, onChange, options, placeholder
 
   const abrir = () => { setFiltro(''); setAbierto(true) }
 
-  // Cerrar + validar lo escrito (2026-09-13, Jose: "el botón que permite
-  // desplegar, al darle allí mismo, debería también [cerrarlo] — si no
-  // agrego un día, no se oculta") — antes esta lógica solo vivía en
-  // onBlur; el botón de la flecha llamaba siempre a abrir(), nunca a
-  // cerrar, así que tocarlo dos veces (abrir, volver a tocar el mismo
-  // botón) nunca lo cerraba — solo un blur real (tocar OTRO campo) o
-  // clic afuera lo hacían. Se extrae para reusarla también como el
-  // "cerrar" del toggle de abajo.
   const cerrarYValidar = () => {
     setAbierto(false)
     if (texto.trim() === '') { setTexto(''); if (value !== '') onChange(''); return }
@@ -102,9 +62,6 @@ export default function ComboboxBuscable({ value, onChange, options, placeholder
           style={texto ? { paddingRight: '2.75rem' } : undefined}
           autoComplete="off"
         />
-        {/* Borrar de un clic — antes había que borrar letra por letra
-            (Jose, 2026-08-09). onMouseDown (no onClick) + preventDefault,
-            mismo motivo que elegir(): dispara antes del blur del input. */}
         {texto && !disabled && (
           <button
             type="button"

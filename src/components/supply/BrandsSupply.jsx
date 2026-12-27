@@ -2,9 +2,6 @@ import { Link } from 'react-router'
 import { motion } from 'motion/react'
 import CoverflowRow from '../CoverflowRow'
 
-// Exportados (2026-09-13) para que BrandsMarquee.jsx (prueba en el hero,
-// mismo scroll infinito que TechMarquee.jsx pero con logos de marcas) los
-// reuse sin duplicar la lista — sin cambios de comportamiento acá.
 export const brandKey = (name) => 'supply_brand_' + name.toLowerCase()
   .replace(/[áéíóú]/g, c => ({á:'a',é:'e',í:'i',ó:'o',ú:'u'})[c])
   .replace(/[^a-z0-9]/g, '_').replace(/_+/g,'_').replace(/^_|_$/g,'')
@@ -14,8 +11,6 @@ const DOT_PATTERN = {
   backgroundSize: '18px 18px',
 }
 
-// Mismo patrón de aparición al hacer scroll que StorePage.jsx — Jose notó
-// que Supply se quedó sin esto mientras Store sí lo tenía (2026-09-12).
 const REVEAL = {
   initial: { opacity: 0, y: 24 },
   whileInView: { opacity: 1, y: 0 },
@@ -23,12 +18,6 @@ const REVEAL = {
   transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
 }
 
-// Decisión de Jose (2026-07-30): reducir a estas 7 marcas destacadas en el
-// hub — las otras 6 (EZ Tattoo, Eternal, Intenze, Fusion, World Famous,
-// Solid Ink) siguen existiendo como páginas reales, ya conectadas a
-// inventario real y sin productos/precios inventados, solo que no se listan
-// acá. Si se necesitan de nuevo, sus rutas ya funcionan.
-// Orden doblemente alternado (Ancho ↔ Compacto y Negro ↔ Color):
 export const brands = [
   { name: 'TATTOO VISION', to: '/supply/brands/tattoo-vision' },
   { name: 'DON MELO', to: '/supply/brands/don-melo', img: '/marcas-marquee/don-melo.png' },
@@ -44,12 +33,6 @@ export const brands = [
   { name: 'INDUSTRIAS WARLOCK', to: '/supply/mobiliario/warlock', imgKey: 'supply_brand_kwadron', imgFit: 'cover' },
 ]
 
-// imgs viene del loader de SupplyPage.jsx (2026-09-13, Jose: "al volver
-// atrás... espabila primero sin imagen luego aparece") — antes este
-// componente pedía `/api/visual/supply` por su cuenta; al remontarse en
-// cada navegación de vuelta arrancaba en `{}` antes de que llegara la
-// respuesta, mostrando la marca sin logo un instante. Ahora llega ya
-// resuelto desde el loader, sin parpadeo.
 export default function BrandsSupply({ imgs = {} }) {
   return (
     <motion.section

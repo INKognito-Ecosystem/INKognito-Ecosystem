@@ -24,9 +24,6 @@ export default function TiendaCompraResultadoPage() {
 
   useEffect(() => {
     if (!esFallo) clearCart()
-    // "Mis compras" (2026-09-22) — se guarda sin importar el estado (incluso
-    // 'failure'/'pending'): el comprador necesita el link de rastreo para
-    // saber si el pago quedó aprobado después, no solo cuando ya lo está.
     if (compraId && token) guardarCompra({ compraId, token, module: 'store' })
   }, [esFallo, compraId, token])
 

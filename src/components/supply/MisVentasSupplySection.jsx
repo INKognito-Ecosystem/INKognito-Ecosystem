@@ -5,24 +5,6 @@ import VentasTable from '../pedido/VentasTable'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const BTN = '#374151'
 
-// "Mis ventas" (fase 5, 2026-08-07) — solo lectura, lo que ya pagaron los
-// clientes vía Mercado Pago Split directo a la cuenta del estudio/empresa.
-// La fuente de verdad real es el webhook del panel; acá solo se muestra
-// lo que ya quedó confirmado como aprobado o quedó pendiente/rechazado.
-// v2 (2026-08-07, Jose: "un botón que notifica... como los botones
-// acordeón ya implementados") — mismo patrón toggle de AccordionCard.jsx
-// (usado en las páginas de categoría de Supply). La insignia con el
-// conteo funciona como la "notificación" — cerrado por defecto, no hace
-// falta abrir para saber si hay ventas.
-// Extraído (2026-09-12) de EstudioEditarPerfilPage.jsx a su propio
-// archivo — mismo criterio que MisVentasTiendaSection.jsx en Store: se
-// reutiliza tal cual dentro de EstudioSupplyOwnerPanel.jsx.
-// `standalone` (2026-09-12) — cuando este componente ES el contenido
-// completo de una pantalla dedicada (la vista "ventas" del panel, con su
-// propio título en el header), el acordeón propio (título+chevron) sobra
-// y el caso sin ventas no puede devolver null (una pantalla en blanco se
-// ve rota, a diferencia del acordeón dentro de una página larga, donde
-// "no aparece nada" es una opción válida).
 export default function MisVentasSupplySection({ token, standalone = false, vendorNombre }) {
   const [ventas, setVentas] = useState(null)
   const [open, setOpen] = useState(false)

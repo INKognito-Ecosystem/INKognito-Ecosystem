@@ -1,16 +1,3 @@
-// Dataset nacional de departamentos, municipios y coordenadas — Colombia.
-// Generado a partir de datos DANE/DIVIPOLA (2026-08-04, expansion nacional
-// del directorio "Tattoo Artist" — ver informe de viabilidad aprobado por
-// Jose). Antes solo existian los 4 municipios de Uraba hardcodeados.
-//
-// MUNICIPIO_COORDS no cubre los 1120 municipios del pais — cubre las 33
-// capitales de departamento mas las ciudades satelite mas grandes de cada
-// area metropolitana (Bello/Itagui/Envigado en Medellin, Soacha/Chia en
-// Bogota, Soledad en Barranquilla, etc.). Esto es intencional: resuelve el
-// problema real de precision en ciudades grandes (un artista en Soacha no
-// debe heredar el centroide de Bogota) sin geocodificar los ~1120
-// municipios uno por uno. Un municipio sin coordenadas propias cae al
-// centroide de la capital de SU departamento via getCoordsMunicipio().
 export const MUNICIPIOS_POR_DEPARTAMENTO = {
   "Amazonas": [
     "El Encanto",
@@ -1200,24 +1187,9 @@ export const MUNICIPIOS_POR_DEPARTAMENTO = {
   ]
 }
 
-// Store — cobertura real de momento es solo Urabá (2026-08-30, Jose:
-// "ocultemos los demás departamentos, solo mostremos Antioquia, y solo
-// los municipios de la zona de Urabá") — usado en el registro y en el
-// perfil de tienda (EstudioTiendaRegistroPage.jsx / EditarPerfilTiendaSection.jsx)
-// en vez de los DEPARTAMENTOS/MUNICIPIOS_POR_DEPARTAMENTO completos que sí
-// usan artistas/estudios/empresas de Supply (esos sí tienen alcance
-// nacional). Nombres con la misma tilde exacta que ya usa el resto del
-// archivo (Apartadó/Chigorodó), para que coincidan con
-// MUNICIPIOS_POR_DEPARTAMENTO.Antioquia.
 export const DEPARTAMENTOS_TIENDA = ["Antioquia"]
 export const MUNICIPIOS_URABA_TIENDA = ["Apartadó", "Carepa", "Chigorodó", "Turbo"]
 
-// "Ruta del Golfo" — transportadoras multitenant (2026-08-30). Distinto de
-// MUNICIPIOS_URABA_TIENDA de arriba: esas son solo los 4 municipios reales
-// (dónde queda una tienda), esto son las 10 zonas reales de
-// settings.flete_tabla (4 municipios + 6 corregimientos) — la granularidad
-// que de verdad importa para cobertura de reparto y cálculo de flete.
-// Mismas claves/etiquetas que ya usa public/index.html (panel admin).
 export const ZONAS_FLETE = {
   chigorodo: "Chigorodó",
   carepa: "Carepa",

@@ -7,6 +7,7 @@ import { StoreCartProvider } from './contexts/StoreCartContext'
 import { GymCartProvider } from './contexts/GymCartContext'
 import { SupleCartProvider } from './contexts/SupleCartContext'
 import { InkFavoritosProvider } from './contexts/InkFavoritosContext'
+import EcosystemConfirmHost from './components/common/EcosystemConfirmHost'
 import './index.css'
 
 const ORGANIZATION_JSONLD = {
@@ -141,15 +142,6 @@ export function Layout({ children }) {
         <link rel="manifest" href="/manifest.json" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="google-site-verification" content="Hs3ziNnEk3QirSduF0Re7dFBF2se5XiT3bxeH_e0A50" />
-        {/* Evita que Chrome/Edge ofrezcan traducir la página (2026-09-15,
-            Jose: nombres de tienda como "INKognito Supply" o botones como
-            "Registrar mi Supply" salían traducidos a "Suministro de
-            INKognito" / "Registrador mi Suministro" — el navegador detecta
-            la palabra en inglés "Supply" repetida en medio de texto en
-            español y ofrece/activa su traductor automático, que mezcla mal
-            nombres propios con verbos en imperativo). lang="es" arriba no
-            alcanza a evitarlo por sí solo — esta meta apaga la sugerencia
-            de traducción por completo. */}
         <meta name="google" content="notranslate" />
         {/* JSON-LD estático: los crawlers lo leen sin ejecutar JS */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSONLD) }} />
@@ -208,14 +200,6 @@ function ScrollToHash() {
   // Supply, pero el bug es de todo el sitio). Ahora "atrás/adelante" (POP)
   // restaura la posición guardada arriba en vez de forzar nada.
   useLayoutEffect(() => {
-    // `state.sinScroll` (2026-09-19) — señal opcional para reescrituras de
-    // URL que NO son un cambio de página (ej. restaurar el ?token= del
-    // dueño en Supply/Store): sin esto, ese `navigate(..., {replace:true})`
-    // mandaba el scroll al tope y deshacía el deep link "Armar mi caja"
-    // (?caja=1) apenas terminaba de recargar. Opt-in a propósito: otros
-    // REPLACE (ej. cambiar de pestaña en el editar perfil del artista)
-    // SÍ dependen de este scroll-to-top. Solo REPLACE — si el usuario
-    // vuelve a esa entrada con "atrás" (POP) se restaura el scroll normal.
     if (navigationType === 'REPLACE' && state?.sinScroll) return
     if (navigationType === 'POP') {
       const saved = scrollPositions.get(key)
@@ -376,10 +360,6 @@ function PageVisitTracker() {
     // cruzar visitas contra ventas por (fuente, tenant_id) sin adivinar.
     let fuente = null
     if (estudio && pathname.startsWith('/store/')) fuente = 'tienda'
-    // 2026-09-12: ya no solo /supply/estudio/:id — con slugs (mismo
-    // criterio que Store arriba, misma fila) la URL real es /supply/:slug;
-    // `estudio` ya viene null en cualquier página que no sea el perfil
-    // (categorías, etc.), así que basta con el prefijo del módulo.
     else if (estudio && pathname.startsWith('/supply/')) fuente = 'supply'
     else if (artista && pathname.startsWith('/artista/')) fuente = 'reservas'
 
@@ -500,6 +480,7 @@ export default function Root() {
                 <OfflineNotice />
                 <PageVisitTracker />
                 <Outlet />
+                <EcosystemConfirmHost />
               </InkFavoritosProvider>
             </SupleCartProvider>
           </GymCartProvider>

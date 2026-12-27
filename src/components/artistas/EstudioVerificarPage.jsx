@@ -4,12 +4,6 @@ import NavbarArtistas from './NavbarArtistas'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Confirmación de correo de estudio — mellizo de ArtistaVerificarPage.jsx.
-// A donde llega el link que manda el panel al registrarse (ver
-// POST /api/estudios-solicitud). Activa el perfil automáticamente y
-// redirige de una vez a /estudio/mi-perfil con el token de edición
-// (2026-08-19, mismo arreglo que ArtistaVerificarPage.jsx) — esta vista
-// solo se ve si algo salió mal (link vencido/inválido).
 export async function loader({ request }) {
   const token = new URL(request.url).searchParams.get('token')
   if (!token) return { ok: false, error: 'Falta el enlace de confirmación.' }
@@ -18,25 +12,12 @@ export async function loader({ request }) {
     const data = await res.json()
     if (!res.ok) return { ok: false, error: data.error || 'No pudimos confirmar el correo.' }
     if (data.tokenEdicion) {
-      // Store multitenant (2026-08-30) — una tienda no tiene dashboard
-      // aparte, su perfil y su catálogo son la misma página. Usa el
-      // link corto de una vez si ya tiene slug (siempre lo tiene desde
-      // el registro — ver POST /api/estudios-solicitud) en vez de
-      // pasar primero por /store/estudio/:id y esperar el redirect.
-      // 'proveedor' (Supply nativo, 2026-09-12) — mismo criterio: NO es
-      // un estudio de tatuaje, su perfil de tatuajes/buscador de INK no
-      // le aplica en nada. Bug real encontrado por Jose: antes caía en
-      // el else de abajo y terminaba en /tattoo-artist-colombia/estudio/
-      // mi-perfil (navbar/colores de INK), sin ver nunca su catálogo de
-      // Supply real ni el botón de gestión de EstudioSupplyPage.jsx.
       const destino = data.tipo === 'hotel'
         ? `/store/hoteles/${data.slug || data.id}?token=${encodeURIComponent(data.tokenEdicion)}&bienvenida=1`
         : data.tipo === 'tienda'
         ? `/store/${data.slug || `estudio/${data.id}`}?token=${encodeURIComponent(data.tokenEdicion)}&bienvenida=1`
         : data.tipo === 'proveedor'
         ? `/supply/${data.slug || `estudio/${data.id}`}?token=${encodeURIComponent(data.tokenEdicion)}&bienvenida=1`
-        // 'suple' (Suple multitenant, 2026-09-20) — mismo criterio que
-        // tienda/proveedor: su única página es su catálogo de Suple.
         : data.tipo === 'suple'
         ? `/suplementos/${data.slug || `estudio/${data.id}`}?token=${encodeURIComponent(data.tokenEdicion)}&bienvenida=1`
         : `/tattoo-artist-colombia/estudio/mi-perfil?token=${encodeURIComponent(data.tokenEdicion)}&bienvenida=1`

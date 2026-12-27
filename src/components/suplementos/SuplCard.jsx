@@ -9,10 +9,6 @@ import { SUPLE_CART_CATEGORY, supleCartKey, supleCartItem, supleFormatPrice } fr
 
 const VAR_THRESHOLD = 3
 
-// Selector de presentación (sabor/tamaño) — exportado (2026-09-19) para que
-// la ficha del producto (SupleProductDetailPage.jsx) use exactamente el
-// mismo. `large` agranda letra y alto de los chips para la ficha; la card
-// usa el tamaño compacto de siempre. Blanco con acento grafito (zinc-700).
 export function VariantSelectorSupl({ variantes, selIdx, onChange, large = false }) {
   const [open, setOpen] = useState(false)
   if (!variantes || variantes.length === 0) return null
@@ -81,13 +77,6 @@ export function VariantSelectorSupl({ variantes, selIdx, onChange, large = false
   )
 }
 
-// Card compacta blanca (2026-09-19, migración de Suple a fondo blanco) —
-// mismo patrón que SupplyProductCard.jsx / StoreProductCard.jsx: clic en la
-// foto abre la ficha completa (/suplementos/producto/:id), el carrito es un
-// ícono circular incrustado en la foto (ShoppingCart ↔ Check, toggle
-// agregar/quitar) y la card maneja su propio carrito. Recibe el ítem crudo
-// del catálogo (`item`), no un objeto ya mapeado — así la misma card sirve
-// en el home, las categorías y "Más de…" de la ficha.
 export function SuplCard({ item }) {
   const navigate = useNavigate()
   const { items: cartItems, addItem, removeItem } = useSupleCart()
@@ -107,9 +96,6 @@ export function SuplCard({ item }) {
   // dejar la card sin imagen (mismo criterio que StoreProductCard.jsx).
   const conFoto = variantes.find(v => v.image_url)
   const fuenteImagen = sel.image_url ? sel : conFoto
-  // Cards de catálogo: SOLO la portada (2026-09-21, Jose: "estas fotos solo
-  // se mostrarán dentro de la landing de un producto específico"). Las fotos
-  // 2 y 3 viven en la ficha del producto, con sus miniaturas.
   const galleryImages = fuenteImagen?.image_url
     ? [fuenteImagen.image_url]
     : [item.image_url].filter(Boolean)

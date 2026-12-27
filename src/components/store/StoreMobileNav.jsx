@@ -14,12 +14,6 @@ import MobileNavPerfilAvatar from '../common/MobileNavPerfilAvatar'
 
 const GOLD = '#C9A84C'
 
-// Tab bar + menú de pantalla completa compartidos por TODAS las páginas de
-// Store (2026-09-16) — extraído de MobileHomeStore.jsx para que la nueva
-// página de categorías (StoreCategoriasPage.jsx) y cualquier otra página no-
-// home puedan usar el mismo navbar inferior, mismo criterio que ya resolvió
-// esto en Supply (SupplyMobileNav.jsx, separado de MobileHomeSupply.jsx).
-// active: 'inicio' | 'categorias' — qué pestaña queda resaltada.
 export default function StoreMobileNav({ active = null }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -29,12 +23,6 @@ export default function StoreMobileNav({ active = null }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [legalOpen, setLegalOpen] = useState(null)
   const [comprasOpen, setComprasOpen] = useState(false)
-  // "Mis compras" (2026-09-27, Jose: casi no se podía ver — solo existía en
-  // el navbar de escritorio de la portada) — este componente sí es
-  // compartido por TODAS las páginas de Store (ver comentario de arriba),
-  // así que agregarlo aquí lo deja disponible sin importar desde dónde
-  // entre el comprador, a diferencia de NavbarStore.jsx (solo escritorio,
-  // solo /store).
   const [misComprasCount, setMisComprasCount] = useState(0)
   useEffect(() => { setMisComprasCount(leerMisCompras().length) }, [])
 
@@ -42,9 +30,6 @@ export default function StoreMobileNav({ active = null }) {
 
   return (
     <>
-      {/* z-[60] SIEMPRE (2026-11-21): la barra debe quedar encima del drawer
-          (z-50) también mientras este se cierra; si bajaba a z-40 al cerrar,
-          el panel la tapaba durante los 350ms y la transición se veía sucia. */}
       <div data-mobile-bottom-nav="true" className={`md:hidden fixed bottom-0 left-0 right-0 z-[60] flex justify-around items-center bg-white/95 backdrop-blur-md border-t border-[#C9A84C]/20 py-2.5`}>
         <Link to="/store" prefetch="viewport" className="flex flex-col items-center gap-1" style={{ color: tabColor('inicio') }}>
           <Home size={19} />
@@ -76,7 +61,6 @@ export default function StoreMobileNav({ active = null }) {
           )}
           <span className="text-[9px] font-bold uppercase tracking-wide">Carrito</span>
         </button>
-        {/* 2026-11-20 — mismo giro que EcosystemNavbar/SupplyMobileNav. */}
         <button
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
@@ -95,9 +79,6 @@ export default function StoreMobileNav({ active = null }) {
 
       <CartDrawerStore open={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
-      {/* 2026-11-20 — mismo deslizamiento derecha→izquierda que el menú del
-          home del ecosistema: el panel queda montado y entra con
-          translate-x. Al cerrar se va a la derecha y deja de recibir clicks. */}
       <div
         aria-hidden={!menuOpen}
         className={`md:hidden fixed inset-0 z-50 bg-white flex flex-col transition-transform duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${menuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'}`}
@@ -134,12 +115,6 @@ export default function StoreMobileNav({ active = null }) {
             </Link>
 
             <div className="border-t border-zinc-100" />
-            {/* Mi cuenta/perfil (2026-09-16, Jose: "también en el hamburguesa
-                debería estar el ítem cuenta/perfil, que conecta para los que
-                tienen tienda, de allí pueda gestionar y editar su tienda") —
-                irAMiTienda revisa si ya hay una tienda con token guardado en
-                este navegador y la abre directo con su botón de gestión; si
-                no, abre su formulario de correo propio — ver storeTienda.js. */}
             <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Mi cuenta/perfil</p>
             <button type="button" onClick={() => { setMenuOpen(false); irAMiTienda(navigate) }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium text-zinc-800">
               <UserCircle size={18} className="flex-shrink-0" />

@@ -1,12 +1,5 @@
 import AccordionCard from './AccordionCard'
 
-// Preguntas frecuentes de una página de marca (2026-08-09) — reemplaza el
-// bloque <AccordionCard icon="❓"...>{faq.map(...)}</AccordionCard> que
-// antes se repetía a mano en cada una de las 12 páginas de marca. `items`
-// ya viene combinado (general + marca) desde fetchSupplyFaq() en el
-// loader — este componente es puramente presentacional. Las 10 páginas
-// de categoría NO usan esto — siguen pasando `faqs` directo a
-// SupplyCategoryPage.jsx, que ya sabía pintarlo antes de este cambio.
 export default function SupplyFAQ({ items, nombre, light = false }) {
   if (!items?.length) return null
   return (

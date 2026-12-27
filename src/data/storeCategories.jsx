@@ -1,11 +1,5 @@
 import { Shirt, Footprints, Sun, Trophy, Zap, Watch } from 'lucide-react'
 
-// Fuente única de las 6 categorías reales de Store — antes vivía inline en
-// StorePage.jsx, ahora también la usan las páginas de grupo (deportiva/
-// casual) para no duplicar nombre/tag/descripción/ícono en 3 lugares
-// (2026-08-02). El campo `group` decide en qué card grande cae cada una en
-// la sección "Nuestras Categorías": todas son "deportiva" excepto Zapatos
-// Casuales, que es la única realmente "casual" hoy — decisión de Jose.
 export const categories = [
   {
     id: 1,
@@ -70,13 +64,6 @@ export const categories = [
     icon: <Shirt size={28} />,
     group: 'casual',
   },
-  // Accesorios (2026-09-16, Jose: "no veo habilitada la categoría
-  // accesorios en el listón") — ya existía en el dropdown de categoría
-  // del panel para tiendas desde 2026-08-31 (Jose: "tiendas subirán
-  // gorras"), pero nunca tuvo página propia ni entrada acá — los
-  // productos subidos con esa categoría aparecían en el catálogo de su
-  // tienda, solo no navegaban desde una card/listón. Ver
-  // MisProductosTiendaSection.jsx.
   {
     id: 8,
     name: 'Accesorios',
@@ -88,11 +75,6 @@ export const categories = [
   },
 ]
 
-// El link de cada grupo apunta directo a la primera categoría real de ese
-// grupo (no a una página intermedia de lista) — al entrar desde el hub se
-// aterriza ya en el catálogo, con las flechas prev/next (ver
-// storeCategoriesOrder.js) para moverse entre el resto de categorías del
-// mismo grupo, sin el paso extra de elegir una card (2026-08-02).
 export const CATEGORY_GROUPS = {
   deportiva: {
     key: 'deportiva',

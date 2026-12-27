@@ -3,12 +3,6 @@ import { XCircle } from 'lucide-react'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Confirmación de correo de transportadora — "Ruta del Golfo" (2026-08-30).
-// Mismo patrón que EstudioVerificarPage.jsx: a donde llega el link que
-// manda el panel al registrarse (POST /api/transportadoras-solicitud).
-// A diferencia de una tienda, esto NO activa el perfil (activo se queda
-// en false hasta que Jose lo revise) — solo confirma el correo y redirige
-// directo al panel con el token de edición.
 export async function loader({ request }) {
   const token = new URL(request.url).searchParams.get('token')
   if (!token) return { ok: false, error: 'Falta el enlace de confirmación.' }

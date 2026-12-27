@@ -5,23 +5,8 @@ import BarraEstadoCompra from './BarraEstadoCompra'
 import { guardarCompra } from '../../lib/misCompras'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
-// Etiqueta corta del módulo — mismo criterio que MisComprasPanel.jsx: el
-// nombre real de la tienda (data.vendedor_nombre, más abajo) casi siempre
-// coincide hoy con la marca del módulo, así que esta etiqueta se muestra
-// chica y aparte, nunca del mismo tamaño que el nombre real (evita el
-// "se repite" que notó Jose, 2026-09-27).
 const MODULO_LABEL = { store: 'Store', suplementos: 'Suple', supply: 'Supply' }
 
-// Link directo de seguimiento (2026-09-27, Jose: el mensaje de WhatsApp que
-// el vendedor le manda al comprador debería apuntar a ver el estado de su
-// compra, sin depender de que la abra desde el mismo navegador donde pagó
-// (MisComprasPanel.jsx sí depende de eso — vive en localStorage). Esta
-// página en cambio consulta GET /api/estudios-compra-seguimiento con el
-// compra_id+token que YA vive en la base desde que se creó la compra — no
-// necesita ninguna cuenta ni el navegador correcto, solo el link. Reusa las
-// mismas etiquetas/colores que MisComprasPanel.jsx (mismo criterio: no
-// reinventar colores/estados) — página nueva, SSR desde el día uno (ver
-// feedback_ssr_paginas_nuevas.md).
 export async function loader({ request }) {
   const url = new URL(request.url)
   const compra = url.searchParams.get('compra')
@@ -53,19 +38,10 @@ export default function SeguimientoCompraPage() {
   const [data, setData] = useState(dataInicial)
   const [marcando, setMarcando] = useState(false)
 
-  // Este link llega por WhatsApp, no siempre volviendo de Mercado Pago —
-  // así que aunque el comprador nunca haya pasado por TiendaCompraResultadoPage
-  // (donde normalmente se siembra "Mis compras"), abrir este link también la
-  // deja guardada en este navegador (2026-09-27, Jose: "me parece bien" sobre
-  // que la compra se vea en los dos lugares — el link y el botón hamburguesa).
   useEffect(() => {
     if (data && compra && token && module) guardarCompra({ compraId: Number(compra), token, module })
   }, [data, compra, token, module])
 
-  // Supply nunca tiene transportadora que reporte "entregado" (ni Ruta del
-  // Golfo ni una nacional le va a avisar al proveedor) — el único que sabe
-  // de verdad que ya le llegó el pedido es el propio comprador, así que lo
-  // confirma él mismo desde acá (2026-09-27, Jose).
   const marcarRecibido = async () => {
     setMarcando(true)
     try {

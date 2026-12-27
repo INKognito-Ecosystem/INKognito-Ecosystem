@@ -13,23 +13,12 @@ import { irAMiTienda } from '../../lib/storeTienda'
 import { irAMiHotel } from '../../lib/storeHotel'
 import { leerMisCompras } from '../../lib/misCompras'
 
-// Blanco (2026-09-16, Jose: "como la estructura de store está fácil pues
-// en su mayoría es blanco, procede con actualizar todos los navbar de las
-// pages que tengan que ver con store") — el navbar era el último rincón
-// oscuro heredado del diseño original; mismos tokens que ya usa la topbar
-// de MobileHomeStore.jsx (bg-white/95 backdrop-blur, border-zinc-200).
 export default function NavbarStore() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  // legalOpen (2026-09-16, mismo patrón que NavbarSupply.jsx) — el modal
-  // abre directo donde está el usuario en vez de navegar a /terminos.
   const [legalOpen, setLegalOpen] = useState(null)
   const [comprasOpen, setComprasOpen] = useState(false)
-  // "Mis compras" (2026-09-22) — el ícono solo aparece si este navegador ya
-  // guardó alguna compra (mismo criterio condicional que el badge de
-  // cantidad del carrito, ver `count` arriba); se relee al montar, no hace
-  // falta más que eso para un ícono de utilidad.
   const [misComprasCount, setMisComprasCount] = useState(0)
   useEffect(() => { setMisComprasCount(leerMisCompras().length) }, [])
   const { count } = useStoreCart()
@@ -63,9 +52,6 @@ export default function NavbarStore() {
 
             {/* MENU DESKTOP */}
             <div className="hidden md:flex items-center gap-5">
-              {/* Link, no scrollTo (2026-09-16) — las 2 cards de categorías
-                  se movieron a su propia página (StoreCategoriasPage.jsx),
-                  ya no hay id="categorias" en esta page para hacer scroll. */}
               <Link to="/store/categorias" className="text-sm tracking-[0.2em] text-zinc-500 hover:text-[#C9A84C] transition-all duration-300">
                 Categorías
               </Link>
@@ -85,9 +71,6 @@ export default function NavbarStore() {
               <EcosystemAppLauncher current="store" theme="light" />
               <SharePageButton title="INKognito Store" theme="light" />
 
-              {/* MIS COMPRAS (2026-09-22) — solo si hay alguna guardada en
-                  este navegador, aparte de "Mi cuenta/perfil" (esa es para
-                  el DUEÑO de la tienda, no para el comprador). */}
               {misComprasCount > 0 && (
                 <button
                   onClick={() => setComprasOpen(true)}

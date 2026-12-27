@@ -19,11 +19,6 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pro
 const EDIT_TOKEN_KEY_PREFIX = 'suple_edit_token_'
 const SUPLE_CATEGORIAS_ORDEN = SUPLE_CATEGORIES_ORDER.map(c => c.categoria)
 
-// Suple multitenant (2026-09-20) — calco exacto de EstudioTiendaPage.jsx
-// (Store): catálogo público de un vendedor Y AL MISMO TIEMPO su único panel
-// de gestión (perfil y catálogo son la misma cosa, mismo criterio que
-// Store). Un visitante normal ve el catálogo de siempre; el dueño (token
-// válido para ESTE estudio) ve además el botón/campana de gestión.
 export async function loader({ params, request }) {
   const url = new URL(request.url)
   const token = url.searchParams.get('token')

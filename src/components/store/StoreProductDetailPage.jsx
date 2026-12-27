@@ -21,12 +21,6 @@ const GOLD = '#C9A84C'
 // ya reutiliza el resto del ecosistema, ver MP_BLUE en ArtistaLandingPage.jsx).
 const MP_BLUE = '#3483FA'
 
-// Íconos reales de cada medio de pago, en circulitos como en Mercado Libre
-// (Jose, 2026-09-27) — Visa/Mastercard/Efecty: URLs oficiales de la
-// respuesta real de GET /v1/payment_methods de Mercado Pago (mlstatic.com).
-// PSE: Mercado Pago solo ofrece un gif de 17x18px (se veía borroso
-// agrandado) — reemplazado por el logo real de PSE, sacado de su propio
-// sitio oficial (pse.com.co), no una insignia de texto inventada.
 const MEDIOS_PAGO_ICONS = [
   { alt: 'Visa', src: 'https://http2.mlstatic.com/storage/logos-api-admin/d589be70-eb86-11e9-b9a8-097ac027487d-xl.png' },
   { alt: 'Mastercard', src: 'https://http2.mlstatic.com/storage/logos-api-admin/0daa1670-5c81-11ec-ae75-df2bef173be2-xl.svg' },
@@ -37,15 +31,6 @@ const MEDIOS_PAGO_ICONS = [
   { alt: 'Efecty', src: 'https://http2.mlstatic.com/storage/logos-api-admin/e5ee1d00-f39b-11eb-8e0d-6f4af49bf82e-l.png' },
 ]
 
-// Ficha de producto estilo Mercado Libre para Store (2026-09-17, Jose:
-// "vamos a implementar lo que ya hicimos en supply... no importa donde se
-// muestre la card, esta deberá abrir ese producto, no importa si es desde
-// una tienda, destacados o desde su categoría") — calco de
-// SupplyProductDetailPage.jsx, sin el branch de productos afiliados (Store
-// no tiene ese concepto todavía) y con SizeSelector de StoreProductCard.jsx
-// en vez de VariantSelectorSupply. El :id es un inventory.id de CUALQUIER
-// variante del producto, mismo contrato que ya usa /api/product/:id sin
-// cambios de backend.
 export async function loader({ params }) {
   try {
     const res = await fetch(`${PANEL_URL}/api/product/${params.id}`)
@@ -175,18 +160,6 @@ export default function StoreProductDetailPage() {
   const proveedorSlug = sel.estudio_slug || product.estudio_slug || null
   const proveedorMp = sel.estudio_mp_conectado ?? product.estudio_mp_conectado ?? false
 
-  // Misma convención de key que StoreProductCard.jsx: `${category}-${id}-
-  // ${size}`, con `id` el nombre PELADO del producto (sin la talla ya
-  // pegada) — StoreCartContext.addItem arma esa key sola a partir de
-  // (product, category, size). Antes esta página pasaba `id: productId`
-  // (que YA traía la talla pegada, "Nombre-Talla") Y ADEMÁS `sel.variant`
-  // como el 3er argumento de talla, así que la key real que guardaba el
-  // carrito quedaba con la talla dos veces ("categoria-Nombre-Talla-
-  // Talla"), distinta de la que esta página comparaba para pintar el
-  // botón como "ya agregado" — el carrito sí guardaba bien el producto
-  // (por eso el contador del navbar se actualizaba), pero enCarrito acá
-  // nunca daba true (Jose, 2026-09-17: "el botón espabiló pero no mostró
-  // el número 1 de agregado, aunque en el navbar sí aparece").
   const cartKey = `${product.categoria}-${product.name}-${sel.variant || ''}`
   const enCarrito = cartItems.some(i => i.key === cartKey)
 
@@ -342,9 +315,6 @@ export default function StoreProductDetailPage() {
     </div>
   )
 
-  // Cantidad disponible (2026-09-27, Jose) — antes solo se veía dentro del
-  // carrito ("Quedan X", solo si stock bajo); esta es informativa y siempre
-  // visible en la ficha, justo debajo del producto y encima de la tienda.
   const cantidadBlock = typeof sel.stock === 'number' && (
     <p className="text-sm"><span className="font-bold text-zinc-900">Cantidad:</span> <span className="font-semibold text-zinc-700">{sel.stock}</span></p>
   )

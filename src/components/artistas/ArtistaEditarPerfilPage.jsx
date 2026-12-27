@@ -13,6 +13,7 @@ import CuidadosPostTatuajeCard from './CuidadosPostTatuajeCard'
 import { GremioAvalesSection, CuraduriaGremioSection } from './GremioCuraduriaSection'
 import ProyectosConsultasSection from './ProyectosConsultasSection'
 import GoogleModuleLoginBlock from '../common/GoogleModuleLoginBlock'
+import { ecosystemConfirm } from '../common/EcosystemConfirmHost'
 import SelectLimpio from '../common/SelectLimpio'
 import { SelectorPinMapa } from '../common/MapaUbicacion'
 import { ESTILOS_TATUAJE_OPCIONES } from '../../data/estilosTatuaje'
@@ -22,22 +23,12 @@ import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaG
 import { OPCIONES_DISPONIBILIDAD, DISPONIBILIDAD_COLOR, DISPONIBILIDAD_TEXTO } from './disponibilidad'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
-// Sesión persistida (2026-08-06, Jose: "no tener que estar generando link")
-// — el token en sí ya dura mucho más (ver TOKEN_VIGENCIA_HORAS en el panel),
-// esto es el complemento: una vez que el artista entra con un link válido,
-// el token queda guardado en este navegador, así que volver a /mi-perfil
-// sin el ?token en la URL (bookmark, o el link de "Editar mi perfil" del
-// navbar) lo reconecta solo, sin pedirle el correo de nuevo.
 const EDIT_TOKEN_KEY = 'artista_edit_token'
 const ACCENT = '#B3202F'
-// BTN (2026-08-06, Jose: "todo botón que esté en rojo cámbialo a gris")
-// — ACCENT se queda para texto de error/estado, y para el borde de la
-// miniatura del diseño que se está editando (no son botones).
 const BTN = '#374151'
 const MP_BLUE = '#3483FA'
 const MP_LOGO_URL = 'https://http2.mlstatic.com/frontend-assets/mp-web-navigation/ui-navigation/5.21.0/mercadopago/logo__large@2x.png'
 
-// Pestañas de "Editar mi perfil" (2026-08-19) — ver EditarPerfilTabs.jsx.
 const TABS_ARTISTA = [
   { key: 'perfil', label: 'Mi perfil', icon: UserCircle },
   { key: 'ubicacion', label: 'Ubicación y negocio', icon: MapPin },
@@ -68,19 +59,10 @@ const SLOTS = [
   { key: 'foto_trabajo_3', label: 'Trabajo 3' },
 ]
 
-// "Mi perfil" (2026-08-05) — sin login/contraseña: el artista pone su
-// correo, le llega un link con token por email (mismo mecanismo que la
-// confirmación de registro, ver ArtistaVerificarPage.jsx), y ese link es
-// lo que autoriza la edición. Sin ?token en la URL se pide el correo;
-// con token válido, se precarga el formulario con los datos actuales.
 export async function loader({ request }) {
   const token = new URL(request.url).searchParams.get('token')
   if (!token) return { token: null }
   try {
-    // artistas-bloqueos-por-token ya NO se precarga acá (2026-08-19) — el
-    // calendario de bloqueos del artista ahora consulta su propio estado
-    // por mes vía /api/artistas-calendario-por-token, no necesita la
-    // lista plana completa de antemano.
     const [artistaRes, configRes, horarioRes, reservasRes] = await Promise.all([
       fetch(`${PANEL_URL}/api/artistas-por-token?token=${encodeURIComponent(token)}`),
       fetch(`${PANEL_URL}/api/upload-config`),
@@ -104,9 +86,6 @@ export function meta() {
 
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
 const labelClass = 'text-xs font-semibold text-gray-600 mb-1.5 block'
-// Jerarquía en tarjetas (2026-09-19, Jose: el editar perfil no tiene el
-// orden jerárquico del registro) — mismo estilo de burbuja que
-// ArtistaRegistroPage.jsx, reemplaza los bloques grises con emoji.
 const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
 const cardTitleClass = 'text-sm font-black tracking-tight text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
@@ -180,13 +159,6 @@ function PedirLinkForm() {
   )
 }
 
-// Microcopy (2026-09-13, Jose: reescritura de la tarjeta "Mis diseños" a
-// un tono más profesional) — badgeCorto es lo que se ve en la miniatura
-// (espacio mínimo, top-left), label/hint es lo que se ve en el selector
-// del formulario. placeholderTitulo/placeholderDescripcion diferenciados
-// por tipo (2026-09-13, Jose: "si cambio de obra exclusiva a obra
-// digital, las descripciones deben ser diferenciales, no puede ser el
-// mismo") — antes eran un solo texto genérico para ambos tipos.
 const TIPOS_DISENO = [
   {
     value: 'tatuaje', label: 'Obra exclusiva', badgeCorto: 'Exclusivo',
@@ -202,13 +174,6 @@ const TIPOS_DISENO = [
   },
 ]
 
-// "Mis diseños en venta" (2026-08-05) — primer paso de monetización del
-// directorio: el artista sube diseños con precio, un comprador los paga
-// por Mercado Pago y el reparto (comisión INKognito + resto al artista)
-// es instantáneo. Autocontenido a propósito — cada diseño tiene su propio
-// ciclo de vida (subir/editar/borrar) que no encaja en el <form> plano de
-// "Guardar cambios" de arriba, así que vive FUERA de ese form con sus
-// propios endpoints.
 const NUEVO_VACIO = { tipo: 'tatuaje', titulo: '', descripcion: '', precio: '', imagen_url: '', imagen_url_2: '', imagen_url_3: '' }
 const SLOTS_DISENO = [
   { key: 'imagen_url', label: 'Portada' },
@@ -222,11 +187,6 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
   const [subiendo, setSubiendo] = useState(null)
   const [guardando, setGuardando] = useState(false)
   const [nuevo, setNuevo] = useState(NUEVO_VACIO)
-  // null = formulario de "agregar nuevo"; con id = editando ese diseño ya
-  // existente (2026-08-05, bug real reportado por Jose: antes solo se
-  // podía subir uno nuevo, no había forma de editar ni de quitar una
-  // foto puntual de un diseño ya creado — "tengo una de un buho que no
-  // he podido borrar, solo se oculta").
   const [editando, setEditando] = useState(null)
   const [error, setError] = useState(null)
   const [guardadoOk, setGuardadoOk] = useState(false)
@@ -263,14 +223,6 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
 
   const quitarFoto = (slot) => setNuevo((n) => ({ ...n, [slot]: '' }))
 
-  // Reordenar fotos con drag & drop (2026-09-13, Jose) — arrastrar una foto
-  // sobre otro slot intercambia las dos (la portada puede pasar a ser
-  // secundaria y viceversa). Solo un slot con foto puede iniciar el
-  // arrastre (dragKeyRef); soltar sobre cualquier slot (con o sin foto)
-  // hace el swap. No reemplaza el flujo táctil de siempre (tocar para
-  // reemplazar, ✕ para quitar) — es un atajo adicional, así que si el
-  // navegador no dispara bien estos eventos en un celular puntual, nada se
-  // rompe, solo no está ese atajo.
   const dragKeyRef = useRef(null)
   const iniciarArrastre = (slot) => (e) => {
     if (!nuevo[slot]) { e.preventDefault(); return }
@@ -314,9 +266,6 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
         body: JSON.stringify({ token, ...nuevo }),
       })
       const data = await res.json()
-      // Mensaje real del backend (2026-08-06) — antes se descartaba y
-      // siempre mostraba el genérico; hacía falta para el límite de 5
-      // diseños por categoría, que sí tiene un mensaje específico.
       if (!res.ok) throw new Error(data.error || '')
       setDisenos((d) => [...(d || []), data])
       setNuevo(NUEVO_VACIO)
@@ -373,22 +322,7 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
   }
 
   return (
-    // Sin card angosta (2026-08-06, Jose: "sácala de allí para que ocupe
-    // todo el ancho de la pantalla en móvil, acentúa de alguna manera la
-    // división con los otros campos") — -mx-4 cancela el padding lateral
-    // del contenedor padre (max-w-lg mx-auto px-4) SOLO en móvil, dejando
-    // la franja tocar el borde real de la pantalla; en desktop (md+)
-    // vuelve a ser una card normal dentro de la columna. bg-gray-50 +
-    // border-y (arriba Y abajo) es la "división acentuada" con el resto
-    // del formulario, que sigue en blanco liso.
     <div className="mb-8 -mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5">
-      {/* El estado de Mercado Pago se movió afuera, a su propia sección en
-          "Mi perfil" (2026-09-23, Jose: "sácalo del botón mis diseños en
-          venta... como ya pasa en los demás módulos") — es la conexión de
-          TODA la cuenta (también cobra Agenda en línea), no algo específico
-          de vender diseños, así que no tenía que vivir escondida detrás de
-          esta pestaña. Ver el bloque "Mercado Pago" en la pestaña "Mi
-          perfil", justo debajo de "Sobre mí". */}
       <p className={labelClass}>Mis diseños en venta</p>
 
       {cargando ? (
@@ -409,11 +343,6 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
         </div>
       ) : (
         <>
-          {/* Scroll lateral (2026-08-06, Jose: "cuando son más de dos, se
-              apilan todos en filas de a dos... la idea es que hagan
-              scroll lateral, para que no se alargue la card") — antes
-              era un grid que envolvía a nuevas filas con cada diseño
-              agregado, alargando la sección sin límite. */}
           {disenos && disenos.length > 0 && (
             <div className="flex gap-2 overflow-x-auto pb-2 mb-4 snap-x snap-mandatory scrollbar-hide">
               {disenos.map((d) => (
@@ -433,10 +362,6 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
                   <div className="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[10px] px-1.5 py-1 flex items-center justify-between">
                     <span className="font-bold">${Number(d.precio).toLocaleString('es-CO')}</span>
                     <div className="flex items-center gap-2.5">
-                      {/* Switch de estado (2026-09-13, Jose) — un solo
-                          botón de color sólido (verde=público,
-                          gris=oculto), sin la perilla blanca que traía
-                          antes (se leía como dos botones superpuestos). */}
                       <button
                         type="button"
                         onClick={() => toggleActivo(d)}
@@ -444,15 +369,9 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
                         aria-label={d.activo ? 'Publicado — tocar para ocultar' : 'Oculto — tocar para publicar'}
                         className={`flex-shrink-0 w-5 h-5 rounded-full transition-colors ${d.activo ? 'bg-green-500' : 'bg-gray-500'}`}
                       />
-                      {/* Borrar (2026-09-13, Jose: "y la opción de
-                          eliminar? agrégala al lado del botón") — vuelve a
-                          vivir acá, pero esta vez SIEMPRE pide confirmar
-                          antes de ejecutar el DELETE real; la vez anterior
-                          no tenía ninguna confirmación y un toque de más
-                          bastó para borrar un diseño de verdad. */}
                       <button
                         type="button"
-                        onClick={() => { if (window.confirm('¿Borrar este diseño? No se puede deshacer.')) borrarDiseno(d) }}
+                        onClick={async () => { if (await ecosystemConfirm('¿Borrar este diseño? No se puede deshacer.', { title: 'Borrar diseño', confirmText: 'Borrar', danger: true })) borrarDiseno(d) }}
                         aria-label="Borrar diseño"
                       >
                         <Trash2 size={12} />
@@ -464,32 +383,16 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
             </div>
           )}
 
-          {/* Formulario — agrega uno nuevo, o edita el que se seleccionó
-              con el lápiz de arriba (mismo formulario, distinto modo).
-              Dos columnas en desktop (2026-09-13, Jose): fotos a la
-              izquierda, campos a la derecha con el botón anclado al final
-              — md:grid estira ambas columnas a la misma altura por
-              defecto, así que flex-col + mt-auto en el botón lo deja
-              siempre a la altura del borde inferior de las fotos, sin
-              importar cuánto texto tenga el formulario ese día. */}
           <div className="border border-dashed border-gray-300 rounded-lg p-3 md:p-4">
             {editando && (
               <div className="flex items-center justify-between mb-3">
                 <p className="text-xs font-black" style={{ color: ACCENT }}>Editando diseño</p>
                 <div className="flex items-center gap-3">
-                  {/* Borrar diseño (2026-09-13, Jose) — movido acá desde la
-                      miniatura (ver nota más arriba) y con confirmación:
-                      es la única acción de esta sección que no se puede
-                      deshacer, así que necesita más espacio y una pausa
-                      antes de ejecutarse, a diferencia de ocultar/mostrar
-                      que es instantáneo y reversible. Aplica igual a
-                      diseños de tatuaje y láminas — no hay distinción por
-                      tipo. */}
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       const d = (disenos || []).find((x) => x.id === editando)
-                      if (d && window.confirm('¿Borrar este diseño? No se puede deshacer.')) borrarDiseno(d)
+                      if (d && (await ecosystemConfirm('¿Borrar este diseño? No se puede deshacer.', { title: 'Borrar diseño', confirmText: 'Borrar', danger: true }))) borrarDiseno(d)
                     }}
                     className="text-[10px] font-bold uppercase underline"
                     style={{ color: ACCENT }}
@@ -584,10 +487,6 @@ function MisDisenosSection({ token, cloud_name, upload_preset }) {
                     })}
                   </div>
                   <p className="text-gray-400 text-[10px] mt-1">{TIPOS_DISENO.find((t) => t.value === nuevo.tipo)?.hint}</p>
-                  {/* Límite de 5 por categoría (2026-08-06, Jose) — se
-                      avisa antes de que intente subir fotos y le rebote
-                      el error del backend; no aplica si está editando
-                      uno que ya existe. */}
                   {!editando && (disenos || []).filter((d) => d.tipo === nuevo.tipo).length >= 5 && (
                     <p className="text-xs font-bold mt-1" style={{ color: ACCENT }}>
                       Ya tienes el máximo de 5 {nuevo.tipo === 'lamina' ? 'obras digitales' : 'diseños de tatuaje'} — borra uno para agregar otro.
@@ -667,11 +566,6 @@ const DIAS_SEMANA = [
   { db: 0, label: 'Domingo' },
 ]
 
-// Opciones de hora en pasos de 30 min, de 6:00am a 11:30pm (2026-09-13,
-// Jose: "sustituir los campos de texto sueltos por... select estilizados")
-// — reemplaza el <input type="time"> nativo (se ve distinto en cada
-// navegador/celular) por un <select> con el mismo estilo del resto del
-// formulario.
 const OPCIONES_HORA = Array.from({ length: 36 }, (_, i) => {
   const totalMin = 6 * 60 + i * 30
   const h = String(Math.floor(totalMin / 60)).padStart(2, '0')
@@ -679,33 +573,11 @@ const OPCIONES_HORA = Array.from({ length: 36 }, (_, i) => {
   return `${h}:${m}`
 })
 
-// Anticipación mínima — mismo criterio que OPCIONES_HORA de arriba: el
-// <select> nativo se reemplaza por ComboboxBuscable (2026-09-13, Jose:
-// "ningún selector de algo debería verse feo"). ANTICIPACION_LABELS
-// mapea el número guardado (días) al texto que se muestra, vía la prop
-// labelFor de ComboboxBuscable — mismo mecanismo que ya usa MisProductosSupplySection.jsx
-// para mostrar el nombre de una marca en vez de su slug guardado.
 const ANTICIPACION_OPCIONES = [0, 1, 2, 3, 5, 8, 15]
 const ANTICIPACION_LABELS = { 0: 'Mismo día', 1: '1 día', 2: '2 días', 3: '3 días', 5: '5 días', 8: '8 días', 15: '15 días' }
 
-// Rango tarifario (2026-09-13, Jose) — mismo valor numérico guardado de
-// siempre (1-4, ver precio_nivel), solo con un descriptor junto al
-// símbolo en el selector de edición. El perfil público sigue mostrando
-// solo los signos "$" (ver ArtistaLandingPage.jsx) — el nombre es una
-// ayuda para el artista al elegir, no algo que el cliente final lee.
 const PRECIO_LABELS = { 1: '$ Accesible', 2: '$$ Estándar', 3: '$$$ Premium', 4: '$$$$ Exclusivo' }
 
-// Selector de hora compacto (2026-09-13, Jose: "en móvil me abre un modal
-// grande y feo como por defecto... ningún selector de algo debería verse
-// feo") — un <select> nativo dispara el picker nativo del sistema
-// operativo (rueda de iOS, diálogo de Android), pesado y desconectado del
-// resto del diseño para una lista de 36 horas. No reusa ComboboxBuscable
-// tal cual (ese trae un input de texto + botón de limpiar pensado para
-// listas largas como municipios) porque acá el espacio es angosto — una
-// fila con toggle + día + 2 selectores de hora — así que es un dropdown
-// más chico, mismo mecanismo (botón + panel absoluto que se cierra al
-// hacer clic afuera) que ya usan los filtros de "ordenar"/"proveedor" en
-// SupplyCategoryPage.jsx.
 function HoraSelector({ value, onChange, disabled, options }) {
   const [abierto, setAbierto] = useState(false)
   const ref = useRef(null)
@@ -747,14 +619,6 @@ function HoraSelector({ value, onChange, disabled, options }) {
   )
 }
 
-// Horario semanal recurrente (fase 1 de agenda, 2026-08-19) — fuera del
-// <form> grande a propósito, mismo criterio que "Mis diseños en venta":
-// las 7 filas se guardan juntas en su propio endpoint
-// (POST /api/artistas-horario-por-token), sin depender del submit del
-// resto del perfil. Sin ninguna fila activa, el modal de "Reservar" del
-// perfil público sigue funcionando exactamente como antes (sin
-// calendario, coordina la fecha por WhatsApp) — nada se rompe por dejar
-// esto sin configurar.
 function HorarioSemanalSection({ token, horarioInicial }) {
   const [filas, setFilas] = useState(() => DIAS_SEMANA.map(({ db }) => {
     const existente = (horarioInicial || []).find((h) => h.dia_semana === db)
@@ -774,11 +638,6 @@ function HorarioSemanalSection({ token, horarioInicial }) {
     setFilas((prev) => prev.map((f) => (f.dia_semana === dia_semana ? { ...f, [campo]: valor } : f)))
   }
 
-  // "Copiar horario a toda la semana" (2026-09-13, Jose: "botón de acción
-  // rápida... para optimizar la configuración") — toma Lunes como día de
-  // referencia y aplica sus horas + activo a los 7 días, para no tener que
-  // repetir la misma configuración uno por uno cuando el horario es igual
-  // toda la semana.
   const copiarATodaLaSemana = () => {
     const lunes = filas.find((f) => f.dia_semana === 1)
     if (!lunes) return
@@ -815,16 +674,6 @@ function HorarioSemanalSection({ token, horarioInicial }) {
           const fila = filas.find((f) => f.dia_semana === db)
           return (
             <div key={db} className="flex items-center gap-3">
-              {/* Toggle "se monta encima del día" (2026-08-26, reportado en
-                  móvil) — no es un bug de layout: gap-2/gap-3 y los anchos
-                  fijos ya dejan espacio de sobra. Es el resaltado nativo del
-                  navegador al tocar el botón (tap-highlight de Android +
-                  anillo de foco por defecto), que no respeta el
-                  rounded-full y se ve como un rectángulo que invade el
-                  texto de al lado — solo aparece en los días que se
-                  tocaron (quedan enfocados), nunca en "Domingo" si no se
-                  tocó. Se apaga el resaltado nativo y se reemplaza por un
-                  anillo propio, contenido dentro del botón (ring-inset). */}
               <button
                 type="button"
                 onClick={() => actualizar(db, 'activo', !fila.activo)}
@@ -873,25 +722,13 @@ function HorarioSemanalSection({ token, horarioInicial }) {
   )
 }
 
-// Bloqueos puntuales (vacaciones, día libre, almuerzo) — mismo criterio de
-// endpoint aparte que el horario semanal.
-// Calendario de bloqueos (2026-08-19, Jose: "debería aparecer el
-// calendario, y seleccionar directamente el día... que este se bloquee,
-// esto sería más intuitivo") — reemplaza el formulario de fecha+checkbox
-// de antes. Mismo grid de mes que ArtistaLandingPage.jsx (celdasDelMes de
-// calendarioUtil.js), pero acá el click alterna bloqueado/disponible en
-// vez de avanzar al siguiente paso de una reserva.
 function CalendarioBloqueosSection({ token }) {
   const hoyBase = new Date()
   const [mesVisible, setMesVisible] = useState({ year: hoyBase.getFullYear(), month: hoyBase.getMonth() })
   const [dias, setDias] = useState({})
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState(null)
-  // Modal de detalle (2026-08-19, Jose: "me gustaría ver los datos y la
-  // idea de diseño de esa persona") — click en un día "reservado".
   const [detalle, setDetalle] = useState(null) // { iso, cargando, datos, error }
-  // Modal de entrada manual (2026-08-19, Jose: "que abra un modal donde
-  // escribe de manera manual qué ocurrirá ese día") — click en "disponible".
   const [manual, setManual] = useState(null) // { iso } cuando está abierto
 
   useEffect(() => {
@@ -957,9 +794,6 @@ function CalendarioBloqueosSection({ token }) {
         Tu agenda completa — anota también las citas que coordines por fuera de INKognito para que no se te crucen las fechas. Toca un día para gestionarlo.
       </p>
 
-      {/* Leyenda de colores (2026-09-13, Jose) — mismos colores que usan
-          las celdas del calendario más abajo, para que el significado de
-          cada estado se lea de un vistazo antes de tocar nada. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-3 text-[10px] font-bold text-gray-500">
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-green-600 flex-shrink-0" />Confirmada</span>
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-white border border-gray-300 flex-shrink-0" />Disponible</span>
@@ -1098,10 +932,6 @@ function CalendarioBloqueosSection({ token }) {
   )
 }
 
-// Modal de entrada manual (2026-08-19) — motivo obligatorio, datos de
-// cliente opcionales. Con datos de cliente se vuelve una cita real
-// (aparece "reservado" y entra al recordatorio por correo); sin ellos,
-// un bloqueo simple.
 function ModalDiaManual({ token, iso, onClose, onGuardado }) {
   const [motivo, setMotivo] = useState('')
   const [clienteNombre, setClienteNombre] = useState('')
@@ -1176,10 +1006,6 @@ function ModalDiaManual({ token, iso, onClose, onGuardado }) {
   )
 }
 
-// Solo lectura — próximas citas ya pagadas, para que el artista no
-// dependa únicamente del correo de confirmación si lo pierde (Jose,
-// 2026-08-19, agregado a esta misma fase en vez de esperar al dashboard
-// completo de Fase 2).
 function ProximasCitasSection({ reservasIniciales }) {
   const reservas = reservasIniciales || []
   if (reservas.length === 0) return null
@@ -1211,9 +1037,6 @@ function ProximasCitasSection({ reservasIniciales }) {
 function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioInicial, reservasInicial }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const mp = searchParams.get('mp')
-  // Pestaña activa en la URL (2026-08-19) — mismo patrón que ?mp=/
-  // ?bienvenida= que ya usa esta página, da un link directo a una
-  // pestaña específica sin inventar un mecanismo nuevo.
   const activeTab = searchParams.get('tab') || 'perfil'
   const cambiarTab = (key) => {
     const next = new URLSearchParams(searchParams)
@@ -1245,22 +1068,8 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
   const [guardado, setGuardado] = useState(false)
   const [error, setError] = useState(null)
   const fileInputs = useRef({})
-  // Edición in situ (2026-08-06, Jose: "yo podré cambiar mi nombre, mi
-  // especialidad, sobre mí, las redes sociales y el wpp... desde allí
-  // mismo") — un solo interruptor junto al nombre convierte SOLO esos
-  // campos (texto libre, bajo riesgo) en inputs sobre el perfil real. El
-  // resto (ubicación, no tatúa, precio, disponibilidad, agenda) sigue
-  // en el formulario de abajo — son datos que necesitan más cuidado
-  // (selects, validaciones), no reemplazo de texto suelto.
   const [editandoHero, setEditandoHero] = useState(false)
   const [avatarOpen, setAvatarOpen] = useState(false)
-  // Tooltip de onboarding sobre el botón "Editar" (2026-08-19, Jose: "esta
-  // demás [el texto de arriba] ahora que hay un botón, mejor educamos a
-  // las personas con las cards que ya implementamos") — mismo patrón
-  // exacto que el tooltip de "Para agendar" en ArtistaLandingPage.jsx.
-  // Arranca en `false` a propósito — el servidor no tiene localStorage,
-  // así que debe coincidir con el HTML inicial (evita mismatch de
-  // hidratación).
   const [tooltipEditarVisible, setTooltipEditarVisible] = useState(false)
   useEffect(() => {
     try {
@@ -1329,18 +1138,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
   }
 
   return (
-    // max-w-3xl solo hasta lg (2026-08-06, Jose: "deben ocupar el ancho
-    // de la pantalla en PC") — en móvil sigue siendo la misma columna
-    // angosta tipo perfil de siempre; en desktop se libera para que las
-    // dos columnas de abajo (perfil editable / formulario) puedan usar
-    // todo el ancho real de la pantalla, no quedar encogidas dentro de
-    // un límite pensado para una sola columna.
     <div className="max-w-3xl lg:max-w-none mx-auto">
-      {/* Sin h1 "Editar mi perfil" acá (2026-08-06, Jose: "quita el
-          título editar debajo del navbar pues es redundante ya que está
-          en el navbar") — el navbar ya dice "Editar mi perfil" (ver
-          ArtistaEditarPerfilPage, prop titulo). La instrucción corta se
-          queda, sí aporta algo que el navbar no dice. */}
       <div className="px-4 max-w-3xl mx-auto">
         {searchParams.get('bienvenida') === '1' && (
           <p className="text-sm text-center mb-4 py-2 rounded-lg bg-green-50 text-green-700 font-bold">✓ Tu correo quedó confirmado — ya puedes editar tu perfil</p>
@@ -1353,12 +1151,6 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         )}
       </div>
 
-      {/* Confirmación en línea (2026-08-19) — antes "guardado" reemplazaba
-          TODA la página con una pantalla "¡Listo!"; con pestañas y dos
-          botones "Guardar cambios" independientes (Mi perfil / Reservas y
-          agenda) ya no tiene sentido tapar la navegación por guardar una
-          sola pestaña. Cada botón ahora pasa a "✓ Guardado" un par de
-          segundos (mismo criterio que HorarioSemanalSection). */}
       {SLOTS.map(({ key }) => (
         <input
           key={key}
@@ -1409,33 +1201,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         </div>
       )}
 
-      {/* EDICIÓN IN SITU (2026-08-06, Jose: "esta previsualización...
-          debería aparecer de primero en el hero, y no debería estar
-          dentro de una card... yo podré cambiar mi nombre, mi
-          especialidad, sobre mí, las redes sociales y el wpp... desde
-          allí mismo") — ya no es una vista previa aparte metida en una
-          card angosta: son literalmente las mismas clases/tamaños que
-          ArtistaLandingPage.jsx (el perfil público real), con un botón
-          "Editar" junto al nombre que convierte esos campos puntuales en
-          inputs sobre el sitio. Todo lo demás (municipio, no tatúa,
-          precio, disponibilidad, agenda) se sigue viendo acá para dar
-          contexto, pero solo se cambia más abajo en el formulario — son
-          datos que necesitan más cuidado (selects, validaciones), no un
-          texto suelto. */}
-
-      {/* Dos columnas en PC (2026-08-06, Jose: "la vista tipo perfil
-          editable estará a la izquierda... los demás datos a llenar
-          ocuparán el lado derecho") — en móvil sigue apilado igual que
-          antes (las clases lg: no hacen nada por debajo de ese
-          breakpoint), en desktop se parte en dos bloques lado a lado. */}
       <div className={activeTab === 'perfil' ? 'block' : 'hidden'}>
-      {/* lg:max-w-2xl (2026-08-26, Jose: "que deje un espacio a la derecha
-          para publicidad, como Facebook") — sin mx-auto a propósito, para
-          que el espacio libre quede pegado a la derecha (no repartido a
-          los dos lados). Solo en PC: en móvil el viewport ya es más
-          angosto que 2xl, así que esto no cambia nada ahí. Ojo: solo esta
-          pestaña — "Mis diseños" y "Reservas y agenda" se quedan a lo
-          ancho del contenedor como estaban. */}
       <div className="lg:max-w-3xl px-4">
         {/* Barra superior de acciones de edición (secciones + editar nombre/estilo/bio) */}
         <div className="flex items-center justify-between gap-2 mb-3">
@@ -1620,15 +1386,6 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
             </div>
           )}
 
-          {/* Mercado Pago (2026-09-23, Jose: "sácalo del botón mis diseños
-              en venta... como ya pasa en los demás módulos") — antes vivía
-              escondido dentro de la pestaña "Mis diseños", como si fuera
-              algo propio de vender diseños; en realidad es la conexión de
-              TODA la cuenta (también cobra Agenda en línea), así que ahora
-              es su propia sección acá, visible sin tener que entrar a
-              ninguna otra pestaña — mismo criterio visual que usan
-              Store/Suple/Supply (label + insignia conectado / botón azul
-              de conectar). */}
           <div className="relative max-w-xl">
             <div className="bg-gray-100 border border-gray-200 rounded-2xl px-4 py-3.5">
               <div className="flex items-center justify-between gap-3 mb-1.5">
@@ -1689,21 +1446,6 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
             </div>
           </div>
 
-          {/* Agenda en línea — SIEMPRE visible en la vista previa, aunque
-              el artista no haya llenado nada aún (2026-08-06, Jose: "el
-              texto de cómo se vería completo debe estar presente"). Los
-              precios muestran "$X" de ejemplo hasta que se llenan — así
-              entiende de una vez cómo se ve completa la card, sin tener
-              que adivinar ni llenar los campos primero. Misma estructura
-              de dos capas y mismo padding (pt-2.5/px-4/pb-7) que el
-              perfil público real — versión anterior comprimida hacía que
-              el botón "Agendar" se viera a punto de salirse de la card. */}
-          {/* Sin max-w-xl acá (2026-08-06, Jose: "no estás cogiendo todo
-              el ancho de la pantalla en el hero") — a diferencia del
-              perfil público (donde la card angosta es una elección de
-              diseño), en edición esta card es la pieza que más queremos
-              que el artista note, así que ocupa todo el ancho de la
-              columna, igual que la portada. */}
           <div className="relative -mx-3 sm:mx-0">
             <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950 border border-white/15 shadow-2xl shadow-zinc-950/40 text-white">
               {/* Brillo diagonal sutil estilo tarjeta metálica Black Card */}
@@ -1887,13 +1629,6 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         </div>
       )}
 
-      {/* Redes sociales + WhatsApp — al final, igual que en el perfil
-          público real (2026-08-06). Editables in situ junto con
-          nombre/estilo/bio, MISMO interruptor (editandoHero) que el de
-          arriba junto al nombre — pero como quedan lejos de ahí, Jose no
-          se dio cuenta de que estaban conectados ("así como están ahora
-          no me da para editarlos"). Se repite acá un "Editar"/"Listo"
-          propio, visible justo donde está la acción. */}
       <div className="mt-5 max-w-3xl mx-auto lg:mx-0">
         <div className="px-4 flex justify-end mb-1.5">
           <button
@@ -1923,14 +1658,6 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
             </div>
           </>
         ) : (
-          // Iconos circulares en una sola fila pegados a la izquierda
-          // (2026-09-13, Jose: "deberán verse como se ve las redes de
-          // estudios") — mismo patrón exacto que EstudioLandingPage.jsx,
-          // reemplaza la grilla de 2 columnas con texto + la barra verde
-          // de WhatsApp a todo el ancho que traía antes. Colores de marca
-          // (2026-09-13, Jose: "dale sus colores característicos a los
-          // demás como se lo diste a WhatsApp") — azul de Facebook,
-          // degradado de Instagram, en vez del gris BTN parejo.
           <div className="flex items-center gap-3 px-4 py-3 border-t border-b border-gray-200">
             {form.whatsapp && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold" style={{ backgroundColor: '#25D366' }}>
@@ -2207,13 +1934,7 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       </div>
       </div>
 
-      {/* Pestaña "Mis diseños" (2026-08-19) — antes vivía al lado del
-          hero en una grilla de 2 columnas; ahora es su propia pestaña,
-          sin compartir ancho con nada. */}
       <div className={activeTab === 'disenos' ? 'block' : 'hidden'}>
-      {/* lg:max-w-3xl (2026-08-26) — mismo espacio para publicidad que en
-          "Mi perfil" (ver comentario ahí). Solo PC, sin mx-auto: se pega
-          a la izquierda, el hueco queda a la derecha. */}
       <div className="px-4 lg:px-0 lg:max-w-3xl">
 
       {/* Esta pestaña no tiene portada donde incrustar el botón (ver "Mi
@@ -2229,10 +1950,6 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       </div>
       </div>
 
-      {/* Pestaña "Reservas y agenda" (2026-08-19) — antes era "el resto
-          del formulario" a todo el ancho; ahora agrupa también el
-          horario semanal, bloqueos y próximas citas que estaban debajo,
-          todo en un solo lugar. */}
       <div className={activeTab === 'agenda' ? 'block' : 'hidden'}>
       {/* lg:max-w-3xl envolviendo el form Y la grilla de horario/bloqueos/
           citas de más abajo — mismo espacio para publicidad que en "Mi
@@ -2246,22 +1963,6 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
         <p className="text-xs font-bold text-gray-800">Reservas y agenda</p>
       </div>
       <form onSubmit={guardar} className="space-y-4">
-        {/* Reservas con anticipo (fase 2, 2026-08-06) — un solo campo
-            obligatorio para activar el botón "Reservar" en el perfil: el
-            monto real que se cobra por Mercado Pago. No es un anticipo
-            parcial de un total mayor, es el monto completo de la reserva.
-            El valor de sesión de abajo es puramente informativo, nunca se
-            cobra — muchos artistas no quieren publicar el precio real del
-            tatuaje, pero sí dar contexto antes de que alguien pague.
-            precio_sesion_texto pasó de textarea a número (2026-08-06, Jose:
-            "ahí no tienen por qué escribir una frase, es el valor de la
-            sesión, así que debe ser números") — se muestra junto a "Para
-            agendar" en una grilla simétrica en el perfil, dos precios
-            reales se ven mejor que un precio al lado de una oración. */}
-        {/* Tarjeta "Parámetros de reserva y pagos" (2026-09-13, Jose: pasar
-            a estructura de tarjetas, igual que Mi horario/Mi agenda más
-            abajo, con copy corto y directo en vez de la explicación de
-            beneficio de la versión anterior). */}
         <div className="mb-6 -mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5">
           <p className={labelClass}><Banknote size={12} className="inline -mt-0.5 mr-1" />Depósito de reserva</p>
           <p className="text-gray-500 text-[11px] leading-relaxed mb-4">
@@ -2318,10 +2019,6 @@ function FormularioEdicion({ token, artista, cloud_name, upload_preset, horarioI
       </form>
       </div>
 
-      {/* Dos columnas en PC (2026-08-19, Jose: "ocupan mucho a lo largo,
-          dividamos el espacio como hicimos arriba") — mismo patrón que el
-          split de perfil editable / diseños más arriba (lg:grid-cols-2).
-          En móvil sigue apilado igual que antes. */}
       <div className="px-4 lg:px-0 mt-6 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
         <div>
           <HorarioSemanalSection token={token} horarioInicial={horarioInicial} />
@@ -2420,18 +2117,6 @@ export default function ArtistaEditarPerfilPage() {
   const { token, artista, error, cloud_name, upload_preset, horario, reservas } = useLoaderData()
   const navigate = useNavigate()
 
-  // Evita el parpadeo de "pide tu correo" (2026-09-22, Jose: "si ya accedí,
-  // no debería mostrarme eso, debería cargar de una vez el perfil, eso solo
-  // aparece cuando la persona no ha registrado o cargado su perfil antes")
-  // — al entrar sin `?token=` en la URL (ej. desde "Mi cuenta → Artista" del
-  // navbar), el primer render de SIEMPRE (servidor y cliente, antes de que
-  // el efecto de abajo alcance a leer localStorage) no sabe todavía si hay
-  // una sesión guardada, así que `PedirLinkForm` se alcanzaba a pintar un
-  // instante antes de que el redirect con el token guardado lo reemplazara
-  // por el perfil real. `revisando` arranca en `true` solo en ese caso
-  // (con token en la URL no hace falta revisar nada) y se apaga recién
-  // cuando ya se sabe la respuesta real: hay token en la URL, o localStorage
-  // no tenía nada guardado.
   const [revisando, setRevisando] = useState(!token)
 
   // Guardar el token válido para la próxima visita, y limpiar uno guardado
@@ -2454,24 +2139,12 @@ export default function ArtistaEditarPerfilPage() {
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       <NavbarArtistas titulo="Editar mi perfil" />
-      {/* Sin px-4 acá (2026-08-06) — antes lo aplicaba a TODO, así que
-          ninguna sección de FormularioEdicion podía ser realmente edge-
-          to-edge en móvil (ni portada, ni trabajos, ni "Mis diseños en
-          venta", aunque su propio código no tuviera padding — el padre
-          se lo imponía). Mismo patrón que ArtistaLandingPage.jsx: el
-          padding va sección por sección, no en el contenedor general. */}
       <div className="flex-1 pt-20 md:pt-24 pb-8 md:pb-10 w-full">
         {revisando ? (
           <div className="flex justify-center py-24">
             <LoaderCircle size={22} className="animate-spin text-gray-300" />
           </div>
         ) : !token || !artista ? (
-          // Bug real (2026-08-26, Jose: "no me deja poner el correo... o no
-          // carga, o me devuelve al perfil") — antes, si el token guardado
-          // en el navegador venció, esta rama SOLO mostraba el error, sin
-          // ningún formulario para pedir un link nuevo — pantalla sin
-          // salida. Ahora el error (si lo hay) se ve arriba del formulario,
-          // nunca en su lugar.
           <div className="px-4">
             {error && <p className="text-gray-500 text-sm leading-relaxed text-center max-w-sm mx-auto mb-6">{error}</p>}
             <PedirLinkForm />

@@ -6,14 +6,6 @@ const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://inkognito-ecosystem.c
 const ESTADO_LABEL = { aprobado: 'Pagado', rechazado: 'Rechazado' }
 const ESTADO_CLASE = { aprobado: 'text-green-600 font-bold', rechazado: 'text-gray-400' }
 
-// Mensaje de WhatsApp precargado (2026-09-27, Jose: avisarle al cliente que
-// ya se enteró de la venta y que puede ver el estado él mismo) — el link de
-// seguimiento solo se arma si esta venta trae token_seguimiento (las 3
-// tablas estudios_compras_* lo generan desde 2026-09-22; una venta de
-// prueba insertada a mano sin ese campo simplemente no lo incluye, no
-// revienta). Sin mención de "aviso automático" a propósito (Jose,
-// 2026-09-27: el agente de WhatsApp no está en uso) — el link ES el
-// mecanismo, nadie promete escribir de nuevo.
 function mensajeWhatsapp(venta, vendorNombre, module) {
   const items = venta.items.map((it) => `${it.cantidad}x ${it.product_nombre}${it.variant ? ` (${it.variant})` : ''}`).join('\n')
   const link = venta.token_seguimiento ? `${SITE_URL}/pedido/seguimiento?compra=${venta.id}&token=${venta.token_seguimiento}&module=${module}` : null
@@ -25,27 +17,11 @@ function mensajeWhatsapp(venta, vendorNombre, module) {
   ].join('\n\n')
 }
 
-// Tabla de ventas + modal de detalle (2026-09-27, Jose: "formato excel, con
-// su botón ver, que abrirá un modal... de manera jerárquica y bien
-// estructurada") — reemplaza las cards que MisVentasVendorSection.jsx
-// (Store/Suple) y MisVentasSupplySection.jsx (Supply) repetían cada una por
-// su cuenta (3 copias casi idénticas). Los 3 endpoints "-ventas-*-por-token"
-// devuelven exactamente los mismos campos (mismo criterio que
-// COMPRAR_ENDPOINT en PedidoSupplyVendorCheckout.jsx), así que esta tabla no
-// tiene ninguna rama de negocio distinta entre módulos — solo el mapeo de
-// municipio cambia (Store guarda una clave corta de ZONAS_FLETE, los demás
-// el nombre real), vía la prop `municipioLabel`.
 export default function VentasTable({ ventas, municipioLabel = (m) => m, module = 'supply', vendorNombre }) {
   const [seleccionada, setSeleccionada] = useState(null)
 
   return (
     <>
-      {/* Solo lo esencial en la fila (Jose, 2026-09-27: "ojo que no debe
-          hacer scroll lateral, solo mostrará lo esencial") — producto,
-          monto y estado; el resto (cliente, fecha, dirección, desglose)
-          vive en el modal detrás de "Ver". Sin overflow-x ni min-width: si
-          no cabe, el nombre del producto se trunca, no se saca la tabla de
-          la pantalla. */}
       <table className="w-full text-xs table-fixed">
         <thead>
           <tr className="text-gray-400 uppercase tracking-wide text-[10px] border-b border-gray-200">
@@ -123,11 +99,6 @@ export default function VentasTable({ ventas, municipioLabel = (m) => m, module 
 
               <div>
                 <p className="font-black uppercase tracking-widest text-gray-400 text-[10px] mb-1.5">Totales</p>
-                {/* Empieza por SU precio (sin tocar), no por una resta — a
-                    Jose le pareció confuso "Total pagado / -Comisión /
-                    Recibes" porque lee como si le quitáramos algo a su
-                    precio; el mecanismo real es al revés: el cliente paga
-                    de más desde el inicio (2026-09-27). */}
                 <div className="bg-gray-50 rounded-lg p-3 space-y-1">
                   <div className="flex justify-between">
                     <span className="text-gray-500">Tu precio</span>

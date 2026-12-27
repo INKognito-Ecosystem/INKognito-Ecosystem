@@ -3,30 +3,6 @@ import { Link } from 'react-router'
 import { Menu, ExternalLink } from 'lucide-react'
 import PerfilCuentaHeader from './PerfilCuentaHeader'
 
-// Navegación por pestañas para "Editar mi perfil" (artista, 2026-08-19,
-// Jose: "deberían tener una especie de botón hamburguesa... tal como
-// funciona el panel") — sidebar fijo en PC, botón ☰ que abre una lista a
-// pantalla completa en móvil.
-//
-// v2 (2026-09-22, Jose: "el botón hamburguesa... la idea es que quede en
-// esa esquina, pero dentro de la foto de portada, como lo hace Facebook")
-// — antes el botón vivía en su propia barra gris arriba de la portada
-// (fila completa, con el nombre de la pestaña activa); ahora es un círculo
-// que se monta DENTRO de la portada (ver BotonMenuSecciones más abajo),
-// así que este componente ya no dibuja ninguna barra propia — solo expone
-// `abrir()` por contexto para que quien pinte la portada (o cualquier
-// pestaña sin portada) decida dónde poner el botón. Quitar esa barra
-// entera también es lo que deja la portada pegada al navbar sin hueco de
-// por medio (el -mt-4 de abajo ya cancelaba el colchón del padre; antes
-// caía sobre la barra, ahora cae directo sobre la portada).
-//
-// `children` es responsabilidad de quien llama: cada pestaña de contenido
-// debe traer su propia clase `block`/`hidden` según `activeTab` — este
-// componente solo pinta la navegación, nunca desmonta nada (así no se
-// pierde texto ya escrito en otra pestaña al cambiar de sección). Cada
-// pestaña SIN portada (Mis diseños, Reservas y agenda) debe montar su
-// propio <BotonMenuSecciones /> en algún punto visible de su contenido —
-// si no, en móvil no hay forma de volver a "Mi perfil".
 const MenuSeccionesCtx = createContext({ abrir: () => {}, totalBadges: 0 })
 
 // Para pestañas sin portada: el mismo botón, sin overlay de foto detrás.

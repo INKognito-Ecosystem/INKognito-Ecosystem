@@ -11,10 +11,6 @@ import logoSuple from '../../assets/milogo/gym.webp'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Directorio de vendedores (Suple multitenant, 2026-09-20) — clon de
-// TiendasDirectorioPage.jsx (Store): deja que alguien verifique por su
-// cuenta, sin depender de un link que el propio vendedor mandó, que un
-// vendedor es real.
 export async function loader() {
   try {
     const res = await fetch(`${PANEL_URL}/api/estudios-suple-directorio`)

@@ -6,17 +6,6 @@ import { handleRequest as vercelHandleRequest, streamTimeout } from '@vercel/rea
 
 export { streamTimeout }
 
-// ─── Caché de borde para páginas públicas de catálogo (2026-09-21) ───────
-// Sin esto, CADA navegación (documento o `.data` de un clic) ejecutaba la
-// función en Vercel, que a su vez pegaba al panel en Railway, y salía con
-// `max-age=0, must-revalidate` — en producción se medían 0,4-1,2 s por clic.
-// Con `s-maxage` la CDN de Vercel sirve la misma respuesta a todos los
-// visitantes durante 60 s, y `stale-while-revalidate` sigue sirviendo la
-// copia vieja al instante mientras la refresca en segundo plano (mismo
-// criterio que los `max-age=60, stale-while-revalidate=300` que ya usan los
-// endpoints públicos del panel). Solo aplica a páginas idénticas para todos;
-// el checkout revalida stock/precio por su cuenta, así que un dato de hasta
-// un minuto no cobra mal a nadie.
 const CACHE_BORDE = 'public, max-age=15, s-maxage=120, stale-while-revalidate=600'
 
 const MODULOS = '(?:suplementos|supply|store|gym)'

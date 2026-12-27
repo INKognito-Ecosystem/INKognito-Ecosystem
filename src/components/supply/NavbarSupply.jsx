@@ -16,14 +16,8 @@ export default function NavbarSupply() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  // legalOpen (2026-09-15, Jose: "el modal abre directo donde estoy...
-  // blanco... ocupa toda la pantalla" — mismo patrón que EcosystemNavbar.jsx).
   const [legalOpen, setLegalOpen] = useState(null)
   const [comprasOpen, setComprasOpen] = useState(false)
-  // "Mis compras" (2026-09-22) — mismo criterio que NavbarStore.jsx. Supply
-  // no tiene envíos de Ruta del Golfo todavía, pero sí vale la pena poder
-  // consultar el estado de la compra en sí (MisComprasPanel.jsx lo maneja
-  // mostrando solo "compra aprobada", sin sección de envío).
   const [misComprasCount, setMisComprasCount] = useState(0)
   useEffect(() => { setMisComprasCount(leerMisCompras().length) }, [])
   const { count } = useSupplyCart()
@@ -112,16 +106,6 @@ export default function NavbarSupply() {
               </button>
             </div>
 
-            {/* DROPDOWN MÓVIL — jerarquía por secciones (2026-09-15, Jose:
-                "armalo para los 4, tal como lo hicimos con el home del
-                ecosistema y con INK") — este era el más atrasado de los 4
-                menús de Supply: lista plana, sin íconos. "Registrar mi
-                Supply" y "Educación para el artista" se suman por primera
-                vez acá, mismos destinos que ya usa SupplyMobileNav.jsx en
-                móvil. Términos/Privacidad nuevos (Jose: "debería ir
-                políticas y privacidad... tal como en INK y en el home del
-                ecosistema") — Supply no tiene página legal propia, apuntan
-                a las mismas /terminos y /privacidad de siempre. */}
             {menuOpen && (
               <>
                 <div
@@ -166,14 +150,6 @@ export default function NavbarSupply() {
                 </Link>
 
                 <div className="border-t border-zinc-900" />
-                {/* Mi cuenta/perfil (2026-09-17, Jose: "en el botón
-                    hamburguesa de supply no veo el ítem de cuenta/perfil, y
-                    que este también lleve al perfil de quien tiene una
-                    tienda registrada") — mismo criterio que NavbarStore.jsx:
-                    irAMiSupply revisa si ya hay un Supply con token guardado
-                    en este navegador y lo abre directo con su botón de
-                    gestión; si no, abre su formulario de correo propio —
-                    ver supplyTienda.js. */}
                 <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.2em] text-zinc-600">Mi cuenta/perfil</p>
                 <button type="button" onClick={() => { setMenuOpen(false); irAMiSupply(navigate) }}
                   className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
@@ -186,8 +162,6 @@ export default function NavbarSupply() {
                   className="flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <Globe size={16} className="flex-shrink-0" /> Ecosistema
                 </Link>
-                {/* Botones, no Links (2026-09-15) — abren el modal en vez
-                    de navegar a /terminos //privacidad. */}
                 <button type="button" onClick={() => { setMenuOpen(false); setLegalOpen('terminos') }}
                   className="flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all duration-300">
                   <FileText size={16} className="flex-shrink-0" /> Términos

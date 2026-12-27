@@ -1,19 +1,6 @@
 import { useRef, useState } from 'react'
 import { cloudinarySquare } from '../lib/cloudinary'
 
-// Galería de hasta 3 fotos por producto/variante (2026-08-01). Nunca monta
-// más de un <img> a la vez — el src cambia según el índice activo (mismo
-// truco key={src} que ya usaban las cards para el fade-in), así que por
-// defecto solo se descarga la foto de portada, igual que antes de este
-// componente existir. Las fotos 2/3 solo se piden al navegador cuando el
-// usuario interactúa (hover-scrub en desktop, swipe en móvil) — nunca se
-// precargan en una grilla de catálogo.
-//
-// Modo no controlado (cards de catálogo/marca): el propio componente lleva
-// su índice y lo resetea a 0 al salir el mouse. Modo controlado (landing
-// individual, con fila de thumbnails clicables aparte): pasar
-// activeIndex/onIndexChange — ahí NO se resetea al salir el mouse, para no
-// pelear con una foto que el usuario ya eligió a propósito.
 export default function ProductImageGallery({
   images,
   alt,
@@ -23,17 +10,7 @@ export default function ProductImageGallery({
   onIndexChange,
   eager = false,
   onImgError,
-  // square (2026-08-09, Pilar 2 Cloudinary): opt-in — tarjetas de catálogo
-  // (Supply/Store/Suplementos) lo activan para pasar de recorte
-  // (object-cover) a relleno con fondo blanco. La foto grande de
-  // ProductLandingPage también lo activa desde 2026-08-27 (antes se
-  // dejaba sin square a propósito para mostrar la imagen "tal cual" —
-  // con Supply multi-tenant, fotos de estudios de cualquier proporción
-  // ya no tenían un formato consistente entre sí).
   square = false,
-  // hoverScrub (2026-09-21): en las cards de catálogo ya no hay varias fotos
-  // (solo la portada); en la ficha las fotos se eligen con miniaturas, así
-  // que mover el mouse por la foto grande NO debe cambiarla.
   hoverScrub = true,
 }) {
   const [internalIdx, setInternalIdx] = useState(0)

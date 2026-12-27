@@ -2,10 +2,6 @@ import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from 'react'
 import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import { Menu, X, ShoppingCart, Search, Share2, Home, LayoutGrid, Globe, FileText, Shield, Store, PlusCircle, UserCircle, Package } from 'lucide-react'
-// Mismo logo que ya usaba Gym (gris, coherente con el color de marca de
-// Suple) — no existe todavía un logo propio subido para el módulo, así
-// que se reusa el de Gym mientras tanto (2026-08-02, pedido de Jose:
-// "así como estaban en gym").
 import logoSuple from '../../assets/milogo/gym.webp'
 import AnimatedWordmark from '../AnimatedWordmark'
 import LegalModal from '../legal/LegalModal'
@@ -16,18 +12,6 @@ import { leerMisCompras } from '../../lib/misCompras'
 import CartDrawerSuple from './CartDrawerSuple'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 
-// Navbar superior ÚNICO de Suple, blanco (2026-09-19, migración de Suple a
-// fondo blanco) — cubre el home de escritorio Y las páginas internas
-// (categorías, ficha, categorías-lista), mismo papel que juntos cumplen
-// NavbarStore + NavbarCategoryStore en Store. Todo lo que cambia entre esas
-// páginas viene por props opcionales, así no hay dos navbars casi iguales:
-//  - pageName: texto centrado en escritorio (sin buscador).
-//  - searchValue/onSearchChange/searchPlaceholder: reemplaza pageName por un
-//    buscador (también en móvil, donde el logo pierde el wordmark).
-//  - shareUrl: botón de compartir (Web Share API, cae a copiar el link).
-//  - hideMobileActions: el carrito y la hamburguesa viven en SupleMobileNav
-//    abajo, así que en móvil se ocultan acá (mismo criterio que Supply/Store).
-//  - hideWordmark: en móvil deja solo el logo para que quepa el buscador.
 export default function NavbarSuple({
   pageName = '',
   hideMenu = false,
@@ -44,7 +28,6 @@ export default function NavbarSuple({
   const [legalOpen, setLegalOpen] = useState(null)
   const [shareMsg, setShareMsg] = useState(null)
   const [comprasOpen, setComprasOpen] = useState(false)
-  // "Mis compras" (2026-09-22) — mismo criterio que NavbarStore.jsx.
   const [misComprasCount, setMisComprasCount] = useState(0)
   useEffect(() => { setMisComprasCount(leerMisCompras().length) }, [])
   const { count } = useSupleCart()
@@ -178,10 +161,6 @@ export default function NavbarSuple({
           </div>
         </div>
 
-        {/* DROPDOWN — jerarquía por secciones, mismo criterio que
-            NavbarStore.jsx: navegación / categorías / vendedores / Mi
-            cuenta/perfil / módulos / Ecosistema y legal. "Proveedores" y "Mi
-            cuenta/perfil" se suman acá (Suple multitenant, 2026-09-20). */}
         {!hideMenu && menuOpen && (
           <>
             <div

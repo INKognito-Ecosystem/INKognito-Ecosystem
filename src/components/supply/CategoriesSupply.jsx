@@ -8,8 +8,6 @@ const DOT_PATTERN = {
   backgroundSize: '18px 18px',
 }
 
-// Mismo patrón de aparición al hacer scroll que StorePage.jsx — Jose notó
-// que Supply se quedó sin esto mientras Store sí lo tenía (2026-09-12).
 const REVEAL = {
   initial: { opacity: 0, y: 24 },
   whileInView: { opacity: 1, y: 0 },
@@ -17,15 +15,10 @@ const REVEAL = {
   transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
 }
 
-// Convierte el campo `cat` de cada categoría a la clave de settings usada en
-// el panel — exportado (2026-09-15) para que SupplyCategoriasPage.jsx
-// resuelva la misma clave de imagen sin duplicar la lógica.
 export const catKey = (cat) => 'supply_cat_' + cat.toLowerCase()
   .replace(/[áéíóú]/g, c => ({á:'a',é:'e',í:'i',ó:'o',ú:'u'})[c])
   .replace(/[^a-z0-9]/g, '_').replace(/_+/g,'_').replace(/^_|_$/g,'')
 
-// Exportado (2026-09-14) para que MobileHomeSupply.jsx reuse la misma
-// lista en la tira de categorías-texto del home móvil, sin duplicarla.
 export const categories = [
   { name: 'Tintas',            path: '/supply/ink',            icon: Droplet,    cat: 'Tintas'      },
   { name: 'Cartuchos',         path: '/supply/cartridges',     icon: PenTool,    cat: 'Cartuchos'   },
@@ -35,27 +28,10 @@ export const categories = [
   { name: 'Cuidados',          path: '/supply/aftercare',      icon: ShieldCheck, cat: 'Cuidados'    },
   { name: 'Fuentes',           path: '/supply/power-supplies', icon: PlugZap,    cat: 'Fuentes'     },
   { name: 'Accesorios',        path: '/supply/accessories',    icon: Toolbox,    cat: 'Accesorios'  },
-  // imgKey fijo: la clave de la imagen subida en el panel sigue siendo
-  // supply_cat_muebles (no se re-subió nada al renombrar la categoría a
-  // "Mobiliario" 2026-08-01) — sin esto, catKey() derivaba una clave nueva
-  // a partir del nombre y la card perdía la foto ya subida.
   { name: 'Mobiliario',        path: '/supply/furniture',      icon: BedDouble,  cat: 'Mobiliario', imgKey: 'supply_cat_muebles' },
   { name: 'Combos',            path: '/supply/bundles',        icon: Package,    cat: 'Combos'      },
 ]
 
-// imgs viene del loader de SupplyPage.jsx (2026-09-13, Jose: "al volver
-// atrás... espabila primero sin imagen luego aparece") — antes este
-// componente pedía `/api/visual/supply` por su cuenta con su propio
-// useEffect, así que cada vez que la página se remontaba (cualquier
-// navegación de vuelta) arrancaba de nuevo en `{}` antes de que llegara
-// la respuesta. Ahora llega ya resuelto desde el loader, sin parpadeo.
-//
-// `counts` (2026-09-14, paginación real) — antes este componente recibía
-// `categorias` (el catálogo completo del módulo, agrupado) solo para hacer
-// `.length` por categoría; el loader de SupplyPage.jsx ya no trae el
-// catálogo completo, así que ahora recibe directamente `{categoria:
-// cantidad}` desde fetchCatalogCounts('supply') — mismo número, sin
-// transferir ni un producto de más.
 export default function CategoriesSupply({ counts = {}, imgs = {} }) {
   const stockPorCat = counts
 

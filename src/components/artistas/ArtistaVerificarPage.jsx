@@ -4,18 +4,6 @@ import NavbarArtistas from './NavbarArtistas'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Confirmación de correo (2026-08-05) — a donde llega el link que manda
-// el panel al registrarse (ver POST /api/artistas-solicitud). Activa el
-// perfil automáticamente al cargar esta página — es el único filtro
-// anti-spam del registro gratis, reemplaza la aprobación manual de Jose.
-//
-// (2026-08-19, Jose: "debería llevarlos de una vez a su perfil de editar")
-// Antes esto solo mostraba un mensaje de éxito con botones a elegir — el
-// artista confirmaba el correo pero nunca llegaba a editar su perfil sin
-// pedir un segundo correo aparte. Ahora, si la verificación viene con un
-// token de edición (ver /api/artistas-verificar en el panel), se redirige
-// de inmediato a /mi-perfil con ese token — esta página solo se ve si algo
-// salió mal (link vencido/inválido).
 export async function loader({ request }) {
   const token = new URL(request.url).searchParams.get('token')
   if (!token) return { ok: false, error: 'Falta el enlace de confirmación.' }

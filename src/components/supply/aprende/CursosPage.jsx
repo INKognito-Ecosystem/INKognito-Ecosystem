@@ -145,11 +145,6 @@ export default function CursosPage() {
         cols="lg:grid-cols-5"
         mostrarTitulo={false}
       />
-      {/* Banner de confianza (2026-09-13, propuesta de Jose) — solo cuando
-          hay cursos reales que comprar; texto genérico y verificable sobre
-          Hotmart como procesador de pagos, sin inventar un número de
-          reseñas/estrellas ni un plazo de garantía que no se ha confirmado
-          que aplique a cada curso. */}
       {cursos.length > 0 && (
         <div className="max-w-7xl mx-auto px-6 pb-8 md:pb-12">
           <div className="border border-zinc-200 rounded-2xl px-6 py-5 text-center">

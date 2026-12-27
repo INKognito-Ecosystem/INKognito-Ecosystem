@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ecosystemConfirm } from '../common/EcosystemConfirmHost'
 import { Camera, LoaderCircle, Check, Trash2, ChevronDown, CopyPlus, Eye, Plus, Link2, Pencil, X, ExternalLink, FileSpreadsheet } from 'lucide-react'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { subirImagenMedia } from '../../lib/mediaUpload'
@@ -10,16 +11,9 @@ const BTN = '#3f3f46' // zinc-700, mismo acento que ya usa Suple
 const MP_BLUE = '#3483FA'
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
 
-// Suple multitenant (2026-09-20) — mismas 5 categorías fijas que
-// SUPLE_CATEGORIAS_ESTUDIO en server.js y SUPLE_CATEGORIES_ORDER
-// (ecosystem, src/data/supleCategoriesOrder.js) — 'Vitaminas y omega', no
-// 'Vitaminas' (ese es solo el slug de la ruta).
 const SUPLE_CATEGORIAS_ESTUDIO = ['Proteínas', 'Creatina', 'Pre-entreno', 'Vitaminas y omega', 'Accesorios']
 const PRODUCTO_VACIO_SUPLE = { product: '', variant: '', price: '', stock: '', categoria: SUPLE_CATEGORIAS_ESTUDIO[0], marca: '', image_url: '', image_url_2: '', image_url_3: '', descripcion: '', descripcionAuto: false, master_product_id: null }
 
-// "Mis productos en Suple" — Suple multitenant (2026-09-20). Calco exacto
-// de MisProductosTiendaSection.jsx (Store), mismo patrón de CRUD
-// autocontenido que Supply/Store.
 export default function MisProductosSupleSection({ token, cloud_name, upload_preset, estudioId, estudioSlug, mpConectado = false }) {
   const [productos, setProductos] = useState(null)
   const [cargando, setCargando] = useState(true)
@@ -50,9 +44,6 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
     }).catch(() => {})
   }
 
-  // Aviso en vivo del precio final (2026-09-27, Jose: "¿cómo se entera el
-  // proveedor de que se le sumará... el 10%?") — mismo criterio que
-  // MisProductosSupplySection.jsx (settings.comision_suplementos, %).
   const [comisionSupleFija, setComisionSupleFija] = useState(2000)
   useEffect(() => {
     fetch(`${PANEL_URL}/api/visual/comisiones`)
@@ -104,11 +95,6 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
     setFormAbierto(true)
     detectarDescripcionAuto(p, mio)
   }
-  // Al editar (2026-09-21, Jose: "estas descripciones no están cambiando de
-  // acuerdo a la categoría que elija"): si la descripción guardada es justo la
-  // de su categoría — la que se llenó sola al crear el producto —, sigue
-  // siendo "automática", así que cambiar la categoría la cambia también. Si
-  // alguien la escribió a mano, queda como está (misma regla que en el alta).
   const detectarDescripcionAuto = async (p, mio) => {
     try {
       const res = await fetch(`${PANEL_URL}/api/catalogo-defaults-lookup?module=suplementos&categoria=${encodeURIComponent(p.categoria || '')}&marca=${encodeURIComponent(p.marca || '')}&producto=${encodeURIComponent(p.product || '')}`)
@@ -163,24 +149,6 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
     masterSearchTimer.current = setTimeout(() => buscarMaster(value), 250)
   }
 
-  // Autollenado de la descripción (2026-09-21, Jose: "le quitamos peso a los
-  // vendedores a la hora de subir un producto") — al abrir el formulario y
-  // cada vez que cambia la categoría se pide el texto por defecto de esa
-  // categoría (tabla catalogo_defaults del panel, editable por Jose). Mismas
-  // reglas que ya se pulieron en Supply, más tres que allá faltaban:
-  //  - Solo pisa lo que llegó solo: si el vendedor la escribió a mano, o
-  //    vino de un producto real (editar, catálogo maestro), no se toca; si
-  //    la borra, vuelve a poder llenarse.
-  //  - Si dos cambios seguidos hacen que las respuestas lleguen desordenadas
-  //    (o el formulario ya cambió de categoría), solo cuenta la última.
-  //  - Si la categoría nueva no tiene texto por defecto, el texto automático
-  //    de la anterior se quita: nunca queda una descripción de "Proteínas"
-  //    dentro de un producto de "Accesorios".
-  //  - Accesorios (2026-09-21, Jose: "va desde guantes hasta termos"): es la
-  //    única categoría donde el texto depende de QUÉ es el producto, así que
-  //    ahí también viaja el nombre — "Termo 1L" trae la descripción de un
-  //    termo, "Guantes" la de unos guantes, y un nombre que no se reconoce
-  //    cae al texto general de accesorios.
   const prefillDescripcion = async (categoria, marca, producto = '') => {
     const mio = ++prefillSeq.current
     try {
@@ -231,7 +199,7 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
         const simData = await simRes.json()
         if (simData.results?.length) {
           const nombres = simData.results.map((r) => `• ${r.product}${r.marca ? ' — ' + r.marca : ''}`).join('\n')
-          const seguir = window.confirm(`Ya existe algo parecido en el catálogo maestro:\n\n${nombres}\n\n¿Seguro que es un producto distinto?\n\nAceptar = crear de todos modos.\nCancelar = revisar el nombre.`)
+          const seguir = await ecosystemConfirm(`Ya existe algo parecido en el catálogo maestro:\n\n${nombres}\n\n¿Seguro que es un producto distinto?`, { title: 'Producto similar encontrado', confirmText: 'Crear de todos modos', cancelText: 'Revisar nombre' })
           if (!seguir) return
         }
       } catch { /* si falla la verificación, no bloquear el guardado */ }
@@ -309,9 +277,6 @@ export default function MisProductosSupleSection({ token, cloud_name, upload_pre
             <p className="text-gray-400 text-xs text-center py-4">Cargando...</p>
           ) : (
             <>
-              {/* Todo vendedor debe tener Mercado Pago conectado para poder
-                  subir productos (2026-09-24, Jose) — ver mismo bloque en
-                  MisProductosSupplySection.jsx. Solo bloquea el ALTA. */}
               {mpConectado ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
                   <button

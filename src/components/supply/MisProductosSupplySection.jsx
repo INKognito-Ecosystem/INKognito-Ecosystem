@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ecosystemConfirm } from '../common/EcosystemConfirmHost'
 import { Camera, LoaderCircle, X, Trash2, ShoppingBag, ChevronDown, CopyPlus, Eye, Plus, Link2, Check, Pencil, ExternalLink, FileSpreadsheet } from 'lucide-react'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { subirImagenMedia } from '../../lib/mediaUpload'
@@ -43,10 +44,6 @@ const SUPPLY_MARCAS = [
 ]
 const SUPPLY_MARCA_LABEL = (v) => SUPPLY_MARCAS.find((m) => m.value === v)?.label || v
 
-// Qué marcas tiene sentido ofrecer según la categoría elegida (Jose,
-// 2026-08-09: "si agrego tintas, en marcas debería aparecerme solo
-// tintas"). Investigado marca por marca — nada de "general, aparece en
-// todas" sin verificar primero.
 const MARCAS_POR_CATEGORIA = {
   'Tintas':      ['vice-colors', 'dynamic', 'eternal', 'intenze', 'fusion', 'world-famous', 'solid-ink'],
   'Cartuchos':   ['wjx', 'kwadron', 'ez-tattoo'],
@@ -72,22 +69,6 @@ const marcasParaCategoria = (categoria) => {
 // producto real (editar, vincular del buscador), deja de tocarse sola.
 const PRODUCTO_VACIO = { product: '', variant: '', price: '', stock: '', categoria: SUPPLY_CATEGORIAS[0], marca: '', image_url: '', image_url_2: '', image_url_3: '', descripcion: '', descripcionAuto: false, master_product_id: null }
 
-// "Mis productos en Supply" (fase 4, 2026-08-07, Supply multitenant) —
-// solo se renderiza si el estudio tiene vende_supply activo (Jose lo
-// activa uno por uno desde el panel, mismo criterio de curaduría que ya
-// usa con Tommy/Warlock). Mismo patrón de CRUD autocontenido que
-// MisDisenosSection en ArtistaEditarPerfilPage.jsx, adaptado a los
-// campos de un producto (una sola foto, categoría fija, variante y
-// stock) en vez de un diseño.
-// Extraído (2026-09-12) de EstudioEditarPerfilPage.jsx a su propio archivo
-// — mismo criterio que MisProductosTiendaSection.jsx en Store: se
-// reutiliza tal cual dentro de EstudioSupplyOwnerPanel.jsx (el panel del
-// botón hamburguesa en /supply/estudio/:id), en vez de duplicar esta
-// lógica. `standalone` (2026-09-12) — cuando este componente ES el
-// contenido completo de una pantalla dedicada (la vista "productos" del
-// panel, con su propio título en el header), arranca abierto — el
-// acordeón propio ya no tiene sentido si no hay nada más debajo con qué
-// compartir espacio.
 export default function MisProductosSupplySection({ token, cloud_name, upload_preset, standalone = false, mpConectado = false }) {
   // Desplegable como Mis Ventas — a diferencia de esa sección, acá ni
   // siquiera se pide la lista al servidor hasta que se abre por primera
@@ -112,25 +93,10 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
   const prefillSeq = useRef(0)
   const marcaTimer = useRef(null)
   const cargadoRef = useRef(false)
-  // Tabla tipo Excel (2026-08-27, Jose: "como hemos venido organizando los
-  // del panel... si son muchos que se vean bien organizados en columnas,
-  // no cards grandes") — reemplaza las cards de imagen grande por filas
-  // agrupadas por producto (expandibles si hay más de una variante),
-  // mismo espíritu que el inventario del panel admin. El formulario ya no
-  // está siempre visible: ahora es un modal, abierto por el botón
-  // "Agregar producto" o al tocar "Ver"/"Editar" en una fila.
   const [formAbierto, setFormAbierto] = useState(false)
   const [importAbierto, setImportAbierto] = useState(false)
   const [verGrupo, setVerGrupo] = useState(null)
   const [grupoExpandido, setGrupoExpandido] = useState(null)
-  // Link público por producto (2026-08-27, Jose: "que se pueda hacer
-  // publicidad con ese link... hazlo visible para mirarlo") — el
-  // mecanismo YA existe end-to-end: /p/:id (ProductLandingPage.jsx) lee
-  // /api/product/:id, que ya hace JOIN con estudios y ya muestra
-  // "Suministrado por X" + enruta el pago Split a la cuenta de ESTE
-  // estudio, dinámico por producto. Solo faltaba mostrarlo — cualquier
-  // id de variante del grupo sirve, la landing agrupa todas las
-  // variantes del mismo producto igual que acá.
   const [linkCopiado, setLinkCopiado] = useState(false)
   const copiarLink = (url) => {
     navigator.clipboard.writeText(url).then(() => {
@@ -139,12 +105,6 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
     }).catch(() => {})
   }
 
-  // Aviso en vivo del precio final (2026-09-27, Jose: "¿cómo se entera el
-  // proveedor de que se le sumará... el 10%?") — antes el proveedor no
-  // tenía forma de saber, al escribir su precio, cuánto verá el cliente
-  // final. Mismo % que ya aplica /api/catalog/:module (settings.
-  // comision_supply) — leído acá solo para mostrar el estimado, el cobro
-  // real lo sigue calculando el servidor.
   const [comisionSupplyFija, setComisionSupplyFija] = useState(2000)
   useEffect(() => {
     fetch(`${PANEL_URL}/api/visual/comisiones`)
@@ -241,19 +201,6 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
     masterSearchTimer.current = setTimeout(() => buscarMaster(value), 250)
   }
 
-  // Autollenado de la descripción (Jose, 2026-08-09: "mientras subía producto
-  // tampoco se autocompletó de manera automática"; endurecido 2026-09-21).
-  // Al abrir el formulario y cada vez que cambia la categoría/marca se pide
-  // el texto por defecto (tabla catalogo_defaults del panel, editable por
-  // Jose). Reglas:
-  //  - Solo pisa lo que llegó solo: si el proveedor la escribió a mano, o vino de
-  //    un producto real (editar, catálogo maestro), no se toca; si la borra,
-  //    vuelve a poder llenarse.
-  //  - Si dos cambios seguidos hacen que las respuestas lleguen desordenadas
-  //    (o el formulario ya cambió de categoría), solo cuenta la última.
-  //  - Si la categoría nueva no tiene texto por defecto, el texto automático
-  //    de la anterior se quita: nunca queda la descripción de una categoría
-  //    dentro de un producto de otra.
   const prefillDescripcion = async (categoria, marca) => {
     const mio = ++prefillSeq.current
     try {
@@ -292,11 +239,6 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
       setError('El nombre y el precio son obligatorios.')
       return
     }
-    // Obligatoria (Jose, 2026-08-09): una fila sin variante quedaba
-    // invisible/inseleccionable en la card de Supply cuando comparte
-    // producto con otra fila que sí la tiene. Si el producto de verdad
-    // no tiene variantes, escribe "Único" o algo simple — decisión tuya,
-    // no un texto que el sistema inventa en silencio.
     if (!nuevo.variant.trim()) {
       setError('Escribe una variante (talla, sabor, color...) — o "Único" si el producto no tiene variantes.')
       return
@@ -311,7 +253,7 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
         const simData = await simRes.json()
         if (simData.results?.length) {
           const nombres = simData.results.map((r) => `• ${r.product}${r.marca ? ' — ' + r.marca : ''}`).join('\n')
-          const seguir = window.confirm(`Ya existe algo parecido en el catálogo maestro:\n\n${nombres}\n\n¿Seguro que es un producto distinto?\n\nAceptar = crear de todos modos.\nCancelar = revisar el nombre.`)
+          const seguir = await ecosystemConfirm(`Ya existe algo parecido en el catálogo maestro:\n\n${nombres}\n\n¿Seguro que es un producto distinto?`, { title: 'Producto similar encontrado', confirmText: 'Crear de todos modos', cancelText: 'Revisar nombre' })
           if (!seguir) return
         }
       } catch { /* si falla la verificación, no bloquear el guardado */ }
@@ -371,15 +313,6 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
     return [...mapa.values()]
   }, [productos])
 
-  // Categoría/marca "reales" (2026-08-09, Jose: "que aparezcan las
-  // categorías y marcas reales detrás de cada producto"). No hay forma de
-  // adivinar la marca real de un nombre que nunca se ha subido — pero para
-  // un producto que SÍ ya existe (vinculado del buscador de catálogo
-  // maestro, o una variante nueva de algo propio ya cargado), la
-  // categoría/marca reales ya se conocen y no deberían poder desviarse por
-  // error. Mismo principio que departamento→municipio: una vez el valor
-  // está confirmado contra un dato real, el campo deja de ser editable a
-  // mano.
   const categoriaMarcaBloqueada = !!varianteDe || !!nuevo.master_product_id
 
   return (
@@ -403,12 +336,6 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
             <p className="text-gray-400 text-xs text-center py-4">Cargando...</p>
           ) : (
             <>
-              {/* Todo vendedor debe tener Mercado Pago conectado para poder
-                  subir productos (2026-09-24, Jose: "si un vendedor no tiene
-                  mercado pago activo, no debería poder subir productos") —
-                  sin esto la venta nunca pasa por Split. Solo bloquea el
-                  ALTA: los productos que ya tiene siguen editables/visibles
-                  abajo, tal cual, aunque se desconecte después. */}
               {mpConectado ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
                   <button
@@ -446,15 +373,6 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
               {grupos.length === 0 ? (
                 <p className="text-gray-400 text-xs text-center py-6">Todavía no tienes productos — agrega el primero arriba.</p>
               ) : (
-                /* Tabla tipo Excel (2026-08-27, Jose: "como hemos venido
-                   organizando los del panel... si son muchos que se vean
-                   bien organizados en columnas" — y luego, al ocultar las
-                   columnas en móvil: "eso no se ve en móvil", quería el
-                   encabezado también ahí, no solo en PC). Columnas fijas
-                   SIEMPRE visibles (mismo grid-cols en header y filas, en
-                   cualquier tamaño de pantalla) — si no caben todas en un
-                   celular angosto, la tabla scrollea horizontal en vez de
-                   esconder columnas, igual que Excel/Sheets en el celular. */
                 <div className="border border-gray-200 rounded-lg overflow-x-auto">
                   <div className="min-w-[454px]">
                     <div className="grid grid-cols-[minmax(190px,1fr)_60px_40px_116px] gap-2 px-3 py-2 bg-gray-100 border-b border-gray-200 text-[9px] font-bold uppercase tracking-wide text-gray-400">
@@ -544,10 +462,6 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
             </>
           )}
 
-          {/* Modal: agregar/editar producto — ya no vive siempre visible
-              en la sección (Jose, 2026-08-27), se abre con "Agregar
-              producto a mi tienda" o al tocar "Editar"/"Agregar variante"
-              en una fila. */}
           {formAbierto && (
             <div className="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center px-0 sm:px-4" onClick={cancelarEdicion}>
               <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm max-h-[92vh] overflow-y-auto p-4" onClick={(e) => e.stopPropagation()}>
@@ -680,9 +594,6 @@ export default function MisProductosSupplySection({ token, cloud_name, upload_pr
             </div>
           )}
 
-          {/* Modal: ver detalle de un producto (2026-08-27, nuevo — antes
-              la única forma de ver la foto/descripción era la card grande;
-              con la tabla compacta hace falta un botón dedicado). */}
           {verGrupo && (
             <div className="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center px-0 sm:px-4" onClick={() => setVerGrupo(null)}>
               <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm max-h-[92vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>

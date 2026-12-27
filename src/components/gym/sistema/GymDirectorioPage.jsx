@@ -6,6 +6,7 @@ import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import { MapaDirectorio } from '../../common/MapaUbicacion'
 import { DEMO_GYMS_DIRECTORIO } from '../../../data/demoGymSystem'
+import { intercalarGimnasiosJusto } from '../../../lib/homeVitrina'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -40,9 +41,10 @@ export default function GymDirectorioPage() {
   }, [searchParams])
 
   const filtrados = useMemo(() => {
+    const ordenados = intercalarGimnasiosJusto(gimnasios)
     const q = busqueda.trim().toLowerCase()
-    if (!q) return gimnasios
-    return gimnasios.filter((g) =>
+    if (!q) return ordenados
+    return ordenados.filter((g) =>
       (g.nombre || '').toLowerCase().includes(q) ||
       (g.ciudad || '').toLowerCase().includes(q) ||
       (g.direccion || '').toLowerCase().includes(q)
@@ -120,69 +122,68 @@ export default function GymDirectorioPage() {
             getFoto={(g) => g.foto_portada || g.logo_url || ''}
             ctaLabel="Ver gimnasio →"
           />
-        ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtrados.map((g) => {
-              const galeria = [g.foto_portada, ...(Array.isArray(g.fotos_galeria) ? g.fotos_galeria : [])].filter(Boolean)
-              return (
-                <Link
-                  key={g.id}
-                  to={`/gym/club/${encodeURIComponent(g.slug)}`}
-                  className="group rounded-2xl border border-zinc-200 bg-white hover:border-zinc-900 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    {/* Foto principal / fachada estilo Hoteles */}
-                    <div className="relative aspect-[16/10] w-full bg-zinc-900 overflow-hidden">
-                      {g.foto_portada ? (
-                        <img
-                          src={g.foto_portada}
-                          alt={`Fachada ${g.nombre}`}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
+        ) : (() => {
+          const renderGymCard = (g, compact = false) => {
+            const galeria = [g.foto_portada, ...(Array.isArray(g.fotos_galeria) ? g.fotos_galeria : [])].filter(Boolean)
+            return (
+              <Link
+                key={g.id}
+                to={`/gym/club/${encodeURIComponent(g.slug)}`}
+                className="group rounded-2xl border border-zinc-200 bg-white hover:border-zinc-900 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div className={`relative ${compact ? 'aspect-[4/3]' : 'aspect-[16/10]'} w-full bg-zinc-900 overflow-hidden`}>
+                    {g.foto_portada ? (
+                      <img
+                        src={g.foto_portada}
+                        alt={`Fachada ${g.nombre}`}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-zinc-600">
+                        <Dumbbell size={compact ? 28 : 40} />
+                      </div>
+                    )}
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-white text-[9.5px] font-bold flex items-center gap-1 max-w-[85%] truncate">
+                      <MapPin size={9} className="flex-shrink-0" /> <span className="truncate">{g.ciudad}</span>
+                    </span>
+                    {!compact && galeria.length > 1 && (
+                      <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-white text-[10px] font-bold flex items-center gap-1">
+                        <Images size={10} /> {galeria.length} fotos
+                      </span>
+                    )}
+                  </div>
+
+                  <div className={compact ? 'p-2.5 space-y-1.5' : 'p-4 space-y-2.5'}>
+                    <div className="flex items-center gap-2">
+                      {g.logo_url ? (
+                        <img src={g.logo_url} alt={g.nombre} className={`${compact ? 'w-7 h-7 rounded-lg' : 'w-10 h-10 rounded-xl'} object-cover border border-zinc-200 flex-shrink-0 bg-white`} />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-zinc-600">
-                          <Dumbbell size={40} />
+                        <div className={`${compact ? 'w-7 h-7 rounded-lg' : 'w-10 h-10 rounded-xl'} bg-zinc-900 text-white flex items-center justify-center flex-shrink-0`}>
+                          <Dumbbell size={compact ? 13 : 18} />
                         </div>
                       )}
-                      <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-xs text-white text-[10px] font-bold flex items-center gap-1">
-                        <MapPin size={10} /> {g.ciudad}
-                      </span>
-                      {galeria.length > 1 && (
-                        <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-white text-[10px] font-bold flex items-center gap-1">
-                          <Images size={10} /> {galeria.length} fotos
-                        </span>
-                      )}
+                      <div className="min-w-0 flex-1">
+                        <h2 className={`${compact ? 'text-xs' : 'text-base'} font-black text-zinc-900 group-hover:text-black truncate`}>{g.nombre}</h2>
+                        {g.direccion && (
+                          <p className={`${compact ? 'text-[10px]' : 'text-[11px]'} text-zinc-500 truncate`}>{g.direccion}</p>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="p-4 space-y-2.5">
-                      <div className="flex items-center gap-2.5">
-                        {g.logo_url ? (
-                          <img src={g.logo_url} alt={g.nombre} className="w-10 h-10 rounded-xl object-cover border border-zinc-200 flex-shrink-0 bg-white" />
-                        ) : (
-                          <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
-                            <Dumbbell size={18} />
-                          </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <h2 className="text-base font-black text-zinc-900 group-hover:text-black truncate">{g.nombre}</h2>
-                          {g.direccion && (
-                            <p className="text-[11px] text-zinc-500 truncate">{g.direccion}</p>
-                          )}
-                        </div>
-                      </div>
+                    {!compact && g.descripcion && (
+                      <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2">{g.descripcion}</p>
+                    )}
 
-                      {g.descripcion && (
-                        <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2">{g.descripcion}</p>
-                      )}
+                    {!compact && g.horario && (
+                      <p className="text-[11px] text-zinc-500 flex items-center gap-1.5">
+                        <Clock size={12} className="flex-shrink-0 text-zinc-400" />
+                        <span className="truncate">{g.horario}</span>
+                      </p>
+                    )}
 
-                      {g.horario && (
-                        <p className="text-[11px] text-zinc-500 flex items-center gap-1.5">
-                          <Clock size={12} className="flex-shrink-0 text-zinc-400" />
-                          <span className="truncate">{g.horario}</span>
-                        </p>
-                      )}
-
+                    {!compact && (
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[10px] font-bold">
                           <QrCode size={10} /> Acceso QR
@@ -196,25 +197,43 @@ export default function GymDirectorioPage() {
                           </span>
                         )}
                       </div>
-                    </div>
+                    )}
                   </div>
+                </div>
 
-                  <div className="px-4 py-3 border-t border-zinc-100 flex items-center justify-between gap-2 bg-zinc-50/50">
-                    <div>
-                      <p className="text-[10px] uppercase font-bold text-zinc-400">Planes desde</p>
-                      <p className="text-base font-black text-zinc-900">
-                        {g.precio_desde ? `$${Number(g.precio_desde).toLocaleString('es-CO')}` : 'Consultar'}
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-zinc-900 text-white text-[11px] font-bold group-hover:bg-black">
-                      Ver planes <ChevronRight size={13} />
-                    </span>
+                <div className={`${compact ? 'px-2.5 py-2' : 'px-4 py-3'} border-t border-zinc-100 flex items-center justify-between gap-1.5 bg-zinc-50/50`}>
+                  <div className="min-w-0">
+                    {!compact && <p className="text-[10px] uppercase font-bold text-zinc-400">Planes desde</p>}
+                    <p className={`${compact ? 'text-xs' : 'text-base'} font-black text-zinc-900 truncate`}>
+                      {g.precio_desde ? `$${Number(g.precio_desde).toLocaleString('es-CO')}` : 'Consultar'}
+                    </p>
                   </div>
-                </Link>
-              )
-            })}
-          </div>
-        )}
+                  <span className={`inline-flex items-center gap-0.5 ${compact ? 'px-2 py-1 text-[10px]' : 'px-3.5 py-2 text-[11px]'} rounded-full bg-zinc-900 text-white font-bold group-hover:bg-black flex-shrink-0`}>
+                    {compact ? 'Ver' : 'Ver planes'} <ChevronRight size={compact ? 11 : 13} />
+                  </span>
+                </div>
+              </Link>
+            )
+          }
+
+          return (
+            <>
+              {/* Móvil: 2 columnas escalonadas como en Supply */}
+              <div className="sm:hidden flex gap-3 items-start">
+                <div className="flex-1 min-w-0 flex flex-col gap-3">
+                  {filtrados.filter((_, i) => i % 2 === 0).map((g) => renderGymCard(g, true))}
+                </div>
+                <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+                  {filtrados.filter((_, i) => i % 2 === 1).map((g) => renderGymCard(g, true))}
+                </div>
+              </div>
+              {/* Tablet / Desktop */}
+              <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filtrados.map((g) => renderGymCard(g, false))}
+              </div>
+            </>
+          )
+        })()}
       </main>
 
       <FooterGym />

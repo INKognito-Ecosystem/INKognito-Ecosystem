@@ -14,14 +14,6 @@ import GymSupleMobileBanner from '../gym/GymSupleMobileBanner'
 
 const normaliza = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-// Home móvil de Suple en formato marketplace (2026-09-19, migración de Suple
-// a fondo blanco) — mismo patrón que MobileHomeStore.jsx / MobileHomeSupply.jsx:
-// barra superior con buscador, listón de categorías, banner, grid de
-// productos y tab bar inferior (SupleMobileNav, compartido con las demás
-// páginas de Suple). Acento grafito. El banner se arma en CSS con el mismo
-// copy del hero de escritorio (titular, chips por objetivo, stats) — no hay
-// imagen de banner propia todavía. Debajo del grid se conservan las
-// secciones que ya tenía el home (afiliados y cobertura) y el footer.
 export default function MobileHomeSuple({ products = [], nextCursor = null, hasMore = false }) {
   const [busqueda, setBusqueda] = useState('')
   const [buscando, setBuscando] = useState(false)
@@ -88,8 +80,6 @@ export default function MobileHomeSuple({ products = [], nextCursor = null, hasM
   return (
     <div className="md:hidden bg-white text-zinc-900">
 
-      {/* TOP BAR — logo + buscador + compartir (2026-09-19, Jose: "agrega el
-          icono de compartir, al lado derecho del buscador") */}
       <div className="sticky top-0 z-40 flex items-center gap-2 px-4 py-3 bg-white/95 backdrop-blur-md border-b border-zinc-200">
         <Link to="/suplementos" className="flex-shrink-0">
           <img src={logoSuple} alt="INKognito Suple" className="w-12 h-12 object-contain" />

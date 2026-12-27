@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ecosystemConfirm } from '../common/EcosystemConfirmHost'
 import { Link, redirect, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { Camera, LoaderCircle, Mail, Menu, Pencil, MapPin, Users, UserPlus, X, Navigation, Check, ShoppingBag, ExternalLink, ChevronLeft, ChevronRight, Copy, Flame, MessageSquareText, Globe, FileText, QrCode, FileSignature, CalendarRange } from 'lucide-react'
 import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa'
@@ -18,17 +19,9 @@ import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO } from '../../data/colombiaG
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const SITE_URL = import.meta.env.VITE_SITE_URL
-// Mismo mecanismo de sesión persistida que ArtistaEditarPerfilPage.jsx
-// (2026-08-06) — key propia para no chocar con el token del artista.
 const EDIT_TOKEN_KEY = 'estudio_edit_token'
 const BTN = '#374151'
 
-// Dashboard de estudio (fase 3 del directorio, 2026-08-06) — mellizo
-// simplificado de ArtistaEditarPerfilPage.jsx: mismo mecanismo de sesión
-// sin contraseña por token, misma edición in-situ del hero. Un estudio
-// tiene muchos menos campos que un artista (sin estilo/precio/agenda), así
-// que todo cabe en un solo bloque editable, sin la separación en
-// "hero editable + formulario largo debajo" que sí necesita el artista.
 export async function loader({ request }) {
   const token = new URL(request.url).searchParams.get('token')
   if (!token) return { token: null }
@@ -46,18 +39,7 @@ export async function loader({ request }) {
     return { token, estudio: null, error: 'No pudimos cargar tu estudio — intenta de nuevo en un momento.' }
   }
   if (!estudio) return { token, estudio: null, error: 'Este link ya no es válido — pídelo de nuevo.' }
-  // Store multitenant (2026-08-30) — una tienda ya no tiene dashboard
-  // aparte: su perfil y su catálogo son la misma página. Fuera de
-  // cualquier try/catch a propósito — throw redirect() es un Response,
-  // no un error, un catch genérico lo tragaría (mismo criterio que
-  // EstudioSupplyPage.jsx/EstudioLandingPage.jsx). Cubre de una sola vez
-  // todas las puertas de entrada a este dashboard para una tienda:
-  // verificación, reenvío de link, bookmarks viejos, y el propio
-  // localStorage de este componente (más abajo).
   if (estudio.tipo === 'tienda') throw redirect(`/store/estudio/${estudio.id}?token=${token}`)
-  // Suple multitenant (2026-09-20) — mismo criterio exacto que tienda: un
-  // vendedor de Suple tampoco tiene dashboard aparte, su perfil y su
-  // catálogo son la misma página (EstudioSuplePage.jsx).
   if (estudio.tipo === 'suple') throw redirect(`/suplementos/estudio/${estudio.id}?token=${token}`)
   return { token, estudio, invitaciones, ...config }
 }
@@ -68,7 +50,6 @@ export function meta() {
 
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
 const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
-// Jerarquía en tarjetas (2026-09-19) — mismos títulos que EstudioRegistroPage.jsx.
 const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
 const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 const VISTA_TITULOS = { perfil: 'Editar mi perfil', supply: 'Tienda en Supply' }
@@ -143,18 +124,6 @@ function PedirLinkForm() {
   )
 }
 
-// "Mi equipo" + "Invitar artista" (2026-08-06) — el mecanismo de
-// crecimiento que describió Jose: el estudio invita por correo, y si esa
-// persona no tiene perfil todavía, la invitación la manda a registrarse
-// como artista y queda vinculada de una. Autocontenido, fuera del <form>
-// principal — mismo criterio que "Mis diseños en venta" en el perfil de
-// artista (su propio ciclo de vida, sus propios endpoints).
-// esEmpresa (fase 6.2, 2026-08-07, Jose: "desde editar mi marca, mandar
-// el correo de patrocinio a algún artista") — mismos datos/endpoints
-// (estudio.artistas, /api/estudios-invitar, /api/estudios-quitar-artista),
-// solo cambia el copy: para una empresa esto es patrocinio, no "mi
-// equipo". Antes esta sección se ocultaba por completo para tipo=empresa
-// — ya no tiene sentido con la idea de patrocinio.
 function MiEquipoSection({ token, artistas, invitacionesIniciales, esEmpresa }) {
   const [invitaciones, setInvitaciones] = useState(invitacionesIniciales || [])
   const [email, setEmail] = useState('')
@@ -219,11 +188,11 @@ function MiEquipoSection({ token, artistas, invitacionesIniciales, esEmpresa }) 
               <div className="px-2 pb-2 pt-1 mt-auto">
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     const msg = esEmpresa
                       ? `¿Quitar el patrocinio a ${a.nombre}?`
                       : `¿Desvincular a ${a.nombre} del estudio? Dejará de aparecer ligado a tu estudio en su perfil, pero los consentimientos históricos firmados aquí permanecerán en tu archivo sanitario.`
-                    if (window.confirm(msg)) quitar(a.id)
+                    if (await ecosystemConfirm(msg, { title: 'Confirmar desvinculación', confirmText: 'Confirmar', danger: true })) quitar(a.id)
                   }}
                   className="w-full inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-gray-200 bg-gray-50 hover:border-red-300 hover:bg-red-50 hover:text-red-700 text-[10.5px] font-semibold text-gray-600 transition-colors cursor-pointer"
                 >
@@ -279,43 +248,16 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
-  // Panel unificado (2026-09-13, Jose: "el formato de editar mi estudio es
-  // confuso... debería haber un mismo panel, sumamente completo... el
-  // patrón que ya trae el panel me gusta") — mismo espíritu de menú +
-  // vista con flecha de regreso que EstudioSupplyOwnerPanel.jsx/
-  // EstudioTiendaOwnerPanel.jsx, reemplaza el sidebar/hamburguesa de
-  // EditarPerfilTabs.jsx (que Jose sentía confuso, y donde meter encima
-  // todo el panel de gestión de Supply hubiera sido "mucha carga"). Este
-  // dashboard ya solo atiende estudio/empresa/proveedor — una tienda
-  // (tipo='tienda') nunca llega acá, el loader la redirige a su propia
-  // página (ver EstudioTiendaPage.jsx) antes de renderizar nada.
   const esProveedor = estudio.tipo === 'proveedor'
   const esEmpresa = estudio.tipo === 'empresa'
-  // Autogestionable SOLO para estudio (Jose, 2026-09-13: "solo es para
-  // estudios, para marcas aún no") — una marca sigue viendo esta sección
-  // nada más si Jose YA le activó vende_supply a mano; un estudio la ve
-  // SIEMPRE (activa o no) para poder prender su propia tienda él mismo. Un
-  // proveedor nativo ya nace con esto activo (ver server.js).
   const puedeAutoactivarSupply = estudio.tipo === 'estudio'
   const muestraSupply = estudio.vende_supply || puedeAutoactivarSupply
 
-  // Arranca en 'perfil', no en 'menu' (2026-09-22, Jose: "cuando abre el
-  // editor, este no muestra de entrada el perfil, sino que muestra los
-  // botones de edición... debería ser igual que en artistas") — antes lo
-  // primero que se veía era una lista de botones (Editar mi perfil/Mis
-  // artistas/Tienda en Supply), ahora se entra derecho al perfil editable
-  // (como ya hace ArtistaEditarPerfilPage.jsx), con el botón ☰ para llegar
-  // a esa misma lista incrustado en la esquina de la portada — ver más abajo.
   const [vista, setVista] = useState('perfil')
   const [avatarOpen, setAvatarOpen] = useState(false)
 
   const linkPerfil = `${SITE_URL}/tattoo-artist-colombia/estudio/${estudio.id}`
   const linkSupply = `${SITE_URL}/supply/${estudio.slug || `estudio/${estudio.id}`}`
-  // Ruta relativa + token (2026-09-13) — a diferencia de linkSupply de
-  // arriba (absoluto, para copiar y compartir con clientes), esto es
-  // para el propio Link de react-router de "Tienda en Supply": navega
-  // con SU token puesto, para que EstudioSupplyPage.jsx lo reconozca
-  // como dueño y muestre el botón hamburguesa de gestión.
   const rutaSupplyPropia = `/supply/${estudio.slug || `estudio/${estudio.id}`}?token=${encodeURIComponent(token)}`
   const [copiadoPerfil, setCopiadoPerfil] = useState(false)
   const [copiadoSupply, setCopiadoSupply] = useState(false)
@@ -377,10 +319,6 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
       })
       if (!res.ok) throw new Error()
       const data = await res.json()
-      // Directo al catálogo real recién activado (2026-09-13, Jose: "este
-      // botón abre la tienda de la misma forma que se le muestra a un
-      // proveedor nativo") — no hace falta quedarse en esta pantalla ni
-      // actualizar estado local, ya no hay nada más que mostrar acá.
       navigate(`/supply/${data.slug || `estudio/${data.id}`}?token=${encodeURIComponent(token)}&bienvenida=1`)
     } catch {
       setErrorActivarSupply('No pudimos activarla — intenta de nuevo en un momento.')
@@ -403,11 +341,6 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
   const [guardado, setGuardado] = useState(false)
   const [error, setError] = useState(null)
   const [editandoHero, setEditandoHero] = useState(false)
-  // Tooltip de onboarding sobre el botón "Editar" (2026-08-19) — mismo
-  // patrón exacto que ArtistaEditarPerfilPage.jsx / el de "Para agendar"
-  // en ArtistaLandingPage.jsx, misma key de localStorage (cada página
-  // corre en su propio dominio de token, no hay riesgo de que una
-  // "consuma" el tooltip de la otra).
   const [tooltipEditarVisible, setTooltipEditarVisible] = useState(false)
   useEffect(() => {
     try {
@@ -426,10 +359,6 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
   const setMunicipio = (nuevo) => setForm((f) => ({ ...f, municipio: nuevo }))
   const municipiosDisponibles = MUNICIPIOS_POR_DEPARTAMENTO[form.departamento] || []
 
-  // Ubicación exacta (2026-08-06, Jose: "por que el buscador no me lo
-  // muestra como cercano") — el estudio creado a mano desde el panel
-  // nace sin lat/lng (ese formulario no la pide); acá es donde se
-  // completa, mismo patrón que ya usa el artista.
   const usarMiUbicacion = () => {
     if (!navigator.geolocation) return
     setUbicando(true)
@@ -498,11 +427,6 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
         />
       ))}
 
-      {/* Esta barra ya no aparece en 'perfil' (2026-09-22) — ahí el botón
-          para llegar al resto de secciones vive incrustado en la esquina
-          de la portada (ver más abajo), igual que en Artista. Para
-          'equipo'/'supply' (sin portada donde meter un botón) se queda
-          exactamente igual que antes: flecha para volver a 'menu' + título. */}
       {vista === 'menu' && (
         <div className="-mt-4 mb-5 max-w-md mx-auto lg:max-w-3xl">
           <PerfilCuentaHeader
@@ -906,8 +830,6 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
 
       <AvatarLightbox src={avatarOpen ? form.logo_url : null} alt={form.nombre} onClose={() => setAvatarOpen(false)} />
 
-      {/* "Mis artistas"/"Patrocinados" (2026-08-19) — self-contained (guarda
-          aparte, no necesita el botón de arriba). */}
       {!esProveedor && (
       <div className={vista === 'equipo' ? 'block' : 'hidden'}>
       <div className="px-4 max-w-3xl mx-auto lg:mx-0">
@@ -1081,9 +1003,6 @@ export default function EstudioEditarPerfilPage() {
   const { token, estudio, error, cloud_name, upload_preset, invitaciones } = useLoaderData()
   const navigate = useNavigate()
 
-  // Mismo parpadeo de "pide tu correo" que ArtistaEditarPerfilPage.jsx
-  // (2026-09-22, Jose: "lo mismo pasa con estudios") — mismo arreglo: no
-  // mostrar PedirLinkForm hasta saber de verdad si hay una sesión guardada.
   const [revisando, setRevisando] = useState(!token)
 
   useEffect(() => {
@@ -1107,9 +1026,6 @@ export default function EstudioEditarPerfilPage() {
             <LoaderCircle size={22} className="animate-spin text-gray-300" />
           </div>
         ) : !token || !estudio ? (
-          // Mismo bug real que ArtistaEditarPerfilPage.jsx (2026-08-26) —
-          // un token guardado vencido dejaba al estudio en una pantalla de
-          // error sin ningún formulario para pedir un link nuevo.
           <div className="px-4">
             {error && <p className="text-gray-500 text-sm leading-relaxed text-center max-w-sm mx-auto mb-6">{error}</p>}
             <PedirLinkForm />

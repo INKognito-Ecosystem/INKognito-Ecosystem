@@ -18,12 +18,6 @@ const PLATAFORMA_LABEL = {
   mercadolibre: 'Mercado Libre',
 }
 
-// Extraído de SupplyCategoryPage.jsx (2026-07-30) para reusarlo también en
-// BrandCatalogSection.jsx — antes las páginas de marca no tenían forma de
-// mostrar inventario real y cada una inventaba su propia card (algunas con
-// productos y precios inventados, ej. "$XX.XXX", que además agregaban al
-// carrito real si el cliente hacía clic). Una sola fuente de verdad para la
-// card de producto de Supply.
 export function VariantSelectorSupply({ variantObjs, selIdx, onChange, light = false }) {
   const [open, setOpen] = useState(false)
   if (!variantObjs || variantObjs.length <= 1) return null
@@ -77,9 +71,6 @@ export function VariantSelectorSupply({ variantObjs, selIdx, onChange, light = f
   )
 }
 
-// light (2026-09-15, piloto de Jose en Cartuchos: "cambia el color negro
-// que aún tiene la card") — default false para no tocar las demás
-// categorías ni Store/marcas, que reusan esta misma card.
 export default function SupplyProductCard({ item, categoria, showEstudioBadge = true, light = false }) {
   const { items: cartItems, addItem, removeItem } = useSupplyCart()
   const navigate = useNavigate()
@@ -97,15 +88,6 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
   const [descExpanded, setDescExpanded] = useState(false)
   const [bloqueoMsg, setBloqueoMsg] = useState(null)
 
-  // Antes se filtraba a solo las variantes CON nombre — pensado para el
-  // caso de una única variante sin nombre (mobiliario, no todo necesita
-  // "sabor"/talla). Pero con varios proveedores compartiendo el mismo
-  // producto (catálogo maestro), es común que una fila tenga nombre de
-  // variante y otra no — filtrar dejaba esas filas sin nombre totalmente
-  // invisibles/imposibles de seleccionar, aunque tuvieran stock real
-  // (reportado 2026-08-09: un producto de un proveedor no aparecía). Se
-  // usan todas las variantes tal cual; ProductLandingPage.jsx ya hace lo
-  // mismo (`v.variant || 'Único'`) sin filtrar.
   const allVariants = item.variantes ?? []
   const variantObjs = allVariants
   const totalStock  = allVariants.reduce((s, v) => s + (v.stock || 0), 0)
@@ -114,22 +96,10 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
   const resolvedPrice = sel.price
     ? '$' + Math.round(sel.price).toLocaleString('es-CO')
     : null
-  // Si la variante seleccionada no tiene foto propia, sigue siendo el mismo
-  // producto — antes caía a item.image_url, que es solo la de la primera
-  // variante en orden alfabético y podía estar igual de vacía. Ahora busca
-  // cualquier otra variante que sí tenga foto (mismo criterio aplicado en
-  // StoreProductCard.jsx, reportado 2026-08-02).
   const fallbackVariant = allVariants.find(v => v.image_url)
   const activeImage = sel.image_url || fallbackVariant?.image_url || item.image_url || null
-  // Cards de catálogo: SOLO la portada (2026-09-21, Jose: "estas fotos solo
-  // se mostrarán dentro de la landing de un producto específico"). Las fotos
-  // 2 y 3 viven en la ficha del producto, con sus miniaturas.
   const galleryImages = [activeImage].filter(Boolean)
 
-  // Descripción de la variante seleccionada si tiene la suya propia; si no,
-  // la del producto — mismo criterio que StoreProductCard.jsx. Antes
-  // siempre mostraba item.descripcion (la de la primera fila en la base),
-  // nunca cambiaba al cambiar de variante (reportado 2026-08-02).
   const description = sel.descripcion || item.descripcion
 
   // Dueño real de la variante seleccionada — no del producto agrupado
@@ -150,23 +120,12 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
   const cartKey = `${proveedorId ?? 'x'}-${categoria}-${productId}`
   const enCarrito = cartItems.some(i => i.key === cartKey || i.key === `${categoria}-${productId}`)
 
-  // Cursos/productos afiliados (Hotmart, etc.) — 2026-09-15, Jose: "en
-  // destacados están apareciendo cursos de hotmar, pero dice agregar al
-  // carrito cuando debe llevar directo al embudo de venta... si se va a
-  // mostrar por fuera de su propio enlace, debe mostrar una insignia".
-  // Estos campos solo existen a nivel de producto (item), nunca por
-  // variante — un afiliado no tiene carrito real, así que no aplica
-  // ningún dato de `sel`.
   const esAfiliado = item.tipo === 'afiliado'
   const afiliadoUrl = item.url_checkout || item.url_ventas
   const plataformaLabel = PLATAFORMA_LABEL[item.plataforma] || item.plataforma || 'Afiliado'
   const affiliateMeta = esAfiliado ? getAffiliateMeta(item) : null
 
   const handleAdd = (sourceEl) => {
-    // stock (2026-09-16, Jose: "en el carrito, el stock aparece un segundo
-    // después de abrir, debería cargar de una vez") — se guarda el stock ya
-    // conocido al agregar, para que CartDrawerSupply lo muestre de inmediato
-    // en vez de esperar el fetch fresco que dispara al abrir el carrito.
     const resultado = addItem({
       id:          productId,
       inventoryId: sel.id ?? null,
@@ -193,10 +152,6 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
     }
   }
 
-  // Alterna agregar/quitar (2026-09-15, Jose: "volver a apretar el botón
-  // del carrito elimina el objeto y vuelve a su estado de ícono de
-  // carrito") — antes volver a tocar el botón ya en el carrito no hacía
-  // nada útil.
   const handleToggle = (e) => {
     if (enCarrito) removeItem(cartKey)
     else handleAdd(e?.currentTarget)
@@ -205,17 +160,6 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
   return (
     <div className={`border ${t.cardBorder} ${t.cardBg} rounded-2xl overflow-hidden hover:shadow-[0_0_20px_rgba(59,130,246,0.2)] transition-all duration-300 flex flex-col h-full`}>
 
-      {/* Clic en la foto abre la ficha propia del producto, físico O
-          afiliado (2026-09-15, Jose: "si un x producto se muestra en
-          destacados... debería poder abrir la page de ese producto, sea
-          físico o afiliado, inclusive si estoy en una tienda") — antes
-          `!esAfiliado` bloqueaba el clic para cursos/kit externo/recursos;
-          SupplyProductDetailPage.jsx ya sabe renderizar el CTA correcto
-          (Hotmart/Amazon/etc.) cuando el producto es afiliado, así que ya
-          no hace falta esa exclusión. El ícono incrustado abajo-derecha
-          (carrito o "ver en plataforma") sigue con su propio
-          stopPropagation — sigue siendo un atajo directo, sin entrar a la
-          ficha. */}
       <div
         className={`relative aspect-square w-full ${t.photoBg} ${t.photoSeparator} overflow-hidden flex-shrink-0 ${light && sel.id ? 'cursor-pointer' : ''}`}
         onClick={light && sel.id ? () => navigate(`/supply/producto/${sel.id}`) : undefined}
@@ -233,10 +177,6 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
             <p className={`${t.noImg} tracking-wide text-[11px] text-center px-3`}>{item.name}</p>
           </div>
         )}
-        {/* Carrito como ícono incrustado en la foto (2026-09-15, piloto de
-            Jose en Cartuchos) — reemplaza el botón de texto de abajo. Chico,
-            azul tenue y sin contorno (flota sobre la card con solo sombra),
-            azul sólido cuando el producto ya está en el carrito. */}
         {light && (
           esAfiliado ? (
             <a
@@ -264,21 +204,6 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
       </div>
 
       <div className="p-2.5 sm:p-3 flex flex-col flex-1 gap-1.5 min-h-0 min-w-0">
-        {/* Supply multitenant (fase 4, 2026-08-07) — insignia por card
-            solo para productos de un estudio-vendedor. La insignia fija
-            de categoría (Tommy/Warlock) sigue viviendo en
-            SupplyCategoryPage.jsx a nivel de página, sin tocar — esta es
-            la excepción puntual cuando el producto viene de otra parte.
-            En light se quita (2026-09-15, Jose: "ya no es necesario") —
-            el clic en la foto ya lleva a la ficha, que muestra el módulo
-            completo de la tienda (logo, ubicación, más productos). Las
-            demás categorías/páginas no tienen ese clic todavía, así que
-            ahí la insignia sigue siendo la única forma de llegar al
-            proveedor — se queda igual. */}
-        {/* Insignia de curso/producto afiliado (2026-09-15, Jose) — se
-            muestra siempre que aparezca por fuera de su propio embudo
-            (acá, mezclado en un grid genérico junto a productos físicos
-            reales), para que no se confunda con inventario de INKognito. */}
         {esAfiliado && (
           <span className={`inline-flex items-center gap-1 w-fit text-[8px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${
             item.categoria === 'Cursos'
@@ -302,11 +227,6 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
             <p className="text-[10px] font-semibold text-blue-500">Suministrado por {proveedorNombre}</p>
           )
         )}
-        {/* Nombre más chico y sin mayúsculas forzadas en light (2026-09-15,
-            Jose, mismo criterio que ya aplicamos en la ficha de
-            producto) — deja espacio para nombres más largos/con más
-            info sin dominar la card. Las demás categorías se quedan con
-            el estilo de siempre. */}
         <h3 className={light ? `text-[11.5px] sm:text-xs font-semibold leading-snug [text-wrap:pretty] break-words ${t.text}` : `text-xs font-bold leading-snug [text-wrap:pretty] break-words ${t.text}`}>{item.name}</h3>
         {affiliateMeta && (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px]">
@@ -352,10 +272,6 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
                 </button>
               )}
             </div>
-            {/* Móvil — botón que abre modal, en vez de estirar la card
-                (descripción de mobiliario es un párrafo largo, no la
-                etiqueta corta de una palabra que este campo tenía antes;
-                2026-08-01). */}
             <button
               type="button"
               onClick={() => setShowDesc(true)}
@@ -365,10 +281,6 @@ export default function SupplyProductCard({ item, categoria, showEstudioBadge = 
             </button>
           </>
         )}
-        {/* Con una sola variante no hay nada que elegir — mostrar su
-            nombre ("Único", una talla suelta, lo que sea que haya
-            escrito el proveedor) no aporta nada, solo ruido visual
-            (Jose, 2026-08-09). El selector solo aparece con 2+. */}
         {variantObjs.length > 1 && (
           <div className="mt-auto pt-1">
             <VariantSelectorSupply variantObjs={variantObjs} selIdx={selIdx} onChange={setSelIdx} light={light} />

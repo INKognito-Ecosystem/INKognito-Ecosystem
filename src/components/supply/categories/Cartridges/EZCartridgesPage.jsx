@@ -26,11 +26,6 @@ export function meta() {
   ]
 }
 
-// Reescrito 2026-07-30 — antes mostraba una grilla de productos y precios
-// inventados ("$XX.XXX") con un botón que sí agregaba al carrito real, sin
-// stock ni precio de verdad detrás. Ahora usa el mismo BrandCatalogSection
-// que el resto de páginas de marca, con productos reales filtrados por
-// `marca='ez-tattoo'` desde el inventario del panel.
 export default function EZCartridgesPage() {
   const { products: productosIniciales, nextCursor, hasMore, faqItems } = useLoaderData()
   const { items: products, hasMore: hasMoreProductos, loading: cargandoMasProductos, loadMore: cargarMasProductos } = useLoadMore('supply', { marca: 'ez-tattoo' }, { items: productosIniciales, nextCursor, hasMore })

@@ -19,23 +19,8 @@ import logoGym from '../../assets/milogo/gym.webp'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// La tienda de Gym es UNA sola por ahora: "INKognito Gym Equipment", la de
-// Jose — una fila real de `estudios` (tipo='gym'), creada el 2026-09-21. Las
-// máquinas nuevas que se carguen desde el panel sin dueño caen a ella por
-// este slug; cuando haya más tiendas en Gym, cada máquina traerá su
-// `estudio_slug` propio y este valor quedará solo como respaldo.
 const GYM_TIENDA_SLUG = 'inkognito-gym-equipment'
 
-// 2026-09-21 (Jose: Gym pasa a fondo blanco como los demás): variante CLARA;
-// los botones principales van en grafito (zinc-700) como en Suple.
-// Ficha de producto estilo Mercado Libre para Gym System (2026-09-20, Jose:
-// "aplica a la card del producto la dinámica de los demás módulos, que abra
-// una landing cuando le dé clic") — calco de SupleProductDetailPage.jsx. El
-// bloque de abajo (2026-09-21, Jose: "lo que aparecerá allí será una tienda
-// real, y será mi tienda") muestra la TIENDA REAL de la máquina — logo,
-// nombre y ubicación leídos de `estudios`, igual que en los demás módulos —
-// en vez del texto fijo de antes. El :id es un inventory.id de cualquier
-// variante, mismo contrato que ya usa /api/product/:id.
 export async function loader({ params }) {
   try {
     const res = await fetch(`${PANEL_URL}/api/product/${params.id}`)
@@ -164,10 +149,6 @@ export default function GymProductDetailPage() {
 
   const sel = variantes[activeVariant] || variantes[0] || {}
   const resolvedPrice = gymFormatPrice(sel.price)
-  // Sin foto de referencia si no hay image_url real (2026-09-20, Jose: "si
-  // no tiene imagen, simplemente no se muestra imagen") — sin fotos, se
-  // muestra el ícono de llave (ver más abajo), igual que antes de la
-  // migración de la card a esta ficha.
   const primaryImg = resolveGymMachineImage(product.name, sel.image_url)
   const images = [primaryImg, sel.image_url_2, sel.image_url_3].filter(Boolean)
   const sinStock = (sel.stock ?? 0) <= 0
@@ -399,10 +380,6 @@ export default function GymProductDetailPage() {
     </div>
   )
 
-  // Ficha técnica (2026-09-21, Jose: "una ficha técnica a cada máquina, para
-  // que aparezca debajo de la landing de cada producto") — llega ya filtrada
-  // desde el panel: solo si Jose la marcó como publicada, y solo las filas
-  // con valor, así que si viene null/vacía no se dibuja nada.
   const ficha = Array.isArray(product.ficha_tecnica) ? product.ficha_tecnica : []
   const fichaBlock = ficha.length > 0 ? (
     <section aria-labelledby="ficha-tecnica-titulo" className="w-full">

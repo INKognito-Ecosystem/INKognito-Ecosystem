@@ -14,7 +14,6 @@ import FooterSupply from './FooterSupply'
 import TechMarquee from '../TechMarquee'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import AnimatedWordmark from '../AnimatedWordmark'
 import { categories } from './CategoriesSupply'
 import { fetchCatalogPage, useLoadMore } from '../../hooks/useCatalog'
@@ -264,20 +263,8 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
               </button>
             )}
 
-            <div className="border-l border-zinc-200 pl-3.5">
-              <InkognitoModuleMenu
-                current="supply"
-                only={['store']}
-                extraLinks={[
-                  { label: 'INK — Directorio de Artistas', to: '/tattoo-artist-colombia' },
-                  { label: 'Suple — Suplementación', to: '/suplementos' },
-                  { label: 'Gym System', to: '/gym' },
-                ]}
-                textClassName="text-zinc-700 hover:text-blue-600 font-semibold"
-                label="Módulos"
-                uppercase={false}
-                textSize="text-xs"
-              />
+            <div className="border-l border-zinc-200 pl-3">
+              <EcosystemAppLauncher current="supply" theme="light" />
             </div>
 
             <button
@@ -380,7 +367,6 @@ export default function DesktopHomeSupply({ counts = {}, imgs = {}, initialProdu
               >
                 Vender en Supply →
               </Link>
-              <EcosystemAppLauncher current="supply" theme="light" />
             </div>
           </div>
         </div>

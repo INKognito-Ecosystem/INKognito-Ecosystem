@@ -8,13 +8,6 @@ import GuardarDireccionButton from '../pedido/GuardarDireccionButton'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Rediseño al nivel de CartDrawerStore.jsx (2026-09-19, migración de Suple
-// a fondo blanco) — mismo lenguaje visual: foto real por fila, casilla de
-// selección estilo Mercado Libre, stock real consultado en segundo plano,
-// tipografía limpia (nada de uppercase/font-black), pantalla completa en
-// móvil. Acento grafito (zinc-700). Una sola salida, "Continuar" al pedido
-// en línea — sin botón de WhatsApp ni "Vaciar carrito" (2026-09-19, Jose:
-// "elimina eso"), igual que CartDrawerStore.jsx.
 export default function CartDrawerSuple({ open, onClose }) {
   const {
     items, removeItem, changeQty, count, total,
@@ -124,7 +117,6 @@ export default function CartDrawerSuple({ open, onClose }) {
           )}
         </div>
 
-        {/* GUARDAR DIRECCIÓN (2026-09-23) — arriba de "Todos los productos" */}
         {items.length > 0 && <GuardarDireccionButton />}
 
         {/* SELECCIONAR TODOS */}

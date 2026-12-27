@@ -8,15 +8,10 @@ import ProductImageGallery from '../ProductImageGallery'
 
 const VAR_THRESHOLD = 3
 
-// Exportado (2026-09-17) — StoreProductDetailPage.jsx lo reusa para elegir
-// talla en la ficha completa, mismo criterio que SupplyProductCard.jsx
-// exporta VariantSelectorSupply para su propia ficha.
 export function SizeSelector({ sizes, selIdx, onChange }) {
   const [open, setOpen] = useState(false)
   if (!sizes || sizes.length === 0) return null
 
-  // Talla única — no hay nada que seleccionar, pero igual debe verse cuál
-  // es (antes desaparecía por completo, reportado 2026-08-02).
   if (sizes.length === 1) {
     return (
       <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wide">
@@ -73,12 +68,6 @@ export function SizeSelector({ sizes, selIdx, onChange }) {
   )
 }
 
-// showEstudioBadge (2026-09-17, Jose: "las card ya no deberán mostrar
-// suministrado por x tienda, pues ya estará dentro de la page de ese
-// producto") — se quita la insignia "Vendido por X" de la card: ahora que
-// cualquier card abre la ficha completa (StoreProductDetailPage.jsx), que
-// SÍ muestra el módulo de la tienda, repetirlo acá era redundante. Mismo
-// criterio que ya tenía SupplyProductCard.jsx cuando light=true.
 export default function StoreProductCard({ product, category, sizes }) {
   const navigate = useNavigate()
   const { items, addItem, removeItem } = useStoreCart()
@@ -92,38 +81,18 @@ export default function StoreProductCard({ product, category, sizes }) {
     ? product._item.variantes.find(v => v.variant === selectedSize)
     : null
 
-  // Si la talla seleccionada no tiene foto propia, sigue siendo el mismo
-  // producto — mostramos la foto de cualquier otra talla que sí tenga, en
-  // vez de dejar la card sin imagen. Antes caía a product.images (la
-  // "primera" variante según el orden alfabético en la base), que podía
-  // estar igual de vacía si esa variante puntual no tenía foto
-  // (reportado 2026-08-02).
   const fallbackVariant = product._item?.variantes?.find(v => v.image_url)
   const imageSource = selectedVariant?.image_url ? selectedVariant : fallbackVariant
 
-  // Cards de catálogo: SOLO la portada (2026-09-21, Jose: "estas fotos solo
-  // se mostrarán dentro de la landing de un producto específico"). Las fotos
-  // 2 y 3 viven en la ficha del producto, con sus miniaturas.
   const galleryImages = imageSource?.image_url
     ? [imageSource.image_url]
     : [product.image].filter(Boolean)
 
-  // Descripción de la talla seleccionada si la tiene propia; si no, la del
-  // producto (product.tag) — así, si todas las tallas comparten la misma
-  // descripción (o solo el producto tiene una), se ve igual sin importar
-  // cuál esté seleccionada; si cada talla tiene la suya, cambia con ella.
-  // Antes siempre mostraba la del producto, nunca la de la variante
-  // (reportado 2026-08-02).
   const description = selectedVariant?.descripcion || product.tag
 
-  // Store multitenant (2026-08-29) — dueño real de la variante
-  // seleccionada, mismo criterio que SupplyProductCard.jsx: con fallback
-  // al nivel de producto por si la variante no trae su propio dato.
   const proveedorId     = selectedVariant?.estudio_id ?? product._item?.estudio_id ?? null
   const proveedorNombre = selectedVariant?.estudio_nombre_display || selectedVariant?.estudio_nombre || product._item?.estudio_nombre_display || product._item?.estudio_nombre || null
   const proveedorMp     = selectedVariant?.estudio_mp_conectado ?? product._item?.estudio_mp_conectado ?? false
-  // Ruta del Golfo (2026-09-22) — política de envío de la tienda, mismo
-  // fallback variante→producto que los 3 campos de arriba.
   const proveedorPoliticaEnvio     = selectedVariant?.estudio_politica_envio ?? product._item?.estudio_politica_envio ?? 'cliente_paga'
   const proveedorEnvioGratisMonto  = selectedVariant?.estudio_envio_gratis_monto ?? product._item?.estudio_envio_gratis_monto ?? null
   const proveedorMunicipio         = selectedVariant?.estudio_municipio || product._item?.estudio_municipio || null
@@ -133,10 +102,6 @@ export default function StoreProductCard({ product, category, sizes }) {
   const cartKey = `${proveedorId ?? 'x'}-${legacyCartKey}`
   const enCarrito = items.some(i => i.key === cartKey || i.key === legacyCartKey)
 
-  // Variante activa a nivel de card (2026-09-17) — misma variante que ya
-  // resuelve handleAdd, pero elevada acá para que el clic en la foto (abre
-  // la ficha completa) y el "agregar al carrito" apunten al mismo id sin
-  // recalcularlo dos veces.
   const varianteElegida = product._item?.variantes?.find(v => v.variant === selectedSize)
     ?? product._item?.variantes?.[0] ?? null
 
@@ -167,13 +132,6 @@ export default function StoreProductCard({ product, category, sizes }) {
   return (
     <div className="bg-white border border-gray-200 rounded-xl md:rounded-2xl overflow-hidden hover:border-[#C9A84C] hover:shadow-md transition-all duration-300 flex flex-col h-full">
 
-      {/* Clic en la foto abre la ficha completa del producto (2026-09-17,
-          Jose: "vamos a implementar lo que ya hicimos en supply... no
-          importa donde se muestre la card, esta deberá abrir ese
-          producto, no importa si es desde una tienda, destacados o desde
-          su categoría") — mismo criterio que SupplyProductCard.jsx, sin
-          el gate `light` que tiene Supply (Store ya es blanco en todas
-          partes, no hay una variante oscura que excluir). */}
       <div
         className={`aspect-square w-full overflow-hidden bg-gray-100 relative flex-shrink-0 ${varianteElegida?.id ? 'cursor-pointer' : ''}`}
         onClick={varianteElegida?.id ? () => navigate(`/store/producto/${varianteElegida.id}`) : undefined}
@@ -192,12 +150,6 @@ export default function StoreProductCard({ product, category, sizes }) {
             <p className="text-gray-400 uppercase tracking-[0.3em] text-[10px]">Imagen</p>
           </div>
         )}
-        {/* Carrito como ícono incrustado en la foto (2026-09-17, mismo
-            patrón que SupplyProductCard.jsx) — reemplaza el botón de
-            texto de ancho completo de abajo. stopPropagation: el
-            contenedor de la foto también tiene su propio onClick (abre
-            la ficha completa), sin esto tocar el ícono también
-            navegaría. */}
         <button
           onClick={(e) => { e.stopPropagation(); handleToggle(e) }}
           aria-label={enCarrito ? 'Quitar del carrito' : 'Agregar al carrito'}
@@ -233,8 +185,6 @@ export default function StoreProductCard({ product, category, sizes }) {
                 </button>
               )}
             </div>
-            {/* Móvil — botón que abre modal, mismo patrón que
-                SupplyProductCard.jsx (2026-08-02) */}
             <button
               type="button"
               onClick={() => setShowDesc(true)}

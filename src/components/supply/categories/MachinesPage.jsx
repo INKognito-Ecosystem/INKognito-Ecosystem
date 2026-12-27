@@ -2,14 +2,6 @@ import { useLoaderData } from 'react-router'
 import SupplyCategoryPage from '../SupplyCategoryPage'
 import { fetchCatalogCategoria, fetchSupplyFaq } from '../../../hooks/useCatalog'
 
-// 'Máquinas' con tilde (2026-09-15) — antes decía 'Maquinas' sin tilde,
-// distinto a como aparece EN TODAS PARTES en el resto del ecosistema
-// (CategoriesSupply.jsx, CATEGORY_BADGE de SupplyCategoryPage.jsx,
-// MisProductosSupplySection.jsx, supplyCategoriesOrder.js) — la
-// comparación exacta de string `cat.cat === categoria` para resaltar la
-// pestaña activa nunca daba true acá, así que Máquinas era la única
-// categoría sin el listón blanco de "estás aquí" (Jose: "en algunas
-// categorías no les aparece ese listón blanco").
 const TITLE = 'Máquinas'
 const CATEGORIA = 'Máquinas'
 const SLUG = 'machines'

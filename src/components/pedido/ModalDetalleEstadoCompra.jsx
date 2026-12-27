@@ -3,13 +3,6 @@ import { calcularPaso } from './BarraEstadoCompra'
 
 const MODULO_LABEL = { store: 'Store', suplementos: 'Suple', supply: 'Supply' }
 
-// Modal "Ver más" (2026-09-27, Jose: "debería haber un botón ver más, que
-// abrirá un modal, donde literalmente verá los mismos estados, pero en
-// este caso cada estado tendrá enfrente un texto que indica lo que sucede
-// en cada estado, así como lo hace Temu") — mismos pasos/estado que
-// BarraEstadoCompra, pero en timeline vertical con la descripción de cada
-// paso siempre visible (no solo el paso actual). Vive en MisComprasPanel,
-// un modal por tarjeta.
 export default function ModalDetalleEstadoCompra({ open, onClose, estadoCompra, envio, module, recibidoConfirmado, vendorNombre }) {
   if (!open) return null
   const { pasos, descripciones, activo, rechazado } = calcularPaso({ estadoCompra, envio, module, recibidoConfirmado })

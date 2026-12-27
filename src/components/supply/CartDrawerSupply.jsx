@@ -8,55 +8,17 @@ import EnvioGratisBadge from '../pedido/EnvioGratisBadge'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Separa "Producto (Variante)" para mostrar la variante DEBAJO del nombre,
-// no pegada al frente (2026-09-15, Jose: "la referencia de la caja...
-// debería estar debajo del nombre y no enfrente") — el dato real sigue
-// siendo un solo string (item.name, así se arma en SupplyProductCard.jsx/
-// SupplyProductDetailPage.jsx: `${nombre} (${variante})`) porque ese mismo
-// string también viaja tal cual al mensaje de WhatsApp y a PedidoOnlinePage;
-// separarlo a nivel de dato habría tocado esos dos consumidores sin
-// necesidad. Acá solo se parte para pintarlo en dos líneas.
 function partirNombre(nombre) {
   const m = nombre.match(/^(.*?)\s*\(([^)]+)\)\s*$/)
   return m ? { base: m[1], variante: m[2] } : { base: nombre, variante: null }
 }
 
-// Rediseño estilo Mercado Libre (2026-09-15, Jose compartió una captura de
-// referencia) — antes era una lista simple sin foto y sin selección; ahora
-// cada fila trae vista previa real, casilla de selección (arriba a la
-// izquierda, igual que en la referencia) y el stepper de cantidad queda
-// topado al stock REAL del producto (no al que tenía cuando se agregó,
-// que puede haber cambiado). La selección vive en SupplyCartContext, no
-// solo acá, para que PedidoOnlinePage.jsx también la respete al armar el
-// pedido — ver comentario ahí.
-//
-// Segunda pasada (2026-09-15, Jose: "recuerda que ahora es más limpia y
-// profesional") — tipografía general bajada de tono: nada de font-black/
-// /tracking ancho en nombre y precios (esa era la identidad
-// oscura/streetwear del resto del sitio, no encaja en un carrito tipo
-// marketplace). Casilla más chica, foto más grande, sin el nombre de
-// categoría sobre el producto, stepper más compacto. Footer: precio y
-// "Continuar" (azul, no el verde de antes) en una sola fila de 2
-// columnas; el botón de WhatsApp se quitó del todo.
-//
-// light (2026-09-15, piloto de Jose en Cartuchos: "el carrito no ha
-// cambiado a color blanco aún, recuerda que negro solo será en la página
-// principal") — default false para no tocar el carrito en el resto del
-// sitio. Además: en móvil el carrito ahora ocupa toda la pantalla (antes
-// max-w-sm dejaba una franja angosta) — eso aplica siempre, no solo en el
-// piloto claro. Al ser de pantalla completa en móvil, ya "reemplaza" al
-// SupplyMobileNav mientras está abierto (mismo z-index más alto, mismo
-// alto completo) sin necesidad de ocultarlo aparte.
 export default function CartDrawerSupply({ open, onClose, light = false }) {
   const {
     items, removeItem, changeQty, count,
     selectedKeys, toggleSelected, setAllSelected, allSelected, selectedCount, selectedTotal, total, vendorLock, vendorGroups = [],
   } = useSupplyCart()
   const multiTienda = vendorGroups.length > 1
-  // bg gris claro, no blanco (2026-09-15, Jose) — solo el fondo del
-  // drawer cambia de tono; sin tarjeta/burbuja propia para el grupo de
-  // productos (Jose: "no te pedí agregar los productos en una especie
-  // de burbuja").
   const t = light ? {
     bg: 'bg-zinc-50', border: 'border-zinc-200', text: 'text-zinc-900', textMuted: 'text-zinc-500', textMuted2: 'text-zinc-400',
     itemBorder: 'border-zinc-200', qtyBorder: 'border-zinc-300', qtyText: 'text-zinc-600',
@@ -81,18 +43,6 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
     return () => { document.body.style.overflow = '' }
   }, [open])
 
-  // Stock real (2026-09-15, Jose: "obviamente esto debe leer stock real
-  // del producto, para no dejar pedir una cantidad que no hay en stock")
-  // — el carrito solo guardaba el precio/nombre al momento de agregar, no
-  // el stock (que puede cambiar después). Ya NO espera a que `open` sea
-  // true (2026-09-16, Jose: "el quedan x producto sigue apareciendo
-  // luego" — items agregados antes de este ajuste, guardados en
-  // localStorage sin su propio `.stock`, seguían mostrando el hueco hasta
-  // que el usuario abría el carrito Y el fetch resolvía). Ahora dispara
-  // apenas el carrito (siempre montado, ver NavbarCategory/SupplyMobileNav)
-  // tiene items, sin importar si el drawer está visible — reusa
-  // /api/product/:id, el mismo endpoint de la ficha de producto
-  // (SupplyProductDetailPage.jsx), sin backend nuevo.
   const [stockMap, setStockMap] = useState({})
   useEffect(() => {
     const ids = [...new Set(items.map(i => i.inventoryId).filter(Boolean))]
@@ -119,11 +69,6 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
     return () => { cancelado = true }
   }, [items, stockMap])
 
-  // Compartir (2026-09-15, Jose: "en la zona derecha deberá ir el botón
-  // de compartir") — mismo patrón (Web Share API con fallback a
-  // portapapeles) ya usado en NavbarCategory.jsx/SupplyCategoriasPage.jsx.
-  // El carrito no tiene un link propio (es local, por dispositivo), así
-  // que comparte la página desde la que se abrió.
   const [shareMsg, setShareMsg] = useState(null)
   const handleShare = async () => {
     const url = typeof window !== 'undefined' ? window.location.href : ''
@@ -151,10 +96,6 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
         className={`fixed top-0 right-0 h-full w-full md:max-w-sm ${t.bg} border-l ${t.border} z-[70] flex flex-col transition-transform duration-300 ease-out ${open ? 'translate-x-0' : 'translate-x-full'}`}
       >
 
-        {/* HEADER — flecha de volver a la izquierda (reemplaza a la X),
-            botón de compartir a la derecha (2026-09-15, Jose). Texto sin
-            mayúsculas/tracking ancho, mismo criterio "limpio y
-            profesional" que el resto del carrito. */}
         <div className={`relative flex items-center justify-between gap-3 px-6 py-5 border-b ${t.border} flex-shrink-0`}>
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -193,7 +134,6 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
           )}
         </div>
 
-        {/* GUARDAR DIRECCIÓN (2026-09-23) — arriba de "Todos los productos" */}
         {items.length > 0 && <GuardarDireccionButton dark={!light} />}
 
         {/* SELECCIONAR TODOS */}
@@ -226,17 +166,6 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
               </p>
             </div>
           ) : (
-            // Sin tarjeta/burbuja (2026-09-15, Jose: "no te pedí agregar
-            // los productos en una especie de burbuja... solo dos líneas
-            // horizontales que los dividen, y la línea que divida cada
-            // producto no debe ser diferente") — deshecho el fondo/
-            // esquinas redondeadas de la vuelta anterior. "Productos de
-            // X" es un simple border-b, EXACTAMENTE la misma línea que
-            // ya separa "Todos los productos" arriba y cada producto
-            // entre sí. -mx-6 px-6, no -mx-3 px-3: sin tarjeta propia, la
-            // referencia de "toda la pantalla" vuelve a ser el ancho del
-            // drawer (contenedor ITEMS con px-6), como antes de la
-            // burbuja.
             <>
               {multiTienda && (
                 <div className={`-mx-6 px-6 py-2.5 text-xs leading-snug border-b ${t.border} ${light ? 'bg-blue-50/70 text-blue-900' : 'bg-blue-950/40 text-blue-200'}`}>
@@ -404,11 +333,6 @@ export default function CartDrawerSupply({ open, onClose, light = false }) {
 
         </div>
 
-        {/* FOOTER — reemplaza al navbar inferior mientras el carrito está
-            abierto (mismo z-index alto, mismo w-full h-full en móvil).
-            Precio y "Continuar" en una sola fila de 2 columnas, azul en
-            vez del verde de antes; el botón de WhatsApp se quitó (Jose,
-            2026-09-15). */}
         {items.length > 0 && !multiTienda && (
           <EnvioGratisBar vendorLock={vendorLock} subtotal={selectedCount > 0 ? selectedTotal : total} />
         )}

@@ -14,19 +14,9 @@ const TRANSPORTADORAS_NACIONALES = [
 ].map((n) => ({ value: n, label: n }))
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
-// Exportados (2026-09-22) — MisComprasPanel.jsx los reusa para el lado
-// comprador, mismos colores/etiquetas que ya ve la tienda del lado vendedor.
 export const ESTADO_LABEL = { asignado: 'Asignado', recogido: 'Recogido', entregado: 'Entregado' }
 export const ESTADO_CLASE = { asignado: 'bg-amber-100 text-amber-700', recogido: 'bg-blue-100 text-blue-700', entregado: 'bg-green-100 text-green-700' }
 
-// "Mis envíos" — generalizado (2026-09-20, Suple multitenant) de
-// MisEnviosTiendaSection.jsx (Store) para servir también a Suple: mismo
-// criterio que MisVentasVendorSection.jsx — el backend sigue siendo
-// familia propia por módulo, esta pantalla no tiene ninguna rama de
-// negocio distinta entre los dos. Un vendedor de Suple no está
-// necesariamente en la zona de Ruta del Golfo — si su municipio no tiene
-// transportadoras activas, el mensaje de "coordina directo" ya lo cubre
-// sin necesitar ningún caso especial acá.
 const ENVIOS_PENDIENTES_ENDPOINT = {
   store: 'estudios-envios-pendientes-por-token',
   suplementos: 'estudios-envios-pendientes-suple-por-token',
@@ -37,11 +27,6 @@ const ENVIOS_ASIGNAR_ENDPOINT = {
   suplementos: 'estudios-envios-asignar-suple-por-token',
   supply: 'estudios-envios-asignar-supply-por-token',
 }
-// Reasignar (2026-09-22, Jose: "si una transportadora no recoje, la tienda
-// debería poder reasignar a otra") — un solo endpoint para ambos módulos,
-// a diferencia de pendientes/asignar de arriba: opera sobre un envío que YA
-// existe (guarda su propio compra_tipo), no hace falta duplicarlo por
-// módulo — ver POST /api/estudios-envios-reasignar-por-token en el panel.
 const ENVIOS_REASIGNAR_ENDPOINT = 'estudios-envios-reasignar-por-token'
 
 function formatFechaHora(iso) {
@@ -347,9 +332,6 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
             <div key={c.id} className="-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-xl px-4 py-4">
               <p className="font-black text-sm">{c.cliente_nombre || 'Cliente'}</p>
               <p className="text-gray-500 text-xs mt-0.5">{c.cliente_direccion || 'Sin dirección registrada'}, {ZONAS_FLETE[c.cliente_municipio] || c.cliente_municipio}</p>
-              {/* Info completa del comprador (2026-09-23, Jose: "así no
-                  dependerán solo del correo") — correo sumado al teléfono
-                  que ya estaba, para no tener que ir a buscarlo aparte. */}
               <p className="text-gray-400 text-[10px] uppercase tracking-wide mb-3">
                 {c.cliente_telefono}{c.cliente_email ? ` · ${c.cliente_email}` : ''} · ${Number(c.monto_total).toLocaleString('es-CO')}
               </p>
@@ -518,15 +500,11 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
                   <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full flex-shrink-0 ${ESTADO_CLASE[e.estado]}`}>{ESTADO_LABEL[e.estado]}</span>
                 </div>
                 <p className="text-gray-500 text-xs">{e.cliente_direccion || 'Sin dirección'}, {ZONAS_FLETE[e.cliente_municipio] || e.cliente_municipio}</p>
-                {/* Teléfono/correo (2026-09-23) — esta card "en camino"
-                    nunca los mostraba, a diferencia de la de arriba
-                    (pendientes) — mismo criterio de info completa. */}
                 {(e.cliente_telefono || e.cliente_email) && (
                   <p className="text-gray-400 text-[10px] uppercase tracking-wide mt-0.5">
                     {e.cliente_telefono}{e.cliente_telefono && e.cliente_email ? ' · ' : ''}{e.cliente_email}
                   </p>
                 )}
-                {/* Timestamps de cada paso (2026-09-22, fortalecer el rastreo) */}
                 {(e.recogido_at || e.entregado_at) && (
                   <p className="text-gray-400 text-[10px] mt-1">
                     {e.recogido_at && <>Recogido {formatFechaHora(e.recogido_at)}</>}
@@ -546,18 +524,12 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
                   </span>
                 </div>
 
-                {/* Quién paga el flete (2026-09-23) — confirmación para que
-                    veas que tu política se aplicó bien en este envío
-                    puntual; la transportadora ve el mismo mensaje en su
-                    panel. */}
                 <p className="text-gray-400 text-[10px] mt-1.5">
                   {e.cobrar_flete_cliente
                     ? `El cliente paga $${Number(e.monto_flete).toLocaleString('es-CO')} de flete al recibir`
                     : `Tú le pagas $${Number(e.monto_flete).toLocaleString('es-CO')} a la transportadora al recoger — el cliente no paga flete`}
                 </p>
 
-                {/* Reasignar (2026-09-22) — solo tiene sentido mientras la
-                    transportadora no ha actuado todavía. */}
                 {e.estado === 'asignado' && (
                   <div className="mt-2.5 pt-2.5 border-t border-gray-100">
                     {reasignarAbierto === e.envio_id ? (

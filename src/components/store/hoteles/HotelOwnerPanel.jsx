@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ecosystemConfirm } from '../../common/EcosystemConfirmHost'
 import {
   X, Plus, Trash2, CalendarOff, ClipboardList, Settings, BedDouble,
   CreditCard, Camera, LoaderCircle, Pencil, ChevronDown, Info, ImagePlus, Building2,
@@ -241,7 +242,7 @@ export default function HotelOwnerPanel({ open, onClose, hotel, token, habitacio
   }
 
   const pausarHabitacion = async (id) => {
-    if (!confirm('¿Ocultar esta habitación del catálogo público?')) return
+    if (!(await ecosystemConfirm('¿Ocultar esta habitación del catálogo público?', { title: 'Ocultar habitación', confirmText: 'Ocultar', danger: true }))) return
     if (!esDemo) {
       await fetch(`${PANEL_URL}/api/hoteles-habitaciones-por-token/${id}?token=${encodeURIComponent(token)}`, { method: 'DELETE' })
     }

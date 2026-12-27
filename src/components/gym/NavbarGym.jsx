@@ -10,14 +10,6 @@ const LINK = 'text-sm text-zinc-600 hover:text-zinc-950 font-medium transition-c
 const MOBILE_LINK = 'block px-6 py-3.5 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition-colors duration-200'
 const MOBILE_BTN  = 'block w-full text-left px-6 py-3.5 text-xs font-medium text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition-colors duration-200 bg-transparent border-none cursor-pointer'
 
-// 2026-09-21 (Jose, Gym pasa a fondo blanco como los demás módulos): este
-// navbar es lo ÚNICO oscuro que queda arriba — barra negra con el logo, el
-// texto "GYM SYSTEM", el botón de compartir, el carrito y el menú en blanco.
-// Navbar de Gym System (2026-09-20, Jose: "en el navbar de arriba, agregarás
-// el botón compartir al costado derecho, y ahora se llamará en el navbar gym
-// system, y no solo gym"). En móvil el carrito y el menú ya no viven acá:
-// pasaron al tab bar inferior (GymMobileNav.jsx, mismo esquema de los demás
-// módulos); en escritorio se mantienen con sus links de siempre.
 export default function NavbarGym({
   shareTitle = 'INKognito Gym System',
   hideSearch = false,

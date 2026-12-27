@@ -11,27 +11,6 @@ import MisComprasPanel from '../pedido/MisComprasPanel'
 import { irAMiTienda } from '../../lib/storeTienda'
 import { leerMisCompras } from '../../lib/misCompras'
 
-// hideMenu (2026-08-30, Jose; corregido 2026-09-13) — el catálogo de una
-// tienda (EstudioTiendaPage.jsx) ya tiene su propio botón de gestión en el
-// hero (solo el dueño lo ve). Al principio se ocultaba el menú genérico
-// SIEMPRE en esa página, pero eso también lo escondía para un visitante
-// normal que llega buscando desde el módulo — debe ver la navegación de
-// siempre. Ahora EstudioTiendaPage.jsx pasa hideMenu={esDueno}: solo se
-// oculta cuando quien mira la página es de verdad el dueño (token
-// verificado), momento en el que su propio botón de gestión reemplaza al
-// menú genérico en vez de competir con él.
-//
-// Blanco + jerarquía + Mi cuenta/perfil (2026-09-16, Jose: "actualizar
-// todos los navbar de las pages que tengan que ver con store") — mismo
-// tratamiento que ya recibió NavbarStore.jsx: este es el navbar compartido
-// por las 7 páginas de categoría, el directorio de tiendas y la ficha de
-// una tienda — un solo cambio acá cubre todas.
-// hideMobileActions (2026-09-16, Jose: "el navbar superior de las
-// categorías y de la tienda siguen con el navbar viejo, recuerda que el
-// botón hamburguesa y el carrito ahora viven en el navbar inferior") —
-// mismo prop/criterio que ya resolvió esto en Supply (NavbarCategory.jsx):
-// default false para no romper ningún consumidor viejo, las páginas que
-// ya suman su propio StoreMobileNav lo pasan explícito.
 export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMobileActions = false, logoOnly = false, showShare = true, shareUrl = '' }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -122,8 +101,6 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
                   tiene su propio StoreMobileNav abajo (hideMobileActions). */}
               <div className={`${hideMobileActions ? 'hidden md:flex' : 'flex'} items-center gap-4`}>
 
-              {/* MIS COMPRAS (2026-09-27) — mismo criterio que
-                  NavbarStore.jsx: solo si este navegador ya guardó alguna. */}
               {misComprasCount > 0 && (
                 <button
                   onClick={() => setComprasOpen(true)}
@@ -170,9 +147,6 @@ export default function NavbarCategoryStore({ pageName, hideMenu = false, hideMo
           </div>
         </div>
 
-        {/* DROPDOWN — jerarquía por secciones (2026-09-16), mismo criterio
-            que NavbarStore.jsx: Tiendas / Mi cuenta/perfil / módulos /
-            Ecosistema y legal. */}
         {!hideMenu && menuOpen && (
           <>
             <div

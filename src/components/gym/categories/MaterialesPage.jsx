@@ -7,6 +7,7 @@ import { Wrench, ArrowLeft, ArrowRight, X, Star, Package } from 'lucide-react'
 import { fetchCatalogCategoriaItems } from '../../../hooks/useCatalog'
 import { getAdjacentCategories } from '../../../data/gymCategoriesOrder'
 import { getAffiliateMeta } from '../../../data/affiliateMeta'
+import { intercalarCatalogoJusto } from '../../../lib/homeVitrina'
 import CategoriaVaciaCard from '../../CategoriaVaciaCard'
 
 const GRID_PATTERN = {
@@ -75,7 +76,7 @@ export default function MaterialesPage() {
 
   const filtrados = useMemo(() => {
     const active = MATERIALES_FILTERS.find((f) => f.id === filtro) || MATERIALES_FILTERS[0]
-    return materiales.filter((m) => matchesMaterialFilter(m, active))
+    return intercalarCatalogoJusto(materiales.filter((m) => matchesMaterialFilter(m, active)))
   }, [materiales, filtro])
 
   return (
@@ -150,71 +151,87 @@ export default function MaterialesPage() {
 
       {/* GRILLA DE REPUESTOS Y ACCESORIOS */}
       <section className="py-5 md:py-8 px-4 md:px-6 max-w-7xl mx-auto">
-        {filtrados.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-            {filtrados.map((item) => {
-              const detailId = item.variantes?.[0]?.id
-              const detailPath = detailId ? `/gym/producto/${detailId}` : null
-              const url = item.url_ventas || item.url_checkout || '#'
-              const meta = getAffiliateMeta(item)
-              const priceText =
-                meta?.priceLabel ||
-                (item.variantes?.[0]?.price ? `$${Number(item.variantes[0].price).toLocaleString('es-CO')} COP` : null)
+        {filtrados.length > 0 ? (() => {
+          const renderMaterialCard = (item) => {
+            const detailId = item.variantes?.[0]?.id
+            const detailPath = detailId ? `/gym/producto/${detailId}` : null
+            const url = item.url_ventas || item.url_checkout || '#'
+            const meta = getAffiliateMeta(item)
+            const priceText =
+              meta?.priceLabel ||
+              (item.variantes?.[0]?.price ? `$${Number(item.variantes[0].price).toLocaleString('es-CO')} COP` : null)
 
-              const cardInner = (
-                <article className="h-full border border-zinc-200 bg-white hover:border-zinc-900 hover:shadow-sm rounded-2xl overflow-hidden flex flex-col transition-all duration-300">
-                  <div className="w-full aspect-square bg-white overflow-hidden flex-shrink-0 p-2 flex items-center justify-center border-b border-zinc-100">
-                    {item.image_url ? (
-                      <img
-                        src={item.image_url}
-                        alt={item.name}
-                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <Package size={28} className="text-zinc-300" strokeWidth={1.2} />
+            const cardInner = (
+              <article className="h-full border border-zinc-200 bg-white hover:border-zinc-900 hover:shadow-sm rounded-2xl overflow-hidden flex flex-col transition-all duration-300">
+                <div className="w-full aspect-square bg-white overflow-hidden flex-shrink-0 p-2 flex items-center justify-center border-b border-zinc-100">
+                  {item.image_url ? (
+                    <img
+                      src={item.image_url}
+                      alt={item.name}
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <Package size={28} className="text-zinc-300" strokeWidth={1.2} />
+                  )}
+                </div>
+
+                <div className="p-2.5 sm:p-3 flex flex-col gap-1.5 flex-1 min-w-0">
+                  <h2 className="text-[11.5px] sm:text-xs font-semibold text-zinc-900 leading-snug [text-wrap:pretty] break-words line-clamp-2">
+                    {item.name}
+                  </h2>
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px]">
+                    {meta?.rating && (
+                      <span className="inline-flex items-center gap-0.5 font-bold text-zinc-800">
+                        <Star size={11} className="text-amber-500 fill-amber-500" />
+                        {meta.rating}
+                        {meta.reviews && <span className="font-normal text-zinc-400">({meta.reviews})</span>}
+                      </span>
+                    )}
+                    {priceText && (
+                      <span className="font-black text-zinc-900">{priceText}</span>
                     )}
                   </div>
 
-                  <div className="p-2.5 sm:p-3 flex flex-col gap-1.5 flex-1 min-w-0">
-                    <h2 className="text-[11.5px] sm:text-xs font-semibold text-zinc-900 leading-snug [text-wrap:pretty] break-words line-clamp-2">
-                      {item.name}
-                    </h2>
-
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px]">
-                      {meta?.rating && (
-                        <span className="inline-flex items-center gap-0.5 font-bold text-zinc-800">
-                          <Star size={11} className="text-amber-500 fill-amber-500" />
-                          {meta.rating}
-                          {meta.reviews && <span className="font-normal text-zinc-400">({meta.reviews})</span>}
-                        </span>
-                      )}
-                      {priceText && (
-                        <span className="font-black text-zinc-900">{priceText}</span>
-                      )}
-                    </div>
-
-                    <div className="mt-auto pt-2">
-                      <span className="w-full inline-flex items-center justify-center gap-1.5 bg-zinc-900 group-hover:bg-black text-white font-bold text-[11px] py-2 px-3 rounded-xl transition-colors">
-                        Ver producto <ArrowRight size={11} />
-                      </span>
-                    </div>
+                  <div className="mt-auto pt-2">
+                    <span className="w-full inline-flex items-center justify-center gap-1.5 bg-zinc-900 group-hover:bg-black text-white font-bold text-[11px] py-2 px-3 rounded-xl transition-colors">
+                      Ver producto <ArrowRight size={11} />
+                    </span>
                   </div>
-                </article>
-              )
+                </div>
+              </article>
+            )
 
-              return detailPath ? (
-                <Link key={detailId} to={detailPath} className="group block h-full">
-                  {cardInner}
-                </Link>
-              ) : (
-                <a key={item.name} href={url} target="_blank" rel="noopener noreferrer sponsored" className="group block h-full">
-                  {cardInner}
-                </a>
-              )
-            })}
-          </div>
-        ) : (
+            return detailPath ? (
+              <Link key={detailId} to={detailPath} className="group block h-full">
+                {cardInner}
+              </Link>
+            ) : (
+              <a key={item.name} href={url} target="_blank" rel="noopener noreferrer sponsored" className="group block h-full">
+                {cardInner}
+              </a>
+            )
+          }
+
+          return (
+            <>
+              {/* Móvil: 2 columnas escalonadas como en Supply */}
+              <div className="md:hidden flex gap-3 items-start">
+                <div className="flex-1 min-w-0 flex flex-col gap-3">
+                  {filtrados.filter((_, i) => i % 2 === 0).map(renderMaterialCard)}
+                </div>
+                <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+                  {filtrados.filter((_, i) => i % 2 === 1).map(renderMaterialCard)}
+                </div>
+              </div>
+              {/* Desktop: grilla multi-columna */}
+              <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-5 gap-4">
+                {filtrados.map(renderMaterialCard)}
+              </div>
+            </>
+          )
+        })() : (
           <CategoriaVaciaCard
             categoria="Materiales"
             icono={Wrench}

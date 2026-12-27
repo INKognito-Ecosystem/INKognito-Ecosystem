@@ -1,10 +1,5 @@
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
 
-// "Ruta del Golfo" (2026-08-30) — selector de zonas de cobertura para
-// transportadoras. Son 10 opciones fijas y conocidas de antemano (las
-// zonas reales de settings.flete_tabla) — a diferencia de un combobox
-// buscable (pensado para listas largas como los ~125 municipios de
-// Colombia), acá una grilla de checkboxes es más simple y directo.
 export default function ZonasCoberturaCheckboxes({ value, onChange }) {
   const toggle = (zona) => {
     onChange(value.includes(zona) ? value.filter((z) => z !== zona) : [...value, zona])

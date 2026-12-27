@@ -2,12 +2,6 @@ import { useState, useEffect } from 'react'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Paginación real por cursor del directorio de artistas/estudios (INK,
-// 2026-09-14) — mismo principio que useCatalog.js (fetchCatalogPage), pero
-// dominio de datos distinto (artistas/estudios, no inventory) así que
-// vive en su propio archivo — mismo criterio que ya usa el código para no
-// mezclar /api/estudios-tiendas con /api/estudios (motivos de negocio
-// distintos, no reusar solo porque el shape se parece).
 async function fetchDirectorioPage(endpoint, { q, municipio, departamento, estilo, lat, lng, orden, radioKm, limit = 12, cursor } = {}) {
   const params = new URLSearchParams()
   if (q) params.set('q', q)
@@ -37,13 +31,6 @@ export function fetchEstudiosPage(filtros) {
 }
 
 export const PAGE_SIZE = 12
-// "Cerca de ti" — mismo radio que ya usaba filtrarCercaDeTi en el
-// frontend antes de esta migración (RADIO_CERCA_KM); el fallback a los 10
-// más cercanos del país cuando nadie cae dentro vive ahora en el backend
-// (ver GET /api/artistas, fallback de radio en server.js). Exportada
-// (2026-09-17) para que el carrusel persistente "Cerca de ti" de
-// ArtistasColombiaPage.jsx use el mismo radio en su polling de
-// actualización en vivo, sin duplicar el número mágico.
 export const RADIO_CERCA_KM = 50
 
 /**

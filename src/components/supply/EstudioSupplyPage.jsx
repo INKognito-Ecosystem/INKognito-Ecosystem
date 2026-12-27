@@ -20,12 +20,6 @@ import { filtrarProductosInteligente } from '../../lib/smartSearch'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const EDIT_TOKEN_KEY_PREFIX = 'supply_edit_token_'
 
-// Supply multitenant (fase 4, 2026-08-07) — catálogo filtrado de un
-// estudio-vendedor específico, a donde llega alguien que entró desde su
-// perfil en Tattoo Artist Colombia ("Ver su catálogo en Supply"). A
-// diferencia de las páginas de marca (Tommy, Warlock — un archivo fijo
-// por marca, copy escrito a mano), esta es dinámica: cualquier estudio
-// con vende_supply activo tiene esta misma página, sin tocar código.
 export async function loader({ params, request }) {
   const url = new URL(request.url)
   const token = url.searchParams.get('token')
@@ -39,12 +33,6 @@ export async function loader({ params, request }) {
   } catch {
     estudio = null
   }
-  // Link viejo con id numérico (2026-09-12, Jose: "debería llevar el
-  // nombre del negocio") — mismo criterio que EstudioTiendaPage.jsx: si
-  // ya tiene slug (todo estudio nuevo lo trae desde el registro, ver
-  // server.js), redirige a la URL bonita en vez de quedarse en /estudio/:id.
-  // Fuera del try/catch de arriba a propósito — throw redirect() es un
-  // Response, no un error.
   if (params.id && estudio?.slug) {
     throw redirect(`/supply/${estudio.slug}${url.search}`)
   }
@@ -56,28 +44,10 @@ export async function loader({ params, request }) {
       products = []
     }
   }
-  // fase 6.1 (2026-08-07, Jose) — una marca con landing propia ya hecha a
-  // mano (marcasProfesionales/*.jsx) o su propio sitio externo no debe
-  // quedarse con esta página genérica vacía como duplicado; el redirect
-  // va FUERA del try/catch de arriba a propósito — throw redirect() es un
-  // Response, no un error, y un catch genérico lo tragaría silenciosamente.
-  // ?flechas=0 (bug real, 2026-08-07, Jose: "el botón de las flechas para
-  // navegar entre marcas sigue apareciendo") — quien llega acá viene del
-  // perfil del estudio en el buscador, no del menú de marcas; las 4
-  // páginas de marcasProfesionales/ leen este parámetro para ocultar sus
-  // flechas prev/next solo en ese caso, sin tocar su comportamiento
-  // normal cuando se navega entre ellas desde el menú de Supply.
   if (estudio?.catalogo_url && /^\/(?!\/)/.test(estudio.catalogo_url)) {
     const destino = `${estudio.catalogo_url}${estudio.catalogo_url.includes('?') ? '&' : '?'}flechas=0`
     throw redirect(destino)
   }
-  // Botón de gestión (2026-09-12, Jose: "como en las tiendas de Store, que
-  // me dé el link que debo compartir") — mismo mecanismo de verificación
-  // que EstudioTiendaPage.jsx: el token de la URL debe ser el de ESTE
-  // estudio, no solo un token válido de cualquier otro. La gestión en sí
-  // (editar perfil, productos, ventas, Mercado Pago) ya existe en
-  // /estudio/mi-perfil — este botón solo la hace fácil de encontrar desde
-  // acá, sin duplicar esos formularios.
   if (estudio && token) {
     try {
       const porTokenRes = await fetch(`${PANEL_URL}/api/estudios-por-token?token=${encodeURIComponent(token)}`)
@@ -85,14 +55,6 @@ export async function loader({ params, request }) {
         const porToken = await porTokenRes.json()
         if (porToken.id === estudio.id) {
           esDueno = true
-          // Bug real (2026-09-12): GET /api/estudios/:id (público) devuelve
-          // nombre_supply con COALESCE(nombre_supply, nombre) — para mostrar
-          // algo siempre en el hero está bien, pero como valor INICIAL del
-          // formulario de edición eso "congela" el nombre viejo apenas se
-          // guarda cualquier cambio (el form manda ese mismo valor de vuelta
-          // como si el proveedor lo hubiera escrito a mano). estudios-por-
-          // token sí trae el valor real (puede ser null) — se usa ese para
-          // la edición, sin perder distribuidor_oficial del objeto público.
           estudio.nombre_supply = porToken.nombre_supply
           const configRes = await fetch(`${PANEL_URL}/api/upload-config`)
           const config = configRes.ok ? await configRes.json() : {}
@@ -110,11 +72,6 @@ export async function loader({ params, request }) {
 export function meta({ data }) {
   const estudio = data?.estudio
   if (!estudio) return [{ title: 'Estudio no encontrado | INKognito Supply' }]
-  // nombre_supply (2026-08-07): identidad propia para vender en Supply,
-  // distinta del nombre de tatuajes (ej. "INKognito Supply" vs "INKognito
-  // Tattoo Studio") — esta página nunca lo leía, siempre mostraba el
-  // nombre de tatuajes sin importar lo que el proveedor configurara
-  // (reportado 2026-08-09).
   const nombreSupply = estudio.nombre_supply || estudio.nombre
   const title = `${nombreSupply} — Catálogo | INKognito Supply`
   const description = `Productos de ${nombreSupply} disponibles en INKognito Supply.`
@@ -135,15 +92,6 @@ export default function EstudioSupplyPage() {
   const [salidaExterna, setSalidaExterna] = useState(null)
   useEffect(() => { setEstudio(loaderData.estudio) }, [loaderData.estudio])
 
-  // Recordar el acceso del dueño (2026-09-13) — mismo patrón exacto que
-  // EstudioTiendaPage.jsx: si esta carga trajo un token válido, se guarda
-  // para no tener que volver a pegarlo cada vez que el dueño vuelve a su
-  // propio catálogo (ej. buscándose a sí mismo desde el módulo, sin
-  // token en el link); si no hay token en la URL pero sí uno guardado
-  // para este mismo estudio, se agrega a la URL para que el loader lo
-  // revalide. Antes esto solo existía en Store — acá el dueño de Supply
-  // nunca recuperaba su acceso solo, tenía que guardar el link con
-  // ?token= a mano.
   useEffect(() => {
     if (!estudio) return
     const key = EDIT_TOKEN_KEY_PREFIX + estudio.id
@@ -163,11 +111,6 @@ export default function EstudioSupplyPage() {
       try {
         const guardado = localStorage.getItem(key)
         if (guardado) {
-          // Conserva los demás parámetros (bug real, 2026-09-19: con solo
-          // `?token=` se perdía ?caja=1 del deep link "Armar mi caja") y
-          // pide no resetear el scroll (ver `sinScroll` en root.jsx) — sin
-          // eso, esta reescritura mandaba la página al hero justo después
-          // de que el deep link había hecho scroll a la caja.
           const params = new URLSearchParams(searchParams)
           params.set('token', guardado)
           navigate(`?${params}`, { replace: true, state: { sinScroll: true } })
@@ -185,13 +128,6 @@ export default function EstudioSupplyPage() {
     () => esDueno && (searchParams.get('bienvenida') === '1' || searchParams.get('mp') != null)
   )
 
-  // Tooltip de onboarding sobre el botón de gestión (2026-09-12) — mismo
-  // patrón que EstudioTiendaPage.jsx (localStorage propio, una sola vez).
-  // Bug real (Jose, 2026-09-13): con bienvenida=1 el panel se auto-abre Y
-  // el tooltip se activaba al mismo tiempo, tapado detrás del panel (z
-  // más bajo) — recién se veía al CERRAR el panel, señalando un botón que
-  // el dueño ya usó. Si el panel se auto-abrió, el tooltip no tiene nada
-  // que enseñar — se marca como visto de una vez, sin mostrarlo nunca.
   const [tooltipVisible, setTooltipVisible] = useState(false)
   useEffect(() => {
     if (!esDueno) return
@@ -218,26 +154,12 @@ export default function EstudioSupplyPage() {
 
   const nombreSupply = estudio.nombre_supply || estudio.nombre
 
-  // Sub-pestañas por categoría (2026-08-09, Jose: "subpestañas que filtren
-  // los productos dentro de su web... como hicimos en el hero del buscador,
-  // que filtra estudios, artistas, todos") — mismo patrón de pills de
-  // ArtistasColombiaPage.jsx, acá filtrando el catálogo de ESTE proveedor
-  // en vez de estudios/artistas. Solo se listan las categorías que este
-  // proveedor de verdad tiene cargadas (no las 13 fijas de Supply) —
-  // ordenadas según SUPPLY_CATEGORIES_ORDER para que el orden sea el mismo
-  // que ya usa el resto de la web, con cualquier categoría fuera de esa
-  // lista (Cursos, Kit Externo, Recursos...) al final.
   const categoriasEnCatalogo = useMemo(() => {
     const presentes = new Set(products.map((p) => p.categoria).filter(Boolean))
     const ordenadas = SUPPLY_CATEGORIES_ORDER.map((c) => c.name).filter((c) => presentes.has(c))
     const resto = [...presentes].filter((c) => !ordenadas.includes(c))
     return [...ordenadas, ...resto]
   }, [products])
-  // Deep link "armar mi caja" (2026-09-15) — CartuchosSurtidosPage.jsx
-  // manda acá con ?caja=1 en vez de mandar directo a Cartuchos por
-  // categoría: esto abre la pestaña Cartuchos de una vez y hace scroll a
-  // CajaSurtidaWidget (id="armar-caja") sin que el visitante tenga que
-  // buscarla por su cuenta.
   const [categoriaActiva, setCategoriaActiva] = useState(() =>
     searchParams.get('caja') === '1' && categoriasEnCatalogo.includes('Cartuchos') ? 'Cartuchos' : 'todos'
   )
@@ -251,22 +173,10 @@ export default function EstudioSupplyPage() {
     return () => clearTimeout(t)
   }, [])
 
-  // Buscador propio por tienda (2026-09-15, Jose: "cada tienda que se
-  // cree... debería tener su propio buscador") — cliente-side sobre
-  // `products` (ya acotado a este estudio por el loader, no "todo el
-  // módulo"), mismo criterio que ya usan los tabs de categoría en este
-  // mismo archivo. Busca en TODA la tienda sin importar la categoría
-  // activa (mismo principio que el buscador de MobileHomeSupply.jsx: la
-  // búsqueda reemplaza el filtro de categoría mientras está activa, no lo
-  // combina, para no dejar a alguien buscando "vaselina" con cero
-  // resultados solo porque estaba parado en la pestaña Cartuchos).
   const [query, setQuery] = useState('')
   const buscando = query.trim().length >= 2
   const resultadosBusqueda = buscando ? filtrarProductosInteligente(products, query) : null
 
-  // Mismo link que ya arma EstudioSupplyOwnerPanel.jsx para el dueño
-  // (2026-09-15, Jose: "el link debe coincidir con el que se genera
-  // cuando se crea") — una sola fórmula, no dos que puedan desviarse.
   const linkTienda = `${import.meta.env.VITE_SITE_URL}/supply/${estudio.slug || `estudio/${estudio.id}`}`
   const logoSupply = estudio.tipo === 'estudio' ? (estudio.logo_url_supply || estudio.logo_url) : estudio.logo_url
   const portadaSupply = estudio.tipo === 'estudio' ? (estudio.foto_portada_supply || null) : (estudio.foto_portada || null)
@@ -285,25 +195,6 @@ export default function EstudioSupplyPage() {
         searchPlaceholder={`Buscar en ${nombreSupply}`}
       />
 
-      {/* HERO gris muy claro (2026-08-09, Jose: "el fondo del hero debera
-          ser blanco"; corregido 2026-09-15: "un tono un poco más gris y
-          no blanco, para que se diferencie" del bloque de productos, que
-          ahora también es blanco) — mismo look que el perfil del
-          estudio/artista en el buscador (EstudioLandingPage.jsx/
-          ArtistaLandingPage.jsx). Todo el
-          texto (antes plano, debajo/al lado del logo) ahora vive DENTRO de
-          una burbuja de chat — mismo recurso que la burbuja "Sobre mí" de
-          ArtistaLandingPage.jsx (rounded-2xl rounded-tl-sm, esquina
-          superior izquierda cuadrada). La ubicación queda AFUERA de la
-          burbuja, montada mitad adentro/mitad afuera de su borde inferior
-          — mismo mecanismo que la insignia de Mercado Pago en la card de
-          agenda (absolute, mitad de su propio alto hacia afuera). */}
-      {/* Línea divisoria al pie del hero (2026-09-15, Jose: "marcar de
-          manera clara la división del hero... y sus productos") — con
-          toda la página ahora en blanco, el hero ya no se distinguía del
-          bloque de productos de abajo (antes el contraste blanco/negro
-          hacía esa división sola). Mismo criterio que en la ficha de
-          producto: una línea, no un difuminado. */}
       <div className="bg-gray-50 text-gray-900 pt-20 md:pt-24 pb-5 px-4 md:px-6 border-b border-zinc-200">
         {portadaSupply ? (
           <div className="max-w-3xl mx-auto">
@@ -442,11 +333,6 @@ export default function EstudioSupplyPage() {
         </div>
         )}
 
-        {/* Redes + WhatsApp (2026-09-13) — mismo bloque que ya usa
-            EstudioTiendaPage.jsx en Store; acá nunca se había agregado, así
-            que un proveedor con sus redes cargadas en su perfil no las veía
-            reflejadas en su propio catálogo. Bio queda afuera a propósito
-            (Jose: "de momento no activemos la bio"). */}
         {(estudio.instagram || estudio.facebook || estudio.whatsapp) && (
           <div className="max-w-3xl mx-auto flex items-center gap-3 mt-4">
             {estudio.whatsapp && (
@@ -507,17 +393,6 @@ export default function EstudioSupplyPage() {
           </p>
         )}
 
-        {/* Sin insignia de proveedor por card ni banner "Suministrado
-            por..." acá — sería redundante, el título de esta misma
-            página ya deja claro de quién es el catálogo (Jose,
-            2026-08-09). Esa insignia sí importa en el catálogo general
-            de Supply, donde los productos vienen mezclados.
-            (!buscando || resultadosBusqueda.length > 0): el mensaje "Sin
-            resultados para..." de arriba ya cubre el caso de búsqueda sin
-            match — el estado vacío de BrandCatalogSection está pensado
-            para "esta marca no tiene catálogo cargado", copy que no
-            aplica acá (la tienda sí tiene productos, solo no coincidió
-            la búsqueda). */}
         {(!buscando || resultadosBusqueda.length > 0) && (
           <BrandCatalogSection
             brandName={nombreSupply}
@@ -530,19 +405,6 @@ export default function EstudioSupplyPage() {
           />
         )}
 
-        {/* Cajas surtidas de cartuchos (2026-08-09) — solo si Jose activó
-            el toggle para este proveedor Y ya tiene productos reales en
-            Cartuchos (de ahí salen las marcas/precio de referencia, sin
-            que el proveedor tenga que cargar nada aparte). Vive en la
-            tienda de CADA proveedor, no en una página central, para que
-            nunca haya ambigüedad de a quién se le compra.
-            Acotado a la pestaña Cartuchos (2026-09-15, Jose: "debera
-            aparecer solo cuando me pare en el boton cartuchos") — antes
-            se mostraba sin importar la categoría activa, compitiendo por
-            atención con productos de otras categorías que nada tienen
-            que ver con cartuchos. Tampoco aparece mientras se busca —
-            la búsqueda es sobre toda la tienda, no sobre "estoy viendo
-            cartuchos". */}
         {estudio.vende_cajas_surtidas && !buscando && categoriaActiva === 'Cartuchos' && (() => {
           const cartuchos = products.filter((p) => p.categoria === 'Cartuchos')
           return cartuchos.length > 0 ? (

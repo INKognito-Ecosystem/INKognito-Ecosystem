@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ecosystemConfirm } from '../common/EcosystemConfirmHost'
 import { Sparkles, Send, QrCode, Copy, Check, ExternalLink, LoaderCircle, CheckCircle2, Pencil, Plus, Trash2, RotateCcw, X } from 'lucide-react'
 import { CUIDADOS_DEFAULT_INTRO, clonarEtapasDefault } from './cuidadosDefault'
 import QrLocalImg from './QrLocalImg'
@@ -116,7 +117,7 @@ export default function CuidadosPostTatuajeCard({ token, tipo, autorId }) {
   }
 
   const restaurarGuia = async () => {
-    if (!window.confirm('¿Restaurar la guía de cuidados predeterminada? Se descartarán tus textos personalizados.')) return
+    if (!(await ecosystemConfirm('¿Restaurar la guía de cuidados predeterminada? Se descartarán tus textos personalizados.', { title: 'Restaurar guía', confirmText: 'Restaurar', danger: true }))) return
     setErrorGuia(null)
     setGuardandoGuia(true)
     try {

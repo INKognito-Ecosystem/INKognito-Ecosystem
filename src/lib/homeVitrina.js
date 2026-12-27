@@ -127,6 +127,59 @@ export function seleccionarVitrinaJusta(items = [], { max = 20, seed = getVitrin
 }
 
 /**
+ * Intercala TODOS los productos de una categoría/listado en orden round-robin
+ * por tienda (`estudio_id`), rotando cada 30 minutos qué tienda arranca primero.
+ * A diferencia de `seleccionarVitrinaJusta`, NO recorta a 20 ítems para que el
+ * usuario vea la categoría completa sin que una sola tienda acapare los primeros
+ * bloques.
+ */
+export function intercalarCatalogoJusto(items = [], { seed = getVitrinaSeed() } = {}) {
+  if (!Array.isArray(items) || items.length <= 1) return Array.isArray(items) ? items : []
+  return seleccionarVitrinaJusta(items, { max: items.length, seed })
+}
+
+/**
+ * Intercala y rota gimnasios cada 30 minutos manteniendo siempre el beneficio
+ * del Plan Pro primero (Pro destacados arriba, Inicial después), e intercalando
+ * por municipio dentro de cada grupo para exposición justa sin romper SSR.
+ */
+export function intercalarGimnasiosJusto(gimnasios = [], { seed = getVitrinaSeed() } = {}) {
+  if (!Array.isArray(gimnasios) || gimnasios.length <= 1) return Array.isArray(gimnasios) ? gimnasios : []
+
+  const intercalarGrupo = (grupo, salt) => {
+    if (grupo.length <= 1) return grupo
+    const porCiudad = new Map()
+    for (const g of grupo) {
+      const ciudadKey = (g.ciudad || 'General').trim().toLowerCase()
+      if (!porCiudad.has(ciudadKey)) porCiudad.set(ciudadKey, [])
+      porCiudad.get(ciudadKey).push(g)
+    }
+    const ciudadesRotadas = deterministicShuffle([...porCiudad.keys()], seed + salt, (c) => `gym-ciudad:${c}`)
+    const colas = ciudadesRotadas.map((c) =>
+      deterministicShuffle(porCiudad.get(c), seed + salt + hashStr(c), (g) => `gym:${g.id ?? g.slug ?? g.nombre ?? ''}`),
+    )
+    const out = []
+    let idx = 0
+    let quedan = true
+    while (quedan) {
+      quedan = false
+      for (const cola of colas) {
+        if (idx < cola.length) {
+          out.push(cola[idx])
+          quedan = true
+        }
+      }
+      idx++
+    }
+    return out
+  }
+
+  const pro = gimnasios.filter((g) => g.plan === 'pro' || g.destacado)
+  const inicial = gimnasios.filter((g) => !(g.plan === 'pro' || g.destacado))
+  return [...intercalarGrupo(pro, 17), ...intercalarGrupo(inicial, 53)]
+}
+
+/**
  * Selecciona `count` (por defecto 2) productos dinámicos de una tienda para
  * mostrarlos en el bloque "Más de esta tienda" de la ficha de producto.
  * Usa `seed` (p. ej. `Date.now()` dentro del loader) para que cada vez que el

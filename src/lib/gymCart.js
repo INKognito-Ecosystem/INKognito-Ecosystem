@@ -1,15 +1,3 @@
-// Convención ÚNICA de carrito de Gym System (2026-09-20, dinámica de card +
-// ficha al nivel de los demás módulos) — la usan la card (dentro de
-// MaquinasPedidoPage.jsx) y la ficha (GymProductDetailPage.jsx) para que el
-// estado "en carrito" coincida sin importar desde dónde se agregó. Mismo
-// patrón que src/lib/supleCart.js.
-//
-// Antes MaquinasPedidoPage armaba `id: i + 1` (índice del array): la key
-// `maquinas-1` dependía del orden del catálogo, no del producto — si el
-// orden cambiaba, un carrito ya guardado en localStorage dejaba de coincidir
-// con la fila real. Ahora `product.id` es el nombre de la máquina (estable);
-// se acepta una variante opcional por si algún día una máquina la tiene,
-// aunque hoy cada fila del catálogo de Gym es una sola presentación.
 export const GYM_CART_CATEGORY = 'maquinas'
 
 export const gymProductId = (nombre, variant) => nombre + (variant ? `-${variant}` : '')

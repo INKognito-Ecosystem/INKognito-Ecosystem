@@ -11,11 +11,6 @@ import Footer from './Footer'
 import WhatsAppFloat from './WhatsAppFloat'
 const ogCuidados = '/og/josefoto-og.jpg'
 
-// meta() reemplaza al <Seo>/Helmet que usaba esta página antes (pendiente
-// desde el cierre de la migración SSR, cerrado 2026-08-02) — el título no
-// puede depender del hash #antes/#despues porque el servidor nunca lo ve
-// (no viaja en el request HTTP), así que queda el mismo título genérico que
-// ya usaba el <Seo> anterior, no uno por pestaña.
 export function meta() {
   const title = 'Cuidados antes y después de tu tatuaje | Jose Humanez Tattoo'
   const description = 'Guía completa de cuidados para tu tatuaje: qué hacer antes de tatuarte y cómo cuidar un tatuaje recién hecho para una cicatrización perfecta. Recomendaciones de Jose Humanez, tatuador en Chigorodó, Antioquia.'

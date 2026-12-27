@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link, useLoaderData } from 'react-router'
+import { intercalarCatalogoJusto } from '../../../lib/homeVitrina'
 import { ArrowLeft, ArrowRight, BookOpen, X, Search, BedDouble } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import EcosystemAppLauncher from '../../common/EcosystemAppLauncher'
@@ -70,24 +71,11 @@ export default function RopaDamaPage() {
   const scrolled = useScrolled()
   const [introAbierto, setIntroAbierto] = useState(false)
 
-  // Centra la categoría activa en el listón horizontal al entrar a la
-  // página (2026-09-16, mismo bug/mismo arreglo que SupplyCategoryPage.jsx:
-  // Jose "cuando hago scroll en categorías y elijo una, esta vuelve a su
-  // posición, dejando la selección escondida" — cada categoría de Store es
-  // una página/ruta distinta, así que el listón siempre remonta con
-  // scrollLeft=0, dejando la categoría activa fuera de vista si el usuario
-  // la eligió más adelante en la fila).
   const activeTabRef = useRef(null)
   useEffect(() => {
     activeTabRef.current?.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' })
   }, [])
 
-  // Buscador dentro de la categoría (2026-09-16, Jose: "el buscador debe
-  // aparecer también en cada categoría... debe filtrar dentro de su
-  // categoría como lo hace Supply") — mismo patrón que SupplyCategoryPage.jsx:
-  // useLoadMore no sirve para esto (resetea a la página inicial del server
-  // en cuanto cambian los filtros, no vuelve a pedir con el término nuevo),
-  // así que la búsqueda vive aparte con su propio fetch debounced.
   const [busqueda, setBusqueda] = useState('')
   const [buscando, setBuscando] = useState(false)
   const [resultados, setResultados] = useState(null) // null = sin búsqueda activa
@@ -104,7 +92,7 @@ export default function RopaDamaPage() {
     return () => clearTimeout(t)
   }, [busqueda])
 
-  const gridItems = resultados ?? catalogItems
+  const gridItems = useMemo(() => intercalarCatalogoJusto(resultados ?? catalogItems), [resultados, catalogItems])
 
   return (
     <>
@@ -115,9 +103,6 @@ export default function RopaDamaPage() {
         <NavbarCategoryStore pageName="Ropa Dama" />
       </div>
 
-      {/* Barra superior compacta con buscador — solo móvil (2026-09-16,
-          Jose: "el buscador debe aparecer también en cada categoría... en
-          el navbar superior"). */}
       <div className="md:hidden sticky top-0 z-40 flex items-center gap-2 px-4 py-2 bg-white border-b border-zinc-200">
         <Link to="/store" aria-label="Volver a Store" className="flex-shrink-0">
           <img src={logoStore} alt="INKognito Store" className="w-12 h-12 object-contain" />
@@ -155,10 +140,6 @@ export default function RopaDamaPage() {
         </Link>
       )}
 
-      {/* HERO — pt-0 en móvil (2026-09-16): el navbar de arriba ya no es
-          fixed en móvil (StoreMobileNav lo reemplazó), así que ya no hace
-          falta compensar su altura acá; md:pt-24 se queda para el navbar
-          fixed de escritorio. */}
       <div className="relative overflow-hidden bg-gray-50 pt-0 md:pt-24">
         <div className="absolute inset-0 opacity-[0.13]" style={STRIPE_PATTERN} />
         <div className="relative z-10 pb-4 px-6 max-w-7xl mx-auto">
@@ -177,10 +158,6 @@ export default function RopaDamaPage() {
             )}
           </div>
 
-          {/* Móvil — listón dorado de categorías + ícono de libro para la
-              descripción (2026-09-16, Jose: "la descripción encapsulada en
-              el icono del libro que ya usaste" — mismo patrón que
-              SupplyCategoryPage.jsx). */}
           <div className="md:hidden -mx-6 px-6 py-3 mb-3" style={{ backgroundColor: '#C9A84C' }}>
             <div className="flex items-center gap-2">
               <div className="flex-1 min-w-0 flex gap-4 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -220,10 +197,6 @@ export default function RopaDamaPage() {
             </div>
           </div>
 
-          {/* Título — solo desktop (2026-09-16, Jose: "aún está quedando
-              títulos cuando se entra a cada categoría, ya no se
-              necesitan" — el listón de arriba ya identifica la categoría
-              en móvil, mismo criterio que SupplyCategoryPage.jsx). */}
           <h1 className="hidden md:block text-3xl lg:text-4xl font-black tracking-tight leading-tight mb-2 text-gray-900 text-left">
             {TITLE}
           </h1>
@@ -238,8 +211,8 @@ export default function RopaDamaPage() {
       {/* Sheet de descripción — afuera del Hero (que tiene overflow-hidden;
           un fixed adentro queda recortado). */}
       {introAbierto && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/70 flex items-end" onClick={() => setIntroAbierto(false)}>
-          <div className="w-full max-w-md bg-white border-t border-gray-200 rounded-t-2xl p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="md:hidden fixed inset-0 z-[70] bg-black/70 flex items-end" onClick={() => setIntroAbierto(false)}>
+          <div className="w-full max-w-md bg-white border-t border-gray-200 rounded-t-2xl p-5 pb-8" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-xs font-black text-gray-900">{TITLE}</h4>
               <button onClick={() => setIntroAbierto(false)} className="text-gray-400"><X size={20} /></button>
@@ -278,17 +251,39 @@ export default function RopaDamaPage() {
             )
           ) : (
             <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-3.5">
+            {/* Móvil: 2 columnas escalonadas como en Supply */}
+            <div className="md:hidden flex gap-3 items-start">
+              <div className="flex-1 min-w-0 flex flex-col gap-3">
+                {gridItems.filter((_, i) => i % 2 === 0).map(item => {
+                  const prod = toProdCard(item)
+                  const sizes = item.variantes.map(v => v.variant).filter(Boolean)
+                  return (
+                    <div key={`${item.name}-${item.estudio_id ?? 'x'}`} className="min-w-0">
+                      <StoreProductCard product={prod} category="ropa-dama" sizes={sizes.length ? sizes : CLOTHING_SIZES} />
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+                {gridItems.filter((_, i) => i % 2 === 1).map(item => {
+                  const prod = toProdCard(item)
+                  const sizes = item.variantes.map(v => v.variant).filter(Boolean)
+                  return (
+                    <div key={`${item.name}-${item.estudio_id ?? 'x'}`} className="min-w-0">
+                      <StoreProductCard product={prod} category="ropa-dama" sizes={sizes.length ? sizes : CLOTHING_SIZES} />
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+            {/* Desktop: grilla multi-columna */}
+            <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
               {gridItems.map(item => {
                 const prod = toProdCard(item)
                 const sizes = item.variantes.map(v => v.variant).filter(Boolean)
                 return (
-                  <div key={item.name} className="min-w-0">
-                    <StoreProductCard
-                      product={prod}
-                      category="ropa-dama"
-                      sizes={sizes.length ? sizes : CLOTHING_SIZES}
-                    />
+                  <div key={`${item.name}-${item.estudio_id ?? 'x'}`} className="min-w-0">
+                    <StoreProductCard product={prod} category="ropa-dama" sizes={sizes.length ? sizes : CLOTHING_SIZES} />
                   </div>
                 )
               })}
@@ -343,9 +338,6 @@ export default function RopaDamaPage() {
       <LlegamosDondeEstas />
 
       <FooterStore />
-
-      {/* Espacio para que el tab bar fijo de StoreMobileNav no tape el
-          footer (2026-09-16, mismo ajuste ya hecho en StorePage.jsx). */}
 
       <StoreMobileNav active="categorias" />
     </>

@@ -76,11 +76,6 @@ export async function loader({ params }) {
     const data = await res.json()
     if (data.error) return { product: null, warlockLogo: null }
 
-    // Logo de Industrias Warlock — se resuelve en el loader (SSR) en vez de
-    // con useSupplyVisual (fetch en el navegador tras montar) para que
-    // aparezca desde el primer render en vez de "aparecer" un instante
-    // después (reportado 2026-08-02). Solo se pide para Mobiliario, el
-    // resto de productos no lo necesita.
     let warlockLogo = null
     if (data.module === 'supply' && data.categoria === 'Mobiliario') {
       try {
@@ -115,10 +110,6 @@ export function meta({ data }) {
   ]
 }
 
-// Módulo de inventario → contexto de carrito real. "suplementos" tiene su
-// propio carrito desde que Suple se independizó de Gym como módulo propio
-// (2026-08-02, ver SupleCartContext.jsx) — antes mandaba todo al carrito de
-// Gym.
 const CART_MODULE = { supply: 'supply', store: 'store', gym: 'gym', suplementos: 'suplementos' }
 
 export default function ProductLandingPage() {
@@ -170,20 +161,9 @@ export default function ProductLandingPage() {
   const variant         = product.variantes[activeVariant] || product.variantes[0]
   const isAfiliado      = product.tipo === 'afiliado'
   const isSupply        = product.module === 'supply'
-  // Mobiliario (Industrias Warlock) no comparte la logística de Urabá/Eljach
-  // del resto de Supply — fabrican en Bogotá, envío nacional, sin
-  // contraentrega confirmada aún (2026-08-01).
   const esMobiliario     = isSupply && product.categoria === 'Mobiliario'
-  // Store multitenant (2026-08-29) — mismo problema que ya se corrigió
-  // para Supply (badge/envío fijo que asumía un solo proveedor): un
-  // producto de Store puede ahora venir de una tienda real, con su
-  // propia logística, no siempre de Eljach/Jose. Se detecta igual que
-  // Supply — si hay nombre de proveedor resuelto, es que hay estudio_id
-  // real detrás (la query hace LEFT JOIN, sin fila no hay nombre).
   const nombreProveedorStore = variant?.estudio_nombre_display || product.estudio_nombre_display || null
   const esStoreConProveedor  = product.module === 'store' && !!nombreProveedorStore
-  // Suple multitenant (2026-09-20) — mismo criterio que Store: solo hay
-  // vendedor que mostrar si el producto tiene un estudio_id real detrás.
   const nombreProveedorSuple = variant?.estudio_nombre_display || product.estudio_nombre_display || null
   const esSupleConProveedor  = product.module === 'suplementos' && !!nombreProveedorSuple
   const accent          = MODULE_ACCENT[product.module] || '#A1A1AA'
@@ -203,41 +183,16 @@ export default function ProductLandingPage() {
     `Hola, quiero pedir:\n• ${product.name}${variant?.variant ? ` — ${variant.variant}` : ''}\nPrecio: $${variant?.price?.toLocaleString('es-CO') ?? '?'}`
   )
 
-  // Pedido online — alternativa al WhatsApp, misma lógica que ya usan los
-  // CartDrawer de Supply/Store/Gym: agrega el producto al carrito real y
-  // manda a /pedido/:module, que lee ese mismo carrito y solo pide datos de
-  // entrega. Antes esta landing (pensada para publicidad/compartir un link
-  // directo) solo ofrecía WhatsApp — no tenía forma de generar el pedido sin
-  // salir a otra app (2026-07-30).
   const cartModule = CART_MODULE[product.module]
   const cart = { supply: supplyCart, store: storeCart, gym: gymCart, suplementos: supleCart }[cartModule]
   const [bloqueoMsg, setBloqueoMsg] = useState(null)
-  // Store multitenant (2026-08-29) — esta página es la misma /p/:id para
-  // cualquier módulo, así que el vendor-lock ya no puede depender solo de
-  // isSupply (antes hardcodeado a Supply porque Store nunca tenía
-  // estudio_id). Dueño de la VARIANTE activa, no de la fila con la que se
-  // aterrizó en esta página — el catálogo maestro permite que variantes
-  // del mismo producto pertenezcan a proveedores distintos (reportado
-  // 2026-08-09). Fallback a nivel de producto por compatibilidad.
   const tieneVendorLock = ['supply', 'store', 'suplementos'].includes(product.module)
   const vendorOpts = tieneVendorLock ? {
     estudioId:     variant?.estudio_id ?? product.estudio_id ?? null,
     estudioNombre: variant?.estudio_nombre_display || variant?.estudio_nombre || product.estudio_nombre_display || product.estudio_nombre || null,
     mpConectado:   !!(variant?.estudio_mp_conectado ?? product.estudio_mp_conectado),
   } : undefined
-  // Todo vendedor multitenant debe tener Mercado Pago conectado para poder
-  // subir productos (2026-09-24, Jose) — un pedido coordinado por WhatsApp
-  // no pasa por el Split, así que no te deja comisión. Con esa regla ya
-  // aplicada en el alta de producto, WhatsApp deja de ofrecerse del todo acá
-  // para supply/store/suplementos — antes competía de igual a igual con el
-  // pedido en línea ("tú eliges"), pero esa opción nunca te pagaba nada.
-  // Gym (sin vendedores externos) y los afiliados (Amazon/Hotmart/etc, cada
-  // uno con su propio checkout externo) no cambian.
   const ocultarWhatsapp = tieneVendorLock
-  // Vendedores ya activos desde antes de esta regla, sin MP conectado
-  // todavía (caso real confirmado 2026-09-24, no hipotético) — sin botón de
-  // ningún tipo, un aviso honesto en vez de ofrecer un pedido que no se
-  // puede cobrar.
   const vendorSinMP = tieneVendorLock && !!cart && !vendorOpts?.mpConectado
   const handlePedidoOnline = () => {
     if (sinStock || !cart) return
@@ -250,21 +205,6 @@ export default function ProductLandingPage() {
       brand:       product.categoria || '',
       image:       imageUrl || '',
     }
-    // Esta landing es un link directo de UN SOLO producto (pensada para
-    // publicidad) — el pedido que arma siempre debe ser justo ese
-    // producto, nunca lo que haya en el carrito compartido de Store/Supply/
-    // Gym/Suple de antes. addItem() suma sobre lo que ya había (y hace
-    // clearCart()+addItem() encadenados no alcanza: addItem lee `items`
-    // capturado en el render anterior, así que el chequeo de "un solo
-    // proveedor por carrito" seguía viendo el carrito viejo un instante
-    // después de limpiarlo). setSingleItem() reemplaza el carrito entero
-    // de una — reportado 2026-09-11 con "Tenis Runner Street": el checkout
-    // mostraba productos de otra sesión, y volver atrás + reintentar sumaba
-    // +1 a la cantidad del MISMO producto cada vez en vez de quedarse en
-    // $182.000.
-    // StoreCartContext.setSingleItem toma (product, category, size, opts) —
-    // 4 posicionales, distinto de SupplyCartContext (product, category,
-    // opts) — no pueden compartir una sola llamada posicional.
     const resultado = cartModule === 'store'
       ? cart.setSingleItem(productoParaCarrito, product.categoria, variant?.variant || '', vendorOpts)
       : cart.setSingleItem(productoParaCarrito, product.categoria, vendorOpts)
@@ -343,20 +283,6 @@ export default function ProductLandingPage() {
               ? (
                 <>
                   <div className="relative">
-                    {/* square (2026-08-27, Jose: "las imágenes... son
-                        gigantes... por muy grande que sean se adapten...
-                        ¿esto no se supone que ya lo habíamos corregido?")
-                        — el 2026-08-09 esto quedó a propósito SIN square
-                        (comentario en ProductImageGallery.jsx: "la foto
-                        grande de ProductLandingPage sigue mostrando la
-                        imagen completa tal cual"), para no recortar nada.
-                        Con Supply multi-tenant, fotos de estudios de
-                        cualquier proporción/resolución ya no tenían un
-                        formato consistente (una vertical de celular se
-                        veía enorme). cloudinarySquare usa c_pad (rellena
-                        con fondo blanco), no c_fill — se sigue viendo la
-                        foto completa sin recortar, solo dentro de un
-                        lienzo 800×800 fijo en vez de a su tamaño crudo. */}
                     <ProductImageGallery
                       images={images}
                       alt={product.name}
@@ -367,10 +293,6 @@ export default function ProductLandingPage() {
                       eager
                       square
                     />
-                    {/* Insignia de marca sobre la foto — mismo logo que
-                        IndustriasWarlockPage.jsx, solo Mobiliario/Warlock
-                        (2026-08-02). Vive fuera del contenedor overflow-hidden
-                        de la galería para no quedar recortada. */}
                     {esMobiliario && warlockLogo && (
                       <div
                         className="absolute bottom-3 right-3 w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden border-2 border-white shadow-lg"
@@ -425,20 +347,6 @@ export default function ProductLandingPage() {
             <div>
               <p className="hidden md:block text-zinc-500 text-[11px] uppercase tracking-widest mb-1">{product.categoria}</p>
 
-              {/* MÓVIL — dos filas flex justify-between independientes.
-                  Clave para que el precio quede repartido entre nombre y
-                  stock (ni pegado al nombre ni pegado al stock, sin importar
-                  cuán largo sea el nombre): nombre/precio/stock son 3 hijos
-                  directos del mismo flex row — justify-between reparte el
-                  espacio sobrante en 2 huecos iguales, así que el precio cae
-                  a medio camino entre ambos según el ancho real del nombre,
-                  no según una columna reservada de tamaño fijo (eso fue lo
-                  que pegaba el precio a la derecha con CSS Grid + 1fr).
-                  El stock ("5" arriba / "disponibles" abajo) usa el mismo
-                  ancho fijo (w-16) en ambas filas para que el texto quede
-                  centrado en la misma posición horizontal en las dos filas,
-                  ya que son flex containers separados y no comparten columna
-                  de grid (2026-08-02). */}
               <div className="md:hidden">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-zinc-500 text-[11px] uppercase tracking-widest">{product.categoria}</p>
@@ -483,10 +391,6 @@ export default function ProductLandingPage() {
               )}
             </div>
 
-            {/* Variantes — arriba de la frase de marca y del badge/stock de
-                escritorio, para que se vea de inmediato junto a nombre/precio
-                sin tener que bajar más (reportado 2026-08-02, quedaba muy
-                abajo en productos con variantes tipo WJX). */}
             {product.variantes.length > 1 && (
               <div>
                 <p className="text-zinc-500 text-[11px] uppercase tracking-widest mb-2">Variante</p>
@@ -562,10 +466,6 @@ export default function ProductLandingPage() {
                       <ShieldCheck size={13} className="shrink-0" style={{ color: accent }} />
                       <span>Producto de Industrias Warlock — mobiliario fabricado para estudios de tatuaje</span>
                     </div>
-                    {/* Warlock fabrica en Bogotá y envía a todo el país — no
-                        aplica la cobertura/contraentrega de Eljach (esa es
-                        solo Urabá). Contraentrega para mobiliario aún no
-                        está confirmada con ellos (2026-08-01). */}
                     <div className="flex items-center gap-3 text-zinc-400 text-xs">
                       <Truck size={13} className="shrink-0" style={{ color: accent }} />
                       <span>Envío a toda Colombia desde Bogotá — pago por Nequi antes del despacho, aún sin contraentrega para mobiliario</span>
@@ -573,11 +473,6 @@ export default function ProductLandingPage() {
                   </>
                 ) : (
                   <>
-                    {/* Insignia dinámica por producto (fase 5, 2026-08-07)
-                        — reemplaza el texto fijo de Tommy, que asumía que
-                        todo lo de Supply venía de ahí. Ya no muestra nada
-                        hasta que Tommy se registre como empresa proveedora
-                        y sus productos queden asociados a su perfil. */}
                     {isSupply && (variant?.estudio_nombre_supply || product.estudio_nombre_supply) && (
                       <div className="flex items-center gap-3 text-zinc-400 text-xs">
                         <ShieldCheck size={13} className="shrink-0" style={{ color: accent }} />
@@ -596,16 +491,6 @@ export default function ProductLandingPage() {
                         <span>Vendido por {nombreProveedorSuple}</span>
                       </div>
                     )}
-                    {/* Supply es multi-tenant (fase 4/5): cada producto puede
-                        venir de un estudio distinto, cada uno con su propia
-                        logística — ya no todo sale de Eljach en Urabá como
-                        cuando Supply era solo el inventario de Jose (Jose,
-                        2026-08-27: "ya no se maneja como antes, ni lo
-                        transporta Eljach... debe ser universal"). Store y
-                        Suple con vendedor real detrás (estudio_id) siguen
-                        el mismo criterio; sin vendedor es el inventario
-                        propio de INKognito, ahí el texto específico de
-                        Eljach/Urabá sigue siendo cierto. */}
                     {isSupply || esStoreConProveedor || esSupleConProveedor ? (
                       <div className="flex items-center gap-3 text-zinc-400 text-xs">
                         <Truck size={13} className="shrink-0" style={{ color: accent }} />
@@ -623,14 +508,6 @@ export default function ProductLandingPage() {
                   <MessageSquare size={13} className="shrink-0" style={{ color: accent }} />
                   <span>Pago directo y seguro en línea, sin intermediarios</span>
                 </div>
-                {/* Ya dice "envío a toda Colombia" en la línea de arriba para
-                    mobiliario — esta línea sería redundante/confusa ahí. Para
-                    Supply tampoco aplica: sin una zona base fija por
-                    vendedor, "fuera de Urabá" ya no significa nada. Mismo
-                    criterio para un producto de Store con tienda real
-                    detrás (2026-08-29) — sin proveedor real, sigue siendo
-                    el inventario propio de INKognito, ahí el texto de
-                    Eljach/Urabá sigue siendo cierto. */}
                 {!esMobiliario && !isSupply && !esStoreConProveedor && !esSupleConProveedor && (
                   <div className="flex items-center gap-3 text-zinc-400 text-xs">
                     <Globe size={13} className="shrink-0" style={{ color: accent }} />
@@ -660,14 +537,6 @@ export default function ProductLandingPage() {
 
       </div>
 
-      {/* FOOTER MÍNIMO — mismo patrón que /jhumaneztattoo/agenda y
-          /pedido/:module. Faltaba del todo, se notó al revisar todas las
-          landing pages standalone del sitio (2026-07-30). El espacio para
-          que la barra fija de botones no tape contenido ya lo reserva el
-          wrapper exterior (pb-36/pb-20, ver abajo) — este footer NO debe
-          sumar su propio padding extra encima, o queda el doble del
-          espacio necesario entre el copyright y los botones fijos (bug
-          reportado 2026-08-01). */}
       <footer className="border-t border-white/10 py-6 px-4">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-500 text-[12px] gap-3">
           <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} INKognito. Todos los derechos reservados.</p>

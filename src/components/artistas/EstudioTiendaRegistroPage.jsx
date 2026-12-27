@@ -12,19 +12,8 @@ import { subirImagenMedia } from '../../lib/mediaUpload'
 import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } from '../../data/colombiaGeo'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
-// Dorado de Store (2026-08-30, corrección de Jose: "este es clonado de lo
-// demás, pero no debe tener ningún vínculo con los demás módulos") — antes
-// heredaba el rojo del registro de estudios de tatuaje sin querer, mismo
-// bug de fondo que el navbar (ver más abajo).
 const ACCENT = '#C9A84C'
 
-// Registro de tienda — Store multitenant (2026-08-29). Calcado de
-// EstudioRegistroPage.jsx/EstudioMarcaRegistroPage.jsx (mismo loader,
-// mismo honeypot+captcha, mismo submit a POST /api/estudios-solicitud
-// que ya acepta tipo='tienda'). A diferencia de la marca (que Jose cura
-// a mano, sin link público), esta página SÍ es pública desde el día uno
-// — el objetivo es que cualquier tienda de ropa/calzado de Urabá se
-// autoregistre sin pasar por Jose.
 export async function loader({ request }) {
   let ciudadDetectada = null
   try {
@@ -89,12 +78,6 @@ export default function EstudioTiendaRegistroPage() {
   // de referencia), se le desbloquea la selección de transportadoras en su panel.
   const municipiosDisponibles = MUNICIPIOS_POR_DEPARTAMENTO[form.departamento] || []
 
-  // +57 fijo (2026-09-17, mismo criterio que EstudioProveedorSupplyRegistroPage.jsx,
-  // Jose: "divide la card en dos, para que en uno pongas el +57, así solo en
-  // la otra casilla deberán escribir su número") — form.whatsapp sigue
-  // guardando el número completo con indicativo (mismo formato que ya
-  // espera el backend), la casilla visible solo muestra/edita lo que va
-  // después del 57.
   const numeroWhatsapp = form.whatsapp.replace(/^57/, '')
   const setNumeroWhatsapp = (e) => setForm((f) => ({ ...f, whatsapp: '57' + e.target.value.replace(/\D/g, '') }))
 
@@ -178,12 +161,6 @@ export default function EstudioTiendaRegistroPage() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
-      {/* hideMobileActions (2026-09-17, Jose: "tiene el carrito y botón
-          hamburguesa en el navbar superior, y no está creado el navbar
-          inferior") — esta página nunca sumó StoreMobileNav, así que el
-          navbar de arriba se quedó mostrando sus propios íconos en móvil
-          en vez de dejarle el puesto al tab bar de abajo, mismo criterio ya
-          resuelto en el resto de Store. */}
       <NavbarCategoryStore pageName="Registrar tienda" hideMobileActions />
 
       {enviado ? (
@@ -246,7 +223,6 @@ export default function EstudioTiendaRegistroPage() {
               onChange={(e) => subirFoto('foto_portada', e.target.files?.[0])}
             />
 
-            {/* Jerarquía en tarjetas (2026-09-17) */}
             {!pasoFormulario ? (
               <GoogleRegistroGate
                 titulo="Crea tu tienda en Store"
@@ -448,9 +424,6 @@ export default function EstudioTiendaRegistroPage() {
           <span className="text-gray-300">Desarrollado por INKognito</span>
         </div>
       </footer>
-      {/* h-16 (64px) — mismo ajuste medido de 2026-09-15 usado en el resto
-          de Store (EstudioTiendaPage.jsx/StorePage.jsx/etc.) para que el
-          tab bar fijo de StoreMobileNav no tape el footer. */}
       <StoreMobileNav active={null} />
     </div>
   )

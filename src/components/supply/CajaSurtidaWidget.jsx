@@ -19,19 +19,6 @@ const CALIBRE_KEYS = Object.keys(CALIBRES)
 
 const fmtPrecio = (p) => p != null ? `$${Number(p).toLocaleString('es-CO')} COP` : null
 
-// Extraído de la antigua CartuchosSurtidosPage.jsx (2026-08-09) para que
-// viva en la tienda de CADA proveedor en vez de una sola página central —
-// antes el precio/id se "tomaba prestado" del primer producto de esa
-// marca en TODO el catálogo (sin importar el proveedor), lo cual dejó de
-// tener sentido con varios proveedores reales vendiendo Cartuchos: el
-// checkout terminaba atribuyendo el pago/producto al dueño equivocado.
-// Acá `products` YA viene filtrado a la categoría Cartuchos de un solo
-// proveedor (ver EstudioSupplyPage.jsx) — el precio de referencia sigue
-// siendo un producto real, pero siempre de ESE proveedor.
-// light (2026-09-15, Jose: perfil de tienda de proveedor a tema blanco) —
-// default false, este widget también vive fuera de la tienda del
-// proveedor en ninguna otra parte hoy, pero mantiene el mismo criterio
-// default-preserving que el resto de componentes de Supply.
 export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, mpConectado, recargoPct = 0, comisionFija = 2000, politicaEnvio = null, envioGratisMonto = null, estudioMunicipio = '', light = false }) {
   const { addItem } = useSupplyCart()
   const t = light ? {
@@ -129,11 +116,6 @@ export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, 
         </div>
       </div>
 
-      {/* Antes solo se mostraba con 2+ marcas cargadas — con una sola
-          (ej. un proveedor que recién empieza) quedaba oculto del todo,
-          sin forma de ver/elegir de qué marca es la caja (Jose,
-          2026-08-09). Con una sola marca no tiene sentido el botón
-          "Cualquier marca" (sería idéntico a elegir la única que hay). */}
       {marcas.length > 0 && (
         <div className="mb-6">
           <p className={`uppercase tracking-[0.2em] text-[10px] mb-2 ${t.textMuted}`}>Marca{marcas.length > 1 ? ' (opcional)' : ''}</p>
@@ -187,12 +169,6 @@ export default function CajaSurtidaWidget({ products, estudioId, estudioNombre, 
         </p>
       )}
 
-      {/* Antes usaba disabled:opacity-30 sobre bg-blue-500 text-black — en
-          fondo blanco eso lavaba el botón entero (texto casi invisible,
-          2026-09-15, Jose: "el botón agregar caja al carrito no lo
-          organizaste"). Mismo patrón de deshabilitado que "Comprar ahora"
-          en la ficha de producto: color plano, no una versión opaca del
-          activo. */}
       <button
         type="button"
         onClick={handleAgregar}

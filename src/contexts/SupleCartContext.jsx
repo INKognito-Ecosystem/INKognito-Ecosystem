@@ -5,16 +5,8 @@ import { trackMetaEvent, parsePrecioNum } from '../lib/metaTracking'
 const SupleCartContext = createContext(null)
 const STORAGE_KEY = 'inkognito-cart-suplementos'
 
-// Carrito propio de Suple (antes vivía dentro de GymCartContext, cuando
-// Suplementos era una página de Gym) — mismo patrón exacto que Supply/
-// Store/Gym, separado porque Suple ahora es su propio módulo (2026-08-02).
 export function SupleCartProvider({ children }) {
   const [items, setItems] = useState([])
-  // Selección estilo Mercado Libre (2026-09-19, migración de Suple a fondo
-  // blanco) — mismo patrón que StoreCartContext.jsx/SupplyCartContext.jsx:
-  // vive acá para que PedidoOnlinePage.jsx también la respete al armar el
-  // pedido (ya lee `cart.selectedItems ?? cart.items`). No se persiste a
-  // propósito: cada sesión nueva arranca con todo seleccionado.
   const [selectedKeys, setSelectedKeys] = useState(() => new Set())
   const [hydrated, setHydrated] = useState(false)
 
@@ -67,8 +59,6 @@ export function SupleCartProvider({ children }) {
     return { ok: true }
   }, [])
 
-  // Reemplaza TODO el carrito por un único producto (2026-09-11) — ver
-  // comentario en StoreCartContext.jsx (mismo motivo).
   const setSingleItem = useCallback((product, category, opts = {}) => {
     const { estudioId = null, estudioNombre = null, mpConectado = false, politicaEnvio = 'cliente_paga', envioGratisMonto = null } = opts
     const key = `${estudioId ?? 'x'}-${category}-${product.id}`

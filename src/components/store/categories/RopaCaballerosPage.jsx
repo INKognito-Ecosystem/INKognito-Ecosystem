@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link, useLoaderData } from 'react-router'
+import { intercalarCatalogoJusto } from '../../../lib/homeVitrina'
 import { ArrowLeft, ArrowRight, BookOpen, X, Search, BedDouble } from 'lucide-react'
 import NavbarCategoryStore from '../NavbarCategoryStore'
 import EcosystemAppLauncher from '../../common/EcosystemAppLauncher'
@@ -70,16 +71,11 @@ export default function RopaCaballerosPage() {
   const scrolled = useScrolled()
   const [introAbierto, setIntroAbierto] = useState(false)
 
-  // Centra la categoría activa en el listón horizontal al entrar a la
-  // página (2026-09-16, mismo bug/mismo arreglo que SupplyCategoryPage.jsx).
   const activeTabRef = useRef(null)
   useEffect(() => {
     activeTabRef.current?.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' })
   }, [])
 
-  // Buscador dentro de la categoría (2026-09-16, Jose: "el buscador debe
-  // aparecer también en cada categoría... debe filtrar dentro de su
-  // categoría como lo hace Supply") — mismo patrón que SupplyCategoryPage.jsx.
   const [busqueda, setBusqueda] = useState('')
   const [buscando, setBuscando] = useState(false)
   const [resultados, setResultados] = useState(null)
@@ -96,7 +92,7 @@ export default function RopaCaballerosPage() {
     return () => clearTimeout(t)
   }, [busqueda])
 
-  const gridItems = resultados ?? catalogItems
+  const gridItems = useMemo(() => intercalarCatalogoJusto(resultados ?? catalogItems), [resultados, catalogItems])
 
   return (
     <>
@@ -214,7 +210,7 @@ export default function RopaCaballerosPage() {
       </div>
 
       {introAbierto && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/70 flex items-end" onClick={() => setIntroAbierto(false)}>
+        <div className="md:hidden fixed inset-0 z-[70] bg-black/70 flex items-end" onClick={() => setIntroAbierto(false)}>
           <div className="w-full max-w-md bg-white border-t border-gray-200 rounded-t-2xl p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-xs font-black text-gray-900">{TITLE}</h4>
@@ -251,17 +247,39 @@ export default function RopaCaballerosPage() {
             )
           ) : (
             <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-3.5">
+            {/* Móvil: 2 columnas escalonadas como en Supply */}
+            <div className="md:hidden flex gap-3 items-start">
+              <div className="flex-1 min-w-0 flex flex-col gap-3">
+                {gridItems.filter((_, i) => i % 2 === 0).map(item => {
+                  const prod = toProdCard(item)
+                  const sizes = item.variantes.map(v => v.variant).filter(Boolean)
+                  return (
+                    <div key={`${item.name}-${item.estudio_id ?? 'x'}`} className="min-w-0">
+                      <StoreProductCard product={prod} category="ropa-caballeros" sizes={sizes.length ? sizes : CLOTHING_SIZES} />
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+                {gridItems.filter((_, i) => i % 2 === 1).map(item => {
+                  const prod = toProdCard(item)
+                  const sizes = item.variantes.map(v => v.variant).filter(Boolean)
+                  return (
+                    <div key={`${item.name}-${item.estudio_id ?? 'x'}`} className="min-w-0">
+                      <StoreProductCard product={prod} category="ropa-caballeros" sizes={sizes.length ? sizes : CLOTHING_SIZES} />
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+            {/* Desktop: grilla multi-columna */}
+            <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
               {gridItems.map(item => {
                 const prod = toProdCard(item)
                 const sizes = item.variantes.map(v => v.variant).filter(Boolean)
                 return (
-                  <div key={item.name} className="min-w-0">
-                    <StoreProductCard
-                      product={prod}
-                      category="ropa-caballeros"
-                      sizes={sizes.length ? sizes : CLOTHING_SIZES}
-                    />
+                  <div key={`${item.name}-${item.estudio_id ?? 'x'}`} className="min-w-0">
+                    <StoreProductCard product={prod} category="ropa-caballeros" sizes={sizes.length ? sizes : CLOTHING_SIZES} />
                   </div>
                 )
               })}

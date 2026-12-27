@@ -1,10 +1,3 @@
-// URLs de artista con nombre en vez de solo número (2026-08-05, pedido de
-// Jose: "en ves de numero aparesca el nombre que tiene ese artista"). Se
-// arma como "slug-id" (ej. /artista/jhumaneztattoo-11) en vez de un slug
-// puro — así no hace falta garantizar que el slug sea único en la base
-// (dos artistas podrían llamarse igual), el número al final sigue siendo
-// la clave real que se usa para buscarlo. El slug es puramente cosmético/
-// SEO, se ignora al leer la URL.
 export function slugifyNombre(nombre) {
   return (nombre || '')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')

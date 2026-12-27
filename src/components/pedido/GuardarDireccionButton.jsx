@@ -8,14 +8,6 @@ const inputClass = 'w-full bg-zinc-50 border border-zinc-300 text-zinc-900 p-3 r
 
 const VACIO = { nombre: '', telefono: '', email: '', departamento: '', municipio: '', direccion: '' }
 
-// Botón "Guardar mi dirección" (2026-09-23, Jose) — vive arriba de "Todos
-// los productos" en los 3 carritos (Store/Suple/Supply). Guardar una vez
-// acá precarga el checkout de los 3 módulos (ver PedidoSupplyVendorCheckout.jsx)
-// sin volver a escribirla — sin cuenta, guardada en el navegador (ver
-// utils/direccionGuardada.js).
-// `dark` — CartDrawerSupply es el único de los 3 carritos que todavía
-// alterna tema (los demás ya son blancos) — sin esto el borde inferior
-// quedaba claro sobre un fondo oscuro.
 export default function GuardarDireccionButton({ dark = false }) {
   const [guardada, setGuardada] = useState(() => leerDireccionGuardada())
   const [open, setOpen] = useState(false)

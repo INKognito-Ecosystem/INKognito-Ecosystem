@@ -20,12 +20,6 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pro
 const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'dsywlttay'
 const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'inkognito-inventario'
 
-// Mismos 10 puntos que cubre Eljach en su ruta fija (Chigorodó↔Turbo). La
-// fuente real de cuáles son "cobertura" vive en settings.flete_tabla del
-// panel (se valida server-side otra vez en /api/orders/publica) — esto solo
-// son las etiquetas para mostrar. Repos separados sin paquete compartido, por
-// eso se duplica la misma lista que EljachWeb/src/constants.js a propósito
-// (es estable, verificada 2026-07-23).
 const MUNICIPIO_LABELS = {
   chigorodo: 'Chigorodó',
   carepa: 'Carepa',
@@ -42,20 +36,8 @@ const MUNICIPIOS = Object.keys(MUNICIPIO_LABELS)
 
 const MODULE_LABELS = { supply: 'INKognito Supply', store: 'INKognito Store', gym: 'INKognito Gym', suplementos: 'INKognito Suple' }
 
-// Módulos que permiten un carrito bloqueado a un proveedor con Mercado Pago
-// propio (fase 5, 2026-08-07; Store 2026-08-29; Suple 2026-09-20) — a nivel
-// de módulo (no dentro del componente) porque se necesita ANTES del primer
-// render para calcular el estado inicial de vendorChecking, ver más abajo.
 const VENDOR_LOCK_MODULES = ['supply', 'store', 'suplementos']
 
-// Tema claro para TODOS los módulos (2026-09-22, Jose: "cuando le doy
-// continuar, a un carrito sea cual sea el módulo, la página es de color
-// negro... vamos a migrarla a color blanco para todos los módulos") —
-// empezó solo con Suplementos (2026-09-19) y Gym (2026-09-21); ahora
-// también Supply y Store. Cada lugar que cambia sigue usando
-// `c(oscuro, claro)` (el primer argumento es la clase oscura que ya había,
-// por si algún día hiciera falta volver atrás para un módulo puntual) —
-// con `light` siempre en true, el resultado es siempre el segundo argumento.
 function ColHead({ n, title, sub, light = false }) {
   return (
     <div className="flex items-center gap-2.5 mb-5">
@@ -107,7 +89,6 @@ export default function PedidoOnlinePage() {
   const { module } = useParams()
   const [searchParams] = useSearchParams()
   const tiendaParam = searchParams.get('tienda')
-  // Todos los módulos van en claro (2026-09-22) — ver comentario arriba.
   const light = true
   const c = (dark, lite) => (light ? lite : dark)
   const supplyCart = useSupplyCart()
@@ -170,17 +151,6 @@ export default function PedidoOnlinePage() {
   }, [targetEstudioId])
 
   const vendorNombreVivo = vendorInfo ? ((module === 'store' ? vendorInfo.nombre_tienda : module === 'suplementos' ? vendorInfo.nombre_suple : vendorInfo.nombre_supply) || vendorInfo.nombre) : null
-  // Ruta del Golfo (2026-09-22) — municipio/politica_envio/envio_gratis_monto/
-  // en_cobertura_ruta ya vienen frescos en la misma respuesta de
-  // /api/estudios/:id (ver server.js) — se pasan tal cual a
-  // PedidoSupplyVendorCheckout.jsx para decidir si muestra el monto exacto
-  // del flete, un aviso sin monto, o "Gratis".
-  // mpPublicKey (2026-09-27, checkout embebido — ver
-  // project_checkout_pago_embebido_bricks.md): llave PÚBLICA del vendedor,
-  // segura de exponer en el navegador (identifica de quién es el
-  // formulario de pago, no mueve plata — a diferencia del access_token,
-  // que nunca sale del servidor). También viaja fresca en la misma
-  // respuesta de /api/estudios/:id.
   const vendorLive = vendorInfo?.mp_conectado ? {
     estudioId: vendorInfo.id,
     estudioNombre: vendorNombreVivo,
@@ -206,17 +176,6 @@ export default function PedidoOnlinePage() {
       .catch(() => {})
   }, [])
 
-  // Carrito huérfano (2026-09-24, Jose: "¿esto pasará con algún proveedor?")
-  // — Supply/Store/Suple ya no tienen inventario propio: si NINGÚN ítem
-  // resuelve a un vendedor real (carrito viejo guardado en el navegador de
-  // antes de que el módulo fuera multitenant, o un producto de catálogo sin
-  // vendedor — ver el chequeo nuevo en POST /api/inventory del panel), no
-  // hay a quién pagarle. Antes esto caía al formulario genérico de Nequi/
-  // contraentrega/Eljach de abajo, que ya no aplica a estos 3 módulos —
-  // mejor vaciarlo solo y mandar al comprador de vuelta con un aviso claro
-  // (ver el return de "carrito inválido" más abajo, después de items.length
-  // === 0) que reconstruir un pedido a medias sobre un vendedor que ya no
-  // existe.
   useEffect(() => {
     if (!VENDOR_LOCK_MODULES.includes(module)) return
     if (!cart || (cart.items?.length || 0) === 0) return
@@ -250,29 +209,13 @@ export default function PedidoOnlinePage() {
 
   const municipioSeleccionado = Boolean(form.municipioSel && form.municipioSel !== 'otra')
   const ciudadFinal = municipioSeleccionado ? MUNICIPIO_LABELS[form.municipioSel] : form.ciudadOtra.trim()
-  // Mobiliario (Industrias Warlock) no tiene contraentrega confirmada —
-  // fabrican en Bogotá y envían a todo el país, así que fuerza Nequi sin
-  // importar si el destino está en la ruta de Eljach (2026-08-01).
   const tieneMobiliario = items.some(i => i.category === 'Mobiliario')
-  // Máquinas de Gym (bajo pedido, soldadas en Chigorodó): Eljach solo cubre
-  // Suplementos dentro del módulo Gym, no transporta máquinas — envío
-  // nacional con otra transportadora, mismo criterio que Mobiliario
-  // (2026-08-02).
   const tieneMaquinaGym = items.some(i => i.category === 'maquinas')
   const enCobertura = municipioSeleccionado && !tieneMobiliario && !tieneMaquinaGym
-  // Dentro de cobertura, el cliente elige: contraentrega total, o pagar el
-  // producto de una vez por Nequi y dejar solo el flete para pagar en
-  // efectivo al repartidor (2026-08-01) — ver getPayBadgeRepartidor() en el
-  // panel, ya tenía la rama lista para este caso (metodo_pago='nequi' con
-  // flete_monto>0), solo faltaba esta opción en el checkout.
   const metodoPago = enCobertura ? (pagarProductoAhora ? 'nequi' : 'contraentrega') : 'nequi'
   const precioFlete = enCobertura && fleteTabla ? fleteTabla[fleteOrigen]?.[form.municipioSel] : null
 
   const productosStr = items.map(i => {
-    // mixLabel: desglose de calibres de una caja surtida armada a medida
-    // (ver AgujasSurtidasPage.jsx) — sin esto, el pedido llegaba al panel
-    // solo como "1x Caja Surtida x20", sin decir qué mezcla pidió el
-    // cliente (2026-08-02).
     const detalle = i.size ? ` (Talla ${i.size})` : i.mixLabel ? ` (${i.mixLabel})` : i.brand ? ` (${i.brand})` : ''
     return `${i.qty}x ${i.name}${detalle}`
   }).join(', ') + (tieneMaquinaGym ? ` [Pintura: ${gymPintura} · Discos: ${gymDiscos}]` : '')
@@ -463,11 +406,6 @@ export default function PedidoOnlinePage() {
     )
   }
 
-  // Carrito bloqueado a un proveedor con Mercado Pago propio (fase 5,
-  // 2026-08-07) — checkout completamente distinto (sin nequi/contraentrega/
-  // Eljach, paga directo por Split), ver PedidoSupplyVendorCheckout.jsx.
-  // vendorLive (no cart.vendorLock) es la fuente de verdad — ver el efecto
-  // de arriba, evita el bug de "conectado pero el botón no aparece".
   if (VENDOR_LOCK_MODULES.includes(module) && estudioIdsEnCarrito.length === 1 && vendorChecking && !vendorInfo) {
     return (
       <>
@@ -518,17 +456,6 @@ export default function PedidoOnlinePage() {
     )
   }
 
-  // Proveedor real pero SIN Mercado Pago conectado todavía (2026-08-30,
-  // Jose) — a propósito NO cae al formulario genérico de abajo: ese pago
-  // (Nequi o contraentrega) le llegaría a INKognito por un producto que
-  // no es suyo, y el proveedor nunca se enteraría del pedido (esa
-  // información solo le llega vía el webhook del checkout de Split, que
-  // acá no puede correr sin una cuenta conectada). Antes se ofrecía
-  // contactar a la tienda por WhatsApp — quitado (2026-09-24, Jose: "el
-  // botón al wpp debería sobrar"), mismo criterio que ya aplica en
-  // ProductLandingPage.jsx: un pedido coordinado por WhatsApp nunca pasa
-  // por Split, así que ofrecerlo como salida contradice la regla de que
-  // todo vendedor debe cobrar en línea — el aviso solo, sin ninguna salida.
   if (VENDOR_LOCK_MODULES.includes(module) && estudioIdsEnCarrito.length === 1 && vendorInfo && !vendorInfo.mp_conectado) {
     const vendorHref = module === 'store'
       ? `/store/${vendorInfo.slug || `estudio/${vendorInfo.id}`}`
@@ -647,15 +574,6 @@ export default function PedidoOnlinePage() {
                 </div>
               </div>
 
-              {/* RELLENO — explica la alianza con Eljach y por qué cambia el
-                  método de pago según la ciudad, en vez de dejarlo vacío.
-                  Mobiliario tiene su propio texto: aunque la ciudad esté en
-                  la ruta de Eljach, ese pedido igual va por Nequi (el
-                  proveedor de mobiliario despacha por su cuenta), así que
-                  el texto genérico de "contraentrega si estás en la ruta"
-                  sería engañoso para ese caso. Texto neutro a propósito —
-                  no nombra al proveedor puntual (2026-09-12, ver nota en
-                  SupplyCategoryPage.jsx). */}
               <div className={`mt-6 flex-1 min-h-[110px] bg-gradient-to-br border rounded-2xl p-6 relative overflow-hidden flex flex-col justify-center ${c('from-zinc-900 to-black border-white/10', 'from-zinc-50 to-zinc-100 border-zinc-200')}`}>
                 <div className={`absolute -bottom-10 -left-10 w-36 h-36 rounded-full ${c('bg-green-600/10', 'bg-zinc-700/5')}`} />
                 {tieneMobiliario ? (
@@ -783,9 +701,6 @@ export default function PedidoOnlinePage() {
                 + Seguir agregando productos
               </Link>
 
-              {/* MÉTODO DE PAGO — se decide según la ciudad elegida arriba;
-                  dentro de cobertura el cliente puede elegir entre las 2
-                  opciones (2026-08-01, antes solo existía contraentrega). */}
               {form.municipioSel && (
                 <>
                   {enCobertura && (

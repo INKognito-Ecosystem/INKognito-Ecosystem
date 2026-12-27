@@ -37,12 +37,6 @@ body {
   animation: nav-progress-slide 0.9s ease-in-out infinite;
 }
 
-/* CoverflowRow.jsx (carrusel tipo "coverflow", solo móvil) — Swiper ya
-   resuelve la escala/profundidad vía su propio módulo EffectCoverflow
-   (transform, compuesto por el navegador). Acá solo se agrega opacidad y un
-   desenfoque leve a las cards que NO están centradas — mucho más barato que
-   recalcular blur() en JS por cada frame de scroll, que es lo que se sentía
-   tosco en la versión anterior hecha a mano (2026-08-02). */
 .coverflow-row .swiper-slide {
   opacity: 0.55;
   filter: blur(1.5px);
@@ -53,12 +47,6 @@ body {
   filter: blur(0);
 }
 
-/* TechMarquee.jsx — franja "construido con" (2026-08-30). Mismo patrón que
-   nav-progress-slide arriba: keyframes global + clase de animación
-   (Tailwind v4 no genera keyframes arbitrarios sin @theme). La lista de
-   logos llega duplicada 2x desde el componente, así que deslizar -50% del
-   ancho total hace que la segunda copia entre justo donde salió la
-   primera — el loop no se nota. */
 @keyframes tech-marquee-scroll {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
@@ -76,10 +64,6 @@ body {
   }
 }
 
-/* BrandsMarquee.jsx — prueba de logos de marcas en scroll (2026-09-13),
-   mismo patrón y mismo motivo de duplicar 2x que tech-marquee arriba, solo
-   con su propia clase para no acoplar un componente al nombre del otro.
-   Un poco más lento (40s vs 32s) porque hay más logos por copia. */
 @keyframes brands-marquee-scroll {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
@@ -97,10 +81,6 @@ body {
   }
 }
 
-/* SupplyProductDetailPage.jsx — parpadeo corto del botón "Agregar al
-   carrito" al agregar (2026-09-15, Jose). Un solo ciclo (no infinite,
-   a diferencia de las animaciones de arriba) — el componente quita la
-   clase por sí solo con un setTimeout, esto solo define el efecto. */
 @keyframes cta-blink {
   0%, 100% { opacity: 1; }
   25% { opacity: 0.35; }

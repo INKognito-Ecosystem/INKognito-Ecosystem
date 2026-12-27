@@ -13,15 +13,6 @@ const DOT_PATTERN = {
   backgroundSize: '18px 18px',
 }
 
-// Directorio de proveedores que arman cajas surtidas (2026-08-09) — antes
-// esta página tenía el formulario de armar caja directo, con el precio
-// "prestado" de cualquier producto de esa marca en TODO el catálogo, sin
-// importar el proveedor. Con varios proveedores reales vendiendo
-// Cartuchos eso dejó de tener sentido (el checkout terminaba atribuyendo
-// el pago al proveedor equivocado) — ahora el formulario vive en la
-// tienda de CADA proveedor (ver CajaSurtidaWidget.jsx en
-// EstudioSupplyPage.jsx), y esta página central solo ayuda a elegir con
-// cuál proveedor armar la caja.
 export async function loader() {
   try {
     const res = await fetch(`${PANEL_URL}/api/estudios-vende-cajas-surtidas`)
@@ -60,9 +51,6 @@ export default function CartuchosSurtidosPage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900">
-      {/* Fondo blanco + dos navbar, mismo patrón que el resto de Supply
-          (2026-09-15) — buscador en el navbar superior (por nombre o
-          ciudad), SupplyMobileNav nuevo acá como tab bar inferior. */}
       <NavbarCategory
         pageName="Cartuchos Surtidos"
         hideMobileActions
@@ -127,9 +115,6 @@ export default function CartuchosSurtidosPage() {
                     </p>
                   )}
                 </div>
-                {/* "Armar mi caja" a la derecha, no debajo de nombre/ubicación
-                    (2026-09-15, Jose) — mismo criterio de columna derecha que
-                    "Ver tienda" en SupplyProveedoresPage.jsx. */}
                 <p className="flex-shrink-0 text-blue-500 text-xs font-bold flex items-center gap-1 whitespace-nowrap pl-2">
                   Armar mi caja <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
                 </p>

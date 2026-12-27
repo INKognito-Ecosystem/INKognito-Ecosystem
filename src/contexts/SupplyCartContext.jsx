@@ -7,20 +7,7 @@ const STORAGE_KEY = 'inkognito-cart-supply'
 
 export function SupplyCartProvider({ children }) {
   const [items, setItems] = useState([])
-  // Selección estilo Mercado Libre (2026-09-15, Jose: "transformar nuestro
-  // carrito de esta manera... cuadro para marcar o desmarcar dentro del
-  // carrito") — vive acá (no solo en CartDrawerSupply.jsx) para que
-  // PedidoOnlinePage.jsx también pueda respetarla al armar el pedido, sin
-  // que el drawer tenga que pasarle nada por props. No se persiste en
-  // localStorage a propósito: cada sesión nueva arranca con todo
-  // seleccionado (el default esperable), más simple que sincronizar dos
-  // claves de storage.
   const [selectedKeys, setSelectedKeys] = useState(() => new Set())
-  // Persistencia en localStorage (2026-08-01) — antes el carrito era solo
-  // estado en memoria y se perdía al recargar. Se hidrata en un efecto (no
-  // en el useState inicial) porque el render de servidor no tiene
-  // localStorage — leerlo directo en el initializer causaría un mismatch de
-  // hidratación entre el HTML del servidor y el primer render del cliente.
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
@@ -74,9 +61,6 @@ export function SupplyCartProvider({ children }) {
     return { ok: true }
   }, [])
 
-  // Reemplaza TODO el carrito por un único producto (2026-09-11) — ver
-  // comentario gemelo en StoreCartContext.jsx (mismo motivo, mismo bug
-  // corregido en ProductLandingPage.jsx).
   const setSingleItem = useCallback((product, category, opts = {}) => {
     const { estudioId = null, estudioNombre = null, mpConectado = false, politicaEnvio = 'cliente_paga', envioGratisMonto = null } = opts
     const key = `${estudioId ?? 'x'}-${category}-${product.id}`
@@ -91,10 +75,6 @@ export function SupplyCartProvider({ children }) {
     setItems(prev => prev.filter(i => i.key !== key))
   }, [])
 
-  // Elimina varias a la vez (2026-09-15) — usado por PedidoOnlinePage.jsx
-  // tras un pedido exitoso: solo se borran los productos que de verdad se
-  // pidieron (los seleccionados), no todo el carrito — si el comprador
-  // dejó algo desmarcado a propósito, sigue ahí para después.
   const removeItems = useCallback((keys) => {
     const set = new Set(keys)
     setItems(prev => prev.filter(i => !set.has(i.key)))

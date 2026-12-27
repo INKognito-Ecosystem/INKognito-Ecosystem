@@ -11,10 +11,6 @@ import logoStore from '../../assets/milogo/store.webp'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Directorio de tiendas (Store multitenant, 2026-08-29) — deja que
-// alguien verifique por su cuenta, sin depender de un link que la propia
-// tienda mandó, que una tienda es real: consultarla acá es un camino
-// independiente al de la insignia en su propio perfil.
 export async function loader() {
   try {
     const res = await fetch(`${PANEL_URL}/api/estudios-tiendas`)
@@ -57,10 +53,6 @@ export default function TiendasDirectorioPage() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
-      {/* Navbar fijo — solo escritorio. En móvil ya no es fixed (2026-09-16,
-          mismo criterio que las 8 páginas de categoría): lo reemplaza la
-          barra compacta de abajo, con el buscador viviendo en el navbar
-          superior en vez de flotando en el cuerpo de la página. */}
       <div className="hidden md:block">
         <NavbarCategoryStore pageName="Tiendas verificadas" hideMobileActions />
       </div>

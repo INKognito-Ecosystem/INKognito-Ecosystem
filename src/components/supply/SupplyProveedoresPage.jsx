@@ -13,12 +13,6 @@ const DOT_PATTERN = {
   backgroundSize: '18px 18px',
 }
 
-// Directorio público de proveedores de Supply (2026-09-12) — mismo
-// propósito que store/tiendas (TiendasDirectorioPage.jsx): dejar que
-// cualquiera verifique por su cuenta que un proveedor es real, sin
-// depender de un link que el proveedor mismo mandó. A diferencia de
-// BrandsSupply.jsx (marcas curadas a mano en el home), esto trae TODOS
-// los proveedores con vende_supply activo, directo de la base de datos.
 export async function loader() {
   try {
     const res = await fetch(`${PANEL_URL}/api/estudios-supply-directorio`)
@@ -61,13 +55,6 @@ export default function SupplyProveedoresPage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
-      {/* Tema blanco + buscador en el navbar (2026-09-15, Jose: "actualiza
-          el fondo, los dos navbar, y que el buscador esté en el navbar
-          superior") — mismo patrón ya usado en EstudioSupplyPage.jsx:
-          hideWordmark porque no hay espacio para el wordmark + buscador a
-          la vez, hideMobileActions porque carrito/menú migran al tab bar
-          de abajo (SupplyMobileNav, nuevo acá — esta página antes no lo
-          tenía). */}
       <NavbarCategory
         pageName="Tiendas verificadas"
         hideMobileActions
@@ -200,11 +187,6 @@ export default function SupplyProveedoresPage() {
         )}
 
         <div className="mt-12 text-center border-t border-zinc-200 pt-8">
-          {/* Corregido (2026-09-12, Jose): el CTA mandaba a WhatsApp
-              personal, luego a /marca/unete (que es para marcas curadas
-              a mano por Jose, un tema aparte) — ahora va al registro
-              propio de proveedor nativo de Supply, autogestionable, sin
-              pasar por Jose. Ver EstudioProveedorSupplyRegistroPage.jsx. */}
           <p className="text-zinc-500 text-sm mb-3">¿Tienes insumos o equipos para tatuadores?</p>
           <Link
             to="/supply/proveedores/unete"

@@ -12,14 +12,6 @@ import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } fr
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
 
-// Autoregistro público de estudio (fase 3 del directorio, 2026-08-06,
-// Jose: "que los estudios se registren es lo que hará que los artistas
-// también lo hagan") — calcado de ArtistaRegistroPage.jsx: mismo
-// honeypot + captcha aritmético, mismo criterio de "correo verificado es
-// el único filtro anti-spam, sin revisión manual". Versión de una sola
-// columna (sin la vista previa en vivo del registro de artista) — el
-// estudio completa el resto (logo/portada más grandes, invitar equipo)
-// desde su propio dashboard una vez activo.
 export async function loader({ request }) {
   let ciudadDetectada = null
   try {
@@ -80,9 +72,6 @@ export default function EstudioRegistroPage() {
   const setMunicipio = (nuevo) => setForm((f) => ({ ...f, municipio: nuevo }))
   const municipiosDisponibles = MUNICIPIOS_POR_DEPARTAMENTO[form.departamento] || []
 
-  // Ubicación exacta opcional (2026-08-06) — mismo criterio que
-  // ArtistaRegistroPage.jsx: sin esto, el estudio solo aparece "cerca de
-  // ti" por el centroide de su municipio, no por su punto real.
   const usarMiUbicacion = () => {
     setUbicacionError(null)
     if (!navigator.geolocation) {
@@ -200,12 +189,6 @@ export default function EstudioRegistroPage() {
         </div>
       ) : (
         <div className="flex-1 pt-20 md:pt-24 max-w-2xl mx-auto px-4 pb-8 md:pb-10 w-full">
-          {/* Título de la página quitado (2026-09-22, Jose: "en el navbar
-              aparece 'Registrar estudio', luego el título más abajo dice
-              'Registra tu estudio'... es redundante, quita el título, y
-              solo deja el del navbar") — el <NavbarArtistas titulo="Registrar
-              estudio" /> de arriba ya cumple ese rol; el párrafo de abajo se
-              queda, no repite el título, explica qué hace el registro. */}
           <p className="text-gray-500 text-sm text-center mb-5">
             Agrupa a los artistas de tu equipo bajo un mismo perfil, y ayúdalos a que se sumen al buscador.
           </p>
@@ -235,16 +218,6 @@ export default function EstudioRegistroPage() {
             Logo: cuadrado, mínimo 400×400px · Portada: horizontal, ideal 1200×400px
           </p>
 
-          {/* Jerarquía en tarjetas (2026-09-17, Jose: "organiza todos los
-              formularios del ecosistema, para que tengan esa estructura y
-              sea súper claro de entender") — mismo patrón
-              (cardClass/cardTitleClass) ya usado en
-              EstudioProveedorSupplyRegistroPage.jsx/
-              EstudioTiendaRegistroPage.jsx/ArtistaRegistroPage.jsx: "Datos
-              del estudio" agrupa lo propio del negocio (ubicación, bio),
-              "Contacto y redes" agrupa WhatsApp/correo/Instagram/Facebook
-              — antes todo vivía suelto en una sola columna sin separación
-              visual entre temas. */}
           {!pasoFormulario ? (
             <GoogleRegistroGate
               titulo="Registra tu estudio"

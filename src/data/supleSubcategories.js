@@ -18,46 +18,54 @@ function formatBrandLabel(slug = '') {
     .replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
+export const SUPLE_CATEGORY_IMG = {
+  'Proteínas': '/master-catalog/suplementos/on-gold-standard-whey-1.webp',
+  'Creatina': '/master-catalog/suplementos/on-micronized-creatine-1.webp',
+  'Pre-entreno': '/master-catalog/suplementos/cellucor-c4-original-1.webp',
+  'Vitaminas y omega': '/master-catalog/suplementos/omega-3-fish-oil-1.webp',
+  'Accesorios': '/master-catalog/suplementos/shaker-blenderbottle-1.webp',
+}
+
 export const SUPLE_SUBCATEGORIES = {
   'Proteínas': [
-    { id: 'prot-whey', name: 'Whey Protein', keywords: ['whey', 'suero', 'gold standard', 'nitro', 'prostar', 'bi pro', 'bipro', '100%'] },
-    { id: 'prot-isolate', name: 'Isolate / Hidrolizada', keywords: ['isolate', 'iso', 'aislada', 'hidrolizada', 'hydro', 'zero carb', 'isopure', 'iso 100', 'iso100'] },
-    { id: 'prot-hipercalorica', name: 'Hipercalóricas / Mass', keywords: ['mass', 'gainer', 'megaplex', 'mega', 'serious', 'hipercalorica', 'ganador', 'smart gainer', 'tnt'] },
-    { id: 'prot-vegana', name: 'Vegana / Vegetal', keywords: ['vegana', 'vegan', 'vegetal', 'plant', 'arveja', 'soya'] },
-    { id: 'prot-caseina', name: 'Caseína / Nocturna', keywords: ['caseina', 'casein', 'nocturna', 'micelar'] },
+    { id: 'prot-whey', name: 'Whey Protein', image: '/master-catalog/suplementos/on-gold-standard-whey-1.webp', keywords: ['whey', 'suero', 'gold standard', 'nitro', 'prostar', 'bi pro', 'bipro', '100%'] },
+    { id: 'prot-isolate', name: 'Isolate / Hidrolizada', image: '/master-catalog/suplementos/dymatize-iso-100-1.webp', keywords: ['isolate', 'iso', 'aislada', 'hidrolizada', 'hydro', 'zero carb', 'isopure', 'iso 100', 'iso100'] },
+    { id: 'prot-hipercalorica', name: 'Hipercalóricas / Mass', image: '/master-catalog/suplementos/serious-mass-on-1.webp', keywords: ['mass', 'gainer', 'megaplex', 'mega', 'serious', 'hipercalorica', 'ganador', 'smart gainer', 'tnt'] },
+    { id: 'prot-vegana', name: 'Vegana / Vegetal', image: '/suple-assets/subcategorias/prot-vegana.webp', keywords: ['vegana', 'vegan', 'vegetal', 'plant', 'arveja', 'soya'] },
+    { id: 'prot-caseina', name: 'Caseína / Nocturna', image: '/master-catalog/suplementos/proscience-best-protein-1.webp', keywords: ['caseina', 'casein', 'nocturna', 'micelar'] },
   ],
 
   'Creatina': [
-    { id: 'crea-monohidrato', name: 'Monohidratada', keywords: ['monohidrat', 'monohydrate', 'micronizada', 'micronized', 'creapure', 'creatina', 'creatine'] },
-    { id: 'crea-hcl', name: 'Creatina HCL', keywords: ['hcl', 'clorhidrato', 'legacy', 'con-cret'] },
-    { id: 'crea-capsulas', name: 'En Cápsulas / Gomitas', keywords: ['capsula', 'capsule', 'gomita', 'gummies', 'tableta'] },
+    { id: 'crea-monohidrato', name: 'Monohidratada', image: '/master-catalog/suplementos/on-micronized-creatine-1.webp', keywords: ['monohidrat', 'monohydrate', 'micronizada', 'micronized', 'creapure', 'creatina', 'creatine'] },
+    { id: 'crea-hcl', name: 'Creatina HCL', image: '/master-catalog/suplementos/proscience-legacy-creatina-1.webp', keywords: ['hcl', 'clorhidrato', 'legacy', 'con-cret'] },
+    { id: 'crea-capsulas', name: 'En Cápsulas / Gomitas', image: '/master-catalog/suplementos/allmax-creatine-1.webp', keywords: ['capsula', 'capsule', 'gomita', 'gummies', 'tableta'] },
   ],
 
   'Pre-entreno': [
-    { id: 'pre-estimulante', name: 'Alta Energía / Estimulantes', keywords: ['pre', 'c4', 'intenze', 'psychotic', 'hyde', 'total war', 'curse', 'energia', 'cafeina', 'workout', 'entreno'] },
-    { id: 'pre-pump', name: 'Pump / Sin Estimulantes', keywords: ['pump', 'oxido', 'nitrico', 'citrulina', 'arginina', 'sin cafeina', 'stim free'] },
-    { id: 'pre-quemadores', name: 'Termogénicos / Quemadores', keywords: ['quemador', 'lipo', 'hydroxycut', 'termogenico', 'carnitina', 'fat burner', 'cla'] },
-    { id: 'pre-intra', name: 'Aminoácidos / BCAA / EAA', keywords: ['bcaa', 'eaa', 'amino', 'glutamina', 'intra', 'electrolito', 'hidratacion'] },
+    { id: 'pre-estimulante', name: 'Alta Energía / Estimulantes', image: '/master-catalog/suplementos/cellucor-c4-original-1.webp', keywords: ['pre', 'c4', 'intenze', 'psychotic', 'hyde', 'total war', 'curse', 'energia', 'cafeina', 'workout', 'entreno'] },
+    { id: 'pre-pump', name: 'Pump / Sin Estimulantes', image: '/master-catalog/suplementos/proscience-intense-pre-1.webp', keywords: ['pump', 'oxido', 'nitrico', 'citrulina', 'arginina', 'sin cafeina', 'stim free'] },
+    { id: 'pre-quemadores', name: 'Termogénicos / Quemadores', image: '/master-catalog/suplementos/nutrex-outlift-1.webp', keywords: ['quemador', 'lipo', 'hydroxycut', 'termogenico', 'carnitina', 'fat burner', 'cla'] },
+    { id: 'pre-intra', name: 'Aminoácidos / BCAA / EAA', image: '/master-catalog/suplementos/proscience-army-bcaa-1.webp', keywords: ['bcaa', 'eaa', 'amino', 'glutamina', 'intra', 'electrolito', 'hidratacion'] },
   ],
 
   'Vitaminas y omega': [
-    { id: 'vit-multi', name: 'Multivitamínicos', keywords: ['multi', 'vitamina', 'opti-men', 'opti-women', 'centrum', 'complejo b', 'vitamina c', 'vitamina d'] },
-    { id: 'vit-omega', name: 'Omega 3 y Aceites', keywords: ['omega', 'fish oil', 'aceite de pescado', 'epa', 'dha'] },
-    { id: 'vit-minerales', name: 'Magnesio, Zinc y ZMA', keywords: ['magnesio', 'zinc', 'zma', 'citrato', 'calcio', 'hierro', 'potasio'] },
-    { id: 'vit-colageno', name: 'Colágeno y Articulaciones', keywords: ['colageno', 'collagen', 'glucosamina', 'articulacion', 'biotina', 'ashwagandha', 'melatonina'] },
+    { id: 'vit-multi', name: 'Multivitamínicos', image: '/master-catalog/suplementos/animal-pak-multivitamin-1.webp', keywords: ['multi', 'vitamina', 'opti-men', 'opti-women', 'centrum', 'complejo b', 'vitamina c', 'vitamina d'] },
+    { id: 'vit-omega', name: 'Omega 3 y Aceites', image: '/master-catalog/suplementos/omega-3-fish-oil-1.webp', keywords: ['omega', 'fish oil', 'aceite de pescado', 'epa', 'dha'] },
+    { id: 'vit-minerales', name: 'Magnesio, Zinc y ZMA', image: '/master-catalog/suplementos/magnesio-citrato-1.webp', keywords: ['magnesio', 'zinc', 'zma', 'citrato', 'calcio', 'hierro', 'potasio'] },
+    { id: 'vit-colageno', name: 'Colágeno y Articulaciones', image: '/master-catalog/suplementos/vitamina-d3-k2-1.webp', keywords: ['colageno', 'collagen', 'glucosamina', 'articulacion', 'biotina', 'ashwagandha', 'melatonina'] },
   ],
 
   'Accesorios': [
-    { id: 'acc-shakers', name: 'Shakers y Termos', keywords: ['shaker', 'termo', 'botella', 'mezclador', 'vaso', 'galon', 'blender'] },
-    { id: 'acc-straps', name: 'Straps, Guantes y Muñequeras', keywords: ['strap', 'guante', 'munequera', 'callera', 'agarre', 'grip'] },
-    { id: 'acc-cinturones', name: 'Cinturones y Rodilleras', keywords: ['cinturon', 'faja', 'rodillera', 'codera', 'tobillera'] },
-    { id: 'acc-bandas', name: 'Bandas, Lazos y Maletas', keywords: ['banda', 'lazo', 'cuerda', 'maleta', 'morral', 'tula', 'pastillero'] },
+    { id: 'acc-shakers', name: 'Shakers y Termos', image: '/master-catalog/suplementos/shaker-blenderbottle-1.webp', keywords: ['shaker', 'termo', 'botella', 'mezclador', 'vaso', 'galon', 'blender'] },
+    { id: 'acc-straps', name: 'Straps, Guantes y Muñequeras', image: '/suple-assets/subcategorias/acc-straps.webp', keywords: ['strap', 'guante', 'munequera', 'callera', 'agarre', 'grip'] },
+    { id: 'acc-cinturones', name: 'Cinturones y Rodilleras', image: '/suple-assets/subcategorias/acc-cinturones.webp', keywords: ['cinturon', 'faja', 'rodillera', 'codera', 'tobillera'] },
+    { id: 'acc-bandas', name: 'Bandas, Lazos y Maletas', image: '/suple-assets/subcategorias/acc-bandas.webp', keywords: ['banda', 'lazo', 'cuerda', 'maleta', 'morral', 'tula', 'pastillero'] },
   ],
 }
 
 export function matchSupleProductsToSubcategories(categoria, products = []) {
   const subs = SUPLE_SUBCATEGORIES[categoria] || []
-  const buckets = subs.map((sub) => ({ ...sub, products: [], image: null }))
+  const buckets = subs.map((sub) => ({ ...sub, products: [], image: sub.image || null, isCutout: Boolean(sub.image) }))
   const dynamicBuckets = new Map()
 
   for (const item of products) {

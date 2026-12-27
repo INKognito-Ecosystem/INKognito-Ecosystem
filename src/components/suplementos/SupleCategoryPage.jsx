@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { intercalarCatalogoJusto } from '../../lib/homeVitrina'
 import NavbarSuple from './NavbarSuple'
 import FooterSuple from './FooterSuple'
 import SupleMobileNav from './SupleMobileNav'
@@ -18,15 +19,6 @@ const DOT_PATTERN = {
 
 const PAGE_SIZE = 24
 
-// Blanco (2026-09-19, migración de Suple a fondo blanco) — mismo esqueleto
-// que las categorías de Store/Supply: navbar superior con buscador, hero,
-// grid de cards, footer, espaciador y tab bar inferior. La card ahora maneja
-// su propio carrito (ver SuplCard.jsx), así que esta página ya no arma ítems
-// ni calcula keys.
-//
-// nextCursor/hasMore (2026-09-14, paginación real, fase 2) — `products` ya
-// no es la categoría completa, es solo la primera página; useLoadMore trae
-// el resto bajo pedido en vez de un techo silencioso en el primer límite.
 export default function SupleCategoryPage({ title, categoria, slug, intro, products: productosIniciales = [], nextCursor = null, hasMore = false }) {
   const { prev, next } = getAdjacentSupleCategories(slug)
   const { items: products, hasMore: hayMasProductos, loading: cargandoMasProductos, loadMore: cargarMasProductos } =
@@ -62,7 +54,10 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
     setCargandoMasBusqueda(false)
   }
 
-  const lista = buscando ? resultados.items : products
+  const lista = useMemo(() => {
+    const base = buscando ? resultados.items : products
+    return intercalarCatalogoJusto(base)
+  }, [buscando, resultados.items, products])
   const hayMas = buscando ? resultados.hasMore : hayMasProductos
   const cargandoMas = buscando ? cargandoMasBusqueda : cargandoMasProductos
   const cargarMas = buscando ? cargarMasBusqueda : cargarMasProductos
@@ -83,18 +78,8 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
         shareUrl={`${import.meta.env.VITE_SITE_URL}/suplementos/${slug}`}
       />
 
-      {/* Sin flechas prev/next flotantes al hacer scroll (2026-09-19, Jose:
-          "no has quitado las flechas que aparecen al hacer scroll en las
-          categorías") — mismo criterio que SupplyCategoryPage.jsx desde
-          2026-09-15. Quedan las flechas fijas del hero de escritorio, que
-          son un control de navegación aparte. */}
-
       <div className="pt-16 md:pt-24 flex-1 flex flex-col">
 
-        {/* Listón de categorías debajo del navbar, como en el home móvil
-            (2026-09-19, Jose) — solo móvil: en escritorio la navegación
-            entre categorías ya está en el menú del navbar y en las flechas
-            del hero. La categoría actual queda marcada. */}
         <div className="md:hidden">
           <SupleCategoryRibbon activeSlug={slug} todosComoLink onInfo={intro ? () => setVerDescripcion(true) : null} />
         </div>
@@ -102,10 +87,6 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
         {/* HERO */}
         <div className="relative overflow-hidden px-6 max-w-7xl mx-auto pt-4 pb-5 md:pb-10">
           <div className="absolute inset-0 opacity-[0.05] pointer-events-none" style={DOT_PATTERN} />
-          {/* Fila "Categoría" con flechas prev/next — solo escritorio: en
-              móvil el listón de arriba ya muestra todas las categorías y
-              marca la actual, así que repetirlo acá sobraba (2026-09-19,
-              Jose: "no hacer redundante el nombre de la categoría"). */}
           <div className="relative z-10 hidden md:flex items-center gap-3 mb-2">
             {prev && (
               <Link
@@ -160,7 +141,21 @@ export default function SupleCategoryPage({ title, categoria, slug, intro, produ
             )
           ) : (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-3.5 px-4 md:px-6">
+              {/* Móvil: 2 columnas escalonadas tipo Mercado Libre / Supply */}
+              <div className="md:hidden flex gap-3 items-start px-4">
+                <div className="flex-1 min-w-0 flex flex-col gap-3">
+                  {lista.filter((_, i) => i % 2 === 0).map((item) => (
+                    <SuplCard key={item.variantes?.[0]?.id ?? item.name} item={item} />
+                  ))}
+                </div>
+                <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+                  {lista.filter((_, i) => i % 2 === 1).map((item) => (
+                    <SuplCard key={item.variantes?.[0]?.id ?? item.name} item={item} />
+                  ))}
+                </div>
+              </div>
+              {/* Desktop: grilla multi-columna */}
+              <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 px-6">
                 {lista.map((item) => (
                   <SuplCard key={item.variantes?.[0]?.id ?? item.name} item={item} />
                 ))}

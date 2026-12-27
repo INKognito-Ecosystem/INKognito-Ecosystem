@@ -6,43 +6,18 @@ import ModalDetalleEstadoCompra from './ModalDetalleEstadoCompra'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Etiqueta CORTA del módulo — a propósito distinta del nombre real de la
-// tienda (2026-09-27, Jose: "no sé si el de arriba es el módulo y el de
-// abajo el nombre de la tienda... veo que está repetido, dice INKognito
-// Suple y abajo lo mismo"). El nombre real (`data.vendedor_nombre`) casi
-// siempre COINCIDE con esta marca hoy (todavía no hay tiendas de terceros
-// reales comprando de prueba) — por eso la etiqueta de módulo se muestra
-// como tag chico ("Suple") y el nombre de la tienda como título en negrita,
-// nunca los dos como texto igual de grande.
 const MODULO_LABEL = { store: 'Store', suplementos: 'Suple', supply: 'Supply' }
 
 function formatFecha(ms) {
   try { return new Date(ms).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) } catch { return '' }
 }
 
-// "Mis compras" (2026-09-22, Jose) — rastreo sin cuenta, del lado
-// COMPRADOR: nunca inicia sesión en ningún módulo, así que la lista sale de
-// `leerMisCompras()` (localStorage, la guardó TiendaCompraResultadoPage.jsx/
-// SupleCompraResultadoPage.jsx/SupplyCompraResultadoPage.jsx al volver de
-// Mercado Pago), y el estado real se consulta en vivo por token contra
-// GET /api/estudios-compra-seguimiento. Mismo patrón de drawer que
-// CartDrawerStore.jsx, pero un solo tema claro para los 3 módulos — no es
-// parte de la identidad visual de cada tienda, es una utilidad de cuenta.
-//
-// Nombre deliberadamente distinto a la pestaña "Pedidos" del panel admin
-// (se elimina en la reforma de Tiendas Online → Ventas) — son dos cosas
-// distintas (comprador vs. operación interna), mejor que ni el nombre se
-// parezca.
 export default function MisComprasPanel({ open, onClose }) {
   const [compras, setCompras] = useState([])
   const [detalle, setDetalle] = useState({})
   const [verMasKey, setVerMasKey] = useState(null)
   const [marcandoKey, setMarcandoKey] = useState(null)
 
-  // Supply: el comprador confirma que ya recibió su pedido (mismo mecanismo
-  // que SeguimientoCompraPage.jsx — ver POST /api/estudios-compra-marcar-recibido,
-  // 2026-09-27). Acá también, porque Jose confirmó que la compra debe poder
-  // verse y actuarse desde los dos lugares (el link de WhatsApp Y este panel).
   const marcarRecibido = async (c, key) => {
     setMarcandoKey(key)
     try {

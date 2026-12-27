@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
+import { intercalarCatalogoJusto, intercalarGimnasiosJusto } from '../../lib/homeVitrina'
 import { Wrench, Dumbbell, ArrowRight, ShieldCheck, MapPin, ChevronRight, Store, FlaskConical } from 'lucide-react'
 import NavbarGym from './NavbarGym'
 import GymMobileNav from './GymMobileNav'
@@ -67,8 +68,11 @@ export default function GymPage() {
   const [gimnasios, setGimnasios]               = useState(import.meta.env.DEV ? DEMO_GYMS_DIRECTORIO : [])
   const [busquedaGym, setBusquedaGym]           = useState('')
 
+  const gimnasiosOrdenados = useMemo(() => intercalarGimnasiosJusto(gimnasios), [gimnasios])
+  const maquinasOrdenadas = useMemo(() => intercalarCatalogoJusto(maquinasCatalogo), [maquinasCatalogo])
+
   const gimnasiosFiltrados = busquedaGym.trim()
-    ? gimnasios.filter((g) => {
+    ? gimnasiosOrdenados.filter((g) => {
         const q = busquedaGym.trim().toLowerCase()
         return (
           (g.nombre || '').toLowerCase().includes(q) ||
@@ -76,7 +80,7 @@ export default function GymPage() {
           (g.direccion || '').toLowerCase().includes(q)
         )
       })
-    : gimnasios
+    : gimnasiosOrdenados
 
   useEffect(() => {
     fetch(`${PANEL_URL}/api/gym-directorio`)
@@ -99,8 +103,8 @@ export default function GymPage() {
       {/* ── VERSIÓN ESCRITORIO (PC) estilo Mercado Libre / Hub profesional ── */}
       <div className="hidden md:block">
         <DesktopHomeGym
-          gimnasios={gimnasios}
-          maquinasCatalogo={maquinasCatalogo}
+          gimnasios={gimnasiosOrdenados}
+          maquinasCatalogo={maquinasOrdenadas}
           onOpenCotizar={() => setCotizarAbierto(true)}
         />
       </div>
@@ -159,54 +163,53 @@ export default function GymPage() {
             </Link>
           </div>
 
-          {gimnasiosFiltrados.length > 0 ? (
-            <div className="grid sm:grid-cols-2 gap-4">
-              {gimnasiosFiltrados.slice(0, 4).map((g) => (
-                <div
-                  key={g.id}
-                  className="group rounded-2xl border border-zinc-200 bg-white hover:border-zinc-900 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
-                >
-                  <Link to={`/gym/club/${encodeURIComponent(g.slug)}`} className="block">
-                    <div className="relative aspect-[16/10] bg-zinc-900 overflow-hidden">
-                      {g.foto_portada ? (
-                        <img src={g.foto_portada} alt={g.nombre} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-zinc-600"><Dumbbell size={36} /></div>
-                      )}
-                      <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-bold flex items-center gap-1">
-                        <MapPin size={10} /> {g.ciudad}
-                      </span>
-                    </div>
-                    <div className="p-4">
-                      <h3 className="text-base font-black text-zinc-900 truncate">{g.nombre}</h3>
-                      {g.direccion && <p className="text-xs text-zinc-500 truncate mt-0.5">{g.direccion}</p>}
-                    </div>
-                  </Link>
-                  <div className="px-4 py-3 border-t border-zinc-100 bg-zinc-50/60 flex items-center justify-between gap-2">
-                    <span className="text-xs font-black text-zinc-900">
-                      {g.precio_desde ? `Desde $${Number(g.precio_desde).toLocaleString('es-CO')}` : 'Ver planes'}
+          {gimnasiosFiltrados.length > 0 ? (() => {
+            const lista = gimnasiosFiltrados.slice(0, 6)
+            const renderGymCard = (g) => (
+              <div
+                key={g.id}
+                className="group rounded-2xl border border-zinc-200 bg-white hover:border-zinc-900 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
+              >
+                <Link to={`/gym/club/${encodeURIComponent(g.slug)}`} className="block">
+                  <div className="relative aspect-[4/3] bg-zinc-900 overflow-hidden">
+                    {g.foto_portada ? (
+                      <img src={g.foto_portada} alt={g.nombre} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-zinc-600"><Dumbbell size={28} /></div>
+                    )}
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 text-white text-[9.5px] font-bold flex items-center gap-1 max-w-[85%] truncate">
+                      <MapPin size={9} className="flex-shrink-0" /> <span className="truncate">{g.ciudad}</span>
                     </span>
-                    <div className="flex items-center gap-2">
-                      {g.suple_slug && (
-                        <Link
-                          to={`/suplementos/${encodeURIComponent(g.suple_slug)}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-zinc-300 hover:border-zinc-900 text-[11px] font-bold text-zinc-800 transition-colors"
-                        >
-                          <Store size={11} /> Tienda
-                        </Link>
-                      )}
-                      <Link
-                        to={`/gym/club/${encodeURIComponent(g.slug)}`}
-                        className="text-[11px] font-bold text-zinc-900 inline-flex items-center gap-0.5 hover:underline"
-                      >
-                        Ver gimnasio <ChevronRight size={13} />
-                      </Link>
-                    </div>
                   </div>
+                  <div className="p-2.5">
+                    <h3 className="text-xs font-black text-zinc-900 truncate">{g.nombre}</h3>
+                    {g.direccion && <p className="text-[10px] text-zinc-500 truncate mt-0.5">{g.direccion}</p>}
+                  </div>
+                </Link>
+                <div className="px-2.5 py-2 border-t border-zinc-100 bg-zinc-50/60 flex items-center justify-between gap-1.5">
+                  <span className="text-[11px] font-black text-zinc-900 truncate">
+                    {g.precio_desde ? `$${Number(g.precio_desde).toLocaleString('es-CO')}` : 'Ver planes'}
+                  </span>
+                  <Link
+                    to={`/gym/club/${encodeURIComponent(g.slug)}`}
+                    className="text-[10px] font-bold text-zinc-900 inline-flex items-center gap-0.5 hover:underline flex-shrink-0"
+                  >
+                    Ver <ChevronRight size={11} />
+                  </Link>
                 </div>
-              ))}
-            </div>
-          ) : (
+              </div>
+            )
+            return (
+              <div className="flex gap-3 items-start">
+                <div className="flex-1 min-w-0 flex flex-col gap-3">
+                  {lista.filter((_, i) => i % 2 === 0).map(renderGymCard)}
+                </div>
+                <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+                  {lista.filter((_, i) => i % 2 === 1).map(renderGymCard)}
+                </div>
+              </div>
+            )
+          })() : (
             <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-center">
               <p className="text-xs text-zinc-500 mb-3">Pronto verás aquí los gimnasios aliados en tu municipio.</p>
               <Link to="/gym/para-gimnasios" className="text-xs font-bold text-zinc-900 hover:underline">

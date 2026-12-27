@@ -9,14 +9,6 @@ import { getAffiliateMeta } from '../../../data/affiliateMeta'
 import { trackAffiliateClick } from '../../../lib/trackAffiliateClick'
 
 import CategoriaVaciaCard from '../../CategoriaVaciaCard'
-// Piezas compartidas por las 3 páginas de /supply/aprende/* (cursos, kit,
-// recursos) — 2026-09-13, Jose: "separemos las card de educación... cada
-// uno deberá abrir su propio espacio". Antes las 3 vivían juntas en una
-// sola AprendePage.jsx con anclas #cursos/#kit/#recursos: entrar a
-// cualquiera de las 3 mostraba las otras dos igual, solo con distinto
-// scroll inicial. Ahora cada categoría es su propia ruta/página — este
-// archivo guarda lo que SÍ es idéntico entre las 3 (la card de producto
-// afiliado y la sección con su estado de carga/vacío), sin duplicarlo.
 
 export const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -26,35 +18,8 @@ export const DOT_PATTERN = {
 }
 
 export function AfiliadoCard({ item, color, onShowDesc }) {
-  // Descripción recortada a 3 líneas siempre, en cualquier pantalla
-  // (2026-09-13, Jose: "que se acorte siempre a 3 líneas... la card no
-  // deberá crecer, se abre la descripción en la parte inferior") — mismo
-  // mecanismo de hoja inferior que ya usa SupplyProductCard.jsx en
-  // Supply, pero sin el gate `md:hidden` de ese componente: acá el
-  // recorte aplica también en escritorio, porque estas cards viven en una
-  // grilla de hasta 5 columnas donde una descripción larga rompería la
-  // altura pareja de la fila.
-  //
-  // La hoja YA NO vive acá (2026-09-15, bug real: "las descripciones
-  // están quedando por debajo del navbar inferior") — esta card vive
-  // dentro de <SeccionAfiliados>, que tiene overflow-hidden (para el
-  // patrón de puntos de fondo); un `fixed` adentro de un ancestro con
-  // overflow-hidden queda recortado contra ese límite en vez de
-  // comportarse como fijo de verdad — el mismo bug que ya se documentó
-  // una vez con el modal de Educación en SupplyCategoryPage.jsx. La hoja
-  // se levantó a SeccionAfiliados, que la renderiza AFUERA de esa
-  // sección — acá solo se avisa cuál item se tocó.
   const borderHover = `hover:border-${color}-500/50`
   const url = item.url_ventas || item.url_checkout
-  // Ficha propia solo para Cursos (2026-09-15, Jose: "que si le doy en la
-  // imagen de un curso, me abra su propia page, donde alli sí mostrará
-  // las especificaciones como la descripción, más la opción CTA para ir a
-  // comprar a Hotmart directamente") — Kit Externo y Recursos se quedan
-  // igual (siguen abriendo su link externo de una, sin ficha intermedia).
-  // El id es el de CUALQUIER fila del grupo (mismo criterio que
-  // SupplyProductCard.jsx con /p/:id): `/api/product/:id` agrupa por
-  // product+module+categoria+estudio_id, así que la primera variante del
-  // curso ya identifica al grupo completo.
   const esCurso = item.categoria === 'Cursos'
   const detailId = item.variantes?.[0]?.id
   const meta = getAffiliateMeta(item)
@@ -72,9 +37,6 @@ export function AfiliadoCard({ item, color, onShowDesc }) {
   )
 
   const card = (
-    // Translúcida con el acento propio de la sección, no oscura (2026-09-15,
-    // mismo criterio que las cards de Educación de SupplyPage.jsx: border-
-    // {color}-500/30 bg-{color}-500/5).
     <div className={`border border-${color}-500/30 bg-${color}-500/5 rounded-2xl overflow-hidden flex flex-col transition-all duration-300 ${borderHover}`}>
       {/* Foto — clic abre la landing del producto */}
       {detailPath && item.categoria === 'Kit Externo' ? (
@@ -121,26 +83,7 @@ export function AfiliadoCard({ item, color, onShowDesc }) {
             )}
           </div>
         )}
-        {/* Descripción + "Ver descripción" quitados de la card de Cursos
-            (2026-09-15, Jose: "cambiar la forma en que se muestra la info
-            de las card de los cursos, para que no se alargue tanto") — ese
-            contenido ahora vive en la ficha propia del curso (ver
-            esCurso/detailId arriba); Kit Externo y Recursos se quedan con
-            el mismo recorte a 3 líneas de siempre. */}
         {!esCurso && item.descripcion && (
-          // 2 líneas de texto + 1 línea para "Ver descripción" = 3 líneas
-          // visibles siempre (2026-09-13, Jose: "sin color y seguido del
-          // texto", y que sean siempre 3 líneas, no 3 en una card y 4 en
-          // otra). Se probaron dos versiones antes de esta: (a) todo el
-          // párrafo con line-clamp-3 y el botón adentro, en línea — con
-          // descripciones largas el texto ya llenaba las 3 líneas por sí
-          // solo y el botón quedaba recortado, invisible (confirmado
-          // midiendo scrollHeight vs clientHeight); (b) recorte por
-          // cantidad fija de caracteres — funcionaba en desktop pero en
-          // las cards angostas de móvil (w-[44vw]) esos mismos caracteres
-          // ya no cabían en 3 líneas. Separar el botón en su propia línea
-          // (sin line-clamp, nunca se recorta) es lo único que garantiza
-          // que sea siempre visible sin importar el ancho de la card.
           <div className="flex flex-col gap-0.5">
             <p className="text-zinc-500 text-[10px] leading-relaxed line-clamp-2">{item.descripcion}</p>
             <button
@@ -170,13 +113,6 @@ export function AfiliadoCard({ item, color, onShowDesc }) {
           </div>
         ) : (esCurso ? detailId : url) ? (
           <div className="mt-auto pt-2">
-            {/* Micro-copy de apoyo (2026-09-13, propuesta de Jose) — solo
-                afirmaciones genéricas y ciertas para cualquier curso digital
-                (acceso inmediato, a tu ritmo). Deliberadamente NO se agrega
-                "Hotmart Certified" ni un número de días de garantía: son
-                afirmaciones de confianza que solo valen si son reales, y
-                hoy no hay forma de verificar que apliquen igual a cada
-                curso — mejor no mostrarlas que inventarlas. */}
             {esCurso && (
               <p className="text-zinc-500 text-[10px] mb-1.5">Acceso inmediato · Aprende a tu ritmo</p>
             )}
@@ -229,14 +165,6 @@ export function AfiliadoCard({ item, color, onShowDesc }) {
 // que repetirlo como h2 acá quedaba duplicado; `titulo` igual se sigue
 // pasando porque el mensaje de WhatsApp del estado vacío lo necesita.
 export function SeccionAfiliados({ id, label, titulo, subtitulo, items, color, cols, mostrarTitulo = true }) {
-  // Hoja de "Ver descripción" levantada acá (2026-09-15, bug real: "las
-  // descripciones están quedando por debajo del navbar inferior") — la
-  // section de abajo tiene overflow-hidden (para el patrón de puntos), y
-  // un `fixed` dentro de un ancestro con overflow-hidden queda recortado
-  // contra ese límite en vez de comportarse como fijo de verdad de
-  // verdad — mismo bug ya documentado una vez con el modal de Educación
-  // en SupplyCategoryPage.jsx ("un fixed adentro queda recortado"). Se
-  // renderiza como hermana de <section>, afuera del overflow-hidden.
   const [descItem, setDescItem] = useState(null)
   return (
     <>
@@ -307,11 +235,6 @@ export function AprendePageShell({ eyebrow, titulo, descripcion, slug, children 
   return (
     <div className="min-h-screen bg-white text-zinc-900">
 
-      {/* Blanco + los dos navbar (2026-09-15, Jose: "apliquemos el patrón
-          de fondo blanco y los dos navbar para las tres cards, de
-          educación") — mismo patrón ya usado en SupplyProveedoresPage.jsx:
-          NavbarCategory arriba (light, sin buscador — acá no hay nada que
-          filtrar) + SupplyMobileNav abajo en móvil. */}
       <NavbarCategory
         pageName="Aprende a Tatuar"
         light
@@ -320,14 +243,6 @@ export function AprendePageShell({ eyebrow, titulo, descripcion, slug, children 
         shareUrl={`${import.meta.env.VITE_SITE_URL}/supply/aprende/${slug}`}
       />
 
-      {/* Franja de navegación Cursos/Kit/Recursos debajo del navbar, igual
-          a como se hace con las categorías (2026-09-15, Jose: "aquí solo
-          agregas las tres cards, en la parte superior debajo del navbar,
-          como se hace con las categorías") — reemplaza las flechitas
-          prev/next de antes por la misma franja azul con texto (no
-          íconos) que ya usan las páginas de categoría, con la pestaña
-          activa subrayada en blanco. Título y descripción del hero
-          siguen intactos, tal cual los pasa cada página. */}
       <div className="md:hidden relative z-10 flex items-center gap-4 overflow-x-auto px-6 py-3 pt-20 bg-blue-500 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {APRENDE_ORDER.map(item => (
           <Link

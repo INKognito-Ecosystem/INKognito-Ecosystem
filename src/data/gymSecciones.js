@@ -1,11 +1,5 @@
 import { GraduationCap, PlayCircle, FileText, FlaskConical, Wrench, BookOpen } from 'lucide-react'
 
-// Secciones de Gym System — antes vivían como `servicios` dentro de
-// GymPage.jsx; se extrajeron (2026-09-20) porque ahora las usan el listón y
-// las tarjetas del home, la página /gym/categorias y el menú del tab bar
-// inferior (GymMobileNav.jsx). Mismo orden de siempre.
-// "Planos PDF" no es una página propia sino la sección #planos del home
-// (`scrollTo`); para navegar a ella desde otra página se usa gymSeccionHref.
 export const GYM_SECCIONES = [
   {
     icon: FlaskConical,

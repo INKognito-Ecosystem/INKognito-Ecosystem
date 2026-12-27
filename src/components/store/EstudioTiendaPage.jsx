@@ -24,15 +24,6 @@ const EDIT_TOKEN_KEY_PREFIX = 'store_edit_token_'
 // en EstudioSupplyPage.jsx.
 const STORE_CATEGORIAS_ORDEN = ['Ropa Dama', 'Ropa Caballeros', 'Zapatos Deportivos', 'Zapatos Casuales', 'Guayos', 'Teniguayos', 'Ropa General']
 
-// Store multitenant (2026-08-29; fusión perfil+catálogo 2026-08-30) —
-// catálogo público de una tienda, y AL MISMO TIEMPO su único panel de
-// gestión: para una tienda, "perfil" y "tienda" son la misma cosa (a
-// diferencia de un estudio de tatuajes, que sí puede tener ambas cosas
-// separadas porque también vende Supply — ver EstudioEditarPerfilPage.jsx).
-// Un visitante normal ve exactamente el catálogo de siempre; el dueño
-// (identificado por su token_acceso, mismo mecanismo passwordless de
-// siempre) ve además un botón hamburguesa con todo lo que antes vivía en
-// el dashboard aparte.
 export async function loader({ params, request }) {
   const url = new URL(request.url)
   const token = url.searchParams.get('token')
@@ -45,12 +36,6 @@ export async function loader({ params, request }) {
   } catch {
     estudio = null
   }
-  // Link viejo con id numérico (2026-08-30, Jose: "que no sea tan largo")
-  // — si la tienda ya tiene slug, esa es la URL canónica; redirige
-  // preservando ?token= y cualquier otro parámetro (?bienvenida=1, ?mp=ok).
-  // fetchCatalogEstudio necesita el id numérico igual (filtra por
-  // inventory.estudio_id), así que se pide después, ya con `estudio`
-  // resuelto por cualquiera de los dos caminos.
   if (params.id && estudio?.slug) {
     throw redirect(`/store/${estudio.slug}${url.search}`)
   }
@@ -63,13 +48,6 @@ export async function loader({ params, request }) {
   if (estudio?.catalogo_url && /^\/(?!\/)/.test(estudio.catalogo_url)) {
     throw redirect(estudio.catalogo_url)
   }
-  // Verificación de dueño (2026-08-30) — el botón de gestión solo se
-  // renderiza si el token de la URL es de verdad el de ESTA tienda
-  // (compara contra el id de la ruta, no basta con que el token sea
-  // válido para CUALQUIER estudio — evita que alguien pegue el token de
-  // otra tienda acá y vea el panel igual). La validación real de cada
-  // acción sigue viviendo en el backend (PUT/POST con el token) — esto
-  // solo decide si mostrar el botón.
   if (estudio && token) {
     try {
       const porTokenRes = await fetch(`${PANEL_URL}/api/estudios-por-token?token=${encodeURIComponent(token)}`)
@@ -119,11 +97,6 @@ export default function EstudioTiendaPage() {
 
   useEffect(() => { setEstudio(loaderData.estudio) }, [loaderData.estudio])
 
-  // Tooltip de onboarding sobre el botón de gestión (2026-08-30) — mismo
-  // patrón exacto que ya usan ArtistaEditarPerfilPage.jsx/EstudioEditarPerfilPage.jsx
-  // (localStorage propio, se muestra una sola vez). Key dedicada, no la
-  // compartida de esos dos — ese botón hace algo distinto acá (abre un
-  // panel con menú, no solo activa edición inline).
   const [tooltipVisible, setTooltipVisible] = useState(false)
   useEffect(() => {
     if (!esDueno) return
@@ -136,12 +109,6 @@ export default function EstudioTiendaPage() {
     setTooltipVisible(false)
   }
 
-  // Campana de notificaciones (2026-09-11, Jose: "el botón hamburguesa...
-  // debe funcionar como campana que notifica"). Sin websockets — polling
-  // simple cada 25s mientras el dueño tiene la página abierta, mismo
-  // criterio de "no hace falta más que eso" ya usado en otras partes del
-  // proyecto. onNotifVista limpia el contador localmente de una (no
-  // espera la respuesta) y avisa al backend en paralelo.
   const [notif, setNotif] = useState({ ventas_nuevas: 0, envios_actualizados: 0 })
   useEffect(() => {
     if (!esDueno || !token) return
@@ -168,11 +135,6 @@ export default function EstudioTiendaPage() {
 
   const totalNotif = (notif.ventas_nuevas || 0) + (notif.envios_actualizados || 0)
 
-  // Recordar el acceso del dueño (2026-08-30) — mismo patrón exacto que
-  // EstudioEditarPerfilPage.jsx: si esta carga trajo un token válido, se
-  // guarda para no tener que volver a pegarlo cada vez que el dueño
-  // vuelve; si no hay token en la URL pero sí uno guardado para esta
-  // misma tienda, se agrega a la URL para que el loader lo revalide.
   useEffect(() => {
     if (!estudio) return
     const key = EDIT_TOKEN_KEY_PREFIX + estudio.id
@@ -192,9 +154,6 @@ export default function EstudioTiendaPage() {
       try {
         const guardado = localStorage.getItem(key)
         if (guardado) {
-          // Mismo arreglo que EstudioSupplyPage.jsx (2026-09-19): conserva
-          // los demás parámetros y no resetea el scroll (ver `sinScroll`
-          // en root.jsx).
           const params = new URLSearchParams(searchParams)
           params.set('token', guardado)
           navigate(`?${params}`, { replace: true, state: { sinScroll: true } })
@@ -234,14 +193,6 @@ export default function EstudioTiendaPage() {
         shareUrl={`${import.meta.env.VITE_SITE_URL}/store/${estudio.slug || `estudio/${estudio.id}`}`}
       />
 
-      {/* Perfil (avatar/nombre/badge/bio/redes) en max-w-3xl, igual que
-          EstudioLandingPage.jsx ("INK") — antes la bio tenía su propio
-          max-w-xl + mx-auto anidado dentro de un max-w-7xl, así que se
-          autocentraba distinto al resto del bloque y quedaba desfasada
-          en PC (2026-08-30, Jose). El catálogo/grid de productos más
-          abajo se queda en max-w-7xl a propósito — necesita el ancho
-          para mostrar varias columnas, a diferencia de un perfil de
-          solo texto como el de INK. */}
       <div className="bg-gray-50 pt-20 md:pt-24 pb-9 px-4 md:px-6">
         {estudio.foto_portada ? (
           <div className="max-w-3xl mx-auto">
@@ -395,11 +346,6 @@ export default function EstudioTiendaPage() {
             </div>
           </div>
         )}
-        {/* Dirección exacta — a propósito NUNCA se muestra acá (2026-08-30,
-            Jose, revirtiendo su propia idea inicial: "no la hagas visible
-            en el perfil de la tienda, esto será meramente por logística")
-            — solo la usan la transportadora (recogida) y el checkout
-            (entrega), nunca el catálogo público. */}
         {(estudio.instagram || estudio.facebook || estudio.whatsapp) && (
           <div className="max-w-3xl mx-auto flex items-center gap-3 mt-4">
             {estudio.whatsapp && (

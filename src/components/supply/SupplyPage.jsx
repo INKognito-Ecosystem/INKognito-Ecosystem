@@ -31,22 +31,6 @@ const supplyJsonLd = {
   "areaServed": "Colombia"
 }
 
-// 2026-09-13, Jose: "al volver atrás, las imágenes de cada card de
-// categorías y marcas espabila — primero sin imagen, luego aparece" — las
-// 3 secciones (Categorías, Marcas, el carrusel del hero) pedían
-// `/api/visual/supply` cada una por su cuenta con su propio useEffect,
-// así que cada vez que se remonta la página (cualquier navegación de
-// vuelta, no solo un refresh real) arrancaban de nuevo en `{}` antes de
-// que la respuesta llegara — 3 fetches duplicados y 3 parpadeos. Al traer
-// esas imágenes acá, en el loader (mismo momento que ya trae el
-// catálogo), quedan listas ANTES del primer render — cero parpadeo, sin
-// importar si es la primera carga o una vuelta atrás.
-//
-// fetchCatalogCounts (2026-09-14, paginación real) — CategoriesSupply solo
-// necesita `{categoria: cantidad}`, nunca los productos en sí; antes este
-// loader traía el catálogo COMPLETO del módulo (fetchCatalogFull) solo
-// para que CategoriesSupply hiciera `.length` — el home de Supply ya no
-// transfiere ni un producto, solo el conteo agregado.
 export async function loader() {
   const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
   const seed = getVitrinaSeed()
@@ -85,10 +69,6 @@ export function meta() {
   ]
 }
 
-// Textos completos de Educación para el modal "Ver más" del home móvil
-// (2026-09-15) — las cards compactas muestran una versión recortada con
-// line-clamp-2, este es el texto íntegro, igual al que ya usa la versión
-// desktop, mismo patrón que "Ver descripción" en SupplyProductCard.jsx.
 const EDUCACION_DESC = {
   cursos: {
     titulo: 'Domina tu oficio',

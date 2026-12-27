@@ -15,16 +15,6 @@ async function fetchWithTimeout(url, timeoutMs = 6500) {
   }
 }
 
-// ─── Paginación real por cursor (2026-09-14) ──────────────────────────
-// `/api/catalog/:module` con categoria/marca/estudio_id/tipo/q/orden/
-// limit/cursor ya no trae el módulo completo — ver plan en
-// C:\Users\USUARIO\.claude\plans\typed-toasting-lampson.md y la
-// implementación en inkognito-panel/src/server.js (línea ~8236). Un solo
-// punto de entrada de bajo nivel (fetchCatalogPage) que tanto los loaders
-// (primera página, servidor) como las interacciones del cliente (buscar,
-// ordenar, filtrar por proveedor, "cargar más") usan directamente — sin
-// pasar por el cache de fetchCatalog(), porque cada combinación de
-// filtros/cursor es una consulta distinta, no "el catálogo" completo.
 export async function fetchCatalogPage(module, { categoria, marca, estudioId, tipo, q, orden, limit = 24, cursor } = {}) {
   const params = new URLSearchParams()
   if (categoria) params.set('categoria', categoria)
@@ -80,10 +70,6 @@ export async function fetchCatalogProviders(module, categoria) {
  */
 export async function fetchCatalogCategoria(module, categoria, { limit = 12, orden, q, soloFisicos = false } = {}) {
   try {
-    // `soloFisicos` (2026-09-21) — las páginas que no muestran la sección de
-    // afiliados ni el filtro de proveedor (las 5 categorías de Suple) se
-    // ahorran esas 2 llamadas al panel en cada navegación; con la base a
-    // ~150 ms por consulta, cada llamada de más pesaba de verdad.
     const [fisicos, afiliadosPage, providers] = await Promise.all([
       fetchCatalogPage(module, { categoria, tipo: 'fisico', limit, orden, q }),
       soloFisicos ? { items: [] } : fetchCatalogPage(module, { categoria, tipo: 'afiliado', limit: 100 }),
@@ -102,16 +88,6 @@ export async function fetchCatalogCategoria(module, categoria, { limit = 12, ord
   }
 }
 
-/**
- * Versión para loader (servidor): primera página de productos de una sola
- * categoría, sin separar físicos/afiliados (para módulos como Store/Gym que
- * no usan ese campo `tipo` para separar secciones) — shape `{ items,
- * nextCursor, hasMore }`, listo para `useLoaderData()` + useLoadMore().
- *
- * Fase 2 (2026-09-14) — antes traía el MÓDULO COMPLETO vía fetchRawCatalog
- * solo para quedarse con `data[categoria]`; ahora pide directo esa
- * categoría, paginada, al servidor.
- */
 export async function fetchCatalogCategoriaItems(module, categoria, { limit = 24 } = {}) {
   const { items, nextCursor, hasMore } = await fetchCatalogPage(module, { categoria, limit })
   return { items, nextCursor, hasMore }
@@ -131,28 +107,11 @@ export async function fetchCatalogMarca(module, marca, { limit = 100 } = {}) {
   return { products: items, nextCursor, hasMore }
 }
 
-/**
- * Supply multitenant (fase 4, 2026-08-07) — productos de un módulo
- * cargados por un estudio-vendedor específico (`inventory.estudio_id`),
- * para la vista filtrada que se abre desde el perfil de ese estudio en
- * Tattoo Artist Colombia. Antes reusaba fetchCatalogFull + filter (traía el
- * módulo entero); ahora pide directo por estudio_id al servidor.
- */
 export async function fetchCatalogEstudio(module, estudioId, { limit = 100 } = {}) {
   const { items, nextCursor, hasMore } = await fetchCatalogPage(module, { estudioId, limit })
   return { products: items, nextCursor, hasMore }
 }
 
-/**
- * Hook genérico de "cargar más" sobre fetchCatalogPage (2026-09-14) — para
- * vistas SIN filtros propios que convertir (páginas de marca/estudio de
- * Supply, y fase 2: categorías de Store/Suplementos/Gym): reciben la
- * primera página ya resuelta por el loader y solo necesitan poder pedir
- * más. `filters` fijo por instancia (marca/estudioId/categoria/tipo) — si
- * cambia (ej. el usuario navega a otra marca sin remontar el componente),
- * reinicia desde la página inicial en vez de seguir acumulando de la marca
- * anterior.
- */
 export function useLoadMore(module, filters, initial) {
   const filtersKey = JSON.stringify(filters)
   const [items, setItems] = useState(initial.items || [])
@@ -184,15 +143,6 @@ export function useLoadMore(module, filters, initial) {
   return { items, hasMore, loading, loadMore }
 }
 
-/**
- * Preguntas frecuentes de Supply (2026-08-09) — antes vivían hardcodeadas
- * en cada página .jsx de categoría/marca; ahora en `supply_faq` (panel),
- * editables desde Configuración sin tocar código. El servidor ya devuelve
- * general + el nivel pedido combinado — acá no hay que sumar nada, solo
- * pasar el parámetro correcto. Server-side (llamado desde loader()), no
- * client-side — el contenido de FAQ sí aporta SEO/AEO real y debe venir
- * en el HTML ya renderizado, no aparecer recién después de hidratar.
- */
 export async function fetchSupplyFaq({ categoria, marca } = {}) {
   const qs = categoria ? `categoria=${encodeURIComponent(categoria)}` : `marca=${encodeURIComponent(marca)}`
   try {

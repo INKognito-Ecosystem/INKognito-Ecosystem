@@ -9,7 +9,6 @@ import {
 import { useGymCart } from '../../contexts/GymCartContext'
 import CartDrawerGym from './CartDrawerGym'
 import FooterGym from './FooterGym'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import { GYM_SECCIONES } from '../../data/gymSecciones'
 import logoGym from '../../assets/milogo/gym.webp'
 import bannerGymSystem from '../../assets/gym/banner-gym-system.webp'
@@ -263,19 +262,8 @@ export default function DesktopHomeGym({
               )}
             </div>
 
-            <div className="border-l border-zinc-200 pl-3.5">
-              <InkognitoModuleMenu
-                current="gym"
-                only={['supply', 'store']}
-                extraLinks={[
-                  { label: 'INK — Directorio de Artistas', to: '/tattoo-artist-colombia' },
-                  { label: 'Suple — Suplementación', to: '/suplementos' },
-                ]}
-                textClassName="text-zinc-700 hover:text-zinc-950 font-semibold"
-                label="Módulos"
-                uppercase={false}
-                textSize="text-xs"
-              />
+            <div className="border-l border-zinc-200 pl-3">
+              <EcosystemAppLauncher current="gym" theme="light" />
             </div>
 
             <button
@@ -380,7 +368,6 @@ export default function DesktopHomeGym({
               >
                 Planes para gimnasios →
               </Link>
-              <EcosystemAppLauncher current="gym" theme="light" />
             </div>
           </div>
         </div>

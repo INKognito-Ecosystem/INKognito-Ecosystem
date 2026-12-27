@@ -17,30 +17,12 @@ const OPCIONES = [
   { key: 'perfil', label: 'Editar mi perfil', icon: Pencil },
   { key: 'productos', label: 'Mis productos en Store', icon: ShoppingBag },
   { key: 'ventas', label: 'Mis ventas', icon: Wallet },
-  // "Ruta del Golfo" (2026-08-30) — elegir transportadora por compra.
   { key: 'envios', label: 'Mis envíos', icon: Truck },
 ]
 
 const TITULOS = { perfil: 'Editar mi perfil', productos: 'Mis productos en Store', ventas: 'Mis ventas', envios: 'Mis envíos', mipaquete: 'Envíos nacionales (MiPaquete)', meta: 'Anuncios en Facebook e Instagram' }
 
-// Panel de gestión de la tienda (Store multitenant, 2026-08-30) — lo que
-// abre el botón hamburguesa que solo ve el dueño en EstudioTiendaPage.jsx.
-// Reemplaza el dashboard viejo (EstudioEditarPerfilPage.jsx) SOLO para
-// tiendas. v2 (2026-08-30, Jose: "el botón no debería abrir de una vez
-// la edición, mis productos en Store debería verse aparte") — antes
-// abría directo el formulario de perfil con todo lo demás apilado
-// debajo; ahora abre primero un menú (mismo espíritu que el overlay de
-// NavbarArtistas.jsx), cada opción es su propia pantalla con botón
-// "← Volver". Mercado Pago se queda en el menú mismo (es solo un
-// estado + un botón, no amerita su propia pantalla).
 export default function EstudioTiendaOwnerPanel({ estudio, token, cloud_name, upload_preset, mpStatus, notif, onNotifVista, onClose, onEstudioUpdate }) {
-  // Campana de notificaciones (2026-09-11, Jose) — si al abrir el panel
-  // hay avisos de UN SOLO tipo pendiente, aterriza directo en esa
-  // pantalla en vez del menú (con las dos a la vez, no hay una respuesta
-  // obvia de a cuál ir primero, así que se queda en el menú con ambas
-  // marcadas). El useEffect de abajo limpia el contador apenas se
-  // aterriza o se navega a esa sección, sea por el salto automático o
-  // por un clic normal en el menú.
   const [vista, setVista] = useState(() => {
     const hayVentas = (notif?.ventas_nuevas || 0) > 0
     const hayEnvios = (notif?.envios_actualizados || 0) > 0
@@ -54,12 +36,6 @@ export default function EstudioTiendaOwnerPanel({ estudio, token, cloud_name, up
     if (vista === 'ventas' || vista === 'envios') onNotifVista?.(vista)
   }, [vista])
 
-  // Link para clientes (2026-08-30, Jose: "no tiene forma de ver el link
-  // que deberá compartir para que las personas no vean ese botón") — la
-  // única URL a la que el dueño tiene acceso naturalmente es la SUYA
-  // (con su ?token= en la barra del navegador); si la copia y comparte
-  // tal cual, un cliente que la abra vería este mismo panel de gestión.
-  // Este botón arma la versión limpia, sin token, para compartir.
   const linkPublico = `${SITE_URL}/store/${estudio.slug || `estudio/${estudio.id}`}`
   const copiarLinkPublico = async () => {
     try {
@@ -69,11 +45,6 @@ export default function EstudioTiendaOwnerPanel({ estudio, token, cloud_name, up
     } catch {}
   }
 
-  // "Mis productos en Store" (2026-08-30, Jose) — es una tabla, se ve
-  // apretada en el ancho angosto del drawer normal; en PC ocupa toda la
-  // pantalla en vez del bloque a la derecha. El resto (menú/perfil/
-  // ventas, todo listas simples) se queda con el drawer angosto de
-  // siempre.
   const anchoCompleto = vista === 'productos'
 
   return (
@@ -110,12 +81,6 @@ export default function EstudioTiendaOwnerPanel({ estudio, token, cloud_name, up
                   >
                     <Icon size={16} className="text-gray-400 flex-shrink-0" />
                     <span className="flex-1 text-sm font-bold text-gray-900">{label}</span>
-                    {/* El punto de cobertura de Ruta del Golfo que vivía acá
-                        se quitó (2026-09-23, Jose: "confuso... esa info la
-                        dice al abrir mis envíos") — ese aviso ya se muestra
-                        dentro de "Mis envíos" (badge permanente, ver
-                        MisEnviosVendorSection.jsx), no hacía falta
-                        duplicarlo acá afuera. */}
                     {conteoNotif > 0 && (
                       <span className="min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-600 text-white text-[10px] font-black leading-none flex-shrink-0">
                         {conteoNotif > 9 ? '9+' : conteoNotif}

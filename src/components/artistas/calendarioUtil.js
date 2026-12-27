@@ -1,9 +1,3 @@
-// Calendario real (fase 1 de agenda, 2026-08-19) — utilidades de fecha
-// hechas a mano, sin librería (el mes tiene aritmética simple, no amerita
-// una dependencia nueva en el frontend). Compartidas entre el calendario
-// del cliente (ArtistaLandingPage.jsx) y el calendario de bloqueos del
-// artista (ArtistaEditarPerfilPage.jsx) — misma aritmética de mes, cada
-// uno con su propia interacción de click.
 export const MESES_CALENDARIO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
 export const _pad2 = (n) => String(n).padStart(2, '0')

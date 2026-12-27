@@ -13,7 +13,6 @@ import { CAT_ICONS } from './CategoriesSuple'
 import FooterSuple from './FooterSuple'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import AnimatedWordmark from '../AnimatedWordmark'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
 import { fetchCatalogPage, useLoadMore } from '../../hooks/useCatalog'
@@ -261,19 +260,8 @@ export default function DesktopHomeSuple({
               </button>
             )}
 
-            <div className="border-l border-zinc-200 pl-3.5">
-              <InkognitoModuleMenu
-                current="suplementos"
-                only={['supply', 'store']}
-                extraLinks={[
-                  { label: 'INK — Directorio de Artistas', to: '/tattoo-artist-colombia' },
-                  { label: 'Gym System', to: '/gym' },
-                ]}
-                textClassName="text-zinc-700 hover:text-zinc-950 font-semibold"
-                label="Módulos"
-                uppercase={false}
-                textSize="text-xs"
-              />
+            <div className="border-l border-zinc-200 pl-3">
+              <EcosystemAppLauncher current="suple" theme="light" />
             </div>
 
             <button
@@ -382,7 +370,6 @@ export default function DesktopHomeSuple({
               >
                 Vender en Suple →
               </Link>
-              <EcosystemAppLauncher current="suple" theme="light" />
             </div>
           </div>
         </div>

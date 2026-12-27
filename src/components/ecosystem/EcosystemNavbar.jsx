@@ -8,49 +8,6 @@ import MiCuentaModal from '../common/MiCuentaModal'
 import { irAMiSuple } from '../../lib/supleTienda'
 import { irAMiGimnasio } from '../../lib/gymSystem'
 
-// Menú hamburguesa reestructurado (2026-09-16, Jose) — antes era una lista
-// plana (About + Tattoo Studio con sus redes anidadas). Ahora es un centro
-// de navegación secundaria en 3 categorías, pensado para NO repetir los 5
-// botones principales de InkognitoHome.jsx (Tattoo Studio/Supply/Store/
-// Gym/Suple ya están ahí) — acá solo vive lo que esos botones no cubren:
-// marca, registro de aliados (proveedores, tiendas, estudios, artistas,
-// transportadoras) y accesos de cuenta, comunidad y legal.
-//
-// Cada link real fue verificado contra routes.js — sin URLs inventadas:
-//   Supply proveedor    → /supply/proveedores/unete
-//   Store tienda        → /tattoo-artist-colombia/tienda/unete
-//   Estudio de tatuaje  → /tattoo-artist-colombia/estudio/unete
-//   Registro de artista → /tattoo-artist-colombia/unete (2026-09-16: no se
-//                          exponía todavía desde ningún link, ver nota
-//                          vieja en routes.js — ahora sí, a pedido de Jose)
-//   Transportadoras     → /transportadoras/unete (registro, red "Ruta del
-//                          Golfo") / mi-panel (acceso)
-//   Mi perfil artista   → /tattoo-artist-colombia/mi-perfil
-//   Mi perfil estudio   → /tattoo-artist-colombia/estudio/mi-perfil
-// No existe hoy un login unificado de "tienda"/"proveedor Supply" (se
-// gestionan con un token propio guardado en su misma URL de tienda, no una
-// página de acceso aparte) — el submenú de "Mi cuenta" los manda al
-// directorio real donde encuentran/abren su propia tienda
-// (/supply/proveedores, /store/tiendas), no un login inventado.
-//
-// "Marca patrocinadora" y "Redes sociales" (Instagram/Facebook de
-// jhumaneztattoo) — quitados a pedido de Jose (2026-09-16), la primera de
-// "Vende en la plataforma" sin reemplazo, la segunda de "Comunidad &
-// legal" completa. "Contacto & soporte" también se quitó de "Ecosistema &
-// marca" — Jose: "ese lo agrego después".
-//
-// tattooLabel/showTattooSection (props viejas de la sección "Tattoo
-// Studio") quedaron obsoletas con este cambio — el menú ahora es el mismo
-// en cualquier página que use este navbar (hoy: InkognitoHome.jsx y
-// ProductLandingPage.jsx).
-// mobileLight (2026-09-15, Jose: "quítale la opacidad a la imagen del home
-// del ecosystem, y el logo conviértelo a negro, pues quedará sobre un
-// fondo blanco") — el fondo de InkognitoHome.jsx ahora es una imagen clara
-// en móvil (ver InkognitoHome.jsx); logo y barras de la hamburguesa son
-// blancos por default (pensados para el fondo oscuro de siempre), así que
-// necesitan volverse oscuros SOLO en móvil para seguir siendo visibles —
-// en desktop ese mismo navbar sigue sobre el fondo oscuro de siempre.
-// Default false para no afectar ProductLandingPage.jsx, que no lo pasa.
 export default function EcosystemNavbar({ logoFilter = null, showTagline = false, mobileLight = false, hideMenu = false, hideLogo = false }) {
   const navigate = useNavigate()
   const [menuOpen,  setMenuOpen]  = useState(false)
@@ -58,11 +15,6 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
   const [joinOpen,  setJoinOpen]  = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [scrolled,  setScrolled]  = useState(false)
-  // legalOpen (2026-09-15, Jose: "cuando le doy a políticas o privacidad...
-  // la idea es que sea como lo que ya solucionamos [el modal de Sobre
-  // INKognito] — el modal abre directo donde estoy... blanco... ocupa toda
-  // la pantalla") — mismo patrón que aboutOpen: no navega, abre encima del
-  // menú sin cerrarlo. null | 'terminos' | 'privacidad'.
   const [legalOpen, setLegalOpen] = useState(null)
 
   useEffect(() => {
@@ -70,9 +22,6 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
     return () => { document.body.style.overflow = '' }
   }, [menuOpen, aboutOpen, joinOpen, accountOpen, legalOpen])
 
-  // Accesibilidad por teclado (2026-09-16, Jose: "manejo de estado y
-  // accesibilidad mediante teclado") — Escape cierra lo que esté abierto,
-  // el modal "Sobre INKognito"/legal primero si ambos están abiertos a la vez.
   useEffect(() => {
     if (!menuOpen && !aboutOpen && !joinOpen && !accountOpen && !legalOpen) return
     const onKeyDown = (e) => {
@@ -94,35 +43,12 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
     return () => window.removeEventListener('scroll', onScroll)
   }, [showTagline])
 
-  // Abre encima del propio menú, sin cerrarlo primero (2026-09-16, Jose:
-  // "que el modal se abra allí mismo... y no que se devuelva al home para
-  // abrir") — antes cerraba el drawer y esperaba a que terminara de
-  // deslizarse (300ms) para recién abrir "Sobre INKognito" sobre lo que
-  // hubiera detrás (el home). El modal ya tiene z-index más alto que el
-  // drawer (z-80 vs z-70), así que solo hacía falta dejar de cerrar el
-  // menú.
   const openAbout = () => setAboutOpen(true)
 
   return (
     <>
       {/* NAVBAR */}
-      {/* z-[75] (2026-11-20, Jose: "quiero que el botón hamburguesa gire
-          sobre su eje a la izquierda... en vez de desaparecer y mostrar una
-          x") — la barra queda POR ENCIMA del drawer (z-70) para que el mismo
-          botón siga visible y clicable con el menú abierto, en vez del "✕"
-          que vivía dentro del drawer. Sigue debajo del modal "Sobre
-          INKognito" (z-80) y de LegalModal (z-95). */}
       <nav className={`fixed top-0 left-0 right-0 z-[75] flex items-center justify-between pl-2 pr-6 py-4 transition-colors duration-300 ${menuOpen ? 'bg-white md:bg-transparent' : 'bg-transparent'}`}>
-        {/* Logo blanco siempre (2026-09-15, Jose: "que el logo sea blanco y
-            no negro") — mobileLight ya no lo toca; con la opacidad/overlay
-            de InkognitoHome.jsx restaurada, el blanco vuelve a leerse bien
-            sin necesidad de oscurecerlo. Solo la hamburguesa (abajo) sigue
-            reaccionando a mobileLight.
-            Excepción 2026-11-20: con el menú abierto el navbar queda sobre
-            el drawer blanco, así que el logo (blanco en el asset) tiene que
-            volverse negro para no desaparecer — mismo brightness(0) que ya
-            usa el logo del drawer. La transición de filter suaviza el
-            cambio mientras el drawer se desliza. */}
         <img
           id="ecosystem-nav-logo"
           src={inkognitoLogo}
@@ -143,38 +69,6 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
           </span>
         )}
 
-        {/* Caja blanca en móvil (2026-09-15, Jose: "el botón hamburguesa
-            debería estar metido en un cuadrado blanco para que se pueda
-            diferenciar del negro del fondo en esa zona") — la imagen nueva
-            tiene líneas negras cruzando justo esa esquina; sin una base
-            sólida detrás, las barras negras del ícono se pierden contra
-            ellas. bg-white/85, no bg-white sólido (Jose: "déjalo con
-            opacidad como antes") — translúcida en vez de un bloque blanco
-            opaco. Desktop se queda sin caja, transparente como siempre. */}
-        {/* hideMenu (2026-09-24, Jose: "esas landing son para ventas, no
-            pueden distraer al cliente") — ProductLandingPage.jsx es la
-            única que lo pasa: una landing de un solo producto no debe
-            ofrecer una salida a navegar el resto del sitio. El drawer/menú
-            de abajo queda igual, simplemente nunca se puede abrir sin este
-            botón (menuOpen nunca pasa a true). */}
-        {/* Botón único de abrir/cerrar (2026-11-20, Jose: "cuando presione
-            ese botón hamburguesa, en vez de desaparecer y mostrar una x para
-            salir, quiero que el botón gire sobre su eje a la izquierda... y
-            que al presionarlo vuelva a su estado original") — antes el click
-            solo abría (setMenuOpen(true)) y cerrar era tarea del "✕" del
-            drawer. Ahora el mismo botón alterna, y las tres barras
-            horizontales rotan -90° (a la izquierda) hasta quedar verticales;
-            al volver a tocarlo regresan a 0°.
-            Inversión de colores al abrir (2026-11-20, Jose: "él está en una
-            burbuja blanca porque el fondo de la página donde están los
-            módulos es más oscurita o grisácea... cuando cambia, este nuevo
-            fondo es blanco y se pierde un poco... ¿qué tal si invertimos,
-            que aquí sea más gris?") — cerrado: burbuja blanca con barras
-            negras (fondo de módulos). Abierto: burbuja gris oscura con
-            barras blancas (drawer blanco), el negativo exacto del estado
-            cerrado. Se aplica en los dos breakpoints: con el menú abierto el
-            navbar es blanco en desktop también, así que las barras blancas
-            necesitan la burbuja oscura para leerse. */}
         {!hideMenu && (
           <button
             onClick={() => setMenuOpen(!menuOpen)}
@@ -208,15 +102,6 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
         />
       )}
 
-      {/* DRAWER — fondo blanco (2026-09-16, Jose: "ese modal del botón
-          hamburguesa deberá ser de fondo blanco") — antes oscuro, todo el
-          set de colores de acá abajo se invirtió a versión clara (texto
-          zinc-900/500, hover zinc-100, bordes zinc-200). El logo (blanco
-          en el archivo real, pensado para fondo oscuro) necesita
-          brightness(0) para verse sobre blanco — mismo mecanismo de
-          logoFilter que ya usa esta navbar en ProductLandingPage.jsx,
-          aplicado acá directo porque este logo SIEMPRE es sobre blanco,
-          sin importar qué logoFilter le pasen a la barra de arriba. */}
       <div
         role="dialog"
         aria-modal="true"
@@ -225,61 +110,20 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
           menuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        {/* Fila del logo/cerrar en la MISMA posición exacta que la barra
-            fija de arriba (2026-09-16, Jose: "el navbar debería ser su
-            defecto el mismo que ya está en la home page, o bien, ubicarlo
-            en ese mismo lugar") — mismas clases pl-2/pr-6/py-4 que <nav>
-            arriba, a propósito FUERA del max-w-2xl del contenido: así el
-            logo no salta de sitio al abrir el menú, queda pegado al
-            mismo borde izquierdo real de la pantalla.*/}
         <div className="flex items-center pl-2 pr-6 py-4 flex-shrink-0">
-          {/* Logo duplicado a propósito: mantiene la MISMA altura de fila
-              (pl-2/pr-6/py-4 + h-52px = 84px) que el navbar fijo de arriba,
-              así el contenido del menú no salta al abrirse. Queda tapado por
-              el logo del navbar (z-[75]); alt vacío para no repetirlo a los
-              lectores de pantalla.
-              El "✕" que vivía aquí se quitó (2026-11-20, Jose): el botón
-              hamburguesa del navbar ahora es el único que abre y cierra. */}
           <img src={inkognitoLogo} alt="" aria-hidden="true" className="h-[52px] w-auto object-contain" style={{ filter: 'brightness(0)' }} />
         </div>
 
-        {/* max-w-2xl mx-auto (2026-09-16, Jose: "el menú debe ocupar toda
-            la pantalla") — el fondo/overlay ya es 100% ancho/alto; este
-            wrapper solo evita que la columna de texto se estire de borde
-            a borde en monitores anchos, mismo criterio de columna
-            limitada que ya usa el resto del sitio (max-w-3xl en
-            InkognitoHome.jsx, FooterSupply.jsx, etc.). */}
         <div className="w-full max-w-2xl mx-auto flex flex-col flex-1 min-h-0 px-6 md:px-10">
           <nav className="flex flex-col gap-1">
 
-          {/* Contacto & soporte quitado por ahora (2026-09-16, Jose: "ese
-              lo agrego después") — vuelve cuando haya un canal definido. */}
           <MenuSectionLabel>Ecosistema & marca</MenuSectionLabel>
           <MenuLink icon={Info} label="Sobre INKognito" onClick={openAbout} />
 
           <MenuDivider />
 
-          {/* "Marca patrocinadora" quitado (2026-09-16, Jose: "no debe
-              llamarse marca patrocinadora, es más, ese quítalo de
-              momento"). Se agrega "Registrarme como artista" — ruta real
-              ya existente (/tattoo-artist-colombia/unete) que no se había
-              expuesto todavía desde ningún link (ver comentario en
-              routes.js), ahora sí.
-              Orden alineado con "Mi cuenta / perfil" de abajo (2026-09-16,
-              Jose: "si artista está de primero en ambas debe estar así,
-              para que todo sea fácil de identificar") — mismo rol, mismo
-              lugar en las dos listas: artista → estudio → Supply → Store. */}
           <MenuSectionLabel>Aliados & logística</MenuSectionLabel>
           <MenuLink icon={Store} label="Unirme / Registrar mi negocio" onClick={() => setJoinOpen(true)} />
-          {/* Red de transportadoras (2026-09-16, Jose: "no debe aparecer
-              'Red de transportadoras — Ruta del Golfo', ruta del golfo
-              debe estar abajo al lado a red de transportadores, y debe
-              llevar directo a la web ruta del golfo, y abajo el
-              formulario de registro") — desplegable con 2 sub-ítems: la
-              web real de Ruta del Golfo (Jose la pasó directo, todavía
-              sin dominio propio — desplegada en Vercel bajo el nombre
-              viejo "Eljach", pendiente de renombrar) y el formulario de
-              registro de siempre. */}
           <ExpandableSection
             icon={Truck}
             label="Red de transportadoras"
@@ -290,22 +134,11 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
             ]}
             onNavigate={() => setMenuOpen(false)}
           />
-          {/* Mi cuenta / perfil (2026-09-16, Jose: "falta también el de
-              supply, y el de store") — Supply/Store no tienen un login
-              propio por correo como artista/estudio/transportadora (el
-              dueño entra directo a la URL de su tienda, que recuerda su
-              token guardado en este navegador); el link real más cercano
-              es el directorio donde puede encontrar/abrir su propia
-              tienda. */}
           <MenuLink icon={UserCircle} label="Mi cuenta / perfil" onClick={() => setAccountOpen(true)} />
 
           <MenuDivider />
 
-          {/* Redes sociales quitado (2026-09-16, Jose) */}
           <MenuSectionLabel>Comunidad & legal</MenuSectionLabel>
-          {/* Sin `to` (2026-09-15) — abre el modal en vez de navegar a
-              /terminos //privacidad; MenuLink ya soporta modo botón cuando
-              no se le pasa `to`/`href`. */}
           <MenuLink icon={FileText} label="Términos y condiciones" onClick={() => setLegalOpen('terminos')} />
             <MenuLink icon={Shield} label="Política de privacidad" onClick={() => setLegalOpen('privacidad')} />
           </nav>
@@ -458,19 +291,6 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
   )
 }
 
-// Título de categoría (2026-09-16) — mayúscula + tracking ancho + tamaño
-// reducido, mismo recurso que ya usan los footers de los módulos
-// (FooterSupply.jsx etc.) para "Navegación"/"Ecosistema", así la jerarquía
-// se siente consistente con el resto del sitio, no un componente aparte.
-// Vuelve a mayúscula (2026-09-17, Jose: "Ecosistema y marca, Aliados y
-// logística, y Comunidad y legal debe ir en mayúscula, misma lógica que ya
-// usamos en los demás") — el 2026-09-16 se había quitado `uppercase` de
-// TODO el menú (categorías, items, sub-items) por sentence case; ese
-// mismo día, en paralelo, Supply/Store/INK terminaron consolidando el
-// patrón contrario para sus propios menús: SOLO el section label va en
-// mayúscula, los items (MenuLink de abajo) se quedan en minúscula/frase.
-// Esto alinea el menú del ecosistema con ese patrón ya extendido a los
-// demás — MenuLink NO cambia, sigue sin `uppercase`.
 function MenuSectionLabel({ children }) {
   return (
     <p className="px-4 pt-2 pb-1 text-zinc-400 text-[10px] font-semibold uppercase tracking-wide">
@@ -483,12 +303,6 @@ function MenuDivider() {
   return <div className="border-t border-zinc-200 my-3" />
 }
 
-// label + (to interno | href externo | onClick) — un solo componente para
-// los 3 casos en vez de si/Link/a repetidos en cada sitio de uso. icon
-// (2026-09-16, Jose: "con íconos en los ítems principales") — opcional,
-// solo los MenuLink/ExpandableSection de nivel superior lo pasan; los
-// SubLink de un desplegable se quedan sin ícono, serían ruido a esa
-// profundidad.
 function MenuLink({ icon: Icon, label, to, href, onClick }) {
   const className = "w-full text-left px-4 py-[14px] text-zinc-800 bg-transparent border-none cursor-pointer tracking-wide text-[14px] font-medium rounded hover:bg-zinc-100 hover:text-black transition-all duration-200 flex items-center gap-3"
   const content = (
@@ -514,10 +328,6 @@ function MenuLink({ icon: Icon, label, to, href, onClick }) {
   )
 }
 
-// Generaliza el desplegable que antes solo existía para "Tattoo Studio" →
-// redes sociales (2026-08-02) — ahora lo reusan "Vende en la plataforma",
-// "Mi cuenta / perfil" y "Redes sociales", cada uno con su propia lista de
-// items (to interno o href externo, igual que MenuLink).
 function ExpandableSection({ icon: Icon, label, items, onNavigate }) {
   const [open, setOpen] = useState(false)
   return (

@@ -18,11 +18,6 @@ export const CAT_ICONS = {
   'Accesorios':  Dumbbell,
 }
 
-// `counts` (2026-09-14, paginación real, fase 2) — antes recibía
-// `categorias` (el catálogo completo del módulo) solo para hacer `.length`;
-// ahora recibe directo `{categoria: cantidad}` desde
-// fetchCatalogCounts('suplementos'), mismo cambio que CategoriesSupply.jsx.
-// Blanco (2026-09-19, migración de Suple a fondo blanco).
 export default function CategoriesSuple({ counts = {} }) {
   const stockPorCat = counts
 

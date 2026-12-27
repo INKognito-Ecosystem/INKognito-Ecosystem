@@ -35,7 +35,6 @@ const AFFILIATE_META_BY_ID = {
     temperatura: 14,
     priceLabel: 'US$35.00',
   },
-  // Amazon (verificados en vivo 2026-11-24 con envío a Colombia)
   250280: {
     rating: 4.6,
     reviews: '2.4k',
@@ -54,7 +53,6 @@ const AFFILIATE_META_BY_ID = {
     priceLabel: 'US$33.99',
     shipping: 'Envío a CO',
   },
-  // Hotmart Cursos Gym System (verificados en vivo 2026-12-20 en Mercado de Afiliación Hotmart)
   250328: {
     rating: 3.6,
     reviews: '417',
@@ -85,7 +83,6 @@ const AFFILIATE_META_BY_ID = {
     temperatura: 21,
     priceLabel: 'US$150.00',
   },
-  // Mercado Libre Colombia — Piezas y repuestos Gym System (verificados 2026-12-20)
   250333: { rating: 4.9, reviews: '286', priceLabel: '$39.999 COP', shipping: 'Envío nacional CO' },
   250334: { rating: 4.9, reviews: '9', priceLabel: '$8.890 COP', shipping: 'Envío nacional CO' },
   250335: { rating: 4.9, reviews: '52', priceLabel: '$62.045 COP', shipping: 'Envío nacional CO' },

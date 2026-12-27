@@ -1,30 +1,5 @@
 import { Check, X } from 'lucide-react'
 
-// Stepper del estado de la compra (2026-09-27, Jose: "no así, más parecido
-// a la barra donde tiene que comprar x cantidad para envío gratis [ver
-// EnvioGratisBar.jsx], debe haber un círculo que defina cada estado") —
-// círculos conectados por una línea que se va llenando a medida que avanza
-// (como el rastreo de pedidos de Mercado Libre/Temu), no una barra continua
-// sin marcar los pasos. Compartido por MisComprasPanel.jsx (lista,
-// compacto) y SeguimientoCompraPage.jsx (una compra, más grande con
-// etiqueta debajo de cada círculo).
-// Supply nunca tiene `envio` (no participa de Ruta del Golfo) — se queda en
-// un stepper de 2 pasos; Store/Suple usan los 5 pasos reales.
-//
-// Supply gana un 3er paso, "Recibido" (2026-09-27, Jose: "una transportadora
-// nacional no lo va a llamar a decirle [al proveedor] que ya entregó...
-// veo viable la idea de que sea el comprador quien marque como recibido") —
-// a diferencia de Store/Suple (donde la transportadora de Ruta del Golfo es
-// la fuente de verdad de "recogido"/"entregado"), acá nadie más que el
-// propio comprador puede saberlo — por eso lo confirma él mismo
-// (`recibidoConfirmado`, viene de `compra.recibido_at` — ver
-// POST /api/estudios-compra-marcar-recibido), no un tercero.
-//
-// `descripciones` (2026-09-27, Jose: "cada estado tendrá enfrente un texto
-// que indica lo que sucede en cada estado, así como lo hace Temu") — un
-// texto explicativo por paso, paralelo a `pasos`, para el modal "Ver más"
-// (ModalDetalleEstadoCompra.jsx). El stepper compacto/grande de acá abajo
-// no los usa — solo el nombre corto del paso.
 const DESC_RECHAZADO = ['Tu pago no fue aprobado. Puedes intentar de nuevo desde el mismo checkout.']
 const DESC_SUPPLY = [
   'Recibimos tu pedido y estamos confirmando el pago.',

@@ -25,9 +25,6 @@ export function meta() {
   ]
 }
 
-// Reescrito 2026-07-30 — antes mostraba una grilla de colores y precios
-// inventados ("$XX.XXX") con un botón que sí agregaba al carrito real. Ahora
-// usa BrandCatalogSection con productos reales filtrados por `marca='fusion'`.
 export default function FusionColorsPage() {
   const { products: productosIniciales, nextCursor, hasMore, faqItems } = useLoaderData()
   const { items: products, hasMore: hasMoreProductos, loading: cargandoMasProductos, loadMore: cargarMasProductos } = useLoadMore('supply', { marca: 'fusion' }, { items: productosIniciales, nextCursor, hasMore })

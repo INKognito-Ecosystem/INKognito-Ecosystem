@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ecosystemConfirm } from '../common/EcosystemConfirmHost'
 import { Camera, LoaderCircle, Check, Trash2, ChevronDown, CopyPlus, Eye, Plus, Link2, Pencil, X, ExternalLink, FileSpreadsheet } from 'lucide-react'
 import ComboboxBuscable from '../artistas/ComboboxBuscable'
 import { subirImagenMedia } from '../../lib/mediaUpload'
@@ -10,32 +11,9 @@ const BTN = '#374151'
 const MP_BLUE = '#3483FA'
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
 
-// Store multitenant (2026-08-29) — mismas 7 categorías fijas que ya usan
-// las páginas de categoría de Store (src/data/storeCategories.jsx), para
-// que el producto también aparezca en la navegación por categoría del
-// sitio, mismo criterio que SUPPLY_CATEGORIAS en Supply. Sin equivalente
-// de SUPPLY_MARCAS/MARCAS_POR_CATEGORIA — Store no tiene páginas curadas
-// por marca como sí tiene Supply, así que `marca` acá es texto libre en
-// vez de una lista cerrada.
-// Mismos nombres EXACTOS que STORE_CATEGORIAS_ESTUDIO de server.js, que
-// CATEGORIA_DB de cada página pública de categoría y que las llaves de
-// catalogo_defaults (module 'store'). 2026-09-21: antes decía 'Teniguayos'
-// (la página lee 'Tenis y guayo': esos productos no salían en ninguna
-// categoría) y el servidor rechazaba 'Accesorios'.
 const STORE_CATEGORIAS_ESTUDIO = ['Ropa Dama', 'Ropa Caballeros', 'Ropa General', 'Zapatos Deportivos', 'Zapatos Casuales', 'Guayos', 'Tenis y guayo', 'Accesorios']
 const PRODUCTO_VACIO_TIENDA = { product: '', variant: '', price: '', stock: '', categoria: STORE_CATEGORIAS_ESTUDIO[0], marca: '', image_url: '', descripcion: '', descripcionAuto: false, master_product_id: null }
 
-// "Mis productos en Store" (Store multitenant) — relocada 2026-08-30 al
-// fusionar perfil+catálogo (antes vivía dentro de EstudioEditarPerfilPage.jsx,
-// el dashboard compartido con estudios/empresas de Supply — Store ya no
-// pasa por ahí, este componente ahora vive solo en su propio módulo, sin
-// ningún vínculo con el de artistas). Mismo patrón de CRUD autocontenido
-// que su equivalente de Supply. Sin acordeón propio (quitado 2026-08-30,
-// Jose: el botón de gestión no debe abrir directo la edición de perfil —
-// "Mis productos" debe verse como su propia opción aparte) — ahora vive
-// en su propia pantalla dentro de EstudioTiendaOwnerPanel.jsx, la
-// navegación del panel YA decide cuándo se muestra, no hace falta un
-// segundo toggle acá adentro.
 export default function MisProductosTiendaSection({ token, cloud_name, upload_preset, estudioId, estudioSlug, mpConectado = false }) {
   const [productos, setProductos] = useState(null)
   const [cargando, setCargando] = useState(true)
@@ -65,15 +43,6 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
     }).catch(() => {})
   }
 
-  // Aviso en vivo del precio final (2026-09-27, Jose: "¿cómo se entera el
-  // proveedor de que se le sumará el 2000...?") — antes el vendedor no
-  // tenía forma de saber, al escribir su precio, cuánto verá el cliente
-  // final. Store usa un monto FIJO (no %), mismo criterio que /api/catalog/
-  // :module (settings.comision_store_fijo) — leído acá solo para el
-  // estimado; no contempla comision_fija_override por tienda (esa
-  // excepción puntual la configura Jose a mano, ver COMISIONES_PUBLIC_
-  // SETTINGS en server.js), así que una tienda con excepción ve un
-  // estimado un poco distinto a su precio real.
   const [comisionStoreFija, setComisionStoreFija] = useState(2000)
   useEffect(() => {
     fetch(`${PANEL_URL}/api/visual/comisiones`)
@@ -82,11 +51,6 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
       .catch(() => {})
   }, [])
 
-  // Bloquea el scroll de la página de atrás mientras cualquiera de los
-  // dos modales de acción (agregar/editar producto, "ojito" de ver
-  // producto) está abierto (2026-08-30, Jose: "por debajo se sigue
-  // haciendo scroll y no se queda fijo el modal") — mismo patrón que ya
-  // usa CartDrawerStore.jsx.
   const hayModalAbierto = formAbierto || !!verGrupo
   useEffect(() => {
     document.body.style.overflow = hayModalAbierto ? 'hidden' : ''
@@ -165,19 +129,6 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
     }, 300)
   }
 
-  // Autollenado de la descripción (Jose, 2026-08-09: "mientras subía producto
-  // tampoco se autocompletó de manera automática"; endurecido 2026-09-21).
-  // Al abrir el formulario y cada vez que cambia la categoría/marca se pide
-  // el texto por defecto (tabla catalogo_defaults del panel, editable por
-  // Jose). Reglas:
-  //  - Solo pisa lo que llegó solo: si la tienda la escribió a mano, o vino de
-  //    un producto real (editar, catálogo maestro), no se toca; si la borra,
-  //    vuelve a poder llenarse.
-  //  - Si dos cambios seguidos hacen que las respuestas lleguen desordenadas
-  //    (o el formulario ya cambió de categoría), solo cuenta la última.
-  //  - Si la categoría nueva no tiene texto por defecto, el texto automático
-  //    de la anterior se quita: nunca queda la descripción de una categoría
-  //    dentro de un producto de otra.
   const prefillDescripcion = async (categoria, marca) => {
     const mio = ++prefillSeq.current
     try {
@@ -226,7 +177,7 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
         const simData = await simRes.json()
         if (simData.results?.length) {
           const nombres = simData.results.map((r) => `• ${r.product}${r.marca ? ' — ' + r.marca : ''}`).join('\n')
-          const seguir = window.confirm(`Ya existe algo parecido en el catálogo maestro:\n\n${nombres}\n\n¿Seguro que es un producto distinto?\n\nAceptar = crear de todos modos.\nCancelar = revisar el nombre.`)
+          const seguir = await ecosystemConfirm(`Ya existe algo parecido en el catálogo maestro:\n\n${nombres}\n\n¿Seguro que es un producto distinto?`, { title: 'Producto similar encontrado', confirmText: 'Crear de todos modos', cancelText: 'Revisar nombre' })
           if (!seguir) return
         }
       } catch { /* si falla la verificación, no bloquear el guardado */ }
@@ -286,10 +237,6 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
 
   return (
     <div>
-          {/* Más grande y más informativa (2026-08-30, Jose: "es allí donde
-              puede ver su catálogo y agregar más productos") — antes solo
-              explicaba dónde aparecían los productos, sin decir que acá
-              mismo puede ver cómo le queda su catálogo. */}
           <p className="text-gray-600 text-sm mb-4 leading-relaxed">
             Acá administras los productos de tu tienda — agrégalos, edítalos o quítalos con el botón de abajo. Se ven en tu catálogo público y también mezclados en la categoría correspondiente de Store.
           </p>
@@ -308,9 +255,6 @@ export default function MisProductosTiendaSection({ token, cloud_name, upload_pr
             <p className="text-gray-400 text-xs text-center py-4">Cargando...</p>
           ) : (
             <>
-              {/* Todo vendedor debe tener Mercado Pago conectado para poder
-                  subir productos (2026-09-24, Jose) — ver mismo bloque en
-                  MisProductosSupplySection.jsx. Solo bloquea el ALTA. */}
               {mpConectado ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
                   <button

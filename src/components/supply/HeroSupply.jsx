@@ -7,9 +7,6 @@ const DOT_PATTERN = {
 
 export default function HeroSupply({ imgs = {} }) {
 
-  // pt-20 (antes pt-16 en móvil, igual a la altura del navbar h-16 — el
-  // título quedaba pegado al borde; pt-24 quedó muy separado, reportado por
-  // Jose 2026-08-03)
   return (
 
     <section className="relative pt-20 pb-4 md:pb-8 bg-gray-950 text-white flex items-center px-6 overflow-hidden">
@@ -37,13 +34,6 @@ export default function HeroSupply({ imgs = {} }) {
             infraestructura digital que potencia tu trabajo.
           </p>
 
-          {/* Prueba (2026-09-13, Jose: "tomar los logos de las marcas de
-              Supply y hacer un carrusel como el de las tecnologías
-              usadas") — mismo scroll infinito que TechMarquee.jsx, ahora
-              con los logos de marcas de Supply. Los botones (Vice Colors /
-              Tattoo Vision / Heaven Pro) que vivían acá se quitaron (Jose,
-              2026-09-13) y se reemplazaron por este mismo carrusel con su
-              propia frase encima. */}
           <p className="mt-8 md:mt-10 text-center text-[10px] md:text-xs uppercase tracking-[0.3em] text-zinc-500 font-semibold">
             Marcas referentes en la industria
           </p>

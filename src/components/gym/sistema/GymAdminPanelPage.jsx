@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ecosystemConfirm } from '../../common/EcosystemConfirmHost'
 import { Link, useSearchParams } from 'react-router'
 import {
   Dumbbell, QrCode, Users, Activity, Wallet, Settings, LayoutDashboard,
@@ -579,7 +580,7 @@ export default function GymAdminPanelPage() {
   }
 
   const eliminarPlan = async (id) => {
-    if (!confirm('¿Ocultar este plan?')) return
+    if (!(await ecosystemConfirm('¿Ocultar este plan?', { title: 'Ocultar plan', confirmText: 'Ocultar', danger: true }))) return
     if (!esDemo) {
       await fetch(`${PANEL_URL}/api/gym-planes?token=${encodeURIComponent(token)}&id=${id}`, { method: 'DELETE' })
     }
@@ -625,7 +626,7 @@ export default function GymAdminPanelPage() {
   }
 
   const eliminarEntrenador = async (id) => {
-    if (!confirm('¿Desactivar este entrenador? Su enlace de acceso dejará de funcionar.')) return
+    if (!(await ecosystemConfirm('¿Desactivar este entrenador? Su enlace de acceso dejará de funcionar.', { title: 'Desactivar entrenador', confirmText: 'Desactivar', danger: true }))) return
     if (!esDemo) {
       await fetch(`${PANEL_URL}/api/gym-entrenadores?token=${encodeURIComponent(token)}&id=${id}`, { method: 'DELETE' })
     }
@@ -635,7 +636,7 @@ export default function GymAdminPanelPage() {
 
   const liquidarEntrenador = async (ent) => {
     if (!ent.pendiente_liquidar) return
-    if (!confirm(`¿Confirmas que ya entregaste $${Number(ent.pendiente_liquidar).toLocaleString('es-CO')} COP a ${ent.nombre}?`)) return
+    if (!(await ecosystemConfirm(`¿Confirmas que ya entregaste $${Number(ent.pendiente_liquidar).toLocaleString('es-CO')} COP a ${ent.nombre}?`, { title: 'Confirmar liquidación', confirmText: 'Confirmar pago' }))) return
     if (esDemo) {
       setEntrenadores((prev) => prev.map((e) => (
         e.id === ent.id

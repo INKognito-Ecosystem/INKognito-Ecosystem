@@ -4,20 +4,6 @@ import { PrivacidadContent, PRIVACIDAD_TITLE, PRIVACIDAD_UPDATED } from './Priva
 import { TerminosArtistasContent, TERMINOS_ARTISTAS_TITLE, TERMINOS_ARTISTAS_UPDATED } from '../artistas/TerminosArtistasPage'
 import { PrivacidadArtistasContent, PRIVACIDAD_ARTISTAS_TITLE, PRIVACIDAD_ARTISTAS_UPDATED } from '../artistas/PrivacidadArtistasPage'
 
-// Modal de Términos/Privacidad, en vez de navegar a /terminos o /privacidad
-// (2026-09-15, Jose: "cuando le doy a políticas o privacidad, estando en
-// algún navbar este se sale y abre un modal negro, la idea es que sea como
-// lo que ya solucionamos [el modal de "Sobre INKognito" en
-// EcosystemNavbar.jsx] — el modal abre directo donde estoy... ahora es
-// blanco... ocupa toda la pantalla, lo mismo si le doy desde el copyright").
-// Reusa el MISMO contenido/título/fecha que ya viven en TerminosPage.jsx /
-// PrivacidadPage.jsx / TerminosArtistasPage.jsx / PrivacidadArtistasPage.jsx
-// (esas rutas siguen existiendo tal cual, para quien llega por link directo
-// o buscador) — acá solo cambia el contenedor: overlay blanco siempre (a
-// diferencia de la ruta /terminos y /privacidad genéricas, que son de tema
-// oscuro), en vez de una página nueva que reemplaza todo.
-// z-[95]: por encima de cualquier otro overlay del sitio (menús z-50/70,
-// modal "Sobre INKognito" z-80, drawers de carrito).
 const CONTENT = {
   ecosystem: {
     terminos: { Content: TerminosContent, title: TERMINOS_TITLE, updated: TERMINOS_UPDATED },

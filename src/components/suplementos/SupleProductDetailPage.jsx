@@ -21,12 +21,6 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pro
 // Mismo azul que ya usa Mercado Libre/Mercado Pago para su marca (y que
 // ya reutiliza el resto del ecosistema, ver MP_BLUE en ArtistaLandingPage.jsx).
 const MP_BLUE = '#3483FA'
-// Íconos reales de cada medio de pago, en circulitos como en Mercado Libre
-// (Jose, 2026-09-27) — Visa/Mastercard/Efecty: URLs oficiales de la
-// respuesta real de GET /v1/payment_methods de Mercado Pago (mlstatic.com).
-// PSE: Mercado Pago solo ofrece un gif de 17x18px (se veía borroso
-// agrandado) — reemplazado por el logo real de PSE, sacado de su propio
-// sitio oficial (pse.com.co), no una insignia de texto inventada.
 const MEDIOS_PAGO_ICONS = [
   { alt: 'Visa', src: 'https://http2.mlstatic.com/storage/logos-api-admin/d589be70-eb86-11e9-b9a8-097ac027487d-xl.png' },
   { alt: 'Mastercard', src: 'https://http2.mlstatic.com/storage/logos-api-admin/0daa1670-5c81-11ec-ae75-df2bef173be2-xl.svg' },
@@ -37,19 +31,6 @@ const MEDIOS_PAGO_ICONS = [
   { alt: 'Efecty', src: 'https://http2.mlstatic.com/storage/logos-api-admin/e5ee1d00-f39b-11eb-8e0d-6f4af49bf82e-l.png' },
 ]
 
-// Ficha de producto estilo Mercado Libre para Suple (2026-09-19, migración a
-// fondo blanco; 2026-09-20, Suple multitenant) — calco de
-// StoreProductDetailPage.jsx/SupplyProductDetailPage.jsx: bloqueo de
-// carrito por vendedor (vendorLock), insignia de Mercado Pago cuando ESE
-// vendedor está conectado, y bloque de vendedor real (logo/nombre/
-// municipio/"Ir a la página del vendedor") en vez del texto fijo de Nutri
-// House de antes. Mientras un producto no tenga estudio_id (catálogo viejo
-// sin migrar, ver Fase 11 del plan de multitenant), el bloque de vendedor
-// simplemente no aparece — nunca se inventa una identidad — pero "Más de
-// {categoría}" se mantiene siempre, sin importar si el producto tiene
-// vendedor o no. El :id es un inventory.id de CUALQUIER variante del
-// producto, mismo contrato que ya usa /api/product/:id sin cambios de
-// backend.
 export async function loader({ params }) {
   try {
     const res = await fetch(`${PANEL_URL}/api/product/${params.id}`)
@@ -181,9 +162,6 @@ export default function SupleProductDetailPage() {
     : []
   const sinStock = (sel.stock ?? 0) <= 0
 
-  // Dueño real de la variante seleccionada (Suple multitenant, 2026-09-20)
-  // — mismo criterio que Store/Supply: `estudio_nombre_display` ya resuelve
-  // nombre_suple vs nombre a nivel de backend (server.js).
   const proveedorId = sel.estudio_id ?? product.estudio_id ?? null
   const proveedorNombre = sel.estudio_nombre_display || product.estudio_nombre_display || null
   const proveedorSlug = sel.estudio_slug || product.estudio_slug || null
@@ -342,20 +320,10 @@ export default function SupleProductDetailPage() {
     </div>
   )
 
-  // Cantidad disponible (2026-09-27, Jose) — antes solo se veía dentro del
-  // carrito ("Quedan X", solo si stock bajo); esta es informativa y siempre
-  // visible en la ficha, justo debajo del producto y encima de la tienda.
   const cantidadBlock = typeof sel.stock === 'number' && (
     <p className="text-sm"><span className="font-bold text-zinc-900">Cantidad:</span> <span className="font-semibold text-zinc-700">{sel.stock}</span></p>
   )
 
-  // Bloque de vendedor (Suple multitenant, 2026-09-20) — mismos campos reales que ya muestran
-  // SupleTiendasDirectorioPage.jsx/EstudioSuplePage.jsx (logo_url,
-  // municipio, departamento). Solo aparece si el producto de verdad tiene
-  // estudio_id (`tienda` viene del loader) — un producto todavía sin
-  // migrar (ver Fase 11 del plan) no tiene ninguna identidad de vendedor
-  // que mostrar, así que el header de arriba simplemente no aparece; "Más
-  // de {categoría}" se mantiene siempre, con o sin vendedor real.
   const proveedorBlock = !esAfiliado && (
     <div className="border border-zinc-200 rounded-xl overflow-hidden">
       {proveedorNombre && (

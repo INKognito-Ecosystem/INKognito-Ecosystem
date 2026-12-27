@@ -5,18 +5,10 @@ import rutaDelGolfoLogo from '../../assets/milogo/rutadelgolfologo.png'
 
 const RUTA_DEL_GOLFO_URL = 'https://rutadelgolfo.inkognito-ecosystem.com/'
 
-// Mismo patrón punteado que ya usan las secciones de cobertura/contacto de
-// Supply y Store (2026-08-02) — en blanco (2026-09-19) el punto pasa a
-// oscuro y muy tenue.
 export const DOT_PATTERN = {
   backgroundImage: 'radial-gradient(rgba(24,24,27,1) 1px, transparent 1px)',
   backgroundSize: '18px 18px',
 }
-
-// Secciones del home de Suple compartidas entre la versión móvil
-// (MobileHomeSuple.jsx) y la de escritorio (SuplePage.jsx), en blanco
-// (2026-09-19, migración de Suple a fondo blanco). El contenido es el mismo
-// que ya tenía el home — solo se separó en piezas para no duplicarlo.
 
 // ── SUPLEMENTOS AFILIADOS — sección fija, siempre visible ──
 export function AfiliadosSuple({ afiliados = [] }) {

@@ -4,12 +4,6 @@ import VentasTable from './VentasTable'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// "Mis ventas" — generalizado (2026-09-20, Suple multitenant) de
-// MisVentasTiendaSection.jsx (Store) para servir también a Suple: el
-// backend sigue siendo familia propia por módulo (estudios_compras_tienda
-// vs estudios_compras_suple, cada uno con su propio endpoint), pero esta
-// pantalla es visualmente idéntica sin ninguna rama de negocio distinta —
-// mismo criterio que COMPRAR_ENDPOINT en PedidoSupplyVendorCheckout.jsx.
 const VENTAS_ENDPOINT = {
   store: 'estudios-ventas-tienda-por-token',
   suplementos: 'estudios-ventas-suple-por-token',

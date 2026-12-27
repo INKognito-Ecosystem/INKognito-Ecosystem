@@ -10,18 +10,6 @@ import { GYM_SECCIONES, gymSeccionHref } from '../../data/gymSecciones'
 import logoGym from '../../assets/milogo/gym.webp'
 import MobileNavPerfilAvatar from '../common/MobileNavPerfilAvatar'
 
-// 2026-09-21 (Jose: Gym pasa a fondo blanco como los demás módulos): variante
-// CLARA, calco de SupleMobileNav.jsx — barra blanca, íconos negros y barrita
-// grafito (zinc-700) sobre la pestaña activa. Ya no hay variante oscura.
-// Tab bar + menú de pantalla completa compartidos por TODAS las páginas de
-// Gym System (2026-09-20, Jose: "reemplázalo por el navbar de abajo, como el
-// que ya tienen los demás módulos") — mismo criterio que SupplyMobileNav.jsx
-// / StoreMobileNav.jsx / SupleMobileNav.jsx: Inicio · Categorías · Carrito ·
-// Menú. Gym es oscuro (toda su página lo es), así que va en la variante
-// oscura de SupplyMobileNav (barra negra, íconos grises) con el blanco de
-// acento — el mismo que ya usa Gym en su navbar y sus botones.
-// active: 'inicio' | 'categorias' — qué pestaña queda marcada (barrita
-// blanca arriba del ícono).
 export default function GymMobileNav({ active = null }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -40,9 +28,6 @@ export default function GymMobileNav({ active = null }) {
 
   return (
     <>
-      {/* z-[60] SIEMPRE (2026-11-21): la barra debe quedar encima del drawer
-          (z-50) también mientras este se cierra; si bajaba a z-40 al cerrar,
-          el panel la tapaba durante los 350ms y la transición se veía sucia. */}
       <div data-mobile-bottom-nav="true" className={`md:hidden fixed bottom-0 left-0 right-0 z-[60] flex justify-around items-center bg-white/95 backdrop-blur-md border-t border-zinc-200 py-2.5`}>
         <Link to="/gym" className="relative flex flex-col items-center gap-1 text-black">
           {marca('inicio')}
@@ -74,7 +59,6 @@ export default function GymMobileNav({ active = null }) {
           )}
           <span className="text-[9px] font-bold uppercase tracking-wide">Carrito</span>
         </button>
-        {/* 2026-11-20 — mismo giro que EcosystemNavbar/SupplyMobileNav. */}
         <button
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
@@ -93,9 +77,6 @@ export default function GymMobileNav({ active = null }) {
 
       <CartDrawerGym open={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
-      {/* 2026-11-20 — mismo deslizamiento derecha→izquierda que el menú del
-          home del ecosistema: el panel queda montado y entra con
-          translate-x. Al cerrar se va a la derecha y deja de recibir clicks. */}
       <div
         aria-hidden={!menuOpen}
         className={`md:hidden fixed inset-0 z-50 bg-white flex flex-col transition-transform duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${menuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'}`}

@@ -4,7 +4,7 @@ import {
   Search, MapPin, SlidersHorizontal, Share2, ChevronRight,
   Beef, Zap, Flame, Pill, Dumbbell,
 } from 'lucide-react'
-import { matchSupleProductsToSubcategories } from '../../data/supleSubcategories'
+import { SUPLE_CATEGORY_IMG, matchSupleProductsToSubcategories } from '../../data/supleSubcategories'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
 import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import SupleMobileNav from './SupleMobileNav'
@@ -361,7 +361,9 @@ export default function SupleCategoriasPage() {
             {SUPLE_CATEGORIES.map((cat) => {
               const Icon = cat.icon
               const isSelected = cat.cat === activeCat
-              const catPhoto = fotoPorCategoria[normaliza(cat.cat)] || null
+              const priorityPhoto = SUPLE_CATEGORY_IMG[cat.cat]
+              const catPhoto = priorityPhoto || fotoPorCategoria[normaliza(cat.cat)] || null
+              const isCutout = Boolean(priorityPhoto)
               return (
                 <button
                   key={cat.cat}
@@ -385,7 +387,7 @@ export default function SupleCategoriasPage() {
                       <img
                         src={catPhoto}
                         alt={cat.name}
-                        className="w-full h-full object-cover"
+                        className={`w-full h-full ${isCutout ? 'object-contain p-1' : 'object-cover'}`}
                         loading="lazy"
                       />
                     ) : (
@@ -442,7 +444,7 @@ export default function SupleCategoriasPage() {
                           src={sub.image}
                           alt={sub.name}
                           loading="lazy"
-                          className={`w-full h-full object-cover rounded-lg transition-transform duration-300 ${
+                          className={`w-full h-full ${sub.isCutout ? 'object-contain p-1' : 'object-cover rounded-lg'} transition-transform duration-300 ${
                             hasStock ? 'group-hover:scale-105' : 'opacity-80'
                           }`}
                         />

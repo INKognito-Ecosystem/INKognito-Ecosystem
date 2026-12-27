@@ -1,24 +1,8 @@
 import { useNavigate } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 
-// El meta() de SEO ya no se maneja acá — cada página que usa LegalPage
-// (PrivacidadPage/TerminosPage/EnviosPage) exporta su propio meta() de ruta,
-// para SSR real sin mezclar con <Seo>/Helmet (ver nota en HomePage.jsx sobre
-// por qué mezclar ambos rompe la hidratación).
-// theme="light" (2026-08-06, Jose: "la page de políticas del directorio
-// debe ser de fondo blanco y no de negro") — el resto del ecosistema usa
-// el fondo negro de siempre; el módulo de artistas es blanco/rojo/gris
-// en todas sus otras pantallas, así que sus páginas legales pasan
-// theme="light" para no ser la única pantalla oscura de ese módulo.
 export default function LegalPage({ title, updated, children, theme = 'dark' }) {
   const navigate = useNavigate()
-  // "Volver" con historial (2026-08-06, Jose: "cuando le doy volver a
-  // INKognito me lleva a la página principal del ecosystem, y no donde
-  // estaba antes de entrar a términos") — antes era un link fijo a "/",
-  // sin importar desde qué módulo (Supply, un perfil de artista, etc.)
-  // se hubiera llegado acá. navigate(-1) regresa exactamente a esa
-  // página, y solo cae a "/" si no hay historial previo (ej. alguien
-  // entra por un link directo a /terminos, sin haber navegado antes).
   const volver = () => {
     if (window.history.length > 1) navigate(-1)
     else navigate('/')

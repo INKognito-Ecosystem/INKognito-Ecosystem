@@ -59,9 +59,6 @@ export default function HeroFicha({ heroPhoto, secondaryButton }) {
             Tatuador Profesional
           </p>
 
-          {/* BADGE DE PATROCINIO — INKognito respalda el negocio de Jose
-              Humanez, no lo posee (ver memoria de sesión, 2026-07-27). Bajo
-              perfil pero visible, junto a la presentación. */}
           <div className="flex items-center justify-center md:justify-start mb-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 text-gray-500 text-[10px] font-bold uppercase tracking-widest">
               <Award size={12} className="text-zinc-600" />

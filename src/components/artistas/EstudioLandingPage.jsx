@@ -16,11 +16,6 @@ import { cloudinaryFill } from '../../lib/cloudinary'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const BTN = '#374151'
 
-// Página pública de estudio (fase 3 del directorio, 2026-08-06) — mucho
-// más simple que ArtistaLandingPage.jsx a propósito: sin diseños en
-// venta, sin agenda, sin Mercado Pago — esas son funciones exclusivas del
-// perfil individual del artista. Esta página es solo identidad + roster,
-// cada card sigue enlazando al perfil completo real del artista.
 export async function loader({ params }) {
   const id = idDesdeParam(params.id)
   let estudio = null
@@ -30,12 +25,6 @@ export async function loader({ params }) {
   } catch {
     estudio = null
   }
-  // Store multitenant (2026-08-29) — una tienda (tipo='tienda') no tiene
-  // perfil en este namespace de tatuadores, solo su catálogo en
-  // /store/estudio/:id. Cierra el caso de una URL adivinada/compartida a
-  // mano con el id numérico de una tienda — el redirect va FUERA del
-  // try/catch de arriba a propósito (throw redirect() es un Response, no
-  // un error, mismo criterio que EstudioSupplyPage.jsx).
   if (estudio?.tipo === 'tienda') throw redirect(`/store/estudio/${estudio.id}`)
   return { estudio }
 }
@@ -52,15 +41,6 @@ export function meta({ data }) {
   ]
 }
 
-// CTA "Ver su catálogo" (empresa) / "Mi Supply en línea" (estudio real) —
-// factorizado (2026-08-09) para no duplicarlo entre los dos heros de abajo.
-// v4 (fase 6.1): ya no depende solo de vende_supply — una marca con landing
-// propia (catalogo_url) también debe mostrar el link aunque no suba
-// inventario acá. Parpadeo 3 veces al entrar (CSS puro sobre un solo
-// elemento, sin costo relacionado al tamaño del catálogo) — respeta
-// prefers-reduced-motion. ?flechas=0: quien entra desde este perfil no debe
-// poder saltar a otra marca sin relación vía las flechas prev/next de
-// marcasProfesionales/*.jsx.
 function CatalogoCTA({ estudio }) {
   if (!(estudio.catalogo_url || (estudio.vende_supply && estudio.n_productos_supply > 0))) return null
   const base = estudio.catalogo_url || `/supply/${estudio.slug || `estudio/${estudio.id}`}`
@@ -209,10 +189,6 @@ export default function EstudioLandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
-      {/* "Tattoo Studios Colombia" en vez del wordmark de artista
-          individual (2026-08-07, Jose) — la insignia de abajo ya deja
-          claro que es un estudio, así que el nombre del estudio en sí
-          puede ser corto (ej. "INKognito") sin perder contexto. */}
       <NavbarArtistas titulo={estudio.tipo === 'empresa' ? 'Marca Profesional' : 'Tattoo Studios Colombia'} />
 
       {esVistaPrevia && (

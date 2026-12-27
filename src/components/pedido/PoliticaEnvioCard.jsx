@@ -1,16 +1,5 @@
 import { Check } from 'lucide-react'
 
-// Tarjeta "Envío" — Ruta del Golfo (2026-09-22, Jose: "la tienda podrá
-// elegir si asume los envíos, o podrá elegirlo por pedido... por compra
-// mayores a x precio, el envío es gratis"). Compartida por
-// EditarPerfilTiendaSection.jsx (Store) y EditarPerfilSupleSection.jsx
-// (Suple) — mismos 3 valores de `estudios.politica_envio` sin importar el
-// módulo, aplica igual dentro o fuera de la cobertura de Ruta del Golfo
-// (ver PedidoSupplyVendorCheckout.jsx, que decide el monto exacto vs. el
-// aviso sin monto según esa cobertura). Mismas clases literales que ambos
-// formularios padre (cardClass/cardTitleClass/labelClass/inputClass son
-// idénticas en los dos archivos) — se repiten acá para que este
-// componente sea autocontenido, no por casualidad.
 const cardClass = '-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-2xl px-4 py-5 sm:p-6'
 const cardTitleClass = 'text-sm font-black uppercase tracking-widest text-gray-900 mb-4 pb-3 border-b border-gray-100'
 const labelClass = 'text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5 block'
@@ -37,12 +26,6 @@ const OPCIONES = [
 const DEFAULT_POLITICA = 'cliente_paga'
 
 export default function PoliticaEnvioCard({ politicaEnvio, envioGratisMonto, onChange }) {
-  // Toggle real (2026-09-23, Jose: "cuando yo seleccione una... no hay nada
-  // que me diga que esa opción está seleccionada... si la presiono de nuevo
-  // se desselecciona") — al presionar la opción YA activa, vuelve a
-  // "el cliente paga" (la política base); presionarla a ELLA de nuevo no
-  // hace nada, porque siempre tiene que quedar exactamente una política
-  // elegida (nunca "ninguna") — este archivo siempre manda un valor válido.
   const seleccionar = (value) => {
     if ((politicaEnvio || DEFAULT_POLITICA) === value) {
       if (value !== DEFAULT_POLITICA) onChange({ politica_envio: DEFAULT_POLITICA, envio_gratis_monto: '' })

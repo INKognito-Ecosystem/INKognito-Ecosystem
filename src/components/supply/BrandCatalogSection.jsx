@@ -5,38 +5,6 @@ import { ShieldCheck } from 'lucide-react'
 import SupplyProductCard from './SupplyProductCard'
 import SalidaExternaModal from '../SalidaExternaModal'
 
-// Reescrito 2026-07-30 — antes era 100% estático, nunca leía inventario real
-// sin importar lo que Jose cargara en el panel (o, en otras páginas de marca,
-// mostraba productos y precios inventados tipo "$XX.XXX" con un botón que sí
-// agregaba al carrito real). Ahora recibe `products` ya filtrados por marca
-// desde el loader() de cada página — ver cómo cada archivo en
-// marcasProfesionales/ y categories/{ink,Cartridges}/ llama fetchCatalogFull
-// y filtra por `p.marca === '<slug>'`.
-// supplierBadge: texto de la insignia de confianza sobre el proveedor —
-// cada página de marca puede pasar la suya (ver IndustriasWarlockPage.jsx).
-// Sin default (2026-09-12): Supply pasó a ser nacional/multi-proveedor
-// (fase 5), así que ya no se puede asumir que un proveedor fijo (Tommy
-// Tattoo Supply) esté detrás de cualquier marca — la atribución real ahora
-// es dinámica por producto (ver SupplyProductCard.jsx, estudio_nombre_supply).
-
-// whatsapp (2026-08-07, bug real reportado por Jose): antes SIEMPRE usaba
-// el WhatsApp de INKognito acá, aunque la página fuera de un proveedor con
-// su propio número real (estudio.whatsapp) — alguien preguntando por un
-// producto sin stock de un "Distribuidor Oficial" terminaba escribiéndole
-// a INKognito en vez de al proveedor. Opcional, cae al número de INKognito
-// si no se pasa (las 4 páginas de marcasProfesionales/ no tienen un
-// WhatsApp propio registrado, siguen igual que siempre).
-// hasMore/onLoadMore/loadingMore (2026-09-14, paginación real) — el loader
-// de cada página de marca ya no trae "todo lo de esta marca" de una vez
-// (fetchCatalogMarca pide como máximo 100 de entrada); sin esta salida,
-// una marca que algún día supere los 100 productos quedaría con un techo
-// silencioso. Opcionales: las páginas que todavía no los pasan (ninguna
-// marca hoy tiene más de 100) siguen mostrando el catálogo tal cual, sin
-// botón de más.
-// light (2026-09-15, Jose: "el perfil de una tienda de proveedor... tema
-// blanco también... actualiza cómo se ven y se interactúan las card") —
-// default false para no tocar los 17 consumidores existentes (páginas de
-// marca, categorías EZ/WJX, colores de tinta...), que siguen oscuros.
 export default function BrandCatalogSection({
   brandName,
   products = [],
@@ -117,12 +85,6 @@ export default function BrandCatalogSection({
           <span>{supplierBadge}</span>
         </div>
       )}
-      {/* light: grilla fija 2x2 en móvil, sin scroll horizontal
-          (2026-09-15, Jose: "las card se muestran en filas y columnas
-          2x2 y no scroll horizontal") — mismo patrón que
-          SupplyCategoriasPage.jsx/SupplyProductDetailPage.jsx. Los demás
-          17 consumidores (páginas de marca oscuras) se quedan con el
-          carrusel de swipe de siempre. */}
       {staggeredMobile ? (
         <>
           {/* Móvil: 2 columnas escalonadas intercaladas (mismo patrón visual que el Home) */}

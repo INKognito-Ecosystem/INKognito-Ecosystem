@@ -5,15 +5,6 @@ import { useGymCart } from '../../contexts/GymCartContext'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
-// Rediseño al nivel de CartDrawerSupply.jsx / CartDrawerStore.jsx /
-// CartDrawerGym.jsx (2026-09-20, Jose: "el carrito también deberás
-// actualizarlo, a como está en los demás módulos") — mismo lenguaje: foto
-// real por fila, casilla de selección estilo Mercado Libre, stepper topado al
-// stock REAL (consultado en segundo plano), tipografía limpia (nada de
-// uppercase/font-black), pantalla completa en móvil, una sola salida
-// ("Continuar" al pedido en línea — sin WhatsApp ni "Vaciar carrito").
-// 2026-09-21 (Jose: Gym pasa a fondo blanco como los demás): variante CLARA,
-// mismo acento grafito (zinc-700) que Suple.
 export default function CartDrawerGym({ open, onClose }) {
   const {
     items, removeItem, changeQty, count, total,

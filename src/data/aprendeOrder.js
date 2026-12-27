@@ -1,7 +1,3 @@
-// Mismo patrón cíclico que supplyCategoriesOrder.js/gymCategoriesOrder.js
-// (2026-09-13, Jose: "como los demás, quiero que acá también estén las
-// flechitas para desplazarse") — 3 páginas en vez de una lista larga de
-// categorías, pero la misma lógica prev/next envuelta al llegar al final.
 export const APRENDE_ORDER = [
   { name: 'Cursos', slug: 'cursos' },
   { name: 'Recursos', slug: 'recursos' },

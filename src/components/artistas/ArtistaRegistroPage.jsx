@@ -75,13 +75,6 @@ const SLOTS = [
   { key: 'certificado_bioseguridad_url', label: 'Certificado de bioseguridad' },
 ]
 
-// captchaA/captchaB (2026-08-06) — generados acá en el loader (server-side,
-// una sola vez por request) en vez de con useState(() => Math.random())
-// dentro del componente. Generarlos en el cliente causaba un mismatch de
-// hidratación real: el HTML que manda el servidor trae un par de números,
-// pero al hidratar en el navegador se calculaba OTRO par distinto — React
-// detecta que no coinciden con lo ya renderizado. Con el loader, el mismo
-// valor viaja embebido en el HTML y se reusa tal cual al hidratar.
 export async function loader({ request }) {
   let ciudadDetectada = null
   try {
@@ -90,10 +83,6 @@ export async function loader({ request }) {
   } catch {
     ciudadDetectada = null
   }
-  // Invitación de estudio (2026-08-06) — cuando se llega acá desde
-  // InvitacionEstudioPage.jsx ("todavía no tienes perfil"), este token
-  // viaja en el POST final para que el vínculo con el estudio se
-  // complete en el mismo registro (ver POST /api/artistas-solicitud).
   const urlParams = new URL(request.url).searchParams
   const invitacion = urlParams.get('invitacion')
   const avalCodigo = (urlParams.get('aval') || '').trim().toUpperCase()
@@ -123,15 +112,6 @@ const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
 const cardClass = '-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 md:rounded-2xl px-4 py-5 md:p-6'
 const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
-// Autoregistro público — v2 (2026-08-05, decisión de Jose: registro
-// gratis y automático, sin revisión manual — el correo verificado es el
-// filtro anti-spam en vez de la aprobación de Jose). El artista carga sus
-// propios datos Y sus propias fotos, viendo su landing transformarse en
-// vivo mientras llena el formulario (pedido explícito de Jose: "que
-// ellos esos datos los llenen viendo como se ira transformando su
-// landing, como en facebook"). El perfil nace oculto SOLO hasta que
-// confirma el link que le llega al correo (ver ArtistaVerificarPage.jsx)
-// — ahí se activa solo, nadie del equipo tiene que revisarlo.
 export default function ArtistaRegistroPage() {
   const { cloud_name, upload_preset, turnstile_site_key, ciudadDetectada, captchaA, captchaB, invitacion, avalCodigo } = useLoaderData()
   const usaTurnstile = tieneTurnstileKey(turnstile_site_key)
@@ -190,12 +170,6 @@ export default function ArtistaRegistroPage() {
   const respondioTodasBio = Object.keys(respuestasBio).length === PREGUNTAS_BIOSEGURIDAD.length
   const testBioAprobado = respondioTodasBio && puntajeBio === PREGUNTAS_BIOSEGURIDAD.length
 
-  // Verificación anti-bot casera (2026-08-06, Jose: "constrúyelo para ver
-  // cómo se ve" — sin depender de una cuenta de reCAPTCHA/hCaptcha que
-  // Jose todavía no tiene creada). captchaA/captchaB vienen del loader
-  // (ver arriba, por qué no se generan acá con useState). El backend
-  // vuelve a sumar para verificar — no es a prueba de un bot hecho
-  // específicamente para este formulario, pero sí frena el spam genérico.
   const [captchaRespuesta, setCaptchaRespuesta] = useState('')
 
   const set = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }))
@@ -206,13 +180,6 @@ export default function ArtistaRegistroPage() {
   const setDepartamento = (nuevoDepartamento) => setForm((f) => ({ ...f, departamento: nuevoDepartamento, municipio: '' }))
   const setMunicipio = (nuevoMunicipio) => setForm((f) => ({ ...f, municipio: nuevoMunicipio }))
 
-  // Ubicación EXACTA y opcional (2026-08-05, respuesta directa a "como se
-  // supone que se va a detectar quien esta mas cerca? no sera necesario
-  // poner barrio?"): en vez de pedir barrio (no hay dataset de barrios con
-  // coordenadas), se pide el GPS real del navegador — mismo patrón/botón
-  // "Cerca de ti" que ya existe en el buscador. Si el artista no da
-  // permiso, el registro sigue funcionando igual, solo que el buscador usa
-  // el centroide de su municipio en vez de su punto exacto.
   const usarMiUbicacion = () => {
     setUbicacionError(null)
     if (!navigator.geolocation) {
@@ -261,10 +228,6 @@ export default function ArtistaRegistroPage() {
       setError('Nombre, departamento, municipio, WhatsApp y correo son obligatorios.')
       return
     }
-    // Al menos una red social (2026-08-06, Jose: "así estará obligado a
-    // compartir un perfil donde la gente vea quién es y dónde tiene
-    // trabajo real de él") — filtro adicional al correo verificado, sin
-    // exigir las dos.
     if (!form.facebook.trim() && !form.instagram.trim()) {
       setError('Agrega al menos una red social — Instagram o Facebook.')
       return
@@ -372,13 +335,6 @@ export default function ArtistaRegistroPage() {
         </div>
       ) : (
         <>
-          {/* Hero fusionado con el navbar (2026-08-05, mismo tratamiento
-              que ArtistasColombiaPage.jsx: "transforma tambien el hero de
-              unete al buscador" — antes esta card vivía adentro del
-              contenedor max-w-5xl con pt-20/24, dejando un hueco blanco
-              entre el navbar y una card chica flotante. Ahora es su
-              propia sección a todo el ancho, pegada al navbar, sin
-              esquinas redondeadas arriba. */}
           <section className="relative pt-16 md:pt-20 pb-6 md:pb-8 px-4 md:px-6 bg-gray-300 border-b border-gray-300 text-center">
             <h1 className="text-xl sm:text-3xl md:text-4xl font-black leading-tight whitespace-nowrap pt-5 md:pt-7">
               Únete al{' '}
@@ -402,13 +358,6 @@ export default function ArtistaRegistroPage() {
               </span>
             </div>
 
-            {/* "¿Ya tienes perfil?" — Jose (2026-08-05): "no lo dejes por
-                haya abajo [footer]... esquina inferior derecha del hero...
-                pero por fuera... como un boton, no solo texto cliqueable".
-                Se ancla a la esquina del <section> (que ya es `relative`,
-                sin overflow-hidden para que SÍ pueda asomarse fuera de la
-                card gris) con -bottom para que quede a caballo entre el
-                hero y el contenido de abajo, en vez de vivir adentro. */}
             <Link
               to="/tattoo-artist-colombia/mi-perfil"
               className="absolute -bottom-4 right-4 md:right-6 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-gray-300 shadow-md text-gray-700 text-[11px] font-bold hover:border-gray-500 transition-colors"
@@ -598,17 +547,6 @@ export default function ArtistaRegistroPage() {
                 </p>
               </div>
 
-              {/* FORMULARIO — jerarquía en tarjetas (2026-09-17, Jose:
-                  "organiza todos los formularios del ecosistema, para que
-                  tengan esa estructura y sea súper claro de entender") —
-                  mismo patrón (cardClass/cardTitleClass) ya usado en
-                  EstudioProveedorSupplyRegistroPage.jsx y
-                  EstudioTiendaRegistroPage.jsx: "Datos del artista" agrupa
-                  lo propio del perfil (ubicación, estilo, bio), "Contacto y
-                  redes" agrupa WhatsApp/correo/Instagram/Facebook — antes
-                  todo vivía suelto en una sola columna sin separación
-                  visual entre temas. La vista previa en vivo de la
-                  izquierda no cambia. */}
               <form id="registro-form" onSubmit={enviar} className="order-1 md:order-2">
                 <GoogleVerificadoPill email={form.google_credential ? form.email : ''} />
                 {/* CARD 0 — Nivel y Aval del Gremio */}
@@ -764,10 +702,6 @@ export default function ArtistaRegistroPage() {
                     </div>
 
                     <div>
-                      {/* Correo (2026-08-05) — es el filtro anti-spam ahora
-                          que el registro ya no pasa por revisión manual: el
-                          perfil nace oculto hasta que se confirma este
-                          correo, momento en el que se activa solo. */}
                       <label className={labelClass}>Correo *</label>
                       <input required type="email" className={inputClass} value={form.email} onChange={set('email')} placeholder="tucorreo@ejemplo.com" />
                       <p className="text-gray-400 text-[10px] mt-1">Te mandamos un link para confirmar tu perfil — sin esto no queda activo.</p>
@@ -894,16 +828,7 @@ export default function ArtistaRegistroPage() {
               </form>
             </div>
 
-            {/* Botón de enviar — de último en toda la página (2026-08-05,
-                Jose: debe quedar después de subir las fotos, no antes).
-                Vive fuera del <form> (que sigue arriba, en su columna) y
-                lo referencia por id para poder ubicarse como el último
-                elemento de la sección sin mover la vista previa/columnas. */}
             <div className="mt-6 max-w-md mx-auto md:mx-0 md:ml-auto">
-              {/* Verificación anti-bot (2026-08-06) — un solo campo, sin
-                  cuentas de terceros. Los números se ven grandes/simples
-                  a propósito, no es una prueba difícil, solo un filtro
-                  contra scripts genéricos. */}
               <div className="mb-4">
                 <TurnstileWidget
                   siteKey={turnstile_site_key}

@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link, useLoaderData } from 'react-router'
+import { intercalarCatalogoJusto } from '../../../lib/homeVitrina'
 import NavbarGym from '../NavbarGym'
 import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
@@ -81,7 +82,9 @@ export function meta() {
 }
 
 export default function MaquinasPedidoPage() {
-  const { maquinas: apiMaquinas, afiliadosMateriales: gymAfiliados } = useLoaderData()
+  const { maquinas: rawMaquinas, afiliadosMateriales: rawAfiliados } = useLoaderData()
+  const apiMaquinas = useMemo(() => intercalarCatalogoJusto(rawMaquinas), [rawMaquinas])
+  const gymAfiliados = useMemo(() => intercalarCatalogoJusto(rawAfiliados), [rawAfiliados])
   const [cotizarAbierto, setCotizarAbierto] = useState(false)
   const [planosModalOpen, setPlanosModalOpen] = useState(false)
   const [planoActivo, setPlanoActivo] = useState(0)
@@ -229,11 +232,27 @@ export default function MaquinasPedidoPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-            {apiMaquinas.map((item) => (
-              <GymMaquinaCard key={item.name} item={item} />
-            ))}
-          </div>
+          <>
+            {/* Móvil: 2 columnas escalonadas como en Supply */}
+            <div className="md:hidden flex gap-3 items-start">
+              <div className="flex-1 min-w-0 flex flex-col gap-3">
+                {apiMaquinas.filter((_, i) => i % 2 === 0).map((item) => (
+                  <GymMaquinaCard key={item.name} item={item} />
+                ))}
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col gap-3 pt-5">
+                {apiMaquinas.filter((_, i) => i % 2 === 1).map((item) => (
+                  <GymMaquinaCard key={item.name} item={item} />
+                ))}
+              </div>
+            </div>
+            {/* Desktop: grilla multi-columna */}
+            <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-4 gap-5">
+              {apiMaquinas.map((item) => (
+                <GymMaquinaCard key={item.name} item={item} />
+              ))}
+            </div>
+          </>
         )}
       </section>
 

@@ -10,43 +10,6 @@ import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
 import { leerMisCompras } from '../../lib/misCompras'
 
-// hideMenu (2026-09-13, Jose) — mismo criterio que NavbarCategoryStore.jsx:
-// el catálogo de un proveedor (EstudioSupplyPage.jsx) ya tiene su propio
-// botón de gestión en el hero, visible SOLO para el dueño verificado por
-// token. EstudioSupplyPage.jsx pasa hideMenu={esDueno} — un visitante
-// normal que llega buscando desde el módulo sigue viendo el menú genérico
-// de siempre; el menú solo se reemplaza por el botón de gestión cuando de
-// verdad es el dueño el que mira la página.
-// hideMobileActions (2026-09-15, Jose: "agrégale a las tiendas creadas por
-// proveedores el navbar de la parte inferior, y el navbar de arriba solo
-// quita el botón navbar y el carrito, pues migrarán al navbar inferior")
-// — default false para no tocar Cartuchos/ficha de producto, donde este
-// navbar YA está envuelto en `hidden md:block` (nunca se monta en móvil,
-// así que ocultar sus botones ahí no cambiaría nada). Pensado para
-// páginas como EstudioSupplyPage.jsx que SÍ muestran este navbar en
-// cualquier tamaño de pantalla y ahora suman su propio SupplyMobileNav.
-// light (2026-09-15, Jose: "el navbar debe ser blanco" — página de
-// categorías) — default false para no tocar Cartuchos/ficha de
-// producto/EstudioSupplyPage, que siguen con el navbar oscuro de siempre.
-// hideWordmark + shareUrl (2026-09-15, Jose: "en las tiendas... quita la
-// palabra supply tienda online... debería estar un botón de compartir,
-// así un proveedor puede compartir su tienda con facilidad") — shareUrl
-// es opcional a propósito: solo EstudioSupplyPage.jsx lo pasa (con el
-// MISMO link que ya arma EstudioSupplyOwnerPanel.jsx para el dueño —
-// `${SITE_URL}/supply/${slug || estudio/${id}}` — Jose: "el link debe
-// coincidir con el que se genera cuando se crea"). El botón de compartir
-// NO se oculta con hideMobileActions: no tiene equivalente en
-// SupplyMobileNav, así que se queda visible en cualquier tamaño.
-// searchValue/onSearchChange/searchPlaceholder (2026-09-15, Jose: "cada
-// tienda... debería tener su propio buscador... ese buscador debe estar
-// en el navbar") — primero se armó como fila aparte debajo del hero,
-// Jose corrigió: debe vivir en ESTE navbar. onSearchChange presente es
-// lo que activa el modo buscador (reemplaza el nombre de página, que
-// deja de hacer falta — el placeholder ya dice "Buscar en X"); opcional
-// a propósito, mismo criterio que shareUrl — solo EstudioSupplyPage.jsx
-// lo pasa hoy, Cartuchos/ficha de producto siguen mostrando pageName.
-// Sin "hidden md:block": a diferencia de pageName, el buscador importa
-// tanto en móvil como en PC.
 export default function NavbarCategory({
   pageName,
   hideMenu = false,
@@ -60,8 +23,6 @@ export default function NavbarCategory({
   hideCart = false,
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  // legalOpen (2026-09-15, Jose: "el modal abre directo donde estoy...
-  // blanco... ocupa toda la pantalla" — mismo patrón que EcosystemNavbar.jsx).
   const [legalOpen, setLegalOpen] = useState(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [shareMsg, setShareMsg] = useState(null)
@@ -85,8 +46,6 @@ export default function NavbarCategory({
     navBg: 'bg-white/95', navBorder: 'border-zinc-200', shadow: '',
     pageName: 'text-zinc-500', icon: 'text-zinc-500 hover:text-zinc-900',
     menuBg: 'bg-white', menuBorder: 'border-zinc-200', menuText: 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100',
-    // Jerarquía por secciones (2026-09-15, Jose: "armalo para los 4, tal
-    // como lo hicimos con el home del ecosistema y con INK").
     menuLabel: 'text-zinc-400', menuDivider: 'border-zinc-100',
   } : {
     navBg: 'bg-black/70', navBorder: 'border-blue-500/20', shadow: 'shadow-[0_6px_35px_rgba(59,130,246,0.25)]',
@@ -155,7 +114,6 @@ export default function NavbarCategory({
               )}
               <div className={`${hideMobileActions ? 'hidden md:flex' : 'flex'} items-center gap-4`}>
 
-              {/* MIS COMPRAS (2026-09-27) */}
               {!hideCart && misComprasCount > 0 && (
                 <button
                   onClick={() => setComprasOpen(true)}
@@ -207,18 +165,6 @@ export default function NavbarCategory({
           </div>
         )}
 
-        {/* MENÚ DESPLEGABLE — jerarquía por secciones (2026-09-15, Jose:
-            "armalo para los 4, tal como lo hicimos con el home del
-            ecosistema y con INK"): eyebrow + divisores agrupando por tema,
-            íconos nuevos en cada link (antes esta lista era plana y sin
-            íconos, la más atrasada de las 4). "Registrar mi Supply" y
-            "Educación para el artista" se suman acá por primera vez para
-            que el desktop tenga la misma información que ya existe en
-            SupplyMobileNav.jsx. Términos/Privacidad nuevos también (Jose:
-            "debería ir políticas y privacidad... tal como en INK y en el
-            home del ecosistema") — Supply no tiene página legal propia,
-            así que apuntan a las mismas /terminos y /privacidad de
-            siempre. */}
         {!hideMenu && menuOpen && (
           <>
             <div
@@ -272,8 +218,6 @@ export default function NavbarCategory({
               className={`flex items-center gap-3 px-6 py-4 text-xs tracking-[0.2em] transition-all duration-300 ${t.menuText}`}>
               <Globe size={16} className="flex-shrink-0" /> Ecosistema
             </Link>
-            {/* Botones, no Links (2026-09-15) — abren el modal en vez de
-                navegar a /terminos //privacidad. */}
             <button type="button" onClick={() => { setMenuOpen(false); setLegalOpen('terminos') }}
               className={`flex items-center gap-3 w-full text-left px-6 py-4 text-xs tracking-[0.2em] transition-all duration-300 ${t.menuText}`}>
               <FileText size={16} className="flex-shrink-0" /> Términos

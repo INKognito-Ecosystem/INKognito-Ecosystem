@@ -6,22 +6,6 @@ const RUTA_DEL_GOLFO_URL = 'https://rutadelgolfo.inkognito-ecosystem.com/'
 
 const GARANTIAS = ['Pago contraentrega disponible', 'Contacto directo con cada tienda', 'Cobertura en toda la región de Urabá']
 
-// "Llegamos donde estás" — logística, solo móvil. Compartida entre
-// StorePage.jsx y todas las páginas de categoría (2026-08-30) — antes cada
-// página de categoría tenía su propia copia hardcodeada con el logo y
-// nombre de Eljach, y quedaron desactualizadas cuando Store pasó a "Ruta
-// del Golfo" (varias transportadoras, no una sola). Un solo componente
-// evita que esto vuelva a desalinearse (Jose: "todo debe ser consistente").
-//
-// A propósito NO muestra días de entrega por municipio, a diferencia de la
-// versión vieja — con varias transportadoras pudiendo conectarse, el
-// tiempo real va a variar y en varios casos será más rápido que la ruta
-// fija de antes; prometer un rango fijo ya no es preciso (2026-08-30, Jose).
-// Fondo blanco + colores propios de Ruta del Golfo (2026-09-16, Jose: "que
-// la sección de ruta del golfo el fondo sea blanco y azules, que son sus
-// colores de empresa, y el naranja, solo queda negro el listón de las
-// tecnologías usadas") — antes era negra igual que TechMarquee; ahora
-// TechMarquee queda como la única sección oscura de Store en móvil.
 export default function LlegamosDondeEstas() {
   return (
     <div className="md:hidden bg-white text-gray-900 border-t border-gray-200 px-6 py-8">

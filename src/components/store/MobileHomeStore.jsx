@@ -10,15 +10,6 @@ import logoStore from '../../assets/milogo/store.webp'
 import bannerRopaCalzado from '../../assets/store/banner-ropa-calzado-uraba.webp'
 import bannerHotelesUraba from '../../assets/store/banner-hoteles-hospedaje-uraba.webp'
 
-// Banners promocionales (2026-09-16) — Jose terminó pidiendo la pieza ya
-// armada completa (foto+titular+insignias+CTA, todo horneado en una sola
-// imagen) en vez de recomponerla en CSS ("esa ya está armada, solo es
-// ponerla") — mucho más simple y sin los ajustes de alineación/recorte que
-// tomaba re-armarla a mano. "El primero de varios banners que pienso
-// incluir, al igual que en supply" — por ahora es uno solo fijo (no hace
-// falta rotación/carrusel todavía); esta lista es el punto de extensión
-// para cuando llegue ese momento — agregar un banner nuevo será sumar un
-// objeto acá, no rediseñar el componente.
 const BANNERS = [
   {
     id: 'ropa-calzado-uraba',
@@ -45,15 +36,6 @@ function toCard(item) {
   return { prod, sizes: sizes.length ? sizes : (isClothing ? CLOTHING_SIZES : SHOE_SIZES) }
 }
 
-// Home móvil de Store en formato marketplace (2026-09-16, Jose: "usaremos
-// la misma lógica que aplicamos en Supply e INK") — mismo patrón que
-// MobileHomeSupply.jsx (topbar con buscador, listón de categorías, banner,
-// grid, tab bar inferior fijo, menú jerárquico a pantalla completa), pero
-// con la paleta dorada de Store. El tab bar + menú viven en StoreMobileNav
-// (compartido con StoreCategoriasPage.jsx y cualquier otra página no-home,
-// mismo criterio que SupplyMobileNav/MobileHomeSupply). Sin "cargar más" a
-// propósito — el desktop tampoco lo tiene en Destacados (selección curada,
-// no el catálogo completo).
 export default function MobileHomeStore({ initialProducts }) {
   const initialPage = Array.isArray(initialProducts)
     ? { items: initialProducts, nextCursor: null, hasMore: false }
@@ -198,13 +180,6 @@ export default function MobileHomeStore({ initialProducts }) {
         </div>
       </div>
 
-      {/* CATEGORÍAS — listón dorado (2026-09-16, Jose: "agrega un listón...
-          en este caso dorado" — mismo tratamiento que el listón azul de
-          MobileHomeSupply.jsx). "Todos" es solo indicador visual (no
-          clickable), igual que en MobileHomeSupply.jsx — no navega ni
-          hace scroll, solo refleja que no hay búsqueda activa. Texto/borde
-          en negro sobre el dorado, no blanco — mismo criterio de contraste
-          que ya usa toda la página en sus botones dorados. */}
       <div ref={ribbonRef} className="flex gap-5 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ backgroundColor: GOLD }}>
         <span className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${!enBusqueda ? 'text-black border-black' : 'text-black/50 border-transparent'}`}>
           Todos

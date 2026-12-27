@@ -2,12 +2,6 @@ import { useLoaderData } from 'react-router'
 import SupplyCategoryPage from '../SupplyCategoryPage'
 import { fetchCatalogCategoria, fetchSupplyFaq } from '../../../hooks/useCatalog'
 
-// La página de CATEGORÍA debe quedar neutra/universal — no asumir un solo
-// proveedor por nombre (Jose, 2026-09-12: "somos el sistema digital, cada
-// proveedor es responsable"). Antes asumía 100% Industrias Warlock (fabrica
-// en Bogotá, sin contraentrega); la atribución real ahora vive por producto
-// en cada card (ver SupplyProductCard.jsx) y en la página propia de la marca
-// (IndustriasWarlockPage.jsx), no acá.
 const TITLE = 'Mobiliario'
 const CATEGORIA = 'Mobiliario'
 const SLUG = 'furniture'

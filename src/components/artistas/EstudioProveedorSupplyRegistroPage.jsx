@@ -15,16 +15,6 @@ import { validarNitColombia } from '../../lib/nitColombia'
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#3B82F6'
 
-// Registro de proveedor nativo de Supply (2026-09-12) — a diferencia de
-// EstudioMarcaRegistroPage.jsx (tipo='empresa', curado a mano por Jose,
-// sin link público), esta página SÍ es pública desde el día uno: mismo
-// criterio que EstudioTiendaRegistroPage.jsx. Es para un negocio que
-// vende insumos/equipos de tatuaje pero NO es un estudio de tatuaje —
-// por eso tipo='proveedor' en vez de 'estudio'. POST /api/estudios-solicitud
-// ya acepta este tipo, y GET /api/estudios-verificar activa vende_supply
-// solo al confirmar el correo — no requiere que Jose prenda nada a mano,
-// que es justo lo que lo hace "autogestionable" (a diferencia de un
-// estudio/marca, donde vende_supply se queda como un extra manual).
 export async function loader({ request }) {
   let ciudadDetectada = null
   try {
@@ -86,11 +76,6 @@ export default function EstudioProveedorSupplyRegistroPage() {
   const setMunicipio = (nuevo) => setForm((f) => ({ ...f, municipio: nuevo }))
   const municipiosDisponibles = MUNICIPIOS_POR_DEPARTAMENTO[form.departamento] || []
 
-  // +57 fijo (2026-09-15, Jose: "divide la card en dos, para que en uno
-  // pongas el +57, así solo en la otra casilla deberán escribir su
-  // número") — form.whatsapp sigue guardando el número completo con
-  // indicativo (mismo formato que ya espera el backend), la casilla
-  // visible solo muestra/edita lo que va después del 57.
   const numeroWhatsapp = form.whatsapp.replace(/^57/, '')
   const setNumeroWhatsapp = (e) => setForm((f) => ({ ...f, whatsapp: '57' + e.target.value.replace(/\D/g, '') }))
 
@@ -181,12 +166,6 @@ export default function EstudioProveedorSupplyRegistroPage() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
-      {/* Navbar claro + compartir, sin buscador acá (2026-09-15, Jose:
-          "actualicemos... los dos navbar actualizados, acá no hay
-          buscador en el navbar superior, solo habrá botón para
-          compartir") — antes montaba el navbar oscuro por default sobre
-          un fondo que ya era blanco. hideMobileActions porque suma
-          SupplyMobileNav abajo (esta página no lo tenía). */}
       <NavbarCategory
         pageName="Registrar proveedor"
         light
@@ -239,16 +218,6 @@ export default function EstudioProveedorSupplyRegistroPage() {
               </p>
             </div>
 
-            {/* Dos tarjetas separadas (2026-09-15, Jose: "déjalos vertical,
-                divididos en dos card") — antes todo vivía en una sola
-                tarjeta grande con una grilla de 2 columnas mezclando datos
-                de la tienda y redes de contacto. Ahora cada tarjeta tiene
-                su propio título y su propio criterio de columnas: "Datos
-                de la tienda" mantiene Departamento/Municipio lado a lado
-                (2 columnas) con Ubicación ocupando la fila completa
-                debajo; "Redes de contacto" va vertical, un campo por fila
-                (Jose: "estarán redes y correo ocupando 4 filas y una
-                columna"). */}
             {!pasoFormulario ? (
               <GoogleRegistroGate
                 titulo="Regístrate como proveedor Supply"
@@ -456,8 +425,6 @@ export default function EstudioProveedorSupplyRegistroPage() {
           <span className="text-gray-300">Desarrollado por INKognito</span>
         </div>
       </footer>
-      {/* h-16 (64px) — mismo ajuste medido de 2026-09-15 en
-          EstudioSupplyPage.jsx/SupplyPage.jsx/SupplyCategoryPage.jsx. */}
       <SupplyMobileNav active={null} light />
     </div>
   )

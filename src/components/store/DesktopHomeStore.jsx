@@ -13,7 +13,6 @@ import FooterStore from './FooterStore'
 import TechMarquee from '../TechMarquee'
 import LegalModal from '../legal/LegalModal'
 import MisComprasPanel from '../pedido/MisComprasPanel'
-import InkognitoModuleMenu from '../InkognitoModuleMenu'
 import AnimatedWordmark from '../AnimatedWordmark'
 import { categories } from '../../data/storeCategories.jsx'
 import { ZONAS_FLETE } from '../../data/colombiaGeo'
@@ -297,20 +296,8 @@ export default function DesktopHomeStore({ initialProducts }) {
               </button>
             )}
 
-            <div className="border-l border-zinc-200 pl-3.5">
-              <InkognitoModuleMenu
-                current="store"
-                only={['supply']}
-                extraLinks={[
-                  { label: 'INK — Directorio de Artistas', to: '/tattoo-artist-colombia' },
-                  { label: 'Suple — Suplementación', to: '/suplementos' },
-                  { label: 'Gym System', to: '/gym' },
-                ]}
-                textClassName="text-zinc-700 hover:text-[#9A7B2C] font-semibold"
-                label="Módulos"
-                uppercase={false}
-                textSize="text-xs"
-              />
+            <div className="border-l border-zinc-200 pl-3">
+              <EcosystemAppLauncher current="store" theme="light" />
             </div>
 
             <button
@@ -419,7 +406,6 @@ export default function DesktopHomeStore({ initialProducts }) {
               >
                 Vender en Store →
               </Link>
-              <EcosystemAppLauncher current="store" theme="light" />
             </div>
           </div>
         </div>

@@ -1,7 +1,5 @@
 import { useState } from 'react'
 
-// light (2026-09-15, piloto de Jose en Cartuchos) — default false para no
-// tocar los demás consumidores (Store, MisVentasSupplySection, SupplyFAQ).
 export default function AccordionCard({ icon, title, subtitle, children, light = false }) {
   const [open, setOpen] = useState(false)
   const border = light ? 'border-zinc-200' : 'border-zinc-800'

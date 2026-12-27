@@ -20,38 +20,16 @@ import { MESES_CALENDARIO, _pad2, fechaISO, celdasDelMes } from './calendarioUti
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
-// BTN (2026-08-06, Jose: "todo botón que esté en rojo cámbialo a gris")
-// — ACCENT se queda como está (sigue usándose para texto de error y el
-// fallback de disponibilidad, que no son botones), pero los botones
-// reales pasan a este gris oscuro.
 const BTN = '#374151'
-// Azul de marca de Mercado Pago (2026-08-05, Jose: "mercado pago es azul,
-// tanto ese como el botón pagar con mercado pago, deberían ser azules") —
-// solo para los 2 elementos ligados directo a Mercado Pago (precio/Comprar
-// de un diseño, y el botón de pago del modal); el resto del sitio sigue
-// con el rojo de INKognito. Logo real de Mercado Pago, hospedado en su
-// propio CDN (mlstatic.com) — si algún día cambian esa ruta y deja de
-// cargar, el onError la oculta sola, sin romper el botón.
 const MP_BLUE = '#3483FA'
 const MP_LOGO_URL = 'https://http2.mlstatic.com/frontend-assets/mp-web-navigation/ui-navigation/5.21.0/mercadopago/logo__large@2x.png'
 
-// Marca de agua ligera en la vista previa pública (2026-08-05, Jose: debe
-// verse nítida, no una marca pesada que tape el detalle del trazo) — un
-// solo texto centrado, semitransparente, insertado como transformación de
-// Cloudinary sobre la misma imagen (sin subir un segundo archivo). El
-// comprador recibe la imagen limpia por correo tras pagar.
 const conMarcaDeAgua = (url) => {
   if (!url || !url.includes('/upload/')) return url
   const marca = 'l_text:Arial_50_bold:INKognito,co_white,o_30,a_-30,g_center'
   return url.replace('/upload/', `/upload/${marca}/`)
 }
 
-// precio_sesion_texto es texto libre (no un número) a propósito — muchos
-// artistas prefieren escribir "depende del tamaño" en vez de un precio
-// exacto. Pero si SÍ escribieron solo dígitos (2026-08-06, Jose: "el
-// número se muestra sin comas"), se le da formato de miles como a
-// cualquier otro precio del sitio — sin tocar el texto si no es un
-// número puro.
 const formatearValorSesion = (texto) => {
   if (!texto) return texto
   const limpio = texto.trim()
@@ -59,11 +37,6 @@ const formatearValorSesion = (texto) => {
   return `$${Number(limpio).toLocaleString('es-CO')}`
 }
 
-// Calendario real (fase 1 de agenda, 2026-08-19) — MESES_CALENDARIO/
-// fechaISO/celdasDelMes viven en calendarioUtil.js (compartidas con el
-// calendario de bloqueos del artista en ArtistaEditarPerfilPage.jsx).
-// formatearHora12 se queda acá — el calendario del artista trabaja a
-// nivel de día, no formatea horas.
 const formatearHora12 = (hhmm) => {
   const [h, m] = hhmm.split(':').map(Number)
   const ampm = h < 12 ? 'AM' : 'PM'
@@ -72,9 +45,6 @@ const formatearHora12 = (hhmm) => {
 }
 
 export async function loader({ params, request }) {
-  // Mismo detector de ciudad por IP que usa la página madre — el navbar es
-  // compartido, así que también acá hay que resolver ciudadDetectada
-  // (2026-08-04, expansión nacional).
   let ciudadDetectada = null
   try {
     const ipCity = request.headers.get('x-vercel-ip-city')
@@ -110,13 +80,6 @@ export function meta({ data }) {
   ]
 }
 
-// Presentación estilo perfil de red social (2026-08-03, pedido de Jose:
-// "parecido a como se presenta face, con su lugar para foto de perfil, y
-// una para portada"). Perfil y portada (foto_url/foto_url_2) son fotos
-// propias, DISTINTAS de los trabajos de portafolio (foto_trabajo_1/2/3) —
-// corrección del propio Jose tras la primera vuelta, que había reusado los
-// mismos 3 slots para ambos roles: "la idea es subir perfil, portada, y
-// aun asi las tres fotos [de trabajos]", 5 fotos en total.
 export default function ArtistaLandingPage() {
   const { artista, ciudadDetectada } = useLoaderData()
   const [lightbox, setLightbox] = useState(null)
@@ -125,11 +88,6 @@ export default function ArtistaLandingPage() {
   const [searchParams] = useSearchParams()
   const esVistaPrevia = searchParams.get('preview') === '1'
   const touchStartX = useRef(null)
-  // Compartir (2026-09-22, Jose: "un botón de compartir en la esquina
-  // superior derecha de la portada... le permitirá a cada artista
-  // compartir su perfil de manera rápida") — mismo mecanismo ya probado en
-  // GymProductDetailPage.jsx: hoja nativa de compartir si el navegador la
-  // trae (celular), o copia el link y avisa con un toast si no (escritorio).
   const [shareMsg, setShareMsg] = useState(null)
   const handleShare = async () => {
     const url = `${window.location.origin}/artista/${artista.id}`
@@ -144,20 +102,8 @@ export default function ArtistaLandingPage() {
     } catch {}
   }
   const [disenoComprando, setDisenoComprando] = useState(null)
-  // "Ver más" por diseño (2026-08-06) — objeto {id: bool} compartido entre
-  // ambas secciones (tatuar/digital), ya que los ids de disenos son
-  // únicos entre las dos.
   const [disenosExpandidos, setDisenosExpandidos] = useState({})
-  // "Ver más" de la bio (2026-08-06) — mismo patrón, un solo bloque de
-  // bio por perfil así que alcanza con un booleano simple.
   const [bioExpandida, setBioExpandida] = useState(false)
-  // v2 (2026-08-06, Jose: "a mi texto de sobre mí no debería aparecerle
-  // el ver más, pues tiene tres líneas de texto" — un umbral de
-  // caracteres es solo una aproximación de "3 líneas", y para su bio
-  // específica daba falso positivo). Se mide de verdad: si el texto
-  // recortado (line-clamp-3) tiene más alto de contenido del que se
-  // alcanza a mostrar (scrollHeight > clientHeight), ahí sí se recortó
-  // algo de verdad y el botón tiene sentido.
   const bioRef = useRef(null)
   const [bioDesborda, setBioDesborda] = useState(false)
   useEffect(() => {
@@ -165,35 +111,19 @@ export default function ArtistaLandingPage() {
       setBioDesborda(bioRef.current.scrollHeight > bioRef.current.clientHeight + 1)
     }
   }, [artista.bio])
-  // Aviso al hacer clic en una red social que el artista no puso
-  // (2026-08-06, Jose: "debería salirle un mensaje que diga que el
-  // artista no la puso, pero algo bien profesional") — antes el clic no
-  // hacía nada (preventDefault silencioso). Toast simple, se autooculta.
   const [avisoRed, setAvisoRed] = useState(null)
   const mostrarAvisoRed = (red) => {
     setAvisoRed(red)
     setTimeout(() => setAvisoRed(null), 3500)
   }
 
-  // Foto activa por diseño en la card de navegación (2026-08-06, Jose:
-  // "no veo la opción para ver o pasar las fotos" — hasta 3 fotos por
-  // diseño ya existían en la base y ya se navegaban dentro del modal
-  // "Comprar", pero la card de navegación solo mostraba la primera).
   const [disenosImgIdx, setDisenosImgIdx] = useState({})
-  // Ver en grande (2026-08-06, Jose: "poner la opción ver para que la
-  // imagen se vea en tamaño completo tal como pasa con portafolio") —
-  // mismo lightbox que ya usan los trabajos, pero para diseños, con
-  // marca de agua (siguen sin comprarse) y comparte disenosImgIdx con la
-  // card para que abrir/cerrar no pierda la foto en la que ibas.
   const [disenoLightboxId, setDisenoLightboxId] = useState(null)
   const [modalImgIdx, setModalImgIdx] = useState(0)
   const [compradorEmail, setCompradorEmail] = useState('')
   const [comprando, setComprando] = useState(false)
   const [errorCompra, setErrorCompra] = useState(null)
 
-  // Reservas con anticipo (fase 2, 2026-08-06) — mismo patrón que la compra
-  // de un diseño, formulario propio (nombre/WhatsApp/correo/mensaje) porque
-  // acá el artista necesita poder contactar al cliente para coordinar fecha.
   const [reservando, setReservando] = useState(false)
   const [resNombre, setResNombre] = useState('')
   const [resTelefono, setResTelefono] = useState('')
@@ -206,29 +136,15 @@ export default function ArtistaLandingPage() {
   const [errorReserva, setErrorReserva] = useState(null)
   const [mostrarTerminos, setMostrarTerminos] = useState(false)
 
-  // Calendario real (fase 1 de agenda, 2026-08-19) — reservaPaso solo
-  // importa si artista.tiene_horario; artistas sin horario configurado
-  // siguen exactamente en el paso 3 (el formulario de siempre), sin
-  // ningún cambio de comportamiento para ellos.
   const [reservaPaso, setReservaPaso] = useState(3)
   const hoyBase = new Date()
   const [reservaMesVisible, setReservaMesVisible] = useState({ year: hoyBase.getFullYear(), month: hoyBase.getMonth() })
   const [dispoMes, setDispoMes] = useState({})
   const [cargandoMes, setCargandoMes] = useState(false)
   const [fechaElegida, setFechaElegida] = useState(null)
-  // ventanaDia (2026-08-19, Jose: "debería dejarme elegir cualquier
-  // hora... teniendo en cuenta el horario que maneje el artista") —
-  // reemplaza la lista de franjas fijas: { disponible, hora_inicio,
-  // hora_fin, bloqueosParciales }.
   const [ventanaDia, setVentanaDia] = useState(null)
   const [cargandoDia, setCargandoDia] = useState(false)
   const [horaElegida, setHoraElegida] = useState(null)
-  // Tooltip de onboarding sobre "Para agendar" (2026-08-11, mismo patrón
-  // que los de INK/Cerca de ti en ArtistasColombiaPage.jsx) — aclara que
-  // ese número es un ABONO parcial, no el precio completo del tatuaje;
-  // malentendido real si alguien paga pensando que ya cubrió todo.
-  // Arranca en `false` a propósito — el servidor no tiene localStorage, así
-  // que debe coincidir con el HTML inicial (evita mismatch de hidratación).
   const [tooltipAgendarVisible, setTooltipAgendarVisible] = useState(false)
   useEffect(() => {
     try {
@@ -242,16 +158,6 @@ export default function ArtistaLandingPage() {
     setTooltipAgendarVisible(false)
   }
 
-  // Diseños agrupados por tipo, cada uno detrás de su propio botón
-  // desplegable. v3 (2026-08-06, Jose: primero pidió que ambas categorías
-  // arrancaran visibles si tenían productos, pero corrigió — "no se
-  // puede, una card ya ocupa el ancho de la pantalla; si tiene diseño en
-  // ambos lugares, debe mostrar primero el diseño antes que la lámina...
-  // la otra aparecerá si yo le doy al botón") — vuelve a ser mutuamente
-  // excluyente (una sola sección abierta a la vez), pero con un valor
-  // inicial inteligente en vez de arrancar cerrado: "tatuar" tiene
-  // prioridad si el artista tiene de los dos tipos, "digital" solo si es
-  // lo único que tiene.
   const [seccionDisenos, setSeccionDisenos] = useState(() => {
     const d = artista?.disenos || []
     if (d.some((x) => x.tipo !== 'lamina')) return 'tatuar'
@@ -272,12 +178,6 @@ export default function ArtistaLandingPage() {
     } catch {}
   }, [artista?.id])
 
-  // Bug real reportado por Jose (2026-08-05): tras redirigir a Mercado
-  // Pago con window.location.href, si el usuario le da "Atrás" del
-  // navegador sin completar el pago, a veces el navegador restaura la
-  // página desde su caché (bfcache) exactamente como quedó al salir — con
-  // el botón congelado en "cargando", porque ese código nunca volvió a
-  // correr. `pageshow` con `event.persisted` detecta justo ese caso.
   useEffect(() => {
     const alRestaurar = (e) => { if (e.persisted) { setComprando(false); setEnviandoReserva(false) } }
     window.addEventListener('pageshow', alRestaurar)
@@ -302,21 +202,12 @@ export default function ArtistaLandingPage() {
     </div>
   )
 
-  // Bug real reportado por Jose (2026-08-05): el botón daba "número
-  // inválido" porque el número guardado eran los 10 dígitos locales sin
-  // el indicativo de país (57) que wa.me exige — el panel ahora normaliza
-  // esto al guardar, pero se repite acá como respaldo por si queda algún
-  // registro viejo guardado antes de ese fix.
   const digitos = artista.whatsapp ? artista.whatsapp.replace(/\D/g, '') : ''
   const waNumero = digitos.length === 10 && digitos.startsWith('3') ? `57${digitos}` : digitos
   const waLink = waNumero
     ? `https://wa.me/${waNumero}?text=${encodeURIComponent(`Hola ${artista.nombre}, te encontré en Tattoo Artist Colombia y quiero preguntarte por una cita.`)}`
     : null
 
-  // El contacto es directo por WhatsApp — no hay forma de saber si se
-  // volvió una venta real (decisión 2026-08-04, ver debate sobre modelo
-  // Tattoodo vs suscripción). Este conteo de clics es la métrica de valor
-  // que se le mostrará al artista para justificar la suscripción.
   const trackWhatsappClick = () => {
     fetch(`${PANEL_URL}/api/artistas/${artista.id}/click-whatsapp`, { method: 'POST' }).catch(() => {})
   }
@@ -326,19 +217,6 @@ export default function ArtistaLandingPage() {
   const disenosTatuar = disenos.filter((d) => d.tipo !== 'lamina')
   const disenosDigital = disenos.filter((d) => d.tipo === 'lamina')
 
-  // v2 (2026-08-06, Jose: "la descripción... por lo que veo no aparece
-  // en ningún lado" — antes vivía solo dentro del modal de compra, nunca
-  // ayudaba a decidir ANTES del clic en "Comprar"). Card horizontal:
-  // imagen a la izquierda (limpia, sin precio encima — se movió abajo
-  // para no tapar el detalle del trazo), título+descripción+precio a la
-  // derecha. Varios diseños hacen scroll lateral, mismo patrón ya
-  // probado en "Artistas más cercanos" (ArtistasColombiaPage.jsx).
-  // v3 (2026-08-06, Jose: "ojo que redujiste el tamaño de la card, la
-  // idea es que estos dos bloques... ocupen todo el ancho de la
-  // pantalla") — cada card pasa a ser un slide de ancho completo (una
-  // por pantalla, no varias chiquitas visibles a la vez); con varios
-  // diseños se hace scroll lateral para pasar al siguiente. Imagen y
-  // panel de texto se reparten ese ancho completo entre los dos.
   const renderGridDisenos = (items) => (
     <div className="flex overflow-x-auto px-4 snap-x snap-mandatory scrollbar-hide">
       {items.map((d) => {
@@ -346,33 +224,12 @@ export default function ArtistaLandingPage() {
         const idx = disenosImgIdx[d.id] || 0
         return (
         <div key={d.id} className="w-full flex-shrink-0 snap-center">
-          {/* v4 (2026-08-06, Jose: "la card quedó muy larga... debería
-              adaptarse al tamaño de fotos que suban") — al revés de la
-              v3: ahí el texto (variable, según lo que escriba cada
-              artista) mandaba el alto y la imagen se estiraba para
-              alcanzarlo, tamaño impredecible. Ahora la imagen tiene su
-              propia proporción fija (retrato, aspect-[4/5] — le sienta
-              mejor a fotos de tatuaje que un cuadrado) y el texto se
-              recorta más corto (line-clamp-3) para no desbordarse mucho
-              más allá de esa altura. Card consistente sin importar cuán
-              largo escriba el artista. */}
           <div className="flex items-stretch bg-gray-50 border border-gray-200 rounded-xl overflow-hidden">
-            {/* self-start (2026-08-06) — sin esto, "items-stretch" del
-                padre estira la imagen para igualar el alto del texto
-                expandido, exactamente el problema que se acaba de
-                corregir. Con self-start, la imagen se queda en su propia
-                altura (aspect-[4/5]) sin importar cuánto crezca el texto
-                al lado. */}
             <div className="relative w-2/5 sm:w-1/3 flex-shrink-0 self-start aspect-[4/5] bg-gray-100 overflow-hidden">
               <img
                 src={conMarcaDeAgua(imagenes[idx])} alt={d.titulo || 'Diseño'} className="w-full h-full object-cover" loading="lazy"
                 draggable={false} onContextMenu={(e) => e.preventDefault()}
               />
-              {/* Navegar entre fotos (2026-08-06, Jose: "no veo la opción
-                  para ver o pasar las fotos" — hasta 3 fotos por diseño
-                  ya existían en la base, pero acá solo se mostraba la
-                  primera). Mismo patrón de puntos+flechas que ya usa el
-                  modal "Comprar" para esto mismo. */}
               {imagenes.length > 1 && (
                 <>
                   <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex gap-1">
@@ -425,12 +282,6 @@ export default function ArtistaLandingPage() {
               <p className="font-black text-sm leading-tight">{d.titulo || 'Diseño'}</p>
               {d.descripcion && (
                 <>
-                  {/* "Ver más" (2026-08-06, Jose) — por defecto recortado a
-                      3 líneas; al expandir, scroll interno con max-h en
-                      vez de dejar que la card crezca sin límite. El
-                      umbral de 100 caracteres es un estimado de cuándo un
-                      texto ya no cabe en 3 líneas a este ancho/tamaño —
-                      no hay forma barata de medirlo exacto en CSS puro. */}
                   <p className={`text-gray-500 text-xs leading-relaxed mt-1.5 ${disenosExpandidos[d.id] ? 'max-h-24 overflow-y-auto pr-1' : 'line-clamp-3'}`}>
                     {d.descripcion}
                   </p>
@@ -515,9 +366,6 @@ export default function ArtistaLandingPage() {
     }
   }
 
-  // Calendario real (fase 1 de agenda, 2026-08-19) — abre el modal en el
-  // paso 1 (calendario) si el artista configuró horario; si no, salta
-  // directo al formulario de siempre, cero cambio para esos artistas.
   const abrirReserva = () => {
     const hoy = new Date()
     setReservaMesVisible({ year: hoy.getFullYear(), month: hoy.getMonth() })
@@ -565,8 +413,6 @@ export default function ArtistaLandingPage() {
       .finally(() => setCargandoDia(false))
   }
 
-  // Hora libre (2026-08-19) — dentro del rango del artista ese día, sin
-  // caer en un bloqueo puntual (ej. el almuerzo).
   const horaEnBloqueoParcial = !!ventanaDia?.bloqueosParciales?.some(
     (b) => horaElegida >= b.hora_inicio && horaElegida < b.hora_fin
   )
@@ -586,9 +432,6 @@ export default function ArtistaLandingPage() {
   }
 
   return (
-    // flex flex-col + flex-1 (2026-08-04): footer siempre pegado abajo,
-    // incluso en perfiles con poco contenido (Jose: "pongamos el copyright
-    // abajo como corresponde"). NavbarArtistas es fixed, no participa.
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
       <NavbarArtistas ciudadDetectada={ciudadDetectada} />
 
@@ -751,28 +594,11 @@ export default function ArtistaLandingPage() {
             </div>
           </div>
 
-          {/* mt-6 (2026-08-06, Jose: "pegaste mucho 'sobre mí' a la foto
-              de perfil") — precio/disponibilidad ya no viven acá para dar
-              ese respiro, hay que ponerlo explícito en el margen. */}
           <div className="mt-6 space-y-2">
 
-            {/* "Sobre mí" (2026-08-06, Jose: "el mismo sistema... como
-                está Mercado Pago en la card de agenda en línea, y que la
-                descripción parezca que está contenida en un chat") —
-                mismo truco de insignia mitad afuera/mitad adentro que ya
-                usa el badge de MP, acá arriba en vez de abajo. La esquina
-                superior izquierda de la burbuja se deja cuadrada
-                (rounded-tl-sm) para que se lea como una burbuja de chat,
-                justo donde "clipa" la insignia. */}
             {artista.bio && (
               <div className="relative max-w-xl">
                 <div className="bg-gray-100 border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3.5">
-                  {/* "Ver más" (2026-08-06, Jose: "si la info de sobre mí
-                      sobrepasa las 3 líneas, deberá aparecer el botón ver
-                      más como el que implementamos en la card de los
-                      diseños") — mismo patrón: recorte por defecto, scroll
-                      interno con max-h al expandir en vez de dejar que la
-                      burbuja crezca sin límite. */}
                   <p ref={bioRef} className={`text-gray-700 text-sm leading-relaxed ${bioExpandida ? 'max-h-32 overflow-y-auto pr-1' : 'line-clamp-3'}`}>
                     {artista.bio}
                   </p>
@@ -789,18 +615,6 @@ export default function ArtistaLandingPage() {
                 <span className="absolute -top-3 left-4 px-2.5 py-1 rounded-full bg-white border border-gray-300 shadow-sm text-[10px] font-black uppercase tracking-widest text-gray-500">
                   Sobre mí
                 </span>
-                {/* Disponibilidad (2026-08-06, Jose: "ponlo justo encima
-                    de la card 'sobre mí', pero por su lado derecho" — y
-                    "quedó como si fuera una burbuja que hace parte de la
-                    bio, debe quedar encimita") — v2: antes usaba un
-                    fondo del acento casi transparente (7% opacidad), que
-                    se perdía contra el gris de la burbuja y parecía texto
-                    suelto adentro. Ahora fondo sólido + sombra (mismo
-                    "pop" que ya usa la insignia de MP) y -top-4 en vez de
-                    -top-3, para que quede claramente montada encima, no
-                    incrustada. Color sólido por estado, no el rojo de
-                    marca — "Disponible ahora" debe leerse como algo
-                    bueno a simple vista. */}
                 {(artista.precio_nivel || artista.disponibilidad) && (
                   <div className="absolute -top-4 right-4 flex items-center gap-1.5">
                     {artista.precio_nivel && (
@@ -821,18 +635,6 @@ export default function ArtistaLandingPage() {
               </div>
             )}
 
-            {/* PORTAFOLIO — v3 (2026-09-22, Jose: "en editar perfil ocupan
-                toda la pantalla, pero para el usuario está dentro de una
-                burbuja o card, sácalas de allí, deben ocupar toda la
-                pantalla") — se quita la burbuja gris/bordeada (v2,
-                2026-08-06) que encerraba título+fotos; las fotos vuelven a
-                ir a todo el ancho, igual que en "mi perfil editar"
-                (ArtistaEditarPerfilPage.jsx) y que la portada de arriba:
-                `-mx-4` cancela el `px-4` de este contenedor (mobile llega
-                al borde real de la pantalla; en escritorio llega al borde
-                de la columna `max-w-3xl`, como la portada). El título se
-                queda con su propio padding, ya no necesita el `px-4` que
-                antes le daba la burbuja. */}
             {trabajos.length > 0 && (
               <div className="pt-2">
                 <p className="text-gray-400 text-[11px] text-left overflow-x-auto whitespace-nowrap scrollbar-hide mb-2.5">
@@ -911,36 +713,6 @@ export default function ArtistaLandingPage() {
         <div className="max-w-3xl mx-auto px-4">
           <div className="mt-6 space-y-2">
 
-            {/* Reservar (fase 2, 2026-08-06) — aparece solo si el artista
-                activó su precio para agendar. Card propia (no texto suelto
-                + botón sin relación visual, Jose 2026-08-06) para que el
-                texto informativo y el botón se lean como una sola unidad.
-                precio_sesion_texto es puramente informativo (muchos
-                artistas no quieren publicar el precio real del tatuaje),
-                nunca es lo que se cobra.
-                v2 (2026-08-06, Jose: "no dice la información suficiente...
-                que significa ese número") — se agrega UNA frase que
-                explica la mecánica (mismo texto que ya vivía escondido
-                dentro del modal, ahora visible antes de decidir). El botón
-                ya no repite el precio (ya queda claro en la grilla de
-                abajo) — sin escribir un párrafo largo.
-                v3 (2026-08-06, Jose: "una card dividida en 4... la primera
-                dirá el valor de mi sesión y abajo el precio, la otra dirá
-                para agendar y su precio abajo") — grilla 2x2: etiquetas
-                arriba, valores abajo. Si el artista no llenó
-                precio_sesion_texto (es opcional, muchos no quieren publicar
-                precio de tatuaje), se muestra solo el bloque de "Para
-                agendar" solo, sin la grilla vacía a su lado.
-                v4 (2026-08-06, Jose: "quitemos los rojos... card gris medio
-                con estilo premium", y "que se vean similares" los dos
-                precios). v5 (Jose: "no se ve premium" — flat solid gray
-                no alcanza) — degradado sutil (efecto metal cepillado, no
-                un solo gris plano), línea de acento clara arriba (mismo
-                recurso visual que tarjetas VIP/metálicas reales), borde
-                fino para definir el canto, sombra más profunda para que
-                la card "flote". precio_sesion_texto pasó a número real
-                (ver ArtistaEditarPerfilPage.jsx) — formatearValorSesion
-                sigue de respaldo por si queda algún texto viejo guardado. */}
             {(tieneReservaDirecta || tieneConsultaPrevia) && (
               <div className="relative mt-2 -mx-3 sm:mx-0 sm:max-w-xl">
                 <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-950 border border-white/15 shadow-2xl shadow-zinc-950/45 text-white">
@@ -1160,18 +932,6 @@ export default function ArtistaLandingPage() {
           </div>
         </div>
 
-        {/* DISEÑOS A LA VENTA — venta directa (2026-08-05), primer paso de
-            monetización del directorio. v2 (2026-08-06, Jose: "debajo de
-            la card de agenda en línea vamos a poner dos botones... uno
-            será de diseños para tatuar, y el otro diseños digitales a la
-            venta... cada botón desplegará su contenido, así no cargamos
-            todo de una vez") — separados por tipo detrás de un botón
-            desplegable cada uno, mismo patrón de fila a 2 columnas que
-            usa Redes sociales más abajo. El grid con marca de agua de
-            cada tipo solo se monta cuando esa sección está abierta, así
-            el navegador no pide esas fotos hasta que el visitante decide
-            explorar esa categoría — y la descripción bajo cada botón es
-            la que le permite decidir sin tener que abrirlo primero. */}
         {(disenosTatuar.length > 0 || disenosDigital.length > 0) && (
           <div className="mt-2 max-w-3xl mx-auto">
             <div className="grid grid-cols-2 w-full border-t border-b border-gray-200">
@@ -1184,16 +944,10 @@ export default function ArtistaLandingPage() {
                   disenosTatuar.length > 0 ? (seccionDisenos === 'tatuar' ? 'bg-gray-50' : 'hover:bg-gray-50 cursor-pointer') : 'cursor-default'
                 }`}
               >
-                {/* Ícono a la esquina inferior izquierda (2026-08-06,
-                    Jose), fuera del título — pl-7 en el botón le hace
-                    espacio para que no se solape con el texto centrado. */}
                 <Palette size={14} className={`absolute bottom-2 left-2 ${disenosTatuar.length > 0 ? 'text-gray-400' : 'text-gray-300'}`} />
                 <span className={`text-xs sm:text-sm font-black ${disenosTatuar.length > 0 ? 'text-gray-700' : 'text-gray-300'}`}>
                   Ideas únicas, listas para tu piel
                 </span>
-                {/* Sin la frase extra (2026-08-06, Jose: "es redundante
-                    con la descripción que aparece al abrir cada card")
-                    — solo el contador. */}
                 <span className={`text-[9.5px] font-medium leading-snug ${disenosTatuar.length > 0 ? 'text-gray-400' : 'text-gray-300'}`}>
                   {disenosTatuar.length > 0
                     ? `${disenosTatuar.length} diseño${disenosTatuar.length > 1 ? 's' : ''}`
@@ -1236,12 +990,6 @@ export default function ArtistaLandingPage() {
           </div>
         )}
 
-        {/* INFO ADICIONAL — límites y preguntas frecuentes, autoreportadas
-            por el artista (sin verificación, mismo criterio que las
-            reseñas — ver debate 2026-08-04). Todo opcional, no cambia nada
-            de lo que ya existía arriba. (Se descartó "Especialidades"
-            aparte de "Estilo" — Jose notó que se repetiría el mismo
-            contenido, ej. "Realismo, línea fina" ya vive en Estilo.) */}
         {(artista.no_tatua || artista.faq) && (
           <div className="max-w-3xl mx-auto px-4 mt-6 space-y-4">
             {artista.no_tatua && (
@@ -1259,30 +1007,7 @@ export default function ArtistaLandingPage() {
           </div>
         )}
 
-        {/* REDES SOCIALES — WhatsApp/Facebook/Instagram, en una fila de
-            íconos. v2 (2026-08-06, Jose: "ubicar la sesión redes sociales
-            en la parte de abajo, antes del footer") — se movió desde
-            justo debajo del encabezado hasta acá, ya que la prioridad de
-            la página ahora es la agenda en línea y los diseños en venta
-            primero. Facebook/Instagram siguen visibles aunque el artista
-            no los haya cargado (atenuados, con aviso al tocar), nunca se
-            ocultan del todo. */}
         <div className="mt-6 max-w-3xl mx-auto">
-          {/* Iconos circulares en una sola fila pegados a la izquierda
-              (2026-09-13, Jose: "deberán verse como se ve las redes de
-              estudios") — mismo patrón exacto que EstudioLandingPage.jsx.
-              Reemplaza la grilla de 2 columnas con texto + la barra verde
-              de WhatsApp a todo el ancho (2026-09-13, un intento anterior
-              de hacerlas "más discretas" reduciendo el tamaño de esa
-              misma barra). Facebook/Instagram siguen mostrándose siempre
-              — a diferencia de estudios, si el artista no los ha subido
-              el ícono queda atenuado y avisa con un toast al tocarlo
-              (mostrarAvisoRed), en vez de desaparecer del todo.
-              Colores de marca (2026-09-13, Jose: "dale sus colores
-              característicos a los demás como se lo diste a WhatsApp")
-              — a diferencia de EstudioLandingPage.jsx (que usa el gris
-              BTN parejo para los tres), acá cada red lleva su propio
-              color: azul de Facebook, degradado de Instagram. */}
           <div className="flex items-center gap-3 px-4 py-4 border-t border-gray-200">
             {waLink && (
               <a
@@ -1329,14 +1054,6 @@ export default function ArtistaLandingPage() {
             })()}
           </div>
 
-          {/* Empujón hacia Agenda en línea + invitación a redes
-              (2026-09-13, Jose) — reemplaza el "¿Prefieres asegurar tu
-              cupo?..." que vivía ANTES de los íconos (2026-08-06); mismo
-              mensaje de fondo, ahora debajo, en un solo texto que además
-              invita a seguir las redes recién mostradas arriba. Mismo
-              gate que el texto anterior — solo aparece si el artista
-              activó "para agendar", ya que la primera frase referencia
-              esa opción. */}
           {artista.precio_agendar && (
             <p className="px-4 pt-3 text-gray-500 text-[11px] text-center">La forma más rápida y segura de agendar tu cita es en línea ↑. Explora mis redes sociales para ver mi portafolio completo y testimonios.</p>
           )}
@@ -1388,9 +1105,6 @@ export default function ArtistaLandingPage() {
         </div>
       </div>
 
-      {/* Enlaces legales (2026-08-06, Jose) — el módulo de artistas era el
-          único sin enlace a /terminos ni /privacidad, aunque esas páginas
-          ya existen y ahora /terminos cubre el directorio (sección 6). */}
       <footer className="border-t border-gray-200 py-3.5 px-4">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:justify-between items-center text-gray-400 text-[12px] gap-3">
           <p className="text-[9.5px] sm:text-[12px] whitespace-nowrap">© {new Date().getFullYear()} Tattoo Artist Colombia — Todos los derechos reservados.</p>
@@ -1462,12 +1176,6 @@ export default function ArtistaLandingPage() {
         </div>
       )}
 
-      {/* LIGHTBOX de diseños (2026-08-06, Jose: "poner la opción ver para
-          que la imagen se vea en tamaño completo tal como pasa con
-          portafolio") — mismo patrón que el de Trabajos arriba, con dos
-          diferencias: sigue con marca de agua (no se compró todavía) y
-          comparte disenosImgIdx con la card de navegación, así la foto en
-          la que ibas no se pierde al cerrar. */}
       {disenoLightboxId !== null && (() => {
         const d = disenos.find((x) => x.id === disenoLightboxId)
         if (!d) return null
@@ -1538,13 +1246,6 @@ export default function ArtistaLandingPage() {
         )
       })()}
 
-      {/* MODAL DE COMPRA — card informativa tipo landing de producto
-          (2026-08-05, Jose: "tipo hotmar, una card ultra informativa,
-          nombre valor, y descripcion" — este modal es la pieza clave de
-          conversión, no un simple resumen técnico del pago). Galería de
-          hasta 3 fotos + descripción de venta que escribió el artista;
-          pide el correo del comprador (ahí llega el diseño limpio, sin
-          marca de agua, tras confirmar el pago) y redirige a Mercado Pago. */}
       {disenoComprando && (() => {
         const imagenes = [disenoComprando.imagen_url, disenoComprando.imagen_url_2, disenoComprando.imagen_url_3].filter(Boolean)
         return (
@@ -1586,9 +1287,6 @@ export default function ArtistaLandingPage() {
 
               <div className="p-5">
                 <p className="font-black text-base leading-tight mb-1.5">{disenoComprando.titulo || 'Diseño'}</p>
-                {/* Frase orientativa (2026-08-05, Jose) — distinta según el
-                    tipo: para tatuaje se apoya en un hecho real (el diseño
-                    se reserva/desaparece al venderse, no es solo hype). */}
                 <p className="text-gray-500 text-xs italic mb-2">
                   {disenoComprando.tipo === 'lamina'
                     ? 'Llévate este diseño para enmarcar y hacerlo tuyo.'
@@ -1643,11 +1341,6 @@ export default function ArtistaLandingPage() {
         )
       })()}
 
-      {/* MODAL DE RESERVA (fase 2, 2026-08-06) — mismo patrón que el de
-          compra de diseño, más simple (sin galería/marca de agua). Pide
-          nombre + WhatsApp + correo porque el artista necesita poder
-          contactar al cliente para coordinar la fecha, no solo mandarle un
-          archivo. */}
       {reservando && (
         <div
           className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center px-4 py-8"
@@ -1656,9 +1349,6 @@ export default function ArtistaLandingPage() {
           <div className="bg-white rounded-2xl w-full max-w-sm max-h-full overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
             <p className="font-black text-base leading-tight mb-1.5">Reservar con {artista.nombre}</p>
 
-            {/* Paso 1 — calendario de mes (fase 1 de agenda, 2026-08-19).
-                Solo existe si el artista configuró horario; si no, el
-                modal salta directo al paso 3 y esto nunca se renderiza. */}
             {artista.tiene_horario && reservaPaso === 1 && (
               <>
                 <p className="text-gray-500 text-xs italic mb-3">Elige un día disponible.</p>
@@ -1701,10 +1391,6 @@ export default function ArtistaLandingPage() {
               </>
             )}
 
-            {/* Paso 2 — hora libre dentro del horario del artista ese día
-                (2026-08-19, Jose: "debería dejarme elegir cualquier hora,
-                obviamente teniendo en cuenta el horario que maneje el
-                artista"). */}
             {artista.tiene_horario && reservaPaso === 2 && (
               <>
                 <button type="button" onClick={() => setReservaPaso(1)} className="text-gray-400 text-[11px] font-bold mb-2">
@@ -1898,10 +1584,6 @@ export default function ArtistaLandingPage() {
         </div>
       )}
 
-      {/* Términos y condiciones de "Agenda en línea" (2026-08-06, texto
-          reescrito 2026-09-13, Jose) — pasó de párrafos corridos a 4
-          pasos numerados (confirmación de fecha, pago, abono, contacto),
-          más fácil de escanear que un bloque de texto persuasivo. */}
       {mostrarTerminos && (
         <div
           className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center px-4 py-8"
@@ -1910,13 +1592,6 @@ export default function ArtistaLandingPage() {
           <div className="bg-white rounded-2xl w-full max-w-sm max-h-full overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
             <p className="font-black text-base leading-tight mb-4">Cómo funciona agendar en línea</p>
             <div className="space-y-4">
-              {/* 4 pasos numerados (2026-09-13, Jose) — reemplaza el texto
-                  corrido anterior. El paso 1 sigue ramificado según si el
-                  artista tiene calendario configurado (artista.tiene_horario)
-                  — el texto de Jose describe el caso CON calendario; sin
-                  uno, la cita no se "bloquea sola", el artista coordina la
-                  fecha directo, mismo criterio que ya usaba el paso 3 del
-                  formulario de reserva más arriba. */}
               {[
                 {
                   titulo: 'Confirmación de fecha',
@@ -1960,8 +1635,6 @@ export default function ArtistaLandingPage() {
         />
       )}
 
-      {/* Aviso de red social no agregada (2026-08-06, Jose: "algo bien
-          profesional") — toast simple abajo, se cierra solo. */}
       {avisoRed && (
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] bg-gray-900 text-white text-xs font-medium px-4 py-3 rounded-lg shadow-lg max-w-[90vw] text-center">
           {artista.nombre} todavía no agregó su {avisoRed} — puedes escribirle por WhatsApp mientras tanto.

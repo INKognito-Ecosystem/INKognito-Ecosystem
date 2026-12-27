@@ -5,16 +5,7 @@ const STORAGE_KEY = 'inkognito-cart-gym'
 
 export function GymCartProvider({ children }) {
   const [items, setItems] = useState([])
-  // Persistencia en localStorage (2026-08-01) — ver mismo patrón/comentario
-  // en SupplyCartContext.jsx (hidrata en efecto, no en el useState inicial,
-  // por el SSR).
   const [hydrated, setHydrated] = useState(false)
-  // Selección estilo Mercado Libre (2026-09-20, carrito de Gym al nivel de
-  // los demás módulos) — mismo patrón que StoreCartContext.jsx/
-  // SupleCartContext.jsx: vive acá para que PedidoOnlinePage.jsx también la
-  // respete al armar el pedido (ya lee `cart.selectedItems ?? cart.items`).
-  // No se persiste a propósito: cada sesión nueva arranca con todo
-  // seleccionado.
   const [selectedKeys, setSelectedKeys] = useState(() => new Set())
 
   useEffect(() => {
@@ -55,10 +46,6 @@ export function GymCartProvider({ children }) {
     })
   }, [])
 
-  // Reemplaza TODO el carrito por un único producto (2026-09-11) — ver
-  // comentario en StoreCartContext.jsx (mismo motivo). `opts` no se usa acá
-  // (Gym no tiene vendor-lock), pero se acepta para que ProductLandingPage
-  // pueda llamar a los 4 carritos con la misma forma.
   const setSingleItem = useCallback((product, category) => {
     const key = `${category}-${product.id}`
     setItems([{ key, ...product, category, qty: 1 }])

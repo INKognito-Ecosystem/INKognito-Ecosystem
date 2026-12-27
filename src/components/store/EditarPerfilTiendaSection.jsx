@@ -11,24 +11,9 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-pro
 const BTN = '#374151'
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
 const labelClass = 'text-xs font-bold text-gray-500 mb-1.5 block'
-// Jerarquía en tarjetas (2026-09-19, Jose: "el formulario de editar perfil
-// no tiene el orden jerárquico que usamos en los formularios de registro")
-// — mismos títulos y mismo orden de campos que EstudioTiendaRegistroPage.jsx.
 const cardClass = '-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-2xl px-4 py-5 sm:p-6'
 const cardTitleClass = 'text-sm font-black text-gray-900 mb-4 pb-3 border-b border-gray-100'
 
-// Formulario de perfil de tienda, autocontenido — portado 2026-08-30 de
-// la pestaña "Mi perfil" de EstudioEditarPerfilPage.jsx al fusionar
-// perfil+catálogo (una tienda ya no tiene ese dashboard aparte). A
-// diferencia del original, acá no hay toggle "editar" — este componente
-// solo se monta dentro del panel del dueño (ver EstudioTiendaOwnerPanel.jsx),
-// que YA es el contexto de edición, así que los campos van directo. Sin
-// `catalogo_url` (confirmado fuera de alcance para tiendas 2026-08-30 —
-// quien usa Store es justo porque no tiene página propia). Sin foto de
-// portada ni "nombre para mostrar en Store" (quitados 2026-08-30, Jose:
-// esos dos son de Supply/estudio de tatuajes — EstudioTiendaPage.jsx
-// nunca muestra ninguna portada, solo el logo/perfil, y "nombre para
-// mostrar en Store" no tiene sentido cuando el perfil YA ES la tienda).
 export default function EditarPerfilTiendaSection({ token, estudio, cloud_name, upload_preset, onSaved }) {
   const [form, setForm] = useState({
     nombre: estudio.nombre || '', nit: estudio.nit || '', departamento: estudio.departamento || '', municipio: estudio.municipio || '',
@@ -83,9 +68,6 @@ export default function EditarPerfilTiendaSection({ token, estudio, cloud_name, 
 
   const guardar = async (e) => {
     e.preventDefault()
-    // Dirección exacta requerida (2026-08-30, Jose: "déjala como
-    // requisito en el formulario de registro y luego en editar perfil")
-    // — sin esto, Ruta del Golfo no tiene cómo recoger un pedido.
     if (!form.direccion.trim()) {
       setError('La dirección exacta es obligatoria.')
       return

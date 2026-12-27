@@ -18,6 +18,7 @@ const PANEL_URL = import.meta.env.VITE_PANEL_URL
 const GYM_CATEGORIES = [
   { id: 'gimnasios', name: 'Gimnasios', path: '/gym/gimnasios', icon: Dumbbell },
   { id: 'maquinas', name: 'Máquinas', path: '/gym/maquinas-pedido', icon: Wrench },
+  { id: 'repuestos', name: 'Repuestos', path: '/gym/materiales', icon: Wrench },
   { id: 'tutoriales', name: 'Tutoriales', path: '/gym/tutoriales', icon: PlayCircle },
   { id: 'cursos', name: 'Cursos', path: '/gym/cursos', icon: GraduationCap },
   { id: 'recursos', name: 'Recursos', path: '/gym/recursos', icon: BookOpen },
@@ -32,20 +33,20 @@ const PLANOS_ITEMS = [
 ]
 
 const TUTORIALES_ITEMS = [
-  { id: 'tut-1', name: 'Abertura para pecho con material reciclado', badge: 'Video', image: 'https://i.ytimg.com/vi/p0C6Y4gV1d4/hqdefault.jpg', to: '/gym/tutoriales' },
-  { id: 'tut-2', name: 'Prensa casera para pierna con riel', badge: 'Video', image: 'https://i.ytimg.com/vi/7hY_i7tV1k4/hqdefault.jpg', to: '/gym/tutoriales' },
-  { id: 'tut-3', name: 'Aparato casero para tibial anterior', badge: 'Video', image: 'https://i.ytimg.com/vi/ChCrs-vKvdA/hqdefault.jpg', to: '/gym/tutoriales' },
-  { id: 'tut-4', name: 'Cómo hacer mancuernas de cemento', badge: 'Video', image: 'https://i.ytimg.com/vi/7KPO3MGvrzY/hqdefault.jpg', to: '/gym/tutoriales' },
-  { id: 'tut-5', name: 'Rack casero de madera para pesas', badge: 'Video', image: 'https://i.ytimg.com/vi/6pe_x5fqYOM/hqdefault.jpg', to: '/gym/tutoriales' },
+  { id: 'tut-1', name: 'Cómo hacer discos de cemento caseros', badge: 'Discos', image: 'https://i.ytimg.com/vi/eSFDi483lGc/hqdefault.jpg', to: '/gym/tutoriales' },
+  { id: 'tut-2', name: 'Mancuernas caseras de cemento — Timelapse', badge: 'Mancuernas', image: 'https://i.ytimg.com/vi/-kyLJpmBtn0/hqdefault.jpg', to: '/gym/tutoriales' },
+  { id: 'tut-3', name: 'Aparato casero para fortalecer el tibial anterior', badge: 'Tren inferior', image: 'https://i.ytimg.com/vi/ChCrs-vKvdA/hqdefault.jpg', to: '/gym/tutoriales' },
+  { id: 'tut-4', name: 'Cómo hacer mancuernas de cemento — Tutorial explicado', badge: 'Mancuernas', image: 'https://i.ytimg.com/vi/7KPO3MGvrzY/hqdefault.jpg', to: '/gym/tutoriales' },
+  { id: 'tut-5', name: 'Rack casero de madera para pesas', badge: 'Estructura', image: 'https://i.ytimg.com/vi/6pe_x5fqYOM/hqdefault.jpg', to: '/gym/tutoriales' },
 ]
 
 const SUPLEMENTOS_ITEMS = [
-  { id: 'sup-prot', name: 'Proteínas', badge: 'Suple', to: '/suplementos/proteinas' },
-  { id: 'sup-crea', name: 'Creatina', badge: 'Suple', to: '/suplementos/creatina' },
-  { id: 'sup-pre', name: 'Pre-entreno', badge: 'Suple', to: '/suplementos/pre-entreno' },
-  { id: 'sup-vit', name: 'Vitaminas', badge: 'Suple', to: '/suplementos/vitaminas' },
-  { id: 'sup-acc', name: 'Accesorios', badge: 'Suple', to: '/suplementos/accesorios' },
-  { id: 'sup-tiendas', name: 'Tiendas aliadas', badge: 'Directorio', to: '/suplementos/tiendas' },
+  { id: 'sup-prot', name: 'Proteínas', badge: 'Suple', image: '/master-catalog/suplementos/on-gold-standard-whey-1.webp', isCutout: true, to: '/suplementos/proteinas' },
+  { id: 'sup-crea', name: 'Creatina', badge: 'Suple', image: '/master-catalog/suplementos/on-micronized-creatine-1.webp', isCutout: true, to: '/suplementos/creatina' },
+  { id: 'sup-pre', name: 'Pre-entreno', badge: 'Suple', image: '/master-catalog/suplementos/cellucor-c4-original-1.webp', isCutout: true, to: '/suplementos/pre-entreno' },
+  { id: 'sup-vit', name: 'Vitaminas', badge: 'Suple', image: '/master-catalog/suplementos/omega-3-fish-oil-1.webp', isCutout: true, to: '/suplementos/vitaminas' },
+  { id: 'sup-acc', name: 'Accesorios', badge: 'Suple', image: '/master-catalog/suplementos/shaker-blenderbottle-1.webp', isCutout: true, to: '/suplementos/accesorios' },
+  { id: 'sup-tiendas', name: 'Tiendas aliadas', badge: 'Directorio', image: '/master-catalog/suplementos/dymatize-iso-100-1.webp', isCutout: true, to: '/suplementos/tiendas' },
 ]
 
 export async function loader() {
@@ -116,16 +117,17 @@ export default function GymCategoriasPage() {
     [activeId]
   )
 
-  // Foto representativa por categoría en la columna izquierda
+  // Foto representativa por categoría en la columna izquierda (siempre imagen real/estudio, nunca ícono vacío)
   const fotoPorCategoria = useMemo(() => ({
-    gimnasios: gimnasios[0]?.foto_portada || null,
-    maquinas: maquinas[0] ? resolveGymMachineImage(maquinas[0].name, maquinas[0].image_url) : null,
-    planos: PLANOS_ITEMS[0].image,
-    tutoriales: TUTORIALES_ITEMS[0].image,
-    cursos: cursos[0]?.image_url || null,
-    recursos: recursos[0]?.image_url || null,
-    suplementos: null,
-  }), [gimnasios, maquinas, cursos, recursos])
+    gimnasios: { src: gimnasios[0]?.foto_portada || '/gym-assets/categorias/gimnasios.webp', cutout: !gimnasios[0]?.foto_portada },
+    maquinas: { src: (maquinas[0] ? resolveGymMachineImage(maquinas[0].name, maquinas[0].image_url) : null) || '/gym-assets/jalones-al-pecho.webp', cutout: false },
+    repuestos: { src: materiales[0]?.image_url || '/gym-assets/categorias/repuestos.webp', cutout: !materiales[0]?.image_url },
+    planos: { src: PLANOS_ITEMS[0].image, cutout: false },
+    tutoriales: { src: '/gym-assets/categorias/tutoriales.webp', cutout: true },
+    cursos: { src: cursos[0]?.image_url || '/gym-assets/categorias/cursos.webp', cutout: !cursos[0]?.image_url },
+    recursos: { src: recursos[0]?.image_url || '/gym-assets/categorias/recursos.webp', cutout: !recursos[0]?.image_url },
+    suplementos: { src: '/master-catalog/suplementos/on-gold-standard-whey-1.webp', cutout: true },
+  }), [gimnasios, maquinas, materiales, cursos, recursos])
 
   // Tarjetas dinámicas del panel derecho según la categoría activa
   const itemsActivos = useMemo(() => {
@@ -142,7 +144,8 @@ export default function GymCategoriasPage() {
         id: 'gym-b2b',
         name: '¿Tienes un gimnasio? Conoce los planes',
         badge: 'Software',
-        image: null,
+        image: '/gym-assets/categorias/gimnasios.webp',
+        isCutout: true,
         to: '/gym/para-gimnasios',
         available: true,
       })
@@ -150,7 +153,7 @@ export default function GymCategoriasPage() {
     }
 
     if (activeId === 'maquinas') {
-      const cards = maquinas.map((m, idx) => {
+      return maquinas.map((m, idx) => {
         const invId = m.variantes?.[0]?.id
         return {
           id: `maq-${invId ?? idx}`,
@@ -161,17 +164,22 @@ export default function GymCategoriasPage() {
           available: true,
         }
       })
-      if (materiales.length > 0) {
-        cards.push({
-          id: 'maq-materiales',
-          name: 'Piezas y materiales para fabricar',
-          badge: `${materiales.length} disp.`,
-          image: materiales[0]?.image_url || null,
-          to: '/gym/materiales',
-          available: true,
-        })
+    }
+
+    if (activeId === 'repuestos') {
+      if (materiales.length === 0) {
+        return [{ id: 'rep-empty', name: 'Ver repuestos y materiales', badge: 'Afiliados', image: '/gym-assets/categorias/repuestos.webp', isCutout: true, to: '/gym/materiales', available: true }]
       }
-      return cards
+      return materiales.map((m, i) => ({
+        id: `rep-${m.variantes?.[0]?.id ?? i}`,
+        name: m.name,
+        badge: m.plataforma || 'Repuesto',
+        image: m.image_url || '/gym-assets/categorias/repuestos.webp',
+        isCutout: !m.image_url,
+        href: m.url_ventas || m.url_checkout || null,
+        to: '/gym/materiales',
+        available: true,
+      }))
     }
 
     if (activeId === 'planos') {
@@ -184,13 +192,14 @@ export default function GymCategoriasPage() {
 
     if (activeId === 'cursos') {
       if (cursos.length === 0) {
-        return [{ id: 'cur-empty', name: 'Ver sección de cursos', badge: 'Próximamente', image: null, to: '/gym/cursos', available: true }]
+        return [{ id: 'cur-empty', name: 'Ver sección de cursos', badge: 'Próximamente', image: '/gym-assets/categorias/cursos.webp', isCutout: true, to: '/gym/cursos', available: true }]
       }
       return cursos.map((c, i) => ({
         id: `cur-${i}`,
         name: c.name,
         badge: c.plataforma || 'Curso',
-        image: c.image_url || null,
+        image: c.image_url || '/gym-assets/categorias/cursos.webp',
+        isCutout: !c.image_url,
         href: c.url_ventas || c.url_checkout || null,
         to: '/gym/cursos',
         available: true,
@@ -199,13 +208,14 @@ export default function GymCategoriasPage() {
 
     if (activeId === 'recursos') {
       if (recursos.length === 0) {
-        return [{ id: 'rec-empty', name: 'Ver biblioteca de recursos', badge: 'Gratis', image: null, to: '/gym/recursos', available: true }]
+        return [{ id: 'rec-empty', name: 'Ver biblioteca de recursos', badge: 'Gratis', image: '/gym-assets/categorias/recursos.webp', isCutout: true, to: '/gym/recursos', available: true }]
       }
       return recursos.map((r, i) => ({
         id: `rec-${i}`,
         name: r.name,
         badge: r.plataforma || 'Recurso',
-        image: r.image_url || null,
+        image: r.image_url || '/gym-assets/categorias/recursos.webp',
+        isCutout: !r.image_url,
         href: r.url_ventas || r.url_checkout || null,
         to: '/gym/recursos',
         available: true,
@@ -213,7 +223,7 @@ export default function GymCategoriasPage() {
     }
 
     if (activeId === 'suplementos') {
-      return SUPLEMENTOS_ITEMS.map((s) => ({ ...s, image: null, available: true }))
+      return SUPLEMENTOS_ITEMS.map((s) => ({ ...s, available: true }))
     }
 
     return []
@@ -222,12 +232,13 @@ export default function GymCategoriasPage() {
   const totalCategoria = useMemo(() => {
     if (activeId === 'gimnasios') return gimnasios.length
     if (activeId === 'maquinas') return maquinas.length
+    if (activeId === 'repuestos') return materiales.length
     if (activeId === 'planos') return PLANOS_ITEMS.length
     if (activeId === 'tutoriales') return TUTORIALES_ITEMS.length
     if (activeId === 'cursos') return cursos.length
     if (activeId === 'recursos') return recursos.length
     return 0
-  }, [activeId, gimnasios.length, maquinas.length, cursos.length, recursos.length])
+  }, [activeId, gimnasios.length, maquinas.length, materiales.length, cursos.length, recursos.length])
 
   // Búsqueda global instantánea en Gym System (gimnasios, máquinas, cursos, recursos, tutoriales)
   const qNorm = normaliza(busqueda.trim())
@@ -392,7 +403,8 @@ export default function GymCategoriasPage() {
             {GYM_CATEGORIES.map((cat) => {
               const Icon = cat.icon
               const isSelected = cat.id === activeId
-              const catPhoto = fotoPorCategoria[cat.id] || null
+              const catImgObj = fotoPorCategoria[cat.id] || null
+              const catPhoto = catImgObj?.src || null
               return (
                 <button
                   key={cat.id}
@@ -416,7 +428,7 @@ export default function GymCategoriasPage() {
                       <img
                         src={catPhoto}
                         alt={cat.name}
-                        className="w-full h-full object-cover"
+                        className={`w-full h-full ${catImgObj?.cutout ? 'object-contain p-1' : 'object-cover'}`}
                         loading="lazy"
                       />
                     ) : (
@@ -471,7 +483,7 @@ export default function GymCategoriasPage() {
                           src={item.image}
                           alt={item.name}
                           loading="lazy"
-                          className="w-full h-full object-cover rounded-lg transition-transform duration-300 group-hover:scale-105"
+                          className={`w-full h-full ${item.isCutout ? 'object-contain p-1' : 'object-cover rounded-lg'} transition-transform duration-300 group-hover:scale-105`}
                         />
                       ) : (
                         <ActiveIcon size={28} strokeWidth={1.5} className="text-zinc-600" />

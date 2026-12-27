@@ -22,9 +22,6 @@ const OPCIONES = [
 
 const TITULOS = { perfil: 'Editar mi perfil', productos: 'Mis productos en Suple', ventas: 'Mis ventas', envios: 'Mis envíos', mipaquete: 'Envíos nacionales (MiPaquete)', meta: 'Anuncios en Facebook e Instagram' }
 
-// Panel de gestión del vendedor (Suple multitenant, 2026-09-20) — calco
-// exacto de EstudioTiendaOwnerPanel.jsx (Store): lo que abre el botón
-// hamburguesa/campana que solo ve el dueño en EstudioSuplePage.jsx.
 export default function EstudioSupleOwnerPanel({ estudio, token, cloud_name, upload_preset, mpStatus, notif, onNotifVista, onClose, onEstudioUpdate }) {
   const [vista, setVista] = useState(() => {
     const hayVentas = (notif?.ventas_nuevas || 0) > 0
@@ -73,10 +70,6 @@ export default function EstudioSupleOwnerPanel({ estudio, token, cloud_name, upl
                   >
                     <Icon size={16} className="text-gray-400 flex-shrink-0" />
                     <span className="flex-1 text-sm font-bold text-gray-900">{label}</span>
-                    {/* Punto de cobertura de Ruta del Golfo quitado
-                        (2026-09-23) — mismo criterio que
-                        EstudioTiendaOwnerPanel.jsx, ya se ve dentro de
-                        "Mis envíos". */}
                     {conteoNotif > 0 && (
                       <span className="min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-600 text-white text-[10px] font-black leading-none flex-shrink-0">
                         {conteoNotif > 9 ? '9+' : conteoNotif}

@@ -15,19 +15,9 @@ const ACCENT = '#0057D9'
 const inputClass = 'w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-500 transition-colors'
 const labelClass = 'text-xs font-bold text-gray-600 mb-1.5 block'
 
-// "Perfil completo" — Fase 2 del onboarding (2026-09-11, propuesta
-// aprobada). Nada de esto es obligatorio: la transportadora ya quedó
-// activa solo con lo de arriba (Fase 1), esto es para que su ficha
-// pública se vea más completa cuando tenga tiempo de llenarlo.
 const TIPOS_CARGA_OPCIONES = ['Documentos', 'Paquetes', 'Carga pesada']
 const TIPOS_VEHICULO_OPCIONES = ['Moto', 'Camioneta', 'Camión']
 
-// Panel de la transportadora — "Ruta del Golfo" (2026-08-30). A diferencia
-// de EstudioTiendaPage.jsx (catálogo público + panel de dueño fusionados),
-// una transportadora no tiene página pública que nadie navega — esta
-// página ES directamente su panel privado, sin dualidad público/dueño ni
-// slug. Estructura de loader (token en la URL -> perfil, o formulario
-// para pedir el link) calcada de EstudioEditarPerfilPage.jsx.
 export async function loader({ request }) {
   const token = new URL(request.url).searchParams.get('token')
   if (!token) return { token: null }
@@ -236,9 +226,6 @@ function PerfilSection({ token, transportadora, onSaved }) {
         <textarea rows={3} className={inputClass} value={form.bio} onChange={set('bio')} />
       </div>
 
-      {/* Perfil completo — Fase 2, todo opcional (2026-09-11). Separado con un
-          título propio para que quede claro que lo de arriba ya es
-          suficiente y esto es un extra, no un segundo formulario obligatorio. */}
       <div className="pt-5 mt-2 border-t border-gray-200">
         <p className="text-sm font-black text-gray-900 mb-1">Perfil completo</p>
         <p className="text-gray-400 text-xs mb-4">Opcional — mientras más completes, más confianza le da tu ficha a quien te elige.</p>

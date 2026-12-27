@@ -1,6 +1,3 @@
-// `link` (2026-09-19, migración de Suple a fondo blanco) — mismo criterio que
-// storeCategories: la página de categorías, el menú inferior y la ficha de
-// producto arman sus enlaces desde acá en vez de repetir la ruta a mano.
 export const SUPLE_CATEGORIES_ORDER = [
   { name: 'Proteínas',   slug: 'proteinas',   categoria: 'Proteínas',         link: '/suplementos/proteinas' },
   { name: 'Creatina',    slug: 'creatina',    categoria: 'Creatina',          link: '/suplementos/creatina' },

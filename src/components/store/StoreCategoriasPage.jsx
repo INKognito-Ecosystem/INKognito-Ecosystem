@@ -4,7 +4,7 @@ import {
   Search, MapPin, SlidersHorizontal, Share2, ChevronRight,
   Shirt, Footprints, Sun, Trophy, Zap, Watch,
 } from 'lucide-react'
-import { matchStoreProductsToSubcategories } from '../../data/storeSubcategories'
+import { STORE_CATEGORY_IMG, matchStoreProductsToSubcategories } from '../../data/storeSubcategories'
 import StoreMobileNav from './StoreMobileNav'
 import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import FooterStore from './FooterStore'
@@ -365,7 +365,9 @@ export default function StoreCategoriasPage() {
             {STORE_CATEGORIES.map((cat) => {
               const Icon = cat.icon
               const isSelected = cat.cat === activeCat
-              const catPhoto = fotoPorCategoria[normaliza(cat.cat)] || null
+              const priorityPhoto = STORE_CATEGORY_IMG[cat.cat]
+              const catPhoto = priorityPhoto || fotoPorCategoria[normaliza(cat.cat)] || null
+              const isCutout = Boolean(priorityPhoto)
               return (
                 <button
                   key={cat.cat}
@@ -389,7 +391,7 @@ export default function StoreCategoriasPage() {
                       <img
                         src={catPhoto}
                         alt={cat.name}
-                        className="w-full h-full object-cover"
+                        className={`w-full h-full ${isCutout ? 'object-contain p-1' : 'object-cover'}`}
                         loading="lazy"
                       />
                     ) : (
@@ -446,7 +448,7 @@ export default function StoreCategoriasPage() {
                           src={sub.image}
                           alt={sub.name}
                           loading="lazy"
-                          className={`w-full h-full object-cover rounded-lg transition-transform duration-300 ${
+                          className={`w-full h-full ${sub.isCutout ? 'object-contain p-1' : 'object-cover rounded-lg'} transition-transform duration-300 ${
                             hasStock ? 'group-hover:scale-105' : 'opacity-80'
                           }`}
                         />

@@ -3,24 +3,6 @@ import { Link } from 'react-router'
 import { BookOpen, Dumbbell } from 'lucide-react'
 import { SUPLE_CATEGORIES_ORDER } from '../../data/supleCategoriesOrder'
 
-// Listón grafito con las categorías (2026-09-19, Jose: "dentro de cada
-// categoría no está el listón, con las categorías debajo del navbar como lo
-// está en la page principal") — extraído de MobileHomeSuple.jsx para que el
-// home y las 5 páginas de categoría usen exactamente el mismo.
-//  - activeSlug: categoría actual (queda con la raya blanca debajo y, al
-//    montar, se centra en el listón — cada categoría es su propia ruta, así
-//    que el listón se vuelve a montar en cada cambio y arrancaba siempre en
-//    "Todos", dejando la categoría actual fuera de vista).
-//  - todosActivo: "Todos" resaltado (home sin búsqueda activa).
-//  - todosComoLink: en las categorías "Todos" lleva al home; en el home es
-//    solo un indicador visual (no navega), igual que en MobileHomeStore.
-//  - onInfo: si se pasa, agrega al costado derecho (fijo, fuera del scroll
-//    de las categorías) el ícono de libro que abre la descripción de la
-//    categoría — así el nombre y el texto no se repiten en el cuerpo de la
-//    página (2026-09-19, Jose). Mismo botón que ya usan Supply y Store en su
-//    listón (círculo chico w-7 h-7, borde tenue, BookOpen 14) — Jose:
-//    "en supply no está así, la idea es tener consistencia con el
-//    ecosistema"; la primera versión era una franja alta con divisor.
 export default function SupleCategoryRibbon({ activeSlug = null, todosActivo = false, todosComoLink = false, onInfo = null }) {
   const listRef = useRef(null)
   const nombreActivo = SUPLE_CATEGORIES_ORDER.find(c => c.slug === activeSlug)?.name

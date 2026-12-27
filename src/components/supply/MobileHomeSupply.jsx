@@ -18,28 +18,12 @@ import bannerBg from '../../assets/supply/banner-tattoo-swirl.jpg'
 import { irAMiSupply } from '../../lib/supplyTienda'
 import { leerMisCompras } from '../../lib/misCompras'
 
-// Home móvil de Supply en formato marketplace (2026-09-14, boceto + mockup
-// aprobados por Jose) — reemplaza SOLO en móvil a NavbarSupply/HeroSupply/
-// CategoriesSupply/BrandsSupply (que siguen intactos para desktop, ver
-// SupplyPage.jsx). Local por ahora, sin push.
-//
-// Textos del banner y del carrusel de marcas son los MISMOS que ya existen
-// en HeroSupply.jsx — Jose fue explícito: no inventar copy nuevo, reusar
-// "Professional Tattoo Equipment" y "De un tatuador, para tatuadores."
 export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEducacionDesc }) {
   const navigate = useNavigate()
   const { count } = useSupplyCart()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  // legalOpen (2026-09-15, Jose: "el modal abre directo donde estoy...
-  // blanco... ocupa toda la pantalla" — mismo patrón que EcosystemNavbar.jsx).
   const [legalOpen, setLegalOpen] = useState(null)
-  // Mis compras (2026-09-27) — este menú es un duplicado a propósito del de
-  // SupplyMobileNav.jsx (nunca se refactorizó a componente compartido, ver
-  // comentario del bloque del menú más abajo), y por eso se le había
-  // olvidado agregar acá — Jose lo notó al probar "Mis compras" desde el
-  // home de Supply (`/supply`) y no encontrarlo. Mismo criterio exacto que
-  // SupplyMobileNav.jsx.
   const [comprasOpen, setComprasOpen] = useState(false)
   const [misComprasCount, setMisComprasCount] = useState(0)
   useEffect(() => { setMisComprasCount(leerMisCompras().length) }, [])
@@ -68,24 +52,8 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
   // (normaliza) para que "cartucho" encuentre "Cartuchos".
   const normaliza = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-  // Búsqueda global del módulo (todas las categorías a la vez) — mismo
-  // debounce de 300ms que ya usa SupplyCategoryPage.jsx, mismo
-  // fetchCatalogPage de siempre, sin cursor propio (primera página nada
-  // más — la búsqueda por categoría con "cargar más" ya existe en cada
-  // página de categoría).
-  //
-  // También filtra por CATEGORÍA (2026-09-15, Jose: "también se debe
-  // filtrar por categoría, no es necesario especificar el nombre del
-  // producto") — si lo escrito coincide con el nombre de una categoría
-  // (ej. "cartucho" → "Cartuchos"), suma también los productos de esa
-  // categoría completa, no solo los que calzan por nombre de producto.
   useEffect(() => {
     const q = busqueda.trim()
-    // Bug real (2026-09-15, Jose: "al borrar, destacado queda cargando y
-    // no retorna si no hasta que recargo la página") — el return
-    // temprano no reseteaba `buscando`, así que si quedaba en `true`
-    // desde la búsqueda anterior, "Buscando…" se quedaba en pantalla
-    // para siempre en vez de volver a mostrar Destacados.
     if (q.length < 2) { setResultados(null); setBuscando(false); yaHizoScroll.current = false; return }
     setBuscando(true)
     const t = setTimeout(async () => {
@@ -104,20 +72,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
       const nuevosResultados = [...mapa.values()]
       setResultados(nuevosResultados)
       setBuscando(false)
-      // Scroll a los resultados UNA sola vez por búsqueda activa, pero
-      // solo cuando de verdad HAY algo que mostrar (2026-09-15, corregido
-      // — Jose: "si ya apareció algo, debe hacer scroll con una sola
-      // letra o con el nombre completo de un producto"). Antes se
-      // disparaba apenas el texto llegaba a 2 caracteres, sin importar si
-      // esos 2 caracteres ya traían resultados reales — si no traían
-      // nada, el scroll se "gastaba" ahí (yaHizoScroll queda en true) y
-      // ya no volvía a dispararse aunque después, con más letras, sí
-      // aparecieran resultados de verdad. "Certero" (Jose, corrección
-      // anterior): mide el alto REAL de la barra sticky en vez de confiar
-      // en el scroll-padding-top global de index.css (calibrado para el
-      // navbar de 80px de otras páginas, no para esta barra propia de
-      // MobileHomeSupply) — así la card queda exacta, justo debajo del
-      // navbar, sin hueco ni quedar tapada.
       if (nuevosResultados.length > 0 && !yaHizoScroll.current) {
         const el = document.getElementById('grid-mobile')
         const bar = document.querySelector('.sticky.top-0')
@@ -168,11 +122,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
   return (
     <div className="md:hidden bg-white text-zinc-900">
 
-      {/* TOP BAR — logo + buscador + campana. Blanco (2026-09-15, Jose:
-          "convierte la page principal, en formato blanco... desde sus dos
-          navbar hasta el footer") — mismos tokens que ya usa NavbarCategory
-          en su versión light (bg-white/95, border-zinc-200, input
-          bg-zinc-50). */}
       <div className="sticky top-0 z-40 flex items-center gap-2 px-4 py-3 bg-white/95 backdrop-blur-md border-b border-zinc-200">
         <Link to="/supply" className="flex-shrink-0">
           <img src={logoSupply} alt="INKognito Supply" className="w-12 h-12 object-contain" />
@@ -216,11 +165,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
         </div>
       </div>
 
-      {/* CATEGORÍAS — franja azul sólida (2026-09-15, mismo tratamiento que
-          se armó para Cartuchos en SupplyCategoryPage.jsx: "el listón de
-          las categorías pasa a azul"). Ya llega borde a borde sola (esta
-          página no envuelve sus secciones en un contenedor con padding
-          propio), sin necesitar el truco -mx/px de allá. */}
       <div ref={ribbonRef} id="categorias-mobile" className="flex items-center gap-5 overflow-x-auto px-4 py-3 bg-blue-500 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <span className={`flex-shrink-0 text-[13px] font-extrabold pb-1.5 border-b-2 whitespace-nowrap ${!enBusqueda ? 'text-white border-white' : 'text-blue-100 border-transparent'}`}>
           Todos
@@ -269,13 +213,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
         className="w-full mt-3 rounded-2xl border border-blue-500/30 px-4 py-6 relative overflow-hidden text-white"
         style={{ background: 'linear-gradient(145deg,#0e1626,#07090d)' }}
       >
-        {/* brightness-50 (2026-09-15, Jose: "algunas letras claras no se
-            están distinguiendo bien... que el banner se vea más oscuro
-            la imagen") — el swirl es blanco brillante sobre negro; al
-            subir la opacidad esos brillos empezaron a competir con el
-            texto blanco de encima. Oscurecer la FOTO (no el texto) para
-            que siga sumando textura sin pelear con "PROFESSIONAL"/
-            "EQUIPMENT". */}
         <img src={bannerBg} alt="" className="absolute inset-0 w-full h-full object-cover opacity-35 brightness-50" />
         <div
           className="absolute inset-0"
@@ -292,14 +229,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
             Ecosistema de distribución de insumos profesionales.
           </p>
         </div>
-        {/* Checks de cobertura/confianza (2026-09-15) — texto completo, en
-            una sola fila, alineados a la altura de "profesionales." (2da
-            línea del subtítulo), aprovechando el espacio libre a su
-            derecha. Posición absoluta: no suma altura al banner. Hermano
-            del wrapper de texto (relative z-10), no hijo — así su
-            `bottom` sigue midiendo contra el div exterior de siempre, no
-            contra el wrapper nuevo que se agregó para la foto de fondo
-            (quedaba mal calculado adentro, se superponía con el título). */}
         <div className="absolute right-4 bottom-[26px] left-[108px] z-10 flex flex-nowrap justify-between gap-1">
           {['Stock verificado', 'Despacho directo', 'Cobertura nacional'].map(g => (
             <span key={g} className="flex items-center gap-0.5 text-[7.5px] font-bold text-zinc-300 whitespace-nowrap">
@@ -520,24 +449,11 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
       {/* Pequeño respiro antes de la siguiente sección */}
       <div className="h-6" />
 
-      {/* TAB BAR INFERIOR — Inicio / Categorías / Carrito / Menú. Blanco
-          (2026-09-15) — mismos tokens que ya usa SupplyMobileNav.jsx en su
-          versión light (fondo blanco, borde blue-500/20 conservado tal
-          cual, íconos negros). */}
-      {/* z-[60] SIEMPRE (2026-11-21, Jose: "al dar click para cerrar la
-          transición no es limpia") — con el z condicional, al cerrar la barra
-          bajaba a z-40 al instante y el drawer (z-50) la tapaba durante los
-          350ms del deslizamiento. Fija en z-[60] queda por encima del drawer
-          en apertura Y cierre, igual que el navbar del home del ecosistema. */}
       <div data-mobile-bottom-nav="true" className={`fixed bottom-0 left-0 right-0 z-[60] flex justify-around items-center bg-white/95 backdrop-blur-md border-t border-blue-500/20 py-2.5`}>
         <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex flex-col items-center gap-1 text-blue-500">
           <Home size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Inicio</span>
         </button>
-        {/* Antes hacía scroll a la tira de texto de categorías del home
-            (2026-09-15, Jose: "quiero que el botón categorías abra una
-            page nueva... con card y foto, como estaban antes") — mismo
-            destino que ya usa SupplyMobileNav.jsx en el resto de Supply. */}
         <Link to="/supply/categorias" className="flex flex-col items-center gap-1 text-black">
           <CategoriesGridIcon open={false} size={19} />
           <span className="text-[9px] font-bold uppercase tracking-wide">Categorías</span>
@@ -552,8 +468,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
           )}
           <span className="text-[9px] font-bold uppercase tracking-wide">Carrito</span>
         </button>
-        {/* 2026-11-20 — mismo giro que SupplyMobileNav.jsx; sin cambio de
-            color, la barra conserva su plano blanco. */}
         <button
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
@@ -572,13 +486,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
 
       <CartDrawerSupply open={drawerOpen} onClose={() => setDrawerOpen(false)} light />
 
-      {/* MENÚ — pantalla completa (2026-09-15, antes era un sheet chico que
-          dejaba ver el fondo; mismo contenido que el dropdown de NavbarSupply).
-          Blanco (2026-09-15) — mismos tokens que la versión light de
-          SupplyMobileNav.jsx. */}
-      {/* 2026-11-20 — mismo deslizamiento derecha→izquierda que el menú del
-          home del ecosistema: el panel queda montado y entra con
-          translate-x. Al cerrar se va a la derecha y deja de recibir clicks. */}
       <div
         aria-hidden={!menuOpen}
         className={`fixed inset-0 z-50 bg-white flex flex-col transition-transform duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${menuOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'}`}
@@ -589,15 +496,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
               <span className="text-xs font-black text-zinc-900">Menú</span>
             </div>
           </div>
-          {/* Jerarquía por secciones (2026-09-15, Jose: "armalo para los 4
-              [navbars de Supply], tal como lo hicimos con el home del
-              ecosistema y con INK") — mismo criterio: eyebrow + divisores
-              agrupando por tema, en vez de la lista plana de siempre.
-              Términos/Privacidad se suman por primera vez acá (Jose: "debería
-              ir políticas y privacidad en esos botones tal como en INK y en
-              el home del ecosistema") — Supply no tiene su propia página
-              legal, así que apuntan a las mismas /terminos y /privacidad
-              que ya usa FooterSupply.jsx. */}
           {/* pb-[70px]: la barra inferior sigue visible encima del menú. */}
           <div className="flex-1 overflow-y-auto pb-[70px]">
             {misComprasCount > 0 && (
@@ -622,25 +520,12 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
 
             <div className="border-t border-zinc-100" />
             <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Aprende</p>
-            {/* Va a la page de Cursos, no a la sección de la home
-                (2026-09-15, Jose) — ahí ya se ve la franja con Kit y
-                Recursos al lado, mismo patrón que Categorías. */}
             <Link to="/supply/aprende/cursos" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 px-6 py-4 text-[15px] font-medium text-zinc-800">
               <GraduationCap size={18} className="flex-shrink-0" />
               Educación para el artista
             </Link>
 
             <div className="border-t border-zinc-100" />
-            {/* Mi cuenta/perfil (2026-09-17, Jose: "en el botón hamburguesa
-                de supply no veo el ítem de cuenta/perfil, y que este
-                también lleve al perfil de quien tiene una tienda
-                registrada") — irAMiSupply revisa si ya hay un Supply con
-                token guardado en este navegador y lo abre directo con su
-                botón de gestión; si no, cae al flujo de siempre (correo →
-                INK) — ver supplyTienda.js. Esta es la home de Supply
-                (MobileHomeSupply.jsx), con su propio menú aparte del de
-                SupplyMobileNav.jsx (categorías/marcas) — el mismo ítem se
-                suma en ambos. */}
             <p className="px-6 pt-5 pb-1 text-[11px] font-black tracking-[0.15em] text-zinc-400">Mi cuenta/perfil</p>
             <button type="button" onClick={() => { setMenuOpen(false); irAMiSupply(navigate) }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium text-zinc-800">
               <UserCircle size={18} className="flex-shrink-0" />
@@ -653,8 +538,6 @@ export default function MobileHomeSupply({ imgs = {}, initialProducts, onOpenEdu
               <Globe size={18} className="flex-shrink-0" />
               Ecosistema
             </Link>
-            {/* Botones, no Links (2026-09-15) — abren el modal en vez de
-                navegar a /terminos //privacidad. */}
             <button type="button" onClick={() => { setMenuOpen(false); setLegalOpen('terminos') }} className="flex items-center gap-3 w-full text-left px-6 py-4 text-[15px] font-medium text-zinc-800">
               <FileText size={18} className="flex-shrink-0" />
               Términos

@@ -10,15 +10,6 @@ import { DEPARTAMENTOS, MUNICIPIOS_POR_DEPARTAMENTO, municipioDesdeNombreIP } fr
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 const ACCENT = '#B3202F'
 
-// Registro de marca — fase 6.5 (2026-08-07). Calcado de EstudioRegistroPage.jsx
-// (mismo loader/honeypot/captcha/submit a POST /api/estudios-solicitud, que
-// ya acepta `tipo` desde fase 6.2), pero con `tipo: 'empresa'` fijo y copy
-// propio — sin selector, esta página YA ES la de marca. A propósito NO tiene
-// ningún link público hacia ella (ni en NavbarArtistas.jsx ni en ningún otro
-// lugar del sitio) — Jose (2026-08-07): "las marcas las sigo creando yo
-// [curándolas]... este [formulario] no debe ser público", la comparte a mano
-// con quien quiera invitar. Mismo patrón "desplegado sin exponer" que ya se
-// usó para el directorio completo al principio de este módulo.
 export async function loader({ request }) {
   let ciudadDetectada = null
   try {
@@ -204,12 +195,6 @@ export default function EstudioMarcaRegistroPage() {
             Logo: cuadrado, mínimo 400×400px · Portada: horizontal, ideal 1200×400px
           </p>
 
-          {/* Jerarquía en tarjetas (2026-09-17, Jose: "organiza todos los
-              formularios del ecosistema, para que tengan esa estructura y
-              sea súper claro de entender") — mismo patrón que
-              EstudioRegistroPage.jsx: "Datos de la marca" agrupa lo propio
-              del negocio, "Contacto y redes" agrupa
-              WhatsApp/correo/Instagram/Facebook. */}
           <form onSubmit={enviar}>
             {/* CARD 1 — Datos de la marca */}
             <div className={cardClass}>

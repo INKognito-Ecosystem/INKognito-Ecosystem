@@ -7,15 +7,7 @@ const STORAGE_KEY = 'inkognito-cart-store'
 
 export function StoreCartProvider({ children }) {
   const [items, setItems] = useState([])
-  // Selección estilo Mercado Libre (2026-09-16, mismo patrón que
-  // SupplyCartContext.jsx) — vive acá para que PedidoOnlinePage.jsx
-  // también pueda respetarla al armar el pedido. No se persiste en
-  // localStorage a propósito: cada sesión nueva arranca con todo
-  // seleccionado.
   const [selectedKeys, setSelectedKeys] = useState(() => new Set())
-  // Persistencia en localStorage (2026-08-01) — ver mismo patrón/comentario
-  // en SupplyCartContext.jsx (hidrata en efecto, no en el useState inicial,
-  // por el SSR).
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
@@ -68,7 +60,6 @@ export function StoreCartProvider({ children }) {
     return { ok: true }
   }, [])
 
-  // Reemplaza TODO el carrito por un único producto (2026-09-11)
   const setSingleItem = useCallback((product, category, size = '', opts = {}) => {
     const { estudioId = null, estudioNombre = null, mpConectado = false, politicaEnvio = 'cliente_paga', envioGratisMonto = null } = opts
     const key = `${estudioId ?? 'x'}-${category}-${product.id}-${size}`
@@ -93,9 +84,6 @@ export function StoreCartProvider({ children }) {
 
   const clearCart = useCallback(() => setItems([]), [])
 
-  // Elimina varias a la vez (2026-09-16, mismo criterio que
-  // SupplyCartContext.jsx) — usado tras un pedido exitoso para borrar solo
-  // los productos que de verdad se pidieron.
   const removeItems = useCallback((keys) => {
     const set = new Set(keys)
     setItems(prev => prev.filter(i => !set.has(i.key)))
