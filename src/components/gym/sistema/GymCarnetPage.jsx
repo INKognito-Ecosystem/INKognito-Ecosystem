@@ -177,10 +177,10 @@ export default function GymCarnetPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-100 py-6 px-4">
-      <div className="max-w-md mx-auto space-y-4">
+    <div className="min-h-screen bg-zinc-100 py-0 sm:py-6 px-0 sm:px-4">
+      <div className="max-w-md mx-auto space-y-3 sm:space-y-4">
         {/* PORTAL PERSONAL DEL ALUMNO */}
-        <div className="rounded-3xl bg-white border border-zinc-200 shadow-sm overflow-hidden">
+        <div className="rounded-none sm:rounded-3xl bg-white border-b sm:border border-zinc-200 sm:shadow-sm overflow-hidden">
           <div className="bg-zinc-900 text-white p-5 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Portal del Alumno</p>
@@ -307,7 +307,7 @@ export default function GymCarnetPage() {
           return (
             <div className="space-y-4">
               {/* Tarjeta principal de Nivel Infinito + Constancia */}
-              <div className="rounded-3xl bg-white border border-zinc-200 p-5 space-y-4">
+              <div className="rounded-none sm:rounded-3xl bg-white border-y sm:border border-zinc-200 px-4 py-5 sm:p-5 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <div
@@ -430,7 +430,7 @@ export default function GymCarnetPage() {
 
               {/* DOBLE RANKING: TU GIMNASIO vs NACIONAL INKOGNITO */}
               {ranking && (ranking.gym?.top?.length > 0 || ranking.nacional?.top?.length > 0) && (
-                <div className="rounded-3xl bg-white border border-zinc-200 p-5 space-y-3">
+                <div className="rounded-none sm:rounded-3xl bg-white border-y sm:border border-zinc-200 px-4 py-5 sm:p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
                       <Award size={14} className="text-amber-500" /> Ranking de Disciplina
@@ -495,7 +495,7 @@ export default function GymCarnetPage() {
 
         {/* EVOLUCIÓN ANTROPOMÉTRICA */}
         {ultimaVal && (
-          <div className="rounded-3xl bg-white border border-zinc-200 p-5 space-y-3">
+          <div className="rounded-none sm:rounded-3xl bg-white border-y sm:border border-zinc-200 px-4 py-5 sm:p-5 space-y-3">
             <p className="text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
               <Activity size={14} /> Tu evolución antropométrica
             </p>
@@ -598,7 +598,7 @@ export default function GymCarnetPage() {
 
         {/* RENOVAR MENSUALIDAD */}
         {planes.length > 0 && (
-          <div className="rounded-3xl bg-white border border-zinc-200 p-5 space-y-3">
+          <div className="rounded-none sm:rounded-3xl bg-white border-y sm:border border-zinc-200 px-4 py-5 sm:p-5 space-y-3">
             <p className="text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
               <CreditCard size={14} /> Renovar mensualidad
             </p>

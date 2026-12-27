@@ -890,7 +890,7 @@ function FormularioEdicionEstudio({ token, estudio, cloud_name, upload_preset, i
             </p>
           </div>
 
-          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-4 mb-5">
+          <div className="-mx-4 md:mx-0 bg-gray-50 border-y md:border border-gray-200 rounded-none md:rounded-2xl px-4 py-5 sm:p-5 space-y-4 mb-5">
             <div>
               <label className="text-xs font-bold text-gray-600 mb-1.5 block">Nombre para tu tienda en Supply (opcional)</label>
               <input

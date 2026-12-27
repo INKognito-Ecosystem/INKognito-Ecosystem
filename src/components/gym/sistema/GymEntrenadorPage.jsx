@@ -210,7 +210,7 @@ export default function GymEntrenadorPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 pt-5 space-y-4">
+      <main className="max-w-5xl mx-auto px-0 md:px-4 pt-0 md:pt-5 space-y-3 md:space-y-4">
         {msg && (
           <div className="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold px-4 py-3 flex items-center justify-between">
             <span>{msg}</span>
@@ -220,7 +220,7 @@ export default function GymEntrenadorPage() {
 
         <div className="grid md:grid-cols-12 gap-4 items-start">
           {/* Lista lateral de alumnos asignados */}
-          <div className="md:col-span-4 rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+          <div className="md:col-span-4 rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white px-4 py-4 md:p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-black text-zinc-900">Mis alumnos asignados ({alumnosVisibles.length})</p>
             </div>
@@ -255,7 +255,7 @@ export default function GymEntrenadorPage() {
           <div className="md:col-span-8 space-y-4">
             {alumnoActual ? (
               <>
-                <form onSubmit={guardarValoracion} className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+                <form onSubmit={guardarValoracion} className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white px-4 py-4 md:p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-black text-zinc-900 flex items-center gap-1.5">
                       <Activity size={15} /> Valoración de {alumnoActual.nombre}
@@ -337,7 +337,7 @@ export default function GymEntrenadorPage() {
                 </form>
 
                 {/* Historial */}
-                <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-2">
+                <div className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white px-4 py-4 md:p-4 space-y-2">
                   <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
                     <Eye size={14} /> Historial de {alumnoActual.nombre} ({historial.length})
                   </p>
@@ -358,7 +358,7 @@ export default function GymEntrenadorPage() {
                 </div>
               </>
             ) : (
-              <div className="rounded-2xl border border-zinc-200 bg-white p-6 text-center text-xs text-zinc-500">
+              <div className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white px-4 py-6 md:p-6 text-center text-xs text-zinc-500">
                 Selecciona un alumno para registrar o consultar su valoración antropométrica.
               </div>
             )}

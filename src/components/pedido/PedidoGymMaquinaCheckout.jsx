@@ -89,7 +89,7 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
         </div>
 
         {/* Resumen de máquinas */}
-        <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 space-y-2.5">
+        <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-zinc-50 px-4 py-4 sm:p-4 space-y-2.5">
           <p className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Tu pedido ({items.length})</p>
           {items.map((it) => (
             <div key={it.key || it.name} className="flex items-center justify-between gap-2 text-xs sm:text-sm">
@@ -109,7 +109,7 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
 
         <form onSubmit={iniciarPago} className="space-y-5">
           {/* Especificaciones de taller */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+          <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white px-4 py-4 sm:p-4 space-y-3">
             <p className="text-xs font-black uppercase tracking-wider text-zinc-900 flex items-center gap-1.5">
               <Wrench size={14} /> 1. Especificaciones de fabricación
             </p>
@@ -139,7 +139,7 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
           </div>
 
           {/* Modalidad de pago online */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+          <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white px-4 py-4 sm:p-4 space-y-3">
             <p className="text-xs font-black uppercase tracking-wider text-zinc-900 flex items-center gap-1.5">
               <CreditCard size={14} /> 2. ¿Cuánto deseas pagar hoy en línea?
             </p>
@@ -170,7 +170,7 @@ export default function PedidoGymMaquinaCheckout({ items = [], total = 0 }) {
           </div>
 
           {/* Datos de entrega */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+          <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white px-4 py-4 sm:p-4 space-y-3">
             <p className="text-xs font-black uppercase tracking-wider text-zinc-900">3. Tus datos y destino de entrega</p>
             <div className="grid sm:grid-cols-2 gap-2.5">
               <input required placeholder="Nombre completo *" value={form.cliente_nombre} onChange={set('cliente_nombre')} className={inputCls} />

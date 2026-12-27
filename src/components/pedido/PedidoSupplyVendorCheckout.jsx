@@ -339,7 +339,7 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* COLUMNA DERECHA EN PC / ARRIBA EN MÓVIL: RESUMEN DEL PEDIDO */}
           <aside className="lg:col-span-5 lg:order-2 lg:sticky lg:top-20 space-y-4">
-            <div className="bg-white border border-zinc-200/90 rounded-2xl shadow-xs overflow-hidden">
+            <div className="-mx-4 sm:mx-0 bg-white border-y sm:border border-zinc-200/90 rounded-none sm:rounded-2xl sm:shadow-xs overflow-hidden">
               <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-zinc-900">Resumen del pedido</h2>
                 <span className="text-xs font-medium text-zinc-500">
@@ -421,7 +421,7 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
             </div>
 
             {/* Nota corta y clara de respaldo */}
-            <div className="bg-white border border-zinc-200/80 rounded-2xl p-4 flex items-start gap-3">
+            <div className="-mx-4 sm:mx-0 bg-white border-y sm:border border-zinc-200/80 rounded-none sm:rounded-2xl px-4 py-4 sm:p-4 flex items-start gap-3">
               <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center flex-shrink-0">
                 <ShieldCheck size={16} />
               </div>
@@ -431,7 +431,7 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
             </div>
 
             {otrasTiendas.length > 0 && (
-              <div className="bg-white border border-zinc-200/80 rounded-2xl p-4">
+              <div className="-mx-4 sm:mx-0 bg-white border-y sm:border border-zinc-200/80 rounded-none sm:rounded-2xl px-4 py-4 sm:p-4">
                 <p className="text-[11px] font-bold text-zinc-800 mb-1">
                   También tienes {otrasTiendas.length === 1 ? 'otra tienda' : `${otrasTiendas.length} tiendas más`} en tu carrito
                 </p>
@@ -447,7 +447,7 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
           {/* COLUMNA IZQUIERDA EN PC: PASOS 1 Y 2 */}
           <div className="lg:col-span-7 lg:order-1 space-y-5">
             {/* PASO 1: DATOS DE CONTACTO Y ENTREGA */}
-            <section className="bg-white border border-zinc-200/90 rounded-2xl shadow-xs p-5 sm:p-6">
+            <section className="-mx-4 sm:mx-0 bg-white border-y sm:border border-zinc-200/90 rounded-none sm:rounded-2xl sm:shadow-xs px-4 py-5 sm:p-6">
               <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-zinc-100">
                 <div className="flex items-center gap-3">
                   <span className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 ${
@@ -601,7 +601,7 @@ export default function PedidoSupplyVendorCheckout({ cart, module = 'supply', fl
             </section>
 
             {/* PASO 2: MEDIO DE PAGO (MERCADO PAGO EMBEDDED BRICK) */}
-            <section className="bg-white border border-zinc-200/90 rounded-2xl shadow-xs p-5 sm:p-6">
+            <section className="-mx-4 sm:mx-0 bg-white border-y sm:border border-zinc-200/90 rounded-none sm:rounded-2xl sm:shadow-xs px-4 py-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-zinc-100">
                 <div className="flex items-center gap-3">
                   <span className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 ${

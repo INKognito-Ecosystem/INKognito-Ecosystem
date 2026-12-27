@@ -155,7 +155,7 @@ export default function GymRegistroPage() {
         </Link>
 
         {enviado ? (
-          <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-7 text-center">
+          <div className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-zinc-50 px-4 py-7 md:p-7 text-center">
             <CheckCircle2 size={46} className="mx-auto mb-3 text-emerald-600" />
             <h1 className="text-xl font-black text-zinc-900 mb-2">
               {panelUrlGoogle ? '¡Gimnasio activado al instante!' : '¡Revisa tu correo!'}
@@ -223,7 +223,7 @@ export default function GymRegistroPage() {
                 onManualContinue={() => setPasoFormulario(true)}
               />
             ) : (
-            <form onSubmit={enviar} className="space-y-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-6">
+            <form onSubmit={enviar} className="-mx-4 md:mx-0 space-y-4 rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-zinc-50/70 px-4 py-5 md:p-6">
               <GoogleVerificadoPill email={form.google_credential ? form.email : ''} />
               <div>
                 <label className={labelCls}>Plan seleccionado (14 días de prueba gratis)</label>

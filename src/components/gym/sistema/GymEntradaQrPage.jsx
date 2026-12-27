@@ -120,10 +120,10 @@ export default function GymEntradaQrPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-100 py-6 px-4 flex flex-col items-center justify-center">
-      <div className="w-full max-w-md space-y-4">
+    <div className="min-h-screen bg-zinc-100 py-0 sm:py-6 px-0 sm:px-4 flex flex-col items-center sm:justify-center">
+      <div className="w-full max-w-md space-y-3 sm:space-y-4">
         {/* ENCABEZADO DEL GIMNASIO */}
-        <div className="rounded-3xl bg-zinc-900 text-white p-5 flex items-center gap-3 shadow-sm">
+        <div className="rounded-none sm:rounded-3xl bg-zinc-900 text-white px-4 py-5 sm:p-5 flex items-center gap-3 sm:shadow-sm">
           {gym.logo_url ? (
             <img src={gym.logo_url} alt={gym.nombre} className="w-12 h-12 rounded-2xl object-cover bg-white flex-shrink-0" />
           ) : (
@@ -140,7 +140,7 @@ export default function GymEntradaQrPage() {
 
         {/* SI YA VALIDÓ → PASE DEL DÍA CON SEMÁFORO EN VIVO */}
         {resultado ? (
-          <div className={`rounded-3xl border-2 bg-white p-6 text-center shadow-sm space-y-4 ${
+          <div className={`rounded-none sm:rounded-3xl border-y-2 sm:border-2 bg-white px-4 py-6 sm:p-6 text-center sm:shadow-sm space-y-4 ${
             resultado.semaforo === 'verde'
               ? 'border-emerald-500'
               : resultado.semaforo === 'amarillo'
@@ -208,7 +208,7 @@ export default function GymEntradaQrPage() {
           </div>
         ) : (
           /* PRIMERA VEZ QUE ESCANEA EL QR DEL GIMNASIO */
-          <div className="rounded-3xl bg-white border border-zinc-200 p-6 shadow-sm space-y-4">
+          <div className="rounded-none sm:rounded-3xl bg-white border-y sm:border border-zinc-200 px-4 py-6 sm:p-6 sm:shadow-sm space-y-4">
             <div>
               <h2 className="text-lg font-black text-zinc-900">Registra tu entrada</h2>
               <p className="text-xs text-zinc-500 mt-1 leading-relaxed">

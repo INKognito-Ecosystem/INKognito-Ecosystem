@@ -216,9 +216,9 @@ export default function TransportadoraPublicaPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-4 pb-12 space-y-5">
+      <main className="flex-1 max-w-2xl mx-auto w-full px-0 sm:px-4 pt-0 sm:pt-4 pb-12 space-y-4 sm:space-y-5">
         {/* Hero de la transportadora */}
-        <div className="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-xs">
+        <div className="rounded-none sm:rounded-2xl border-b sm:border border-zinc-200 bg-white overflow-hidden sm:shadow-xs">
           <div className="relative h-32 sm:h-40 w-full bg-gradient-to-r from-[#003b99] via-[#0057D9] to-[#0ea5e9]">
             {transportadora.foto_portada && (
               <img src={transportadora.foto_portada} alt={transportadora.nombre} className="w-full h-full object-cover" />
@@ -308,7 +308,7 @@ export default function TransportadoraPublicaPage() {
 
         {/* Confirmación o Formulario de solicitud directa */}
         {confirmado ? (
-          <div className="rounded-2xl border border-emerald-200 bg-white p-6 text-center space-y-3 shadow-xs">
+          <div className="rounded-none sm:rounded-2xl border-y sm:border border-emerald-200 bg-white px-4 py-6 sm:p-6 text-center space-y-3 sm:shadow-xs">
             <CheckCircle2 size={44} className="mx-auto text-emerald-600" />
             <h2 className="text-lg font-black text-zinc-900">¡Envío agendado (#{confirmado.id})!</h2>
             <p className="text-xs text-zinc-600 leading-relaxed max-w-md mx-auto">
@@ -338,7 +338,7 @@ export default function TransportadoraPublicaPage() {
             </div>
           </div>
         ) : (
-          <form onSubmit={enviarSolicitud} className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 space-y-5 shadow-xs">
+          <form onSubmit={enviarSolicitud} className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white px-4 py-5 sm:p-5 space-y-5 sm:shadow-xs">
             <div>
               <h2 className="text-base font-black text-zinc-900 flex items-center gap-2">
                 <Package size={17} style={{ color: ACCENT }} />

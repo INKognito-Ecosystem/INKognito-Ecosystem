@@ -150,7 +150,7 @@ export default function CuidadosGuiaPage() {
               {actual.etapas.map(({ dia, titulo, puntos }, etapaIdx) => {
                 const Icon = icons[etapaIdx % icons.length]
                 return (
-                  <section key={`${momento}-${dia}-${etapaIdx}`} className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+                  <section key={`${momento}-${dia}-${etapaIdx}`} className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-gray-200 bg-white px-4 py-4 sm:p-5">
                     <div className="flex items-center gap-2.5 mb-2.5">
                       <div className="w-8 h-8 rounded-xl bg-gray-100 text-gray-800 flex items-center justify-center flex-shrink-0">
                         <Icon size={16} />
@@ -174,7 +174,7 @@ export default function CuidadosGuiaPage() {
             </div>
 
             {/* Conexión sutil con cremas de aftercare en Supply */}
-            <div className="mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="mt-6 -mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-gray-200 bg-gray-50 px-4 py-4 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-gray-900">¿Necesitas crema cicatrizante profesional?</p>
                 <p className="text-[11.5px] text-gray-500 mt-0.5">

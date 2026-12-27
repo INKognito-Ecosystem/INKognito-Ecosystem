@@ -157,7 +157,7 @@ export default function GymPublicoDetallePage() {
         )}
 
         {/* Tarjeta principal del gimnasio */}
-        <div className="rounded-3xl border border-zinc-200 bg-zinc-50 p-5 sm:p-7 space-y-4">
+        <div className="-mx-4 md:mx-0 rounded-none md:rounded-3xl border-y md:border border-zinc-200 bg-zinc-50 px-4 py-5 sm:p-7 space-y-4">
           <div className="flex items-start gap-4">
             {gym.logo_url ? (
               <img src={gym.logo_url} alt={gym.nombre} className="w-16 h-16 rounded-2xl object-cover border border-zinc-200 bg-white flex-shrink-0" />

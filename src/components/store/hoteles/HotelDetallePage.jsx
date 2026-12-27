@@ -414,7 +414,7 @@ export default function HotelDetallePage() {
         </div>
 
         {/* Selector de fechas */}
-        <section className="rounded-2xl border border-[#C9A84C]/40 bg-amber-50/40 p-4 mb-6">
+        <section className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-[#C9A84C]/40 bg-amber-50/40 px-4 py-4 sm:p-4 mb-6">
           <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5 mb-3">
             <Calendar size={14} className="text-[#9A7B2C]" /> Consulta disponibilidad para tu estadía
           </p>
@@ -478,7 +478,7 @@ export default function HotelDetallePage() {
         <section id="habitaciones-hotel" className="space-y-3 mb-8 scroll-mt-24">
           <h2 className="text-lg font-black text-zinc-900">Habitaciones disponibles en {hotel.nombre}</h2>
           {habitaciones.length === 0 ? (
-            <div className="rounded-2xl border border-zinc-200 p-6 text-center text-xs text-zinc-500">
+            <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 p-6 text-center text-xs text-zinc-500">
               Este hotel aún no ha publicado habitaciones.
             </div>
           ) : habitaciones.map((h) => {
@@ -579,7 +579,7 @@ export default function HotelDetallePage() {
           />
         </section>
 
-        <section className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 space-y-2 text-xs text-zinc-600">
+        <section className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-zinc-50 px-4 py-4 sm:p-4 space-y-2 text-xs text-zinc-600">
           <p><strong>Política de cancelación:</strong> {politicaLabel}.</p>
           <p><strong>Derecho de retracto (Ley 1480):</strong> Aplica dentro de los 5 días hábiles posteriores a la compra siempre que la fecha de entrada sea posterior a 5 días.</p>
           <p className="text-[11px] text-zinc-500 pt-1 border-t border-zinc-200">{TEXTO_ESCNNA}</p>

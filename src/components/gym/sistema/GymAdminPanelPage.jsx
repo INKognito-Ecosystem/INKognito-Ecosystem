@@ -998,10 +998,10 @@ export default function GymAdminPanelPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-5 space-y-5">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-0 sm:px-4 py-3 sm:py-5 space-y-4 sm:space-y-5">
         {/* PANTALLA DE RENOVACIÓN SI LA SUSCRIPCIÓN / PRUEBA ESTÁ VENCIDA (SOLO PRODUCCIÓN) */}
         {gym.suscripcion_vencida && !esDemo ? (
-          <div className="max-w-xl mx-auto rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 text-center space-y-4 my-6">
+          <div className="max-w-xl mx-auto rounded-none sm:rounded-3xl border-y sm:border border-zinc-200 bg-white px-4 py-6 sm:p-8 text-center space-y-4 my-0 sm:my-6">
             <div className="w-12 h-12 rounded-2xl bg-zinc-900 text-white flex items-center justify-center mx-auto">
               <Crown size={22} />
             </div>
@@ -1142,7 +1142,7 @@ export default function GymAdminPanelPage() {
                 { label: 'Por vencer / Vencidos', value: `${kpis.porVencer} / ${kpis.vencidos}`, sub: 'Seguimiento de renovación', cls: 'text-amber-700' },
                 { label: 'Caja del mes', value: `$${kpis.ingresosMes.toLocaleString('es-CO')}`, sub: 'Efectivo + Nequi + Online', cls: 'text-zinc-900' },
               ].map((c) => (
-                <div key={c.label} className="rounded-2xl border border-zinc-200 bg-white p-4">
+                <div key={c.label} className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">{c.label}</p>
                   <p className={`text-2xl font-black mt-1 [font-variant-numeric:tabular-nums] ${c.cls}`}>{c.value}</p>
                   <p className="text-[11px] text-zinc-500 mt-0.5">{c.sub}</p>
@@ -1152,7 +1152,7 @@ export default function GymAdminPanelPage() {
 
             <div className="grid md:grid-cols-2 gap-4">
               {/* Recuperación de alumnos (Plan Pro) */}
-              <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+              <div className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-black text-zinc-900 flex items-center gap-1.5">
                     <span>Recuperación de alumnos</span>
@@ -1222,7 +1222,7 @@ export default function GymAdminPanelPage() {
               </div>
 
               {/* Últimas entradas de hoy */}
-              <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+              <div className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-black text-zinc-900">Entradas de hoy ({asistenciasHoy.length})</h2>
                   <button type="button" onClick={() => setTab('acceso')} className="text-[11px] font-bold text-zinc-600 hover:text-zinc-900 cursor-pointer">
@@ -1252,7 +1252,7 @@ export default function GymAdminPanelPage() {
           <div className="grid md:grid-cols-5 gap-4">
             <div className="md:col-span-3 space-y-4">
               {/* QR OFICIAL DEL GIMNASIO PARA MOSTRADOR / ENTRADA */}
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5 space-y-4">
+              <div className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white px-4 py-5 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">QR oficial del gimnasio</p>
@@ -1295,7 +1295,7 @@ export default function GymAdminPanelPage() {
               </div>
 
               {/* RESPALDO MANUAL POR CÉDULA (por si un alumno llega sin celular) */}
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5 space-y-3">
+              <div className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white px-4 py-5 sm:p-5 space-y-3">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Respaldo en recepción</p>
                   <h3 className="text-sm font-black text-zinc-900">Ingreso manual por cédula o nombre</h3>
@@ -1435,7 +1435,7 @@ export default function GymAdminPanelPage() {
             </div>
 
             {mostrarFormAlumno && (
-              <form onSubmit={crearAlumno} className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+              <form onSubmit={crearAlumno} className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 space-y-3">
                 <p className="text-xs font-black text-zinc-900">Registrar nuevo alumno</p>
                 <div className="grid sm:grid-cols-3 gap-2.5">
                   <input required placeholder="Nombre completo *" value={nuevoAlumno.nombre} onChange={(e) => setNuevoAlumno((f) => ({ ...f, nombre: e.target.value }))} className={inputCls} />
@@ -1494,7 +1494,7 @@ export default function GymAdminPanelPage() {
               {alumnosFiltrados.map((a) => {
                 const badge = estadoAlumnoBadge(a)
                 return (
-                  <div key={a.id} className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-2.5">
+                  <div key={a.id} className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-sm font-black text-zinc-900 truncate">{a.nombre}</p>
@@ -1571,7 +1571,7 @@ export default function GymAdminPanelPage() {
         {/* ─── TAB 4: CONTROL ANTROPOMÉTRICO ──────────────────────────── */}
         {tab === 'antropometria' && (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Seguimiento físico</p>
                 <h2 className="text-base font-black text-zinc-900">Control antropométrico del alumno</h2>
@@ -1613,7 +1613,7 @@ export default function GymAdminPanelPage() {
                 )}
 
                 {/* Formulario nueva valoración */}
-                <form onSubmit={guardarAntropometria} className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+                <form onSubmit={guardarAntropometria} className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-black text-zinc-900">Registrar nueva valoración física</p>
                     {imcCalculado && (
@@ -1753,7 +1753,7 @@ export default function GymAdminPanelPage() {
                   const rec = conFotos[0]
                   const ini = conFotos[conFotos.length - 1]
                   return (
-                    <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3">
+                    <div className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 space-y-3">
                       <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
                         <Eye size={14} /> Comparativa visual · Inicial vs. Actual
                       </p>
@@ -1774,7 +1774,7 @@ export default function GymAdminPanelPage() {
                 })()}
 
                 {/* Historial de valoraciones */}
-                <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-2">
+                <div className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 space-y-2">
                   <p className="text-xs font-black text-zinc-900">Historial de valoraciones ({antroHistorial.length})</p>
                   {antroHistorial.length === 0 ? (
                     <p className="text-xs text-zinc-500 py-3">Este alumno aún no tiene valoraciones registradas.</p>
@@ -2011,7 +2011,7 @@ export default function GymAdminPanelPage() {
             </div>
 
             {perfilForm && (
-              <form onSubmit={guardarPerfil} className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 space-y-3">
+              <form onSubmit={guardarPerfil} className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 sm:p-5 space-y-3">
                 <p className="text-sm font-black text-zinc-900">Identidad y cobros online</p>
                 <div className={`rounded-2xl border p-3.5 space-y-2.5 ${gym.mp_conectado ? 'border-emerald-200 bg-emerald-50/60' : 'border-blue-200 bg-blue-50/70'}`}>
                   <div className="flex items-center justify-between gap-2">
@@ -2248,7 +2248,7 @@ export default function GymAdminPanelPage() {
             </div>
 
             {/* EQUIPO Y ENTRENADORES (ACCESO PRIVADO SOLO A ANTROPOMETRÍA + TARIFA PERSONALIZADA) */}
-            <div className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 space-y-3">
+            <div className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 sm:p-5 space-y-3">
               <div>
                 <p className="text-sm font-black text-zinc-900">Equipo y entrenadores ({entrenadores.length})</p>
                 <p className="text-[11px] text-zinc-500 mt-0.5">
@@ -2353,7 +2353,7 @@ export default function GymAdminPanelPage() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 space-y-4">
+            <div className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-4 sm:p-5 space-y-4">
               <p className="text-sm font-black text-zinc-900">Planes de mensualidad del gimnasio</p>
               <form onSubmit={crearPlan} className="space-y-2.5 bg-zinc-50 p-3.5 rounded-xl border border-zinc-200">
                 <input required placeholder="Nombre del plan (Ej. Mensualidad Estudiante)" value={nuevoPlan.nombre} onChange={(e) => setNuevoPlan((f) => ({ ...f, nombre: e.target.value }))} className={inputCls} />

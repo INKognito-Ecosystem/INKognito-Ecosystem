@@ -166,7 +166,7 @@ export default function HotelRegistroPage() {
         </Link>
 
         {enviado ? (
-          <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-7 text-center">
+          <div className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-zinc-50 px-4 py-7 md:p-7 text-center">
             <CheckCircle2 size={46} className="mx-auto mb-3 text-emerald-600" />
             <h1 className="text-xl font-black text-zinc-900 mb-2">
               {panelUrlGoogle ? '¡Hotel registrado y verificado!' : '¡Revisa tu correo!'}
@@ -240,7 +240,7 @@ export default function HotelRegistroPage() {
               <input type="text" value={form.sitio_web} onChange={set('sitio_web')} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
               {/* BLOQUE 1: Identidad y RNT */}
-              <section className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-5 space-y-4">
+              <section className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-zinc-50/70 px-4 py-5 sm:p-5 space-y-4">
                 <p className="text-[11px] font-black text-zinc-800">1. Datos del establecimiento y respaldo legal</p>
                 <div className="grid sm:grid-cols-2 gap-3 items-end">
                   <div>
@@ -405,7 +405,7 @@ export default function HotelRegistroPage() {
               </section>
 
               {/* BLOQUE 2: Amenidades y Reglas */}
-              <section className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-5 space-y-4">
+              <section className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-zinc-50/70 px-4 py-5 sm:p-5 space-y-4">
                 <p className="text-[11px] font-black text-zinc-800">2. Amenidades y reglas de cobro</p>
 
                 <div>
@@ -479,7 +479,7 @@ export default function HotelRegistroPage() {
               </section>
 
               {/* BLOQUE 3: Cumplimiento legal Colombia */}
-              <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 space-y-3">
+              <section className="-mx-4 md:mx-0 rounded-none md:rounded-2xl border-y md:border border-amber-200 bg-amber-50/60 px-4 py-4 md:p-4 space-y-3">
                 <div className="flex items-start gap-2.5">
                   <ShieldCheck size={18} className="text-[#9A7B2C] flex-shrink-0 mt-0.5" />
                   <p className="text-[11px] text-zinc-700 leading-relaxed">{TEXTO_ESCNNA}</p>

@@ -139,9 +139,9 @@ function LienzoFirma({ onChange }) {
 function DocumentoEjecutivo({ autor, documento }) {
   const tamizaje = documento.tamizaje || {}
   return (
-    <div className="min-h-screen bg-zinc-100 print:bg-white py-6 sm:py-10 px-3 sm:px-6 text-gray-900">
+    <div className="min-h-screen bg-zinc-100 print:bg-white py-3 sm:py-10 px-0 sm:px-6 text-gray-900">
       {/* Barra superior solo en pantalla (oculta al imprimir/guardar PDF) */}
-      <div className="max-w-[780px] mx-auto mb-4 flex items-center justify-between gap-3 print:hidden">
+      <div className="max-w-[780px] mx-auto mb-3 sm:mb-4 px-4 sm:px-0 flex items-center justify-between gap-3 print:hidden">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
           <CheckCircle2 size={14} /> Documento firmado y archivado
         </span>
@@ -155,7 +155,7 @@ function DocumentoEjecutivo({ autor, documento }) {
       </div>
 
       {/* Hoja ejecutiva 100% marca blanca del artista/estudio */}
-      <article className="max-w-[780px] mx-auto bg-white border border-gray-300 print:border-0 shadow-sm print:shadow-none px-6 sm:px-10 py-8 sm:py-10">
+      <article className="max-w-[780px] mx-auto bg-white border-y sm:border border-gray-300 print:border-0 sm:shadow-sm print:shadow-none px-4 sm:px-10 py-6 sm:py-10">
         {/* Membrete sobrio */}
         <header className="border-b-2 border-gray-900 pb-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
@@ -422,8 +422,8 @@ export default function ConsentimientoFirmaPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-100 py-6 sm:py-10 px-3 sm:px-6 text-gray-900">
-      <div className="max-w-[740px] mx-auto bg-white border border-gray-300 shadow-sm px-5 sm:px-9 py-7 sm:py-9">
+    <div className="min-h-screen bg-zinc-100 py-0 sm:py-10 px-0 sm:px-6 text-gray-900">
+      <div className="max-w-[740px] mx-auto bg-white border-y sm:border border-gray-300 sm:shadow-sm px-4 sm:px-9 py-6 sm:py-9">
         {/* Membrete ejecutivo 100% marca blanca */}
         <header className="border-b-2 border-gray-900 pb-4 flex items-center gap-3.5">
           {autor.foto && (

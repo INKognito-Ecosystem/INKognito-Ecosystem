@@ -661,7 +661,7 @@ function EnviosSection({ token, envios, refrescando, onRefrescar, onEstadoActual
   return (
     <div className="space-y-4">
       {/* KPIs rápidos */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 px-3 sm:px-0">
         <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
           <p className="text-[11px] font-bold text-amber-700">Por recoger</p>
           <p className="text-xl font-black text-amber-900 mt-0.5">{porRecoger.length}</p>
@@ -683,7 +683,7 @@ function EnviosSection({ token, envios, refrescando, onRefrescar, onEstadoActual
       </div>
 
       {/* Filtros por estado + botón refrescar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-0">
         <div className="flex flex-wrap gap-1.5">
           {[
             { key: 'activos',   label: `Activos (${activos.length})` },
@@ -726,7 +726,7 @@ function EnviosSection({ token, envios, refrescando, onRefrescar, onEstadoActual
       )}
 
       {!listaFiltrada.length ? (
-        <div className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/70 px-5 py-10 text-center space-y-1.5">
+        <div className="rounded-none sm:rounded-2xl border-y sm:border sm:border-dashed border-zinc-200 bg-white sm:bg-zinc-50/70 px-5 py-10 text-center space-y-1.5">
           <Truck size={26} className="mx-auto text-zinc-300" />
           <p className="text-sm font-bold text-zinc-600">
             {filtro === 'activos' ? 'No tienes envíos activos en este momento.' : 'No hay envíos en esta categoría.'}
@@ -749,7 +749,7 @@ function EnviosSection({ token, envios, refrescando, onRefrescar, onEstadoActual
             const totalCobrarCliente = (e.cobrar_flete_cliente ? fleteNum : 0) + prodContra
 
             return (
-              <div key={e.id} className="rounded-2xl border border-zinc-200 bg-white shadow-xs overflow-hidden">
+              <div key={e.id} className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white sm:shadow-xs overflow-hidden">
                 {/* Cabecera de tarjeta */}
                 <div className="px-4 py-3 bg-zinc-50/90 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -1099,9 +1099,9 @@ export default function TransportadoraPanelPage() {
         </div>
       </header>
 
-      <div className="flex-1 pt-4 max-w-2xl mx-auto px-4 pb-10 w-full">
+      <div className="flex-1 pt-0 sm:pt-4 max-w-2xl mx-auto px-0 sm:px-4 pb-10 w-full">
         {!token || !transportadora ? (
-          <div className="bg-white rounded-2xl border border-zinc-200 p-6 max-w-md mx-auto mt-4 shadow-xs">
+          <div className="bg-white rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 px-4 py-6 sm:p-6 max-w-md mx-auto mt-0 sm:mt-4 sm:shadow-xs">
             {error && <p className="text-red-600 text-sm text-center mb-4">{error}</p>}
             <PedirLinkForm />
             <p className="text-center text-xs text-gray-500 mt-6">
@@ -1120,7 +1120,7 @@ export default function TransportadoraPanelPage() {
             )}
 
             {/* HERO DEL PERFIL DE LA TRANSPORTADORA (estilo tienda Supply) */}
-            <div className="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-xs mb-4">
+            <div className="rounded-none sm:rounded-2xl border-b sm:border border-zinc-200 bg-white overflow-hidden sm:shadow-xs mb-3 sm:mb-4">
               <div className="relative h-32 sm:h-40 w-full bg-gradient-to-r from-[#003b99] via-[#0057D9] to-[#0ea5e9]">
                 {transportadora.foto_portada && (
                   <img src={transportadora.foto_portada} alt={transportadora.nombre} className="w-full h-full object-cover" />
@@ -1169,7 +1169,7 @@ export default function TransportadoraPanelPage() {
             </div>
 
             {/* Pestañas: Mi perfil primero a la izquierda → Envíos → Mis tarifas */}
-            <div className="bg-white rounded-2xl border border-zinc-200 p-1.5 grid grid-cols-3 gap-1 mb-5 shadow-xs">
+            <div className="bg-white rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 p-1.5 grid grid-cols-3 gap-1 mb-4 sm:mb-5 sm:shadow-xs">
               <button
                 type="button"
                 onClick={() => setVista('perfil')}
@@ -1229,11 +1229,11 @@ export default function TransportadoraPanelPage() {
                 }}
               />
             ) : vista === 'tarifas' ? (
-              <div className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-5 shadow-xs">
+              <div className="bg-white rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 px-4 py-5 sm:p-5 sm:shadow-xs">
                 <TarifasSection token={token} transportadora={transportadora} onSaved={(nuevo) => setTransportadora((t) => ({ ...t, ...nuevo }))} />
               </div>
             ) : (
-              <div className="bg-white rounded-2xl border border-zinc-200 p-4 sm:p-5 shadow-xs">
+              <div className="bg-white rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 px-4 py-5 sm:p-5 sm:shadow-xs">
                 <PerfilResumenSection transportadora={transportadora} onEditar={() => setEditarAbierto(true)} />
               </div>
             )}

@@ -510,7 +510,7 @@ export default function PedidoOnlinePage() {
           </p>
         </div>
 
-        <form onSubmit={enviar} className={`border rounded-xl p-6 md:p-10 ${c('bg-zinc-950 border-gray-800', 'bg-white border-zinc-200 shadow-sm')}`}>
+        <form onSubmit={enviar} className={`-mx-4 md:mx-0 border-y md:border rounded-none md:rounded-xl px-4 py-6 md:p-10 ${c('bg-zinc-950 border-gray-800', 'bg-white border-zinc-200 md:shadow-sm')}`}>
           <div className={`grid grid-cols-1 lg:grid-cols-4 gap-y-8 lg:gap-y-0 divide-y divide-dashed ${dividers} lg:divide-y-0 lg:divide-x ${dividersLg}`}>
 
             {/* IZQUIERDA — Tus datos + Entrega, con el relleno abajo */}

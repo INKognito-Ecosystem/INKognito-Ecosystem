@@ -189,9 +189,9 @@ export default function ProyectoClientePage() {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <NavbarArtistas />
 
-      <div className="max-w-2xl w-full mx-auto px-3 sm:px-4 pt-20 pb-24 md:pb-8 flex-1 flex flex-col">
+      <div className="max-w-2xl w-full mx-auto px-0 sm:px-4 pt-16 sm:pt-20 pb-24 md:pb-8 flex-1 flex flex-col">
         {/* Cabecera con artista */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
+        <div className="bg-white border-y sm:border border-gray-200 rounded-none sm:rounded-2xl p-4 sm:shadow-xs">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {proyecto.artista_foto ? (
@@ -432,7 +432,7 @@ export default function ProyectoClientePage() {
         )}
 
         {/* Hilo de mensajes */}
-        <div className="mt-3 flex-1 bg-white border border-gray-200 rounded-2xl flex flex-col overflow-hidden min-h-[340px]">
+        <div className="mt-3 flex-1 bg-white border-y sm:border border-gray-200 rounded-none sm:rounded-2xl flex flex-col overflow-hidden min-h-[340px]">
           <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[55vh]">
             {mensajes.map((m) => {
               if (m.remitente === 'sistema') {
