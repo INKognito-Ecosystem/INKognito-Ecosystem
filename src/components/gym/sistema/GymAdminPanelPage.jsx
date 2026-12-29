@@ -101,7 +101,7 @@ export default function GymAdminPanelPage() {
   const [mostrarFormAlumno, setMostrarFormAlumno] = useState(false)
   const [nuevoAlumno, setNuevoAlumno] = useState({
     nombre: '', documento: '', telefono: '', email: '', objetivo: 'salud',
-    plan_id: '', registrar_pago_inicial: true, metodo_pago: 'efectivo', notas: '',
+    plan_id: '', fecha_vencimiento: '', registrar_pago_inicial: true, metodo_pago: 'efectivo', notas: '',
   })
 
   // Antropometría
@@ -374,7 +374,10 @@ export default function GymAdminPanelPage() {
     setMsg(null)
     const planObj = planes.find((p) => String(p.id) === String(nuevoAlumno.plan_id)) || planes[0]
     if (esDemo) {
-      const fv = addDaysISO(null, planObj?.duracion_dias || 30)
+      const fv = nuevoAlumno.fecha_vencimiento || addDaysISO(null, planObj?.duracion_dias || 30)
+      const diasCalc = nuevoAlumno.fecha_vencimiento
+        ? Math.round((new Date(`${fv}T00:00:00Z`).getTime() - new Date(`${hoyColombiaISO()}T00:00:00Z`).getTime()) / 86400000)
+        : (planObj?.duracion_dias || 30)
       const created = {
         id: Date.now(),
         codigo_qr: `GYM-${Math.floor(100000 + Math.random() * 899999)}`,
@@ -386,7 +389,7 @@ export default function GymAdminPanelPage() {
         plan_id: planObj?.id || null,
         plan_nombre: planObj?.nombre || 'Mensualidad',
         fecha_vencimiento: fv,
-        dias_restantes: planObj?.duracion_dias || 30,
+        dias_restantes: diasCalc,
         entradas_restantes: planObj?.limite_entradas ?? null,
         valoraciones_count: 0,
         notas: nuevoAlumno.notas,
@@ -400,7 +403,7 @@ export default function GymAdminPanelPage() {
           dias_agregados: planObj.duracion_dias, nueva_fecha_vencimiento: fv, created_at: new Date().toISOString(),
         }, ...prev])
       }
-      setNuevoAlumno({ nombre: '', documento: '', telefono: '', email: '', objetivo: 'salud', plan_id: '', registrar_pago_inicial: true, metodo_pago: 'efectivo', notas: '' })
+      setNuevoAlumno({ nombre: '', documento: '', telefono: '', email: '', objetivo: 'salud', plan_id: '', fecha_vencimiento: '', registrar_pago_inicial: true, metodo_pago: 'efectivo', notas: '' })
       setMostrarFormAlumno(false)
       setMsg(`Alumno ${created.nombre} registrado con carnet QR ${created.codigo_qr}.`)
       return
@@ -408,12 +411,12 @@ export default function GymAdminPanelPage() {
     const res = await fetch(`${PANEL_URL}/api/gym-alumnos`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...nuevoAlumno, plan_id: planObj?.id, token }),
+      body: JSON.stringify({ ...nuevoAlumno, plan_id: planObj?.id, fecha_vencimiento: nuevoAlumno.fecha_vencimiento || undefined, token }),
     })
     const data = await res.json()
     if (res.ok) {
       setMostrarFormAlumno(false)
-      setNuevoAlumno({ nombre: '', documento: '', telefono: '', email: '', objetivo: 'salud', plan_id: '', registrar_pago_inicial: true, metodo_pago: 'efectivo', notas: '' })
+      setNuevoAlumno({ nombre: '', documento: '', telefono: '', email: '', objetivo: 'salud', plan_id: '', fecha_vencimiento: '', registrar_pago_inicial: true, metodo_pago: 'efectivo', notas: '' })
       setMsg(`Alumno registrado con carnet ${data.item?.codigo_qr}.`)
       cargarResumen(token)
     } else {
@@ -1510,6 +1513,30 @@ export default function GymAdminPanelPage() {
                     options={METODOS_PAGO_GYM}
                     className={inputCls}
                   />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-2.5 items-center">
+                  <div>
+                    <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                      Fecha de vencimiento exacta (opcional — solo si el alumno ya trae días corridos)
+                    </label>
+                    <input
+                      type="date"
+                      value={nuevoAlumno.fecha_vencimiento}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        setNuevoAlumno((f) => ({
+                          ...f,
+                          fecha_vencimiento: val,
+                          // Si el dueño está migrando un alumno con fecha manual, desmarca pago inicial para no duplicar caja
+                          registrar_pago_inicial: val ? false : f.registrar_pago_inicial,
+                        }))
+                      }}
+                      className={inputCls}
+                    />
+                  </div>
+                  <p className="text-[11px] text-zinc-500 leading-snug">
+                    Déjalo vacío para alumnos nuevos (suma los días del plan desde hoy). Si migras un alumno que ya lleva 15 días, elige el día en que vence y desmarca <strong>Registrar pago inicial</strong>.
+                  </p>
                 </div>
                 {entrenadores.length > 0 && (
                   <SelectLimpio
