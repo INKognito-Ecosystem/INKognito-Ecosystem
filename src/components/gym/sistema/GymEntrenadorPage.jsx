@@ -284,7 +284,15 @@ export default function GymEntrenadorPage() {
                     pesoKg={form.peso_kg}
                     estaturaCm={form.estatura_cm}
                     cinturaCm={form.cintura_cm}
-                    onAplicar={({ grasa_pct, musculo_pct }) => setForm((f) => ({ ...f, grasa_pct, musculo_pct }))}
+                    onAplicar={({ grasa_pct, musculo_pct, cintura_cm, cadera_cm }) =>
+                      setForm((f) => ({
+                        ...f,
+                        grasa_pct,
+                        musculo_pct,
+                        ...(cintura_cm ? { cintura_cm } : {}),
+                        ...(cadera_cm ? { cadera_cm } : {}),
+                      }))
+                    }
                   />
                   <div className="pt-2 border-t border-zinc-100 space-y-2">
                     <div>

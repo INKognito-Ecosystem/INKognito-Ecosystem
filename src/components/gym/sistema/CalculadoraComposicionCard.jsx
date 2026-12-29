@@ -38,6 +38,7 @@ export default function CalculadoraComposicionCard({
 
   // Cinta métrica (U.S. Navy)
   const [cuelloCm, setCuelloCm] = useState('')
+  const [cinturaLocal, setCinturaLocal] = useState('')
   const [caderaLocal, setCaderaLocal] = useState('')
 
   // Plicómetro (Jackson-Pollock 3 pliegues en mm)
@@ -45,25 +46,30 @@ export default function CalculadoraComposicionCard({
   const [pliegue2, setPliegue2] = useState('') // Hombre: Abdomen | Mujer: Suprailíaco
   const [pliegue3, setPliegue3] = useState('') // Ambos: Muslo
 
+  const cinturaEfectiva = cinturaLocal !== '' ? cinturaLocal : cinturaCm
   const caderaEfectiva = caderaLocal !== '' ? caderaLocal : caderaCm
 
   const resultado = useMemo(() => {
     const est = Number(estaturaCm)
-    const cint = Number(cinturaCm)
+    const cint = Number(cinturaEfectiva)
     const cad = Number(caderaEfectiva)
     const cue = Number(cuelloCm)
     const ed = Number(edad)
 
     if (metodo === 'cinta') {
-      if (!(est > 100) || !(cint > 30) || !(cue > 15)) {
-        return { error: 'Ingresa estatura, cintura (en el formulario) y cuello (cm).' }
+      const faltan = []
+      if (!(est > 100)) faltan.push('Estatura (arriba, en cm)')
+      if (!(cue > 15)) faltan.push('Cuello (cm)')
+      if (!(cint > 30)) faltan.push('Cintura (cm)')
+      if (sexo === 'F' && !(cad > 40)) faltan.push('Cadera (cm)')
+      if (faltan.length > 0) {
+        return { error: `Falta completar: ${faltan.join(', ')}.` }
       }
       let grasa = null
       if (sexo === 'M') {
         if (cint <= cue) return { error: 'La cintura debe ser mayor que el cuello.' }
         grasa = 495 / (1.0324 - 0.19077 * Math.log10(cint - cue) + 0.15456 * Math.log10(est)) - 450
       } else {
-        if (!(cad > 40)) return { error: 'Para mujer, ingresa también la cadera (cm).' }
         if (cint + cad <= cue) return { error: 'Revisa las medidas de cintura, cadera y cuello.' }
         grasa = 495 / (1.29579 - 0.35004 * Math.log10(cint + cad - cue) + 0.22100 * Math.log10(est)) - 450
       }
@@ -89,13 +95,15 @@ export default function CalculadoraComposicionCard({
     const grasaPct = Number(clamp(grasa, 3, 60).toFixed(1))
     const musculoPct = calcularMusculoPct({ grasaPct, pesoKg, estaturaCm: est, edad: ed, sexo })
     return { grasaPct, musculoPct, metodoLabel: 'Plicómetro (Jackson-Pollock 3)' }
-  }, [metodo, sexo, edad, estaturaCm, cinturaCm, caderaEfectiva, cuelloCm, pliegue1, pliegue2, pliegue3, pesoKg])
+  }, [metodo, sexo, edad, estaturaCm, cinturaEfectiva, caderaEfectiva, cuelloCm, pliegue1, pliegue2, pliegue3, pesoKg])
 
   const aplicar = () => {
     if (!resultado || resultado.error) return
     onAplicar?.({
       grasa_pct: String(resultado.grasaPct),
       musculo_pct: String(resultado.musculoPct),
+      ...(cinturaEfectiva ? { cintura_cm: String(cinturaEfectiva) } : {}),
+      ...(sexo === 'F' && caderaEfectiva ? { cadera_cm: String(caderaEfectiva) } : {}),
       metodoLabel: resultado.metodoLabel,
     })
     setAbierta(false)
@@ -140,7 +148,7 @@ export default function CalculadoraComposicionCard({
             metodo === 'cinta' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
           }`}
         >
-          <Ruler size={12} /> Cinta métrica
+          <Ruler size={12} /> Cinta métrica (U.S. Navy)
         </button>
         <button
           type="button"
@@ -192,17 +200,21 @@ export default function CalculadoraComposicionCard({
       {metodo === 'cinta' ? (
         <div className="space-y-2">
           <p className="text-[10px] text-zinc-500 leading-relaxed">
-            Usa <strong>Estatura ({estaturaCm || '—'} cm)</strong>, <strong>Peso ({pesoKg || '—'} kg)</strong> y <strong>Cintura ({cinturaCm || '—'} cm)</strong> del formulario + cuello{sexo === 'F' ? ' y cadera' : ''}.
+            Fórmula oficial <strong>U.S. Navy</strong> (usa Peso <strong>{pesoKg || '—'} kg</strong> y Estatura <strong>{estaturaCm || '—'} cm</strong> de arriba):
           </p>
-          <div className={`grid gap-2 ${sexo === 'F' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          <div className={`grid gap-2 ${sexo === 'F' ? 'grid-cols-3' : 'grid-cols-2'}`}>
             <div>
-              <label className="text-[10px] font-bold text-zinc-500 block mb-1">Cuello (cm)</label>
-              <input type="number" step="0.1" placeholder="38.0" value={cuelloCm} onChange={(e) => setCuelloCm(e.target.value)} className={inputCls} />
+              <label className="text-[10px] font-bold text-zinc-500 block mb-1">Cuello (cm) *</label>
+              <input type="number" step="0.1" placeholder="Ej. 38" value={cuelloCm} onChange={(e) => setCuelloCm(e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-zinc-500 block mb-1">Cintura (cm) *</label>
+              <input type="number" step="0.1" placeholder="Ej. 82" value={cinturaEfectiva} onChange={(e) => setCinturaLocal(e.target.value)} className={inputCls} />
             </div>
             {sexo === 'F' && (
               <div>
-                <label className="text-[10px] font-bold text-zinc-500 block mb-1">Cadera (cm)</label>
-                <input type="number" step="0.1" placeholder="98.0" value={caderaEfectiva} onChange={(e) => setCaderaLocal(e.target.value)} className={inputCls} />
+                <label className="text-[10px] font-bold text-zinc-500 block mb-1">Cadera (cm) *</label>
+                <input type="number" step="0.1" placeholder="Ej. 96" value={caderaEfectiva} onChange={(e) => setCaderaLocal(e.target.value)} className={inputCls} />
               </div>
             )}
           </div>
@@ -254,9 +266,9 @@ export default function CalculadoraComposicionCard({
           <button
             type="button"
             onClick={aplicar}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-black cursor-pointer"
+            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-black cursor-pointer"
           >
-            <Check size={12} /> Aplicar
+            <Check size={12} /> Aplicar resultados
           </button>
         </div>
       )}

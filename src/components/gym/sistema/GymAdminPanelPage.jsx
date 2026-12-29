@@ -1712,7 +1712,15 @@ export default function GymAdminPanelPage() {
                     estaturaCm={nuevaAntro.estatura_cm}
                     cinturaCm={nuevaAntro.cintura_cm}
                     caderaCm={nuevaAntro.cadera_cm}
-                    onAplicar={({ grasa_pct, musculo_pct }) => setNuevaAntro((f) => ({ ...f, grasa_pct, musculo_pct }))}
+                    onAplicar={({ grasa_pct, musculo_pct, cintura_cm, cadera_cm }) =>
+                      setNuevaAntro((f) => ({
+                        ...f,
+                        grasa_pct,
+                        musculo_pct,
+                        ...(cintura_cm ? { cintura_cm } : {}),
+                        ...(cadera_cm ? { cadera_cm } : {}),
+                      }))
+                    }
                   />
                   <div className="pt-2 border-t border-zinc-100 space-y-2">
                     <div>
