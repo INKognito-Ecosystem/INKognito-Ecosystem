@@ -128,6 +128,8 @@ export default function GymAdminPanelPage() {
   const [editPlanId, setEditPlanId] = useState(null)
   const [editPlanForm, setEditPlanForm] = useState(null)
   const [perfilForm, setPerfilForm] = useState(esDemo ? DEMO_GYM_DATA.gym : null)
+  const [guardandoPerfil, setGuardandoPerfil] = useState(false)
+  const [perfilOkMsg, setPerfilOkMsg] = useState(null)
   const [supleAbierto, setSupleAbierto] = useState(false)
   const [supleActivando, setSupleActivando] = useState(false)
   const [supleForm, setSupleForm] = useState({
@@ -913,24 +915,40 @@ export default function GymAdminPanelPage() {
     }
   }
 
-  const guardarPerfil = async (e) => {
-    e.preventDefault()
+  const guardarPerfil = async (e, overrideFields = null) => {
+    e?.preventDefault?.()
+    const payload = overrideFields ? { ...perfilForm, ...overrideFields } : perfilForm
+    if (!payload) return
     if (esDemo) {
-      setGym((g) => ({ ...g, ...perfilForm }))
+      setGym((g) => ({ ...g, ...payload }))
+      setPerfilOkMsg('✓ Configuración guardada.')
       setMsg('Configuración del gimnasio actualizada.')
       return
     }
-    const res = await fetch(`${PANEL_URL}/api/gym-perfil`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...perfilForm, token }),
-    })
-    const data = await res.json().catch(() => ({}))
-    if (res.ok) {
-      setGym((g) => ({ ...g, ...perfilForm }))
-      setMsg('Configuración del gimnasio actualizada.')
-    } else {
-      setMsg(data.error || 'No se pudo guardar la configuración.')
+    setGuardandoPerfil(true)
+    setPerfilOkMsg(null)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/gym-perfil`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, token }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        const saved = data.gym ? { ...payload, ...data.gym } : payload
+        setGym((g) => ({ ...g, ...saved }))
+        setPerfilForm((p) => ({ ...p, ...saved }))
+        setPerfilOkMsg('✓ Cambios guardados correctamente.')
+        setMsg('Configuración del gimnasio actualizada.')
+      } else {
+        setPerfilOkMsg(data.error || 'No se pudo guardar la configuración.')
+        setMsg(data.error || 'No se pudo guardar la configuración.')
+      }
+    } catch {
+      setPerfilOkMsg('Error de conexión al guardar. Intenta de nuevo.')
+      setMsg('Error de conexión al guardar. Intenta de nuevo.')
+    } finally {
+      setGuardandoPerfil(false)
     }
   }
 
@@ -2130,7 +2148,21 @@ export default function GymAdminPanelPage() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <input ref={logoRef} type="file" accept="image/*" className="hidden" onChange={(e) => subirImagenPerfil(e.target.files?.[0], (url) => { setPerfilForm((p) => ({ ...p, logo_url: url })); setGym((g) => ({ ...g, logo_url: url })) })} />
+                  <input
+                    ref={logoRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      e.target.value = ''
+                      subirImagenPerfil(file, (url) => {
+                        setPerfilForm((p) => ({ ...p, logo_url: url }))
+                        setGym((g) => ({ ...g, logo_url: url }))
+                        guardarPerfil(null, { logo_url: url })
+                      })
+                    }}
+                  />
                   {perfilForm.logo_url ? (
                     <img src={perfilForm.logo_url} alt="Logo" className="w-12 h-12 rounded-xl object-cover border border-zinc-200" />
                   ) : (
@@ -2212,8 +2244,13 @@ export default function GymAdminPanelPage() {
                 </div>
                 <input value={perfilForm.horario || ''} onChange={(e) => setPerfilForm((f) => ({ ...f, horario: e.target.value }))} placeholder="Horario" className={inputCls} />
                 <input value={perfilForm.whatsapp || ''} onChange={(e) => setPerfilForm((f) => ({ ...f, whatsapp: e.target.value }))} placeholder="WhatsApp" className={inputCls} />
-                <button type="submit" className="w-full py-2.5 rounded-full bg-zinc-900 text-white text-xs font-black tracking-wider cursor-pointer">
-                  Guardar cambios
+                {perfilOkMsg && (
+                  <p className={`text-xs font-bold px-3 py-2 rounded-xl border ${perfilOkMsg.startsWith('✓') ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                    {perfilOkMsg}
+                  </p>
+                )}
+                <button type="submit" disabled={guardandoPerfil} className="w-full py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-black tracking-wider cursor-pointer disabled:opacity-50">
+                  {guardandoPerfil ? 'Guardando cambios...' : 'Guardar cambios'}
                 </button>
               </form>
             )}
