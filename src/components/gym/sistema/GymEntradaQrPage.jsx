@@ -12,11 +12,11 @@ export async function loader({ params }) {
   }
   try {
     const res = await fetch(`${PANEL_URL}/api/gym-entrada-info/${encodeURIComponent(slug)}`)
-    if (!res.ok) return { gym: null, esDemo: false }
-    const data = await res.json()
-    return { gym: data.gym, esDemo: false }
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) return { gym: null, esDemo: false, errorMsg: data.error || null }
+    return { gym: data.gym, esDemo: false, errorMsg: null }
   } catch {
-    return { gym: null, esDemo: false }
+    return { gym: null, esDemo: false, errorMsg: null }
   }
 }
 
@@ -25,7 +25,7 @@ export function meta({ data }) {
 }
 
 export default function GymEntradaQrPage() {
-  const { gym, esDemo } = useLoaderData() || {}
+  const { gym, esDemo, errorMsg } = useLoaderData() || {}
   const { slug } = useParams()
   const storageKey = `inkognito_gym_alumno_${slug || 'default'}`
 
@@ -111,7 +111,7 @@ export default function GymEntradaQrPage() {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
         <Dumbbell size={40} className="text-zinc-300 mb-3" />
-        <h1 className="text-xl font-black text-zinc-900 mb-2">Gimnasio no encontrado</h1>
+        <h1 className="text-xl font-black text-zinc-900 mb-2">{errorMsg || 'Gimnasio no encontrado'}</h1>
         <Link to="/gym" className="px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-bold">
           Ir a INKognito Gym System
         </Link>

@@ -28,6 +28,7 @@ export default function NavbarGym({
   const esPaginaMaquinas = pathname.startsWith('/gym/maquinas-pedido')
   const esPaginaTarea =
     pathname.startsWith('/gym/mi-gimnasio') ||
+    pathname.startsWith('/gym/registrar') ||
     pathname.startsWith('/gym/registro') ||
     pathname.startsWith('/gym/carnet') ||
     pathname.startsWith('/gym/entrada') ||

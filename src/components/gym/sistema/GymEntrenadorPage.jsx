@@ -117,6 +117,8 @@ export default function GymEntrenadorPage() {
         maxDimension: 1400,
       })
       if (url) setForm((f) => ({ ...f, fotos: [...(f.fotos || []), url].slice(0, 3) }))
+    } catch (err) {
+      setMsg(err?.message || 'No pudimos subir la foto. Intenta de nuevo.')
     } finally {
       setSubiendoFoto(false)
     }
@@ -318,11 +320,31 @@ export default function GymEntrenadorPage() {
                         </div>
                       </div>
                       {form.fotos.length > 0 && (
-                        <div className="flex gap-2 flex-wrap">
-                          {form.fotos.map((u, i) => (
-                            <img key={i} src={u} alt="" onClick={() => setFotoAmpliada(u)} className="w-16 h-20 rounded-lg object-cover border border-zinc-200 cursor-pointer" />
-                          ))}
-                        </div>
+                        <>
+                          <div className="flex gap-2 flex-wrap">
+                            {form.fotos.map((u, i) => (
+                              <div key={i} className="relative">
+                                <img src={u} alt="" onClick={() => setFotoAmpliada(u)} className="w-16 h-20 rounded-lg object-cover border border-zinc-200 cursor-pointer" />
+                                <button
+                                  type="button"
+                                  onClick={() => setForm((f) => ({ ...f, fotos: f.fotos.filter((_, idx) => idx !== i) }))}
+                                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-zinc-900 text-white text-[10px] flex items-center justify-center cursor-pointer"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                          <label className="flex items-start gap-2 text-[11px] text-zinc-600 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={!!form.autoriza_fotos}
+                              onChange={(e) => setForm((f) => ({ ...f, autoriza_fotos: e.target.checked }))}
+                              className="mt-0.5 rounded accent-zinc-900"
+                            />
+                            <span>El alumno autoriza guardar estas fotos de progreso en su ficha privada.</span>
+                          </label>
+                        </>
                       )}
                     </div>
                   ) : (

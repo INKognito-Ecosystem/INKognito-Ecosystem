@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLoaderData } from 'react-router'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { Dumbbell, CheckCircle2, AlertTriangle, XCircle, Activity, CreditCard, MessageCircle, Eye, EyeOff, Lock, CalendarCheck, UserCheck, Flame, Trophy, Award, Share2, Globe, Sparkles } from 'lucide-react'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import SelectLimpio from '../../common/SelectLimpio'
@@ -176,9 +176,27 @@ export default function GymCarnetPage() {
     }
   }
 
+  const [searchParams] = useSearchParams()
+  const pagoReturn = searchParams.get('pago')
+
   return (
     <div className="min-h-screen bg-zinc-100 py-0 sm:py-6 px-0 sm:px-4">
       <div className="max-w-md mx-auto space-y-3 sm:space-y-4">
+        {pagoReturn === 'ok' && (
+          <div className="rounded-none sm:rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+            ¡Pago recibido con éxito! Tu mensualidad ya quedó renovada y activa en el gimnasio.
+          </div>
+        )}
+        {pagoReturn === 'pendiente' && (
+          <div className="rounded-none sm:rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+            Tu pago está en confirmación por Mercado Pago. En cuanto se apruebe se activará automáticamente.
+          </div>
+        )}
+        {pagoReturn === 'error' && (
+          <div className="rounded-none sm:rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+            El pago no se completó. Puedes volver a intentarlo cuando desees.
+          </div>
+        )}
         {/* PORTAL PERSONAL DEL ALUMNO */}
         <div className="rounded-none sm:rounded-3xl bg-white border-b sm:border border-zinc-200 sm:shadow-sm overflow-hidden">
           <div className="bg-zinc-900 text-white p-5 flex items-center justify-between gap-3">

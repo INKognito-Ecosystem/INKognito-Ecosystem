@@ -56,6 +56,14 @@ function estadoAlumnoBadge(a) {
   return { label: `Activo · ${a.dias_restantes}d`, cls: 'bg-emerald-100 text-emerald-800', tipo: 'activo' }
 }
 
+const hoyColombiaISO = () => new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10)
+const mesColombiaISO = (iso) => {
+  if (!iso) return ''
+  const ts = new Date(iso).getTime()
+  if (Number.isNaN(ts)) return String(iso).slice(0, 7)
+  return new Date(ts - 5 * 3600 * 1000).toISOString().slice(0, 7)
+}
+
 export default function GymAdminPanelPage() {
   const [searchParams] = useSearchParams()
   const esDemo = import.meta.env.DEV && searchParams.get('demo') === '1'
@@ -105,7 +113,7 @@ export default function GymAdminPanelPage() {
   const [fotoAmpliada, setFotoAmpliada] = useState(null)
   const antroGaleriaRef = useRef(null)
   const [nuevaAntro, setNuevaAntro] = useState({
-    fecha: new Date().toISOString().slice(0, 10),
+    fecha: hoyColombiaISO(),
     peso_kg: '', estatura_cm: '', grasa_pct: '', musculo_pct: '',
     pecho_cm: '', cintura_cm: '', abdomen_cm: '', cadera_cm: '',
     brazo_izq_cm: '', brazo_der_cm: '', muslo_izq_cm: '', muslo_der_cm: '',
@@ -159,11 +167,21 @@ export default function GymAdminPanelPage() {
 
   useEffect(() => {
     const mpStatus = searchParams.get('mp')
+    const subStatus = searchParams.get('suscripcion')
     if (mpStatus === 'ok') {
       setMsg('¡Cuenta de Mercado Pago conectada! Ya puedes recibir pagos de mensualidades en línea.')
       setTab('config')
     } else if (mpStatus === 'error') {
       setMsg('No pudimos completar la conexión con Mercado Pago. Intenta nuevamente.')
+      setTab('config')
+    } else if (subStatus === 'ok') {
+      setMsg('¡Suscripción activada con éxito! Tu plan ya está activo en INKognito Gym System.')
+      setTab('config')
+    } else if (subStatus === 'pendiente') {
+      setMsg('Tu pago de suscripción está en confirmación por Mercado Pago. Se activará automáticamente al aprobarse.')
+      setTab('config')
+    } else if (subStatus === 'error') {
+      setMsg('El pago de suscripción no se completó. Puedes intentarlo de nuevo cuando desees.')
       setTab('config')
     }
     if (esDemo) return
@@ -259,9 +277,9 @@ export default function GymAdminPanelPage() {
     const activos = alumnos.filter((a) => estadoAlumnoBadge(a).tipo === 'activo').length
     const porVencer = alumnos.filter((a) => estadoAlumnoBadge(a).tipo === 'por_vencer').length
     const vencidos = alumnos.filter((a) => estadoAlumnoBadge(a).tipo === 'vencido').length
-    const mesActual = new Date().toISOString().slice(0, 7)
+    const mesActual = hoyColombiaISO().slice(0, 7)
     const ingresosMes = pagos
-      .filter((p) => String(p.created_at).slice(0, 7) === mesActual)
+      .filter((p) => mesColombiaISO(p.created_at) === mesActual)
       .reduce((acc, p) => acc + (Number(p.monto_cop) || 0), 0)
     return {
       total: alumnos.length,
@@ -337,8 +355,12 @@ export default function GymAdminPanelPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, query: q, metodo: q.toUpperCase().startsWith('GYM-') ? 'qr' : 'cedula' }),
       })
-      const data = await res.json()
-      setAccesoResultado(data)
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok && !data.semaforo) {
+        setAccesoResultado({ permitido: false, semaforo: 'rojo', mensaje: data.error || 'No se pudo validar el acceso.' })
+      } else {
+        setAccesoResultado(data)
+      }
       setAccesoQuery('')
       if (res.ok) cargarResumen(token)
     } finally {
@@ -458,7 +480,9 @@ export default function GymAdminPanelPage() {
       if (url) {
         setNuevaAntro((f) => ({ ...f, fotos: [...(f.fotos || []), url].slice(0, 3) }))
       }
-    } catch {} finally {
+    } catch (err) {
+      setMsg(err?.message || 'No pudimos subir la foto de progreso. Intenta de nuevo.')
+    } finally {
       setSubiendoAntroFoto(false)
     }
   }
@@ -531,10 +555,13 @@ export default function GymAdminPanelPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...nuevoPlan, token }),
     })
+    const data = await res.json().catch(() => ({}))
     if (res.ok) {
       setNuevoPlan({ nombre: '', precio: '', duracion_dias: 30, limite_entradas: '', descripcion: '' })
       setMsg('Plan creado.')
       cargarResumen(token)
+    } else {
+      setMsg(data.error || 'No se pudo crear el plan.')
     }
   }
 
@@ -591,10 +618,16 @@ export default function GymAdminPanelPage() {
   const eliminarPlan = async (id) => {
     if (!(await ecosystemConfirm('¿Ocultar este plan?', { title: 'Ocultar plan', confirmText: 'Ocultar', danger: true }))) return
     if (!esDemo) {
-      await fetch(`${PANEL_URL}/api/gym-planes?token=${encodeURIComponent(token)}&id=${id}`, { method: 'DELETE' })
+      const res = await fetch(`${PANEL_URL}/api/gym-planes?token=${encodeURIComponent(token)}&id=${id}`, { method: 'DELETE' })
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}))
+        setMsg(d.error || 'No se pudo ocultar el plan.')
+        return
+      }
     }
     setPlanes((prev) => prev.filter((p) => p.id !== id))
     if (editPlanId === id) { setEditPlanId(null); setEditPlanForm(null) }
+    setMsg('Plan ocultado.')
   }
 
   const crearEntrenador = async (e) => {
@@ -637,7 +670,12 @@ export default function GymAdminPanelPage() {
   const eliminarEntrenador = async (id) => {
     if (!(await ecosystemConfirm('¿Desactivar este entrenador? Su enlace de acceso dejará de funcionar.', { title: 'Desactivar entrenador', confirmText: 'Desactivar', danger: true }))) return
     if (!esDemo) {
-      await fetch(`${PANEL_URL}/api/gym-entrenadores?token=${encodeURIComponent(token)}&id=${id}`, { method: 'DELETE' })
+      const res = await fetch(`${PANEL_URL}/api/gym-entrenadores?token=${encodeURIComponent(token)}&id=${id}`, { method: 'DELETE' })
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}))
+        setMsg(d.error || 'No se pudo desactivar el entrenador.')
+        return
+      }
     }
     setEntrenadores((prev) => prev.filter((e) => e.id !== id))
     setMsg('Entrenador desactivado.')
@@ -661,9 +699,12 @@ export default function GymAdminPanelPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token, entrenador_id: ent.id }),
     })
+    const data = await res.json().catch(() => ({}))
     if (res.ok) {
       setMsg(`Liquidación registrada para ${ent.nombre}.`)
       cargarResumen(token)
+    } else {
+      setMsg(data.error || 'No se pudo registrar la liquidación.')
     }
   }
 
@@ -782,10 +823,10 @@ export default function GymAdminPanelPage() {
   }
 
   const resumenMetodos = useMemo(() => {
-    const mesActual = new Date().toISOString().slice(0, 7)
+    const mesActual = hoyColombiaISO().slice(0, 7)
     const acc = { efectivo: 0, nequi: 0, transferencia: 0, mercadopago: 0 }
     for (const p of pagos) {
-      if (String(p.created_at || '').slice(0, 7) !== mesActual) continue
+      if (mesColombiaISO(p.created_at) !== mesActual) continue
       const m = String(p.metodo || 'efectivo').toLowerCase()
       if (m in acc) acc[m] += Number(p.monto_cop) || 0
       else acc.efectivo += Number(p.monto_cop) || 0
@@ -881,9 +922,12 @@ export default function GymAdminPanelPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...perfilForm, token }),
     })
+    const data = await res.json().catch(() => ({}))
     if (res.ok) {
       setGym((g) => ({ ...g, ...perfilForm }))
       setMsg('Configuración del gimnasio actualizada.')
+    } else {
+      setMsg(data.error || 'No se pudo guardar la configuración.')
     }
   }
 
@@ -902,7 +946,9 @@ export default function GymAdminPanelPage() {
         maxDimension: 1600,
       })
       if (url) onUrl(url)
-    } catch {}
+    } catch (err) {
+      setMsg(err?.message || 'No pudimos subir la imagen. Verifica el formato e intenta de nuevo.')
+    }
   }
 
   const inputCls = 'w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs sm:text-sm text-zinc-900 focus:outline-none focus:border-zinc-900'
@@ -2124,7 +2170,7 @@ export default function GymAdminPanelPage() {
                     lat={perfilForm.lat ?? null}
                     lng={perfilForm.lng ?? null}
                     departamento={perfilForm.departamento || ''}
-                    municipio={perfilForm.municipio || ''}
+                    municipio={perfilForm.ciudad || ''}
                     accentColor="#18181b"
                     onChange={({ lat, lng }) => setPerfilForm((f) => ({ ...f, lat, lng }))}
                   />

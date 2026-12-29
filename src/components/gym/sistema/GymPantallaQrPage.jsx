@@ -12,11 +12,11 @@ export async function loader({ params }) {
   }
   try {
     const res = await fetch(`${PANEL_URL}/api/gym-entrada-info/${encodeURIComponent(slug)}`)
-    if (!res.ok) return { gym: null }
-    const data = await res.json()
-    return { gym: data.gym }
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) return { gym: null, errorMsg: data.error || null }
+    return { gym: data.gym, errorMsg: null }
   } catch {
-    return { gym: null }
+    return { gym: null, errorMsg: null }
   }
 }
 
@@ -25,13 +25,13 @@ export function meta({ data }) {
 }
 
 export default function GymPantallaQrPage() {
-  const { gym } = useLoaderData() || {}
+  const { gym, errorMsg } = useLoaderData() || {}
 
   if (!gym) {
     return (
       <div className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center p-6 text-center">
         <Dumbbell size={40} className="text-zinc-500 mb-3" />
-        <h1 className="text-xl font-black mb-2">Gimnasio no encontrado</h1>
+        <h1 className="text-xl font-black mb-2">{errorMsg || 'Gimnasio no encontrado'}</h1>
         <Link to="/gym" className="px-5 py-2.5 rounded-full bg-white text-zinc-950 text-xs font-bold">
           Ir a INKognito Gym System
         </Link>
