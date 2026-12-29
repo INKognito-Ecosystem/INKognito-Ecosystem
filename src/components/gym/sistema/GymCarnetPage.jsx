@@ -206,12 +206,12 @@ export default function GymCarnetPage() {
               {alumno.gym_ciudad && <p className="text-[11px] text-zinc-400">{alumno.gym_ciudad}</p>}
             </div>
             {alumno.gym_logo ? (
-              <div className="w-11 h-11 rounded-xl bg-white p-0.5 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-xs">
-                <img src={alumno.gym_logo} alt={alumno.gym_nombre} className="w-full h-full object-contain" />
+              <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm ring-2 ring-white/20">
+                <img src={alumno.gym_logo} alt={alumno.gym_nombre} className="w-full h-full object-cover" />
               </div>
             ) : (
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
-                <Dumbbell size={18} />
+              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center flex-shrink-0">
+                <Dumbbell size={20} />
               </div>
             )}
           </div>
@@ -689,16 +689,11 @@ export default function GymCarnetPage() {
               >
                 {pagando ? 'Abriendo Mercado Pago...' : 'Pagar renovación online'}
               </button>
-            ) : alumno.gym_whatsapp ? (
-              <a
-                href={`https://wa.me/${alumno.gym_whatsapp}?text=${encodeURIComponent(`Hola ${alumno.gym_nombre}, quiero renovar mi mensualidad (${alumno.nombre} · ${alumno.codigo_qr}).`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 rounded-full bg-emerald-600 text-white text-xs font-black tracking-wider flex items-center justify-center gap-1.5"
-              >
-                <MessageCircle size={15} /> Renovar por WhatsApp
-              </a>
-            ) : null}
+            ) : (
+              <div className="rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-[11px] text-zinc-600 leading-relaxed">
+                Este gimnasio aún no ha activado pagos en línea. Renueva tu mensualidad directamente en recepción.
+              </div>
+            )}
           </div>
         )}
 
