@@ -205,9 +205,15 @@ export default function GymCarnetPage() {
               <h1 className="text-base font-black truncate mt-0.5">{alumno.gym_nombre}</h1>
               {alumno.gym_ciudad && <p className="text-[11px] text-zinc-400">{alumno.gym_ciudad}</p>}
             </div>
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
-              <Dumbbell size={18} />
-            </div>
+            {alumno.gym_logo ? (
+              <div className="w-11 h-11 rounded-xl bg-white p-0.5 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-xs">
+                <img src={alumno.gym_logo} alt={alumno.gym_nombre} className="w-full h-full object-contain" />
+              </div>
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
+                <Dumbbell size={18} />
+              </div>
+            )}
           </div>
 
           <div className="p-5 text-center space-y-3">
