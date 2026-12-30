@@ -31,24 +31,46 @@ const supplyJsonLd = {
   "areaServed": "Colombia"
 }
 
+async function fetchJsonWithTimeout(url, timeoutMs = 5500) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const r = await fetch(url, { signal: controller.signal })
+    return r.ok ? await r.json() : {}
+  } catch {
+    return {}
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function loader() {
   const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
-  const seed = getVitrinaSeed()
-  const [counts, imgs, fisicosPage, afiliadosPage] = await Promise.all([
-    fetchCatalogCounts('supply'),
-    fetch(`${PANEL_URL}/api/visual/supply`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
-    // Separar físicos y afiliados evita que importaciones masivas de tiendas
-    // desplacen Selección internacional, Cursos y Recursos del Home.
-    fetchCatalogPage('supply', { tipo: 'fisico', limit: 48 }),
-    fetchCatalogPage('supply', { tipo: 'afiliado', limit: 24 }),
-  ])
-  const vitrinaFisicos = seleccionarVitrinaJusta(fisicosPage.items, { max: 20, seed })
-  const productsInitial = {
-    items: [...vitrinaFisicos, ...afiliadosPage.items],
-    nextCursor: null,
-    hasMore: false,
+  try {
+    const seed = getVitrinaSeed()
+    const [counts, imgs, fisicosPage, afiliadosPage] = await Promise.all([
+      fetchCatalogCounts('supply'),
+      fetchJsonWithTimeout(`${PANEL_URL}/api/visual/supply`, 5500),
+      // Separar físicos y afiliados evita que importaciones masivas de tiendas
+      // desplacen Selección internacional, Cursos y Recursos del Home.
+      fetchCatalogPage('supply', { tipo: 'fisico', limit: 48 }),
+      fetchCatalogPage('supply', { tipo: 'afiliado', limit: 24 }),
+    ])
+    const vitrinaFisicos = seleccionarVitrinaJusta(Array.isArray(fisicosPage?.items) ? fisicosPage.items : [], { max: 20, seed })
+    const afiliadosItems = Array.isArray(afiliadosPage?.items) ? afiliadosPage.items : []
+    const productsInitial = {
+      items: [...vitrinaFisicos, ...afiliadosItems],
+      nextCursor: null,
+      hasMore: false,
+    }
+    return { counts: counts || {}, imgs: imgs || {}, productsInitial }
+  } catch {
+    return {
+      counts: {},
+      imgs: {},
+      productsInitial: { items: [], nextCursor: null, hasMore: false },
+    }
   }
-  return { counts, imgs, productsInitial }
 }
 
 export async function clientLoader({ serverLoader }) {

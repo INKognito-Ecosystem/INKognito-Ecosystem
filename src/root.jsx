@@ -471,6 +471,21 @@ function OfflineNotice() {
 
 export default function Root() {
   useAnalyticsScripts()
+  useEffect(() => {
+    const onPreloadError = (event) => {
+      try {
+        const KEY = 'ink_auto_reload_ts'
+        const last = Number(sessionStorage.getItem(KEY) || 0)
+        if (Date.now() - last > 15_000) {
+          event?.preventDefault?.()
+          sessionStorage.setItem(KEY, String(Date.now()))
+          window.location.reload()
+        }
+      } catch {}
+    }
+    window.addEventListener('vite:preloadError', onPreloadError)
+    return () => window.removeEventListener('vite:preloadError', onPreloadError)
+  }, [])
   return (
     <HelmetProvider>
       <SupplyCartProvider>
@@ -502,9 +517,11 @@ export function ErrorBoundary() {
   const [isOffline, setIsOffline] = useState(
     () => typeof navigator !== 'undefined' && navigator.onLine === false
   )
+  const isTransientServerError = isHttpError && error.status >= 502 && error.status <= 504
   const isNetworkOrChunkError =
-    !isHttpError &&
-    /failed to fetch|load failed|networkerror|dynamically imported module|loading chunk/i.test(msg)
+    isTransientServerError ||
+    (!isHttpError &&
+      /failed to fetch|load failed|networkerror|dynamically imported module|importing a module script failed|unable to preload css|loading chunk/i.test(msg))
 
   useEffect(() => {
     if (typeof window === 'undefined') return
