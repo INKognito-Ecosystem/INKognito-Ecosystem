@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import {
   PenTool,
@@ -46,12 +47,31 @@ export default function EcosystemAppLauncher({
 }) {
   const [open, setOpen] = useState(false)
   const [joinOpen, setJoinOpen] = useState(false)
+  const [menuPos, setMenuPos] = useState(null)
   const wrapRef = useRef(null)
+  const panelRef = useRef(null)
 
   useEffect(() => {
     if (!open) return
+    const updatePosition = () => {
+      const btn = wrapRef.current
+      if (!btn) return
+      const rect = btn.getBoundingClientRect()
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const panelW = Math.min(320, vw - 24)
+      // Alinear al borde derecho del botón, siempre dentro del viewport (mín. 12px de margen)
+      const desiredRight = vw - rect.right
+      const right = Math.max(12, Math.min(desiredRight, vw - panelW - 12))
+      const top = Math.max(12, Math.min(rect.bottom + 10, vh - 120))
+      setMenuPos({ top, right })
+    }
+    updatePosition()
+
     const onOutside = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false)
+      if (wrapRef.current?.contains(e.target)) return
+      if (panelRef.current?.contains(e.target)) return
+      setOpen(false)
     }
     const onKey = (e) => {
       if (e.key === 'Escape') setOpen(false)
@@ -59,10 +79,14 @@ export default function EcosystemAppLauncher({
     document.addEventListener('mousedown', onOutside)
     document.addEventListener('touchstart', onOutside)
     window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', updatePosition)
+    window.addEventListener('scroll', updatePosition, true)
     return () => {
       document.removeEventListener('mousedown', onOutside)
       document.removeEventListener('touchstart', onOutside)
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('scroll', updatePosition, true)
     }
   }, [open])
 
@@ -156,11 +180,13 @@ export default function EcosystemAppLauncher({
           <EcosystemDotsIcon size={17} />
         </button>
 
-        {open && (
+        {open && menuPos && typeof document !== 'undefined' && createPortal(
           <div
+            ref={panelRef}
             role="dialog"
             aria-label="Selector de módulos INKognito Ecosystem"
-            className="fixed sm:absolute right-3 sm:right-0 top-[60px] sm:top-full sm:mt-2.5 z-[120] w-[min(320px,calc(100vw-24px))] rounded-2xl border border-zinc-200 bg-white text-zinc-900 p-3.5 shadow-2xl shadow-black/20"
+            style={{ top: `${menuPos.top}px`, right: `${menuPos.right}px` }}
+            className="fixed z-[120] w-[min(320px,calc(100vw-24px))] max-h-[calc(100vh-24px)] overflow-y-auto rounded-2xl border border-zinc-200 bg-white text-zinc-900 p-3.5 shadow-2xl shadow-black/20"
           >
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">
@@ -197,7 +223,8 @@ export default function EcosystemAppLauncher({
                 <span>Ir al inicio del Ecosistema</span>
               </Link>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </div>
 

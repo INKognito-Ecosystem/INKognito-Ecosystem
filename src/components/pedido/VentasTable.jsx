@@ -6,8 +6,15 @@ const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://inkognito-ecosystem.c
 const ESTADO_LABEL = { aprobado: 'Pagado', rechazado: 'Rechazado' }
 const ESTADO_CLASE = { aprobado: 'text-green-600 font-bold', rechazado: 'text-gray-400' }
 
+function normalizarWaPhone(raw) {
+  const d = String(raw || '').replace(/\D/g, '')
+  if (!d) return ''
+  if (d.length === 10 && d.startsWith('3')) return `57${d}`
+  return d
+}
+
 function mensajeWhatsapp(venta, vendorNombre, module) {
-  const items = venta.items.map((it) => `${it.cantidad}x ${it.product_nombre}${it.variant ? ` (${it.variant})` : ''}`).join('\n')
+  const items = (venta.items || []).map((it) => `${it.cantidad}x ${it.product_nombre}${it.variant ? ` (${it.variant})` : ''}`).join('\n')
   const link = venta.token_seguimiento ? `${SITE_URL}/pedido/seguimiento?compra=${venta.id}&token=${venta.token_seguimiento}&module=${module}` : null
   return [
     `Hola${venta.cliente_nombre ? ` ${venta.cliente_nombre}` : ''} 👋 Soy${vendorNombre ? ` ${vendorNombre}` : ' tu vendedor'}. Te confirmo que ya recibí tu pedido:`,
@@ -33,15 +40,22 @@ export default function VentasTable({ ventas, municipioLabel = (m) => m, module 
         </thead>
         <tbody>
           {ventas.map((v) => (
-            <tr key={v.id} className="border-b border-gray-100 last:border-0">
-              <td className="py-2 pr-1 truncate">{v.items.map((i) => `${i.cantidad}x ${i.product_nombre}`).join(', ')}</td>
-              <td className="py-2 px-1 text-right font-black whitespace-nowrap">${Number(v.monto_estudio).toLocaleString('es-CO')}</td>
-              <td className={`py-2 px-1 whitespace-nowrap ${ESTADO_CLASE[v.estado] || 'text-amber-600 font-bold'}`}>{ESTADO_LABEL[v.estado] || 'Pendiente'}</td>
-              <td className="py-2 pl-1 text-right">
+            <tr
+              key={v.id}
+              onClick={() => setSeleccionada(v)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSeleccionada(v) } }}
+              className="border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-50 transition-colors"
+            >
+              <td className="py-2.5 pr-1 truncate">{(v.items || []).map((i) => `${i.cantidad}x ${i.product_nombre}`).join(', ')}</td>
+              <td className="py-2.5 px-1 text-right font-black whitespace-nowrap">${Number(v.monto_estudio).toLocaleString('es-CO')}</td>
+              <td className={`py-2.5 px-1 whitespace-nowrap ${ESTADO_CLASE[v.estado] || 'text-amber-600 font-bold'}`}>{ESTADO_LABEL[v.estado] || 'Pendiente'}</td>
+              <td className="py-2.5 pl-1 text-right">
                 <button
                   type="button"
-                  onClick={() => setSeleccionada(v)}
-                  className="inline-flex items-center gap-1 text-gray-500 hover:text-gray-900 font-bold uppercase tracking-wide text-[10px]"
+                  onClick={(e) => { e.stopPropagation(); setSeleccionada(v) }}
+                  className="inline-flex items-center gap-1 text-gray-500 hover:text-gray-900 font-bold uppercase tracking-wide text-[10px] cursor-pointer"
                 >
                   <Eye size={12} /> Ver
                 </button>
@@ -68,7 +82,7 @@ export default function VentasTable({ ventas, municipioLabel = (m) => m, module 
                   <p className="font-bold text-gray-900">{seleccionada.cliente_nombre || 'Cliente'}</p>
                   {seleccionada.cliente_telefono && (
                     <a
-                      href={`https://wa.me/${seleccionada.cliente_telefono}?text=${encodeURIComponent(mensajeWhatsapp(seleccionada, vendorNombre, module))}`}
+                      href={`https://wa.me/${normalizarWaPhone(seleccionada.cliente_telefono)}?text=${encodeURIComponent(mensajeWhatsapp(seleccionada, vendorNombre, module))}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1.5 text-green-600 font-semibold hover:text-green-700"

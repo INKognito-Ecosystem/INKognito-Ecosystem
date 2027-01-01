@@ -154,12 +154,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
       if (provRefM.current && !provRefM.current.contains(e.target)) setProvAbiertoM(false)
     }
     document.addEventListener('mousedown', onClickFuera)
-    const itemsVisibles = useMemo(() => {
-    if (orden === 'precio_asc' || provFiltro !== 'todos') return items
-    return intercalarCatalogoJusto(items)
-  }, [items, orden, provFiltro])
-
-  return () => document.removeEventListener('mousedown', onClickFuera)
+    return () => document.removeEventListener('mousedown', onClickFuera)
   }, [])
 
   // Sin tildes/mayúsculas para que "cartucho" encuentre "Cartúcho" — mismo
@@ -210,12 +205,7 @@ export default function SupplyCategoryPage({ title, categoria, slug, intro, guid
       setMasDisponible(page.hasMore)
       setCargandoFiltro(false)
     }, demora)
-    const itemsVisibles = useMemo(() => {
-    if (orden === 'precio_asc' || provFiltro !== 'todos') return items
-    return intercalarCatalogoJusto(items)
-  }, [items, orden, provFiltro])
-
-  return () => { activo = false; clearTimeout(timer) }
+    return () => { activo = false; clearTimeout(timer) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orden, busqueda, provFiltro, categoria])
 

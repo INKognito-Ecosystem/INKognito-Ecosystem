@@ -871,13 +871,29 @@ export default function ArtistasColombiaPage() {
               el radio cercano (50 km), el aviso vive justo debajo en esta
               misma franja gris. */}
           {ciudadActiva && !query && (
-            <button
-              onClick={() => setQuery(ciudadActiva.municipio)}
-              className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 transition-colors mt-3"
-            >
-              <MapPin size={12} />
-              ¿Buscas tatuadores en {ciudadActiva.municipio}?
-            </button>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-gray-500">
+              <button
+                type="button"
+                onClick={() => setQuery(ciudadActiva.municipio)}
+                className="inline-flex items-center gap-1.5 hover:text-gray-800 transition-colors cursor-pointer"
+              >
+                <MapPin size={12} />
+                ¿Buscas tatuadores en {ciudadActiva.municipio}?
+              </button>
+              {!cercaDeTiActivo && (
+                <>
+                  <span className="text-gray-300" aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={usarMiUbicacion}
+                    disabled={ubicando}
+                    className="font-semibold text-gray-700 underline underline-offset-2 hover:text-gray-950 transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    {ubicando ? 'Ubicando…' : 'Usar mi ubicación'}
+                  </button>
+                </>
+              )}
+            </div>
           )}
           {fueraDeRadio && (
             <p className="text-[11px] font-semibold text-gray-700 mt-1.5 max-w-md mx-auto leading-snug">

@@ -327,7 +327,7 @@ export default function MisEnviosVendorSection({ token, module = 'store', enCobe
         <div className="space-y-3">
           {pendientes.map((c) => {
             const destinoEnRuta = esZonaRuta(c.cliente_municipio)
-            const puedeElegirTransportadora = tiendaEnRuta && destinoEnRuta
+            const puedeElegirTransportadora = tiendaEnRuta && destinoEnRuta && transportadoras.length > 0
             return (
             <div key={c.id} className="-mx-4 sm:mx-0 bg-gray-50 border-y sm:border border-gray-200 sm:rounded-xl px-4 py-4">
               <p className="font-black text-sm">{c.cliente_nombre || 'Cliente'}</p>
