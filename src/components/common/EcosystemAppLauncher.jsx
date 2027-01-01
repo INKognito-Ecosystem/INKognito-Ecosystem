@@ -60,9 +60,11 @@ export default function EcosystemAppLauncher({
       const vw = window.innerWidth
       const vh = window.innerHeight
       const panelW = Math.min(320, vw - 24)
-      // Alinear al borde derecho del botón, siempre dentro del viewport (mín. 12px de margen)
-      const desiredRight = vw - rect.right
-      const right = Math.max(12, Math.min(desiredRight, vw - panelW - 12))
+      // En móvil: siempre anclado limpio a la derecha (12px, igual que right-3)
+      // En desktop: alineado al borde derecho del botón dentro del viewport
+      const right = vw < 640
+        ? 12
+        : Math.max(12, Math.min(vw - rect.right, vw - panelW - 12))
       const top = Math.max(12, Math.min(rect.bottom + 10, vh - 120))
       setMenuPos({ top, right })
     }
