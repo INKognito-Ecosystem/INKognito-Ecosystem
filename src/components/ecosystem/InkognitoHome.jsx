@@ -475,7 +475,7 @@ export default function InkognitoHome() {
 
       <div className="relative z-10 w-full text-center pb-2 sm:pb-3 shrink-0" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.75)' }}>
         <p className="text-white text-[9.5px] sm:text-[12px]">
-          © 2026 INKognito Ecosystem. Todos los derechos reservados.
+          © 2027 INKognito Ecosystem. Todos los derechos reservados.
         </p>
         <div className="flex justify-center items-center flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[11px] sm:text-[12px]">
           <button type="button" onClick={() => setLegalOpen('terminos')} className="text-white/90 hover:text-white hover:underline underline-offset-2 transition-colors">

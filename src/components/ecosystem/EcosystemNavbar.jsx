@@ -145,7 +145,7 @@ export default function EcosystemNavbar({ logoFilter = null, showTagline = false
 
           <div className="mt-auto border-t border-zinc-200 pt-6 pb-6">
             <p className="text-zinc-400 text-[10px] tracking-[0.2em] uppercase text-center">
-              INKognito Ecosystem © 2026
+              INKognito Ecosystem © 2027
             </p>
           </div>
         </div>

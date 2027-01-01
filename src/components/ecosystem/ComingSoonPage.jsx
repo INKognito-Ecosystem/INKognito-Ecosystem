@@ -49,7 +49,7 @@ export default function ComingSoonPage() {
       {/* COPYRIGHT */}
       <div className="absolute bottom-4 w-full text-center z-10 px-4">
         <p className="text-zinc-700 text-[10px] sm:text-xs tracking-widest uppercase">
-          © 2026 INKOGNITO. Todos los derechos reservados.
+          © 2027 INKOGNITO. Todos los derechos reservados.
         </p>
       </div>
 
