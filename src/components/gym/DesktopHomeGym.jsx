@@ -4,7 +4,7 @@ import EcosystemAppLauncher from '../common/EcosystemAppLauncher'
 import {
   Search, ShoppingCart, Globe, ArrowRight, X, ChevronDown,
   ChevronLeft, ChevronRight, Dumbbell, QrCode, Activity,
-  Wrench, FileText, MapPin, Share2, ShieldCheck, Building2, Store, FlaskConical,
+  Wrench, FileText, MapPin, Share2, ShieldCheck, Building2, Store, FlaskConical, UserCheck,
 } from 'lucide-react'
 import { useGymCart } from '../../contexts/GymCartContext'
 import CartDrawerGym from './CartDrawerGym'
@@ -673,6 +673,33 @@ export default function DesktopHomeGym({
                   </Link>
                 </div>
               )}
+
+              {/* Tarjeta compacta de acceso a Entrenadores · Training Digital debajo de gimnasios */}
+              <div className="mt-5 pt-4 border-t border-zinc-100 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
+                    <UserCheck size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-zinc-900">¿Buscas entrenador personal o asesoría online?</p>
+                    <p className="text-[11px] text-zinc-500 truncate">Explora entrenadores con Training Digital (rutinas en GIF + seguimiento) en toda Colombia.</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <Link
+                    to="/gym/entrenador/registrar"
+                    className="px-3.5 py-2 rounded-full border border-zinc-300 hover:border-zinc-900 text-zinc-800 text-xs font-bold transition-colors"
+                  >
+                    Soy entrenador
+                  </Link>
+                  <Link
+                    to="/gym/entrenadores"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-bold transition-colors"
+                  >
+                    Ver entrenadores <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </div>
             </div>
           </section>
 

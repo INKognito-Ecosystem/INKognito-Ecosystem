@@ -1,5 +1,7 @@
-import { Link } from 'react-router'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import NavbarGym from '../NavbarGym'
+import GymCategoryRibbon from '../GymCategoryRibbon'
 import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import { PlayCircle, ArrowLeft, ArrowRight, ExternalLink, FileText, Wrench, X } from 'lucide-react'
@@ -66,30 +68,33 @@ const VIDEOS = [
 ]
 
 export default function VideosTutorialesPage() {
-  const { prev, next } = getAdjacentCategories('tutoriales')
+  const [searchParams] = useSearchParams()
+  const [busq, setBusq] = useState(() => searchParams.get('q') || '')
+
+  useEffect(() => {
+    const qUrl = searchParams.get('q')
+    if (qUrl !== null) setBusq(qUrl)
+  }, [searchParams])
+
+  const videosFiltrados = useMemo(() => {
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const tokens = norm(busq).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
+    if (!tokens.length) return VIDEOS
+    return VIDEOS.filter((v) => {
+      const hay = norm(`${v.titulo} ${v.resumen} ${v.categoria}`)
+      return tokens.every((tk) => hay.includes(tk))
+    })
+  }, [busq])
 
   return (
     <div className="min-h-screen bg-white text-zinc-900">
-      <NavbarGym />
+      <NavbarGym searchValue={busq} onSearchChange={setBusq} />
+      <GymCategoryRibbon />
 
       {/* HERO EDITORIAL */}
-      <section className="relative pt-20 md:pt-28 pb-10 md:pb-14 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
+      <section className="relative pt-5 md:pt-8 pb-8 md:pb-12 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
         <div className="absolute inset-0 opacity-[0.035] pointer-events-none" style={GRID_PATTERN} />
         <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-zinc-100">
-            {prev ? (
-              <Link to={`/gym/${prev.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
-                <ArrowLeft size={15} />
-                <span>{prev.name}</span>
-              </Link>
-            ) : <span />}
-            {next ? (
-              <Link to={`/gym/${next.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
-                <span>{next.name}</span>
-                <ArrowRight size={15} />
-              </Link>
-            ) : <span />}
-          </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-3xl flex-1">
@@ -97,13 +102,6 @@ export default function VideosTutorialesPage() {
                 <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.02] text-zinc-900">
                   Tutoriales <span className="text-zinc-400">en video</span>
                 </h1>
-                <Link
-                  to="/gym"
-                  aria-label="Volver a Gym System"
-                  className="w-9 h-9 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
-                >
-                  <X size={17} />
-                </Link>
               </div>
               <p className="mt-4 text-zinc-600 text-sm md:text-base leading-relaxed">
                 Aprende paso a paso cómo construir tus propios equipos caseros con materiales accesibles: discos, mancuernas, racks y accesorios probados en entrenamiento real. Todos los videos son gratuitos y se reproducen directo desde YouTube.
@@ -136,7 +134,14 @@ export default function VideosTutorialesPage() {
       {/* GRID DE VIDEOS */}
       <section className="py-10 md:py-16 px-4 md:px-6 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {VIDEOS.map((v) => (
+          {videosFiltrados.length === 0 ? (
+            <div className="col-span-full rounded-2xl border border-zinc-200 bg-zinc-50 p-8 text-center">
+              <p className="text-sm font-bold text-zinc-800">No encontramos tutoriales para &ldquo;{busq}&rdquo;.</p>
+              <button type="button" onClick={() => setBusq('')} className="mt-2 text-xs font-bold text-zinc-600 underline cursor-pointer">
+                Ver todos los tutoriales
+              </button>
+            </div>
+          ) : videosFiltrados.map((v) => (
             <article
               key={v.id}
               className="border border-zinc-200 bg-white rounded-2xl overflow-hidden flex flex-col hover:border-zinc-900 hover:shadow-md transition-all duration-300"

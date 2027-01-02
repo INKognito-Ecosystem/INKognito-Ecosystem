@@ -1,5 +1,7 @@
-import { Link, useLoaderData } from 'react-router'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
 import NavbarGym from '../NavbarGym'
+import GymCategoryRibbon from '../GymCategoryRibbon'
 import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import { FaInstagram, FaFacebookF, FaYoutube } from 'react-icons/fa'
@@ -31,30 +33,33 @@ export function meta() {
 
 export default function RecursosPage() {
   const { items: ebooks } = useLoaderData()
-  const { prev, next } = getAdjacentCategories('recursos')
+  const [searchParams] = useSearchParams()
+  const [busq, setBusq] = useState(() => searchParams.get('q') || '')
+
+  useEffect(() => {
+    const qUrl = searchParams.get('q')
+    if (qUrl !== null) setBusq(qUrl)
+  }, [searchParams])
+
+  const ebooksFiltrados = useMemo(() => {
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const tokens = norm(busq).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
+    if (!tokens.length) return ebooks
+    return ebooks.filter((eb) => {
+      const hay = norm(`${eb.name || ''} ${eb.descripcion || ''}`)
+      return tokens.every((tk) => hay.includes(tk))
+    })
+  }, [ebooks, busq])
 
   return (
     <div className="min-h-screen bg-white text-zinc-900">
-      <NavbarGym />
+      <NavbarGym searchValue={busq} onSearchChange={setBusq} />
+      <GymCategoryRibbon />
 
       {/* HERO EDITORIAL */}
-      <section className="relative pt-20 md:pt-28 pb-10 md:pb-14 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
+      <section className="relative pt-5 md:pt-8 pb-8 md:pb-12 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
         <div className="absolute inset-0 opacity-[0.035] pointer-events-none" style={GRID_PATTERN} />
         <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-zinc-100">
-            {prev ? (
-              <Link to={`/gym/${prev.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
-                <ArrowLeft size={15} />
-                <span>{prev.name}</span>
-              </Link>
-            ) : <span />}
-            {next ? (
-              <Link to={`/gym/${next.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
-                <span>{next.name}</span>
-                <ArrowRight size={15} />
-              </Link>
-            ) : <span />}
-          </div>
 
           <div className="flex items-start justify-between gap-3">
             <div className="max-w-3xl">
@@ -65,13 +70,6 @@ export default function RecursosPage() {
                 Ebooks y guías prácticas nacidas de la experiencia real: cómo construir hábitos, entrenar sin equipo y montar tu espacio desde cero sin gastar de más. Descárgalos gratis y empieza hoy.
               </p>
             </div>
-            <Link
-              to="/gym"
-              aria-label="Volver a Gym System"
-              className="w-9 h-9 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
-            >
-              <X size={17} />
-            </Link>
           </div>
             <div className="mt-5 flex flex-wrap gap-2">
               <span className="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700">
@@ -89,9 +87,9 @@ export default function RecursosPage() {
 
       {/* GRID DE EBOOKS */}
       <section className="py-10 md:py-16 px-4 md:px-6 max-w-7xl mx-auto">
-        {ebooks.length > 0 ? (
+        {ebooksFiltrados.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-            {ebooks.map((eb) => {
+            {ebooksFiltrados.map((eb) => {
               const url = eb.url_ventas || eb.url_checkout || '#'
               return (
                 <article

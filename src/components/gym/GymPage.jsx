@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import { intercalarCatalogoJusto, intercalarGimnasiosJusto } from '../../lib/homeVitrina'
-import { Wrench, Dumbbell, ArrowRight, ShieldCheck, MapPin, ChevronRight, Store, FlaskConical } from 'lucide-react'
+import { Wrench, Dumbbell, ArrowRight, ShieldCheck, MapPin, ChevronRight, Store, FlaskConical, UserCheck } from 'lucide-react'
 import NavbarGym from './NavbarGym'
 import GymMobileNav from './GymMobileNav'
+import GymCategoryRibbon from './GymCategoryRibbon'
 import DesktopHomeGym from './DesktopHomeGym'
 import FooterGym from './FooterGym'
 import { GYM_SECCIONES } from '../../data/gymSecciones'
@@ -114,37 +115,7 @@ export default function GymPage() {
         <NavbarGym searchValue={busquedaGym} onSearchChange={setBusquedaGym} />
 
         {/* CATEGORÍAS — listón móvil */}
-        <div className="pt-16">
-          <div className="flex items-center gap-4 overflow-x-auto px-4 py-2.5 bg-zinc-700 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="flex-shrink-0 text-[13px] font-extrabold pb-1 border-b-2 whitespace-nowrap text-white border-white">
-              Todos
-            </span>
-            {GYM_SECCIONES.map(s => (
-              s.scrollTo ? (
-                <button
-                  key={s.titulo}
-                  type="button"
-                  onClick={() => scrollToSection(s.scrollTo)}
-                  className={RIBBON_ITEM}
-                >
-                  {s.titulo}
-                </button>
-              ) : s.link === '/suplementos' ? (
-                <Link
-                  key={s.titulo}
-                  to={s.link}
-                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-950 border border-white/15 text-white hover:bg-white hover:text-zinc-950 hover:border-white text-[12px] font-bold whitespace-nowrap transition-colors"
-                >
-                  <FlaskConical size={12} /> {s.titulo}
-                </Link>
-              ) : (
-                <Link key={s.titulo} to={s.link} className={RIBBON_ITEM}>
-                  {s.titulo}
-                </Link>
-              )
-            ))}
-          </div>
-        </div>
+        <GymCategoryRibbon />
 
         {/* BANNER MÓVIL ROTATIVO — ancho completo con separación superior y puntas redondas */}
         <GymSupleMobileBanner initial="gym" className="mt-3 mb-5" />
@@ -218,10 +189,30 @@ export default function GymPage() {
             </div>
           )}
 
+          {/* Puente directo a Entrenadores · Training Digital */}
+          <Link
+            to="/gym/entrenadores"
+            className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 hover:border-zinc-900 p-4 flex items-center justify-between gap-3 transition-all"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
+                <UserCheck size={18} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">Training Digital</p>
+                <p className="text-sm font-black text-zinc-900 leading-tight">¿Buscas entrenador personal?</p>
+                <p className="text-[11px] text-zinc-500 mt-0.5 truncate">Rutinas en GIF y asesoría online en toda Colombia</p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-900 text-white text-[11px] font-bold flex-shrink-0">
+              Ver <ArrowRight size={12} />
+            </span>
+          </Link>
+
           {/* Puente directo a Suplementos (Suple) */}
           <Link
             to="/suplementos"
-            className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 hover:border-zinc-900 p-4 flex items-center justify-between gap-3 transition-all"
+            className="mt-3 rounded-2xl border border-zinc-200 bg-zinc-50 hover:border-zinc-900 p-4 flex items-center justify-between gap-3 transition-all"
           >
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">

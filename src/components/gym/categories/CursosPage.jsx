@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react'
-import { Link, useLoaderData } from 'react-router'
+import { useState, useMemo, useEffect } from 'react'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
 import NavbarGym from '../NavbarGym'
+import GymCategoryRibbon from '../GymCategoryRibbon'
 import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import { ExternalLink, BookOpen, PlayCircle, ArrowLeft, ArrowRight, X, Star, Flame } from 'lucide-react'
@@ -63,9 +64,15 @@ export function meta() {
 
 export default function CursosPage() {
   const { items: cursos } = useLoaderData()
-  const { prev, next } = getAdjacentCategories('cursos')
+  const [searchParams] = useSearchParams()
   const [filtro, setFiltro] = useState('todos')
+  const [busq, setBusq] = useState(() => searchParams.get('q') || '')
   const [descItem, setDescItem] = useState(null)
+
+  useEffect(() => {
+    const qUrl = searchParams.get('q')
+    if (qUrl !== null) setBusq(qUrl)
+  }, [searchParams])
 
   const filterTabs = useMemo(() => {
     return GYM_CURSO_FILTERS.map((f) => ({
@@ -76,31 +83,24 @@ export default function CursosPage() {
 
   const cursosFiltrados = useMemo(() => {
     const active = GYM_CURSO_FILTERS.find((f) => f.id === filtro) || GYM_CURSO_FILTERS[0]
-    return cursos.filter((c) => matchesGymCursoFilter(c, active))
-  }, [cursos, filtro])
+    const tokens = normaliza(busq).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
+    return cursos.filter((c) => {
+      if (!matchesGymCursoFilter(c, active)) return false
+      if (!tokens.length) return true
+      const hay = normaliza(`${c.name || ''} ${c.descripcion || ''} ${c.categoria || ''}`)
+      return tokens.every((tk) => hay.includes(tk))
+    })
+  }, [cursos, filtro, busq])
 
   return (
     <div className="min-h-screen bg-white text-zinc-900">
-      <NavbarGym />
+      <NavbarGym searchValue={busq} onSearchChange={setBusq} />
+      <GymCategoryRibbon />
 
       {/* HERO COMPACTO Y EJECUTIVO */}
-      <section className="relative pt-20 md:pt-24 pb-5 md:pb-6 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
+      <section className="relative pt-5 md:pt-6 pb-5 md:pb-6 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
         <div className="absolute inset-0 opacity-[0.035] pointer-events-none" style={GRID_PATTERN} />
         <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="flex items-center justify-between gap-3 mb-3.5 pb-2.5 border-b border-zinc-100">
-            {prev ? (
-              <Link to={`/gym/${prev.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
-                <ArrowLeft size={15} />
-                <span>{prev.name}</span>
-              </Link>
-            ) : <span />}
-            {next ? (
-              <Link to={`/gym/${next.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
-                <span>{next.name}</span>
-                <ArrowRight size={15} />
-              </Link>
-            ) : <span />}
-          </div>
 
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -111,13 +111,6 @@ export default function CursosPage() {
                 Formación y cursos de entrenamiento
               </h1>
             </div>
-            <Link
-              to="/gym"
-              aria-label="Volver a Gym System"
-              className="w-8 h-8 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
-            >
-              <X size={16} />
-            </Link>
           </div>
 
           <p className="mt-2.5 text-zinc-600 text-xs sm:text-sm leading-relaxed w-full md:max-w-3xl">

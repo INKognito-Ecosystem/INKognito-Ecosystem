@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Link, useLoaderData } from 'react-router'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { intercalarCatalogoJusto } from '../../../lib/homeVitrina'
 import NavbarGym from '../NavbarGym'
+import GymCategoryRibbon from '../GymCategoryRibbon'
 import FooterGym from '../FooterGym'
 import GymMobileNav from '../GymMobileNav'
 import { fetchCatalogPage } from '../../../hooks/useCatalog'
@@ -83,14 +84,30 @@ export function meta() {
 
 export default function MaquinasPedidoPage() {
   const { maquinas: rawMaquinas, afiliadosMateriales: rawAfiliados } = useLoaderData()
-  const apiMaquinas = useMemo(() => intercalarCatalogoJusto(rawMaquinas), [rawMaquinas])
+  const [searchParams] = useSearchParams()
+  const [busq, setBusq] = useState(() => searchParams.get('q') || '')
+
+  useEffect(() => {
+    const qUrl = searchParams.get('q')
+    if (qUrl !== null) setBusq(qUrl)
+  }, [searchParams])
+
+  const apiMaquinas = useMemo(() => {
+    const base = intercalarCatalogoJusto(rawMaquinas)
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const tokens = norm(busq).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
+    if (!tokens.length) return base
+    return base.filter((m) => {
+      const hay = norm(`${m.name || ''} ${m.descripcion || ''} ${m.categoria || ''}`)
+      return tokens.every((tk) => hay.includes(tk))
+    })
+  }, [rawMaquinas, busq])
   const gymAfiliados = useMemo(() => intercalarCatalogoJusto(rawAfiliados), [rawAfiliados])
   const [cotizarAbierto, setCotizarAbierto] = useState(false)
   const [planosModalOpen, setPlanosModalOpen] = useState(false)
   const [planoActivo, setPlanoActivo] = useState(0)
   const [precioPlanos, setPrecioPlanos] = useState(10000)
   const [planoMuestras, setPlanoMuestras] = useState(DEFAULT_PLANO_MUESTRAS.map((m) => m.src))
-  const { prev, next } = getAdjacentCategories('maquinas-pedido')
 
   useEffect(() => {
     if (!PANEL_URL) return
@@ -109,26 +126,13 @@ export default function MaquinasPedidoPage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900">
-      <NavbarGym />
+      <NavbarGym searchValue={busq} onSearchChange={setBusq} />
+      <GymCategoryRibbon />
 
       {/* HERO EDITORIAL */}
-      <section className="relative pt-20 md:pt-28 pb-10 md:pb-14 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
+      <section className="relative pt-5 md:pt-8 pb-8 md:pb-12 px-4 md:px-6 border-b border-zinc-200 overflow-hidden bg-white">
         <div className="absolute inset-0 opacity-[0.035] pointer-events-none" style={GRID_PATTERN} />
         <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-zinc-100">
-            {prev ? (
-              <Link to={`/gym/${prev.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
-                <ArrowLeft size={15} />
-                <span>{prev.name}</span>
-              </Link>
-            ) : <span />}
-            {next ? (
-              <Link to={`/gym/${next.slug}`} replace className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors">
-                <span>{next.name}</span>
-                <ArrowRight size={15} />
-              </Link>
-            ) : <span />}
-          </div>
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
             <div className="flex items-start gap-4 max-w-3xl flex-1">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-zinc-200 bg-white shadow-xs overflow-hidden flex items-center justify-center flex-shrink-0">
@@ -144,13 +148,6 @@ export default function MaquinasPedidoPage() {
                       <MapPin size={12} /> Chigorodó, Antioquia
                     </span>
                   </div>
-                  <Link
-                    to="/gym"
-                    aria-label="Volver a Gym System"
-                    className="lg:hidden w-8 h-8 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 flex items-center justify-center flex-shrink-0 transition-colors"
-                  >
-                    <X size={16} />
-                  </Link>
                 </div>
                 <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.05] text-zinc-900">
                   INKognito Gym Equipment

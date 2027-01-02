@@ -26,14 +26,33 @@ export default function NavbarGym({
   const { count }  = useGymCart()
 
   const esPaginaMaquinas = pathname.startsWith('/gym/maquinas-pedido')
+  const esPaginaEntrenadores = pathname.startsWith('/gym/entrenadores')
+  const esPaginaCursos = pathname.startsWith('/gym/cursos')
+  const esPaginaTutoriales = pathname.startsWith('/gym/tutoriales')
+  const esPaginaRecursos = pathname.startsWith('/gym/recursos')
+  const esPaginaMateriales = pathname.startsWith('/gym/materiales')
   const esPaginaTarea =
     pathname.startsWith('/gym/mi-gimnasio') ||
     pathname.startsWith('/gym/registrar') ||
     pathname.startsWith('/gym/registro') ||
     pathname.startsWith('/gym/carnet') ||
     pathname.startsWith('/gym/entrada') ||
-    pathname.startsWith('/gym/entrenador')
+    (pathname.startsWith('/gym/entrenador') && !esPaginaEntrenadores)
   const mostrarBuscador = !hideSearch && !esPaginaTarea
+
+  const placeholderBuscador = esPaginaEntrenadores
+    ? 'Buscar entrenador, especialidad o ciudad...'
+    : esPaginaMaquinas
+      ? 'Buscar máquina o plano...'
+      : esPaginaMateriales
+        ? 'Buscar repuesto o accesorio...'
+        : esPaginaCursos
+          ? 'Buscar curso o tema...'
+          : esPaginaTutoriales
+            ? 'Buscar tutorial...'
+            : esPaginaRecursos
+              ? 'Buscar ebook o guía...'
+              : 'Buscar gimnasio o ciudad...'
 
   const valorBuscador = searchValue !== undefined ? searchValue : localQ
 
@@ -51,8 +70,12 @@ export default function NavbarGym({
   const manejarEnvio = (e) => {
     e.preventDefault()
     const q = valorBuscador.trim()
-    if (esPaginaMaquinas) {
-      navigate(q ? `/gym/maquinas-pedido?q=${encodeURIComponent(q)}` : '/gym/maquinas-pedido')
+    if (esPaginaEntrenadores) {
+      navigate(q ? `/gym/entrenadores?q=${encodeURIComponent(q)}` : '/gym/entrenadores', { replace: true })
+      return
+    }
+    if (esPaginaMaquinas || esPaginaMateriales || esPaginaCursos || esPaginaTutoriales || esPaginaRecursos) {
+      navigate(q ? `${pathname}?q=${encodeURIComponent(q)}` : pathname, { replace: true })
       return
     }
     if (pathname === '/gym/gimnasios') {
@@ -112,7 +135,7 @@ export default function NavbarGym({
                   type="search"
                   value={valorBuscador}
                   onChange={(e) => manejarCambio(e.target.value)}
-                  placeholder={esPaginaMaquinas ? 'Buscar máquina o plano...' : 'Buscar gimnasio o ciudad...'}
+                  placeholder={placeholderBuscador}
                   className="w-full bg-zinc-50 border border-zinc-200 focus:border-zinc-500 focus:bg-white rounded-full pl-9 pr-8 py-2 text-xs sm:text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none transition-colors"
                 />
                 {valorBuscador && (
