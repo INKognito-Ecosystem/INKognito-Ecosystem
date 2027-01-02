@@ -76,6 +76,20 @@ export default function GymDirectorioPage() {
           </Link>
         </div>
 
+        {/* Acceso rápido a Entrenadores · Training Digital */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3">
+          <div className="min-w-0">
+            <p className="text-xs font-black text-zinc-900">¿Buscas entrenador personal o asesoría online?</p>
+            <p className="text-[11px] text-zinc-500">Explora entrenadores con Training Digital (rutinas en GIF + seguimiento) en toda Colombia.</p>
+          </div>
+          <Link
+            to="/gym/entrenadores"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-bold flex-shrink-0"
+          >
+            Ver entrenadores →
+          </Link>
+        </div>
+
         {/* Buscador por municipio o gimnasio */}
         <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3 mb-5">
           <div className="relative">

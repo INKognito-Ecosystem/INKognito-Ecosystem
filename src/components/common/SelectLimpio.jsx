@@ -79,7 +79,7 @@ export default function SelectLimpio({
       {abierto && (
         <ul
           role="listbox"
-          className={`absolute left-0 right-0 top-full mt-1 z-[120] max-h-60 overflow-y-auto rounded-xl border py-1 ${menuCls}`}
+          className={`absolute left-0 top-full mt-1 z-[120] min-w-full w-max max-w-[min(320px,calc(100vw-24px))] max-h-60 overflow-y-auto rounded-xl border py-1 ${menuCls}`}
         >
           {normalizadas.length === 0 ? (
             <li className={`px-3.5 py-2 text-xs ${dark ? 'text-zinc-500' : 'text-zinc-400'}`}>
@@ -102,7 +102,7 @@ export default function SelectLimpio({
                       esActiva ? itemSelectedCls : itemHoverCls
                     }`}
                   >
-                    <span className="truncate">{opt.label}</span>
+                    <span className="whitespace-normal leading-snug">{opt.label}</span>
                     {esActiva && <Check size={14} className="flex-shrink-0 text-emerald-600" />}
                   </button>
                 </li>

@@ -3,18 +3,85 @@ import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { Dumbbell, CheckCircle2, AlertTriangle, XCircle, Activity, CreditCard, MessageCircle, Eye, EyeOff, Lock, CalendarCheck, UserCheck, Flame, Trophy, Award, Share2, Globe, Sparkles } from 'lucide-react'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import SelectLimpio from '../../common/SelectLimpio'
+import MiRutinaAlumnoSection from './MiRutinaAlumnoSection'
 import { compartirTarjetaConstancia } from '../../../lib/gymStoryCard'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
 export async function loader({ params }) {
   const code = String(params.codigo_qr || '').trim().toUpperCase()
+  if (import.meta.env.DEV && code === 'GYM-ONLINE01') {
+    return {
+      alumno: {
+        id: 9001,
+        gimnasio_id: null,
+        modalidad: 'online',
+        codigo_qr: 'GYM-ONLINE01',
+        nombre: 'Andrés Morales',
+        plan_nombre: 'Training Digital · Carlos Fit Coaching',
+        fecha_vencimiento: '2027-01-31',
+        dias_restantes: 24,
+        gym_nombre: 'Carlos Fit Coaching',
+        gym_ciudad: 'Colombia · 100% Online',
+        gym_logo: null,
+        gym_mp_conectado: true,
+        gym_es_pro: true,
+        pase_digital_activo: true,
+        tarifa_transaccion_cop: 2000,
+      },
+      antropometria: [],
+      valoraciones_total: 0,
+      asistencias_mes: 12,
+      disciplina: {
+        total_dias: 36,
+        asistencias_mes: 12,
+        medalla_mes: 'Bronce',
+        dias_sin_entrenar: 1,
+        racha_semanas: 4,
+        nivel: 4,
+        rango: 'Bronce',
+        rango_color: '#b45309',
+        progreso_nivel: 0,
+        meta_siguiente_nivel: 12,
+        niveles_perdidos: 0,
+        en_riesgo: false,
+        en_caida: false,
+      },
+      ranking: {
+        gym: {
+          puesto: 1,
+          total: 18,
+          top: [
+            { puesto: 1, nombre: 'Andrés M.', gym_nombre: 'Training Digital Online', nivel: 4, rango: 'Bronce', asistencias_mes: 12, es_yo: true },
+            { puesto: 2, nombre: 'Laura G.', gym_nombre: 'Training Digital Online', nivel: 3, rango: 'Bronce', asistencias_mes: 10, es_yo: false },
+          ],
+        },
+        nacional: {
+          puesto: 14,
+          total: 318,
+          top: [
+            { puesto: 1, nombre: 'Sebastián P.', gym_nombre: 'Titan Force Medellín', nivel: 16, rango: 'Titanio', asistencias_mes: 22, es_yo: false },
+            { puesto: 2, nombre: 'Andrés M.', gym_nombre: 'Training Digital Online', nivel: 4, rango: 'Bronce', asistencias_mes: 12, es_yo: true },
+          ],
+        },
+      },
+      planes: [
+        { id: 101, nombre: 'Plan Mensual', precio: 120000, duracion_dias: 30 },
+        { id: 102, nombre: 'Plan Trimestral', precio: 310000, duracion_dias: 90 },
+        { id: 103, nombre: 'Plan Anual', precio: 1080000, duracion_dias: 365 },
+      ],
+      entrenadores: [],
+      entrenador_actual: { id: 901, nombre: 'Carlos Fit Coaching', especialidad: 'Hipertrofia y Recomposición Online' },
+    }
+  }
   if (import.meta.env.DEV) {
     const demoAl = DEMO_GYM_DATA.alumnos.find((a) => a.codigo_qr.toUpperCase() === code)
     if (demoAl) {
       return {
         alumno: {
           ...demoAl,
+          gimnasio_id: DEMO_GYM_DATA.gym.id || 1,
+          modalidad: 'presencial',
           gym_nombre: DEMO_GYM_DATA.gym.nombre,
           gym_ciudad: DEMO_GYM_DATA.gym.ciudad,
           gym_direccion: DEMO_GYM_DATA.gym.direccion,
@@ -107,6 +174,7 @@ export default function GymCarnetPage() {
   const [pagoConfirmadoMsg, setPagoConfirmadoMsg] = useState(null)
   const [demoOverride, setDemoOverride] = useState(null)
   const [mostrarFotos, setMostrarFotos] = useState(false)
+  const [seccionActiva, setSeccionActiva] = useState('rutina') // 'rutina' | 'ranking' | 'progreso'
   const [rankTab, setRankTab] = useState('gym') // 'gym' | 'nacional'
   const [fraseStory, setFraseStory] = useState('')
   const [compartiendoStory, setCompartiendoStory] = useState(false)
@@ -127,7 +195,7 @@ export default function GymCarnetPage() {
 
   const alumnoVista = demoOverride ? { ...alumno, ...demoOverride } : alumno
   const entrenadorVista = demoOverride && 'entrenador_actual' in demoOverride ? demoOverride.entrenador_actual : entrenador_actual
-  const esDemo = import.meta.env.DEV && String(alumno.codigo_qr || '').toUpperCase().startsWith('GYM-DEMO')
+  const esDemo = import.meta.env.DEV && /^(GYM-DEMO|GYM-ONLINE)/i.test(String(alumno.codigo_qr || ''))
 
   const activo = alumnoVista.dias_restantes >= 0 && (alumnoVista.entradas_restantes == null || alumnoVista.entradas_restantes > 0)
   const porVencer = activo && alumnoVista.dias_restantes <= 5
@@ -198,15 +266,24 @@ export default function GymCarnetPage() {
           </div>
         )}
         {/* PORTAL PERSONAL DEL ALUMNO */}
+        {(() => {
+          const esOnlineCoach = alumnoVista.modalidad === 'online' || alumnoVista.gimnasio_id === null
+          return (
         <div className="rounded-none sm:rounded-3xl bg-white border-b sm:border border-zinc-200 sm:shadow-sm overflow-hidden">
           <div className="bg-zinc-900 text-white p-5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Portal del Alumno</p>
+              <p className={`text-[10px] font-bold uppercase tracking-[0.2em] ${esOnlineCoach ? 'text-emerald-400' : 'text-zinc-400'}`}>
+                {esOnlineCoach ? 'Training Digital · Coach Personal' : 'Portal del Alumno'}
+              </p>
               <h1 className="text-base font-black truncate mt-0.5">{alumno.gym_nombre}</h1>
-              {alumno.gym_ciudad && <p className="text-[11px] text-zinc-400">{alumno.gym_ciudad}</p>}
+              {alumno.gym_ciudad && (
+                <p className="text-[11px] text-zinc-400">
+                  {esOnlineCoach ? `Asesoría Online · ${alumno.gym_ciudad}` : alumno.gym_ciudad}
+                </p>
+              )}
             </div>
             {alumno.gym_logo ? (
-              <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm ring-2 ring-white/20">
+              <div className={`w-14 h-14 ${esOnlineCoach ? 'rounded-full' : 'rounded-2xl'} bg-white flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm ring-2 ${esOnlineCoach ? 'ring-emerald-400/50' : 'ring-white/20'}`}>
                 <img src={alumno.gym_logo} alt={alumno.gym_nombre} className="w-full h-full object-cover" />
               </div>
             ) : (
@@ -241,9 +318,11 @@ export default function GymCarnetPage() {
             </div>
 
             <div className="rounded-2xl bg-zinc-50 border border-zinc-100 px-4 py-3 text-[11px] text-zinc-500 leading-relaxed">
-              Guarda este enlace en tu celular: tus días vigentes y tus valoraciones físicas se actualizan automáticamente cada día. Al llegar al gimnasio, solo escanea el QR de la entrada.
+              {esOnlineCoach
+                ? 'Guarda este enlace en tu celular: tu rutina digital con GIFs, tus valoraciones físicas y tu Ranking de Constancia se actualizan automáticamente.'
+                : 'Guarda este enlace en tu celular: tus días vigentes y tus valoraciones físicas se actualizan automáticamente cada día. Al llegar al gimnasio, solo escanea el QR de la entrada.'}
             </div>
-            {entrenadorVista && (
+            {entrenadorVista && !esOnlineCoach && (
               <div className="rounded-2xl bg-zinc-900 text-white px-4 py-3 flex items-center justify-between gap-2 text-left">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <UserCheck size={16} className="text-emerald-400 flex-shrink-0" />
@@ -259,9 +338,47 @@ export default function GymCarnetPage() {
             )}
           </div>
         </div>
+          )
+        })()}
+
+        {/* BARRA DE PESTAÑAS COMPACTA DEBAJO DE LA PRIMERA TARJETA */}
+        <div className="px-4 sm:px-0">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-zinc-100 p-1">
+            {[
+              { id: 'rutina', label: 'Mi Rutina', Icon: Dumbbell },
+              { id: 'ranking', label: 'Ranking', Icon: Trophy },
+              { id: 'progreso', label: 'Progreso', Icon: Activity },
+            ].map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSeccionActiva(id)}
+                className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                  seccionActiva === id
+                    ? 'bg-zinc-900 text-white shadow-xs'
+                    : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                <Icon size={13} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* MI RUTINA · TRAINING DIGITAL (con GIFs reales, reloj blindado y cámara en vivo) */}
+        {seccionActiva === 'rutina' && (
+          <MiRutinaAlumnoSection
+            codigoQr={alumnoVista.codigo_qr}
+            alumnoId={alumnoVista.id}
+            paseDigitalActivo={paseDigitalActivo}
+            esDemo={esDemo}
+            entrenadorNombre={entrenadorVista?.nombre || ''}
+          />
+        )}
 
         {/* DISCIPLINA INFINITA, RACHA, DOBLE RANKING Y TARJETA PARA REDES */}
-        {(() => {
+        {seccionActiva === 'ranking' && (() => {
           const disc = disciplina || {
             total_dias: asistencias_mes,
             asistencias_mes,
@@ -518,7 +635,8 @@ export default function GymCarnetPage() {
         })()}
 
         {/* EVOLUCIÓN ANTROPOMÉTRICA */}
-        {ultimaVal && (
+        {seccionActiva === 'progreso' && (
+          ultimaVal ? (
           <div className="rounded-none sm:rounded-3xl bg-white border-y sm:border border-zinc-200 px-4 py-5 sm:p-5 space-y-3">
             <p className="text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
               <Activity size={14} /> Tu evolución antropométrica
@@ -618,13 +736,22 @@ export default function GymCarnetPage() {
               </div>
             )}
           </div>
+          ) : (
+            <div className="rounded-none sm:rounded-3xl bg-white border-y sm:border border-zinc-200 px-4 py-8 sm:p-6 text-center space-y-1.5">
+              <Activity size={24} className="text-zinc-300 mx-auto" />
+              <p className="text-xs font-black text-zinc-800">Sin valoraciones antropométricas aún</p>
+              <p className="text-[11px] text-zinc-500">Cuando tu entrenador registre tus medidas, verás tu evolución aquí.</p>
+            </div>
+          )
         )}
 
-        {/* RENOVAR MENSUALIDAD */}
-        {planes.length > 0 && (
+        {/* RENOVAR MENSUALIDAD (SIEMPRE VISIBLE AL FINAL) */}
+        {planes.length > 0 && (() => {
+          const esOnlineCoach = alumnoVista.modalidad === 'online' || alumnoVista.gimnasio_id === null
+          return (
           <div className="rounded-none sm:rounded-3xl bg-white border-y sm:border border-zinc-200 px-4 py-5 sm:p-5 space-y-3">
             <p className="text-xs font-black tracking-wider text-zinc-900 flex items-center gap-1.5">
-              <CreditCard size={14} /> Renovar mensualidad
+              <CreditCard size={14} /> {esOnlineCoach ? 'Renovar mi plan' : 'Renovar mensualidad'}
             </p>
             <SelectLimpio
               value={planSel}
@@ -635,7 +762,7 @@ export default function GymCarnetPage() {
               }))}
               className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs font-bold text-zinc-900"
             />
-            {entrenadores.length > 0 && (
+            {!esOnlineCoach && entrenadores.length > 0 && (
               <SelectLimpio
                 value={entrenadorSel}
                 onChange={setEntrenadorSel}
@@ -652,25 +779,27 @@ export default function GymCarnetPage() {
             {planSeleccionadoObj && alumno.gym_mp_conectado && (
               <div className="rounded-2xl bg-zinc-50 border border-zinc-200 p-3 text-xs space-y-1">
                 <div className="flex justify-between text-zinc-600">
-                  <span>Mensualidad del gimnasio</span>
+                  <span>{esOnlineCoach ? 'Plan del entrenador' : 'Mensualidad del gimnasio'}</span>
                   <span className="font-bold">${Number(planSeleccionadoObj.precio).toLocaleString('es-CO')}</span>
                 </div>
-                {entSelObj && montoEntrenador > 0 && (
+                {!esOnlineCoach && entSelObj && montoEntrenador > 0 && (
                   <div className="flex justify-between text-zinc-600">
                     <span>Personalizado · {entSelObj.nombre}</span>
                     <span className="font-bold">${montoEntrenador.toLocaleString('es-CO')}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-zinc-600">
-                  <span>Pase digital y seguimiento físico</span>
+                  <span>{esOnlineCoach ? 'Servicio plataforma INKognito' : 'Pase digital y seguimiento físico'}</span>
                   <span className="font-bold">${tarifaServicio.toLocaleString('es-CO')}</span>
                 </div>
                 <div className="flex justify-between text-sm font-black text-zinc-900 pt-1.5 border-t border-zinc-200">
                   <span>Total a pagar online</span>
-                  <span>${(Number(planSeleccionadoObj.precio) + montoEntrenador + tarifaServicio).toLocaleString('es-CO')} COP</span>
+                  <span>${(Number(planSeleccionadoObj.precio) + (esOnlineCoach ? 0 : montoEntrenador) + tarifaServicio).toLocaleString('es-CO')} COP</span>
                 </div>
                 <p className="text-[10.5px] text-zinc-500 pt-1">
-                  Incluye activación instantánea 24/7, historial completo de medidas y asistencias del mes{gymEsPro ? ' + comparador de fotos de progreso' : ''}.
+                  {esOnlineCoach
+                    ? 'Activación instantánea 24/7 con rutinas en GIF, control de progreso y Ranking Nacional.'
+                    : `Incluye activación instantánea 24/7, historial completo de medidas y asistencias del mes${gymEsPro ? ' + comparador de fotos de progreso' : ''}.`}
                 </p>
               </div>
             )}
@@ -691,11 +820,14 @@ export default function GymCarnetPage() {
               </button>
             ) : (
               <div className="rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-[11px] text-zinc-600 leading-relaxed">
-                Este gimnasio aún no ha activado pagos en línea. Renueva tu mensualidad directamente en recepción.
+                {esOnlineCoach
+                  ? 'Tu entrenador aún no ha conectado su cuenta de Mercado Pago.'
+                  : 'Este gimnasio aún no ha activado pagos en línea. Renueva tu mensualidad directamente en recepción.'}
               </div>
             )}
           </div>
-        )}
+          )
+        })()}
 
         <p className="text-[11px] text-center text-zinc-400">
           Powered by <strong>INKognito Gym System</strong>

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Dumbbell, Activity, Camera, ImagePlus, Eye, Search, UserCheck, Lock } from 'lucide-react'
+import { Dumbbell, Activity, Camera, ImagePlus, Eye, Search, UserCheck, Lock, Sparkles, CreditCard, Users, X, Phone, Mail, Target, Calendar } from 'lucide-react'
 import CamaraProgresoModal from './CamaraProgresoModal'
 import CalculadoraComposicionCard from './CalculadoraComposicionCard'
+import TrainingDigitalEntrenadorSection from './TrainingDigitalEntrenadorSection'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 
@@ -15,21 +16,68 @@ export function meta() {
 export default function GymEntrenadorPage() {
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') || ''
-  const esDemo = import.meta.env.DEV && (searchParams.get('demo') === '1' || token.startsWith('demo-coach-'))
+  const mpStatus = searchParams.get('mp') || ''
+  const esDemoOnline = import.meta.env.DEV && searchParams.get('demo') === 'online'
+  const esDemo = import.meta.env.DEV && (searchParams.get('demo') === '1' || esDemoOnline || token.startsWith('demo-coach-'))
 
   const [cargando, setCargando] = useState(!esDemo)
   const [error, setError] = useState(null)
-  const [msg, setMsg] = useState(null)
+  const [msg, setMsg] = useState(
+    mpStatus === 'ok'
+      ? '✓ ¡Cuenta de Mercado Pago conectada! Ya puedes recibir inscripciones y pagos online en tu ficha pública.'
+      : mpStatus === 'error'
+        ? 'No pudimos completar la conexión con Mercado Pago. Intenta nuevamente.'
+        : null
+  )
 
   const demoCoach = useMemo(() => {
+    if (esDemoOnline) {
+      return {
+        id: 901,
+        nombre: 'Carlos Fit Coaching',
+        slug: 'carlos-fit-coaching',
+        especialidad: 'Hipertrofia y Recomposición Online',
+        ciudad: 'Colombia · 100% Online',
+        bio: 'Asesorías personalizadas a distancia con rutinas en GIF y control antropométrico.',
+        tarifa_online_cop: 120000,
+        es_independiente: true,
+        training_digital_activo: true,
+        mp_conectado: true,
+      }
+    }
     const list = DEMO_GYM_DATA.entrenadores || []
-    return list.find((e) => e.token_acceso === token) || list[0]
-  }, [token])
+    const base = list.find((e) => e.token_acceso === token) || list[0]
+    return base ? { ...base, slug: base.slug || 'prof-carlos-perez', mp_conectado: false } : null
+  }, [token, esDemoOnline])
 
   const [entrenador, setEntrenador] = useState(esDemo ? demoCoach : null)
-  const [gym, setGym] = useState(esDemo ? { nombre: DEMO_GYM_DATA.gym.nombre, ciudad: DEMO_GYM_DATA.gym.ciudad, es_pro: DEMO_GYM_DATA.gym.plan_saas === 'pro' } : null)
-  const demoMisAlumnos = useMemo(() => DEMO_GYM_DATA.alumnos.filter((a) => a.entrenador_id === demoCoach?.id), [demoCoach])
+  const [gym, setGym] = useState(
+    esDemo
+      ? (esDemoOnline
+          ? { nombre: 'Entrenador Independiente · Online', ciudad: 'Colombia', es_pro: true }
+          : { nombre: DEMO_GYM_DATA.gym.nombre, ciudad: DEMO_GYM_DATA.gym.ciudad, es_pro: DEMO_GYM_DATA.gym.plan_saas === 'pro' })
+      : null
+  )
+  const demoMisAlumnos = useMemo(() => {
+    if (esDemoOnline) {
+      return [
+        { id: 9001, nombre: 'Andrés Morales (Bogotá)', documento: '1032445566', telefono: '573104445566', email: 'andres.morales@correo.com', objetivo: 'hipertrofia', plan_nombre: 'Plan Trimestral', fecha_vencimiento: '2027-03-16', modalidad: 'online', es_online: true, dias_restantes: 74, valoraciones_count: 2 },
+        { id: 9002, nombre: 'Laura Gómez (Medellín)', documento: '1017889900', telefono: '573158889900', email: 'laura.gomez@correo.com', objetivo: 'recomposicion', plan_nombre: 'Plan Mensual', fecha_vencimiento: '2027-01-05', modalidad: 'online', es_online: true, dias_restantes: 4, valoraciones_count: 1 },
+      ]
+    }
+    const delGym = DEMO_GYM_DATA.alumnos
+      .filter((a) => a.entrenador_id === demoCoach?.id)
+      .map((a) => ({ ...a, es_online: false, modalidad: 'presencial', dias_restantes: a.dias_restantes ?? 18 }))
+    return [
+      ...delGym,
+      { id: 9099, nombre: 'Andrés Morales (Bogotá)', documento: '1032445566', telefono: '573104445566', email: 'andres.morales@correo.com', objetivo: 'hipertrofia', plan_nombre: 'Plan Trimestral', fecha_vencimiento: '2027-03-16', modalidad: 'online', es_online: true, dias_restantes: 74, valoraciones_count: 2 },
+    ]
+  }, [demoCoach, esDemoOnline])
   const [alumnos, setAlumnos] = useState(esDemo ? demoMisAlumnos : [])
+  const [vistaCoach, setVistaCoach] = useState(mpStatus ? 'planes' : 'alumnos') // 'perfil' | 'alumnos' | 'planes'
+  const [subVistaAlumno, setSubVistaAlumno] = useState(esDemoOnline ? 'rutinas' : 'valoracion') // 'rutinas' | 'valoracion'
+  const [alumnoModal, setAlumnoModal] = useState(null)
+  const [filtroOrigen, setFiltroOrigen] = useState('todos') // 'todos' | 'gym' | 'online'
   const [busq, setBusq] = useState('')
   const [alumnoId, setAlumnoId] = useState(esDemo ? (demoMisAlumnos[0]?.id || '') : '')
 
@@ -94,13 +142,27 @@ export default function GymEntrenadorPage() {
     return null
   }, [form.peso_kg, form.estatura_cm])
 
+  const conteoOrigen = useMemo(() => {
+    let gymCount = 0
+    let onlineCount = 0
+    for (const a of alumnos) {
+      const esOnline = Boolean(a.es_online || a.modalidad === 'online' || !a.gimnasio_id)
+      if (esOnline) onlineCount += 1
+      else gymCount += 1
+    }
+    return { todos: alumnos.length, gym: gymCount, online: onlineCount }
+  }, [alumnos])
+
   const alumnosVisibles = useMemo(() => {
     const q = busq.trim().toLowerCase()
     return alumnos.filter((a) => {
+      const esOnline = Boolean(a.es_online || a.modalidad === 'online' || !a.gimnasio_id)
+      if (filtroOrigen === 'online' && !esOnline) return false
+      if (filtroOrigen === 'gym' && esOnline) return false
       if (!q) return true
       return (a.nombre || '').toLowerCase().includes(q) || (a.documento || '').toLowerCase().includes(q)
     })
-  }, [alumnos, busq])
+  }, [alumnos, busq, filtroOrigen])
 
   const subirFoto = async (file) => {
     if (!file) return
@@ -188,17 +250,32 @@ export default function GymEntrenadorPage() {
   }
 
   const alumnoActual = alumnos.find((a) => String(a.id) === String(alumnoId)) || null
+  const OBJETIVOS_LABEL = {
+    hipertrofia: 'Ganar masa muscular',
+    perdida_grasa: 'Bajar porcentaje de grasa',
+    recomposicion: 'Recomposición corporal',
+    salud: 'Salud y condición física',
+  }
+  const TABS_COACH = [
+    { id: 'perfil', label: 'Mi Perfil', icon: Sparkles },
+    { id: 'alumnos', label: `Alumnos (${alumnos.length})`, icon: Users },
+    { id: 'planes', label: 'Planes y Cobros', icon: CreditCard },
+  ]
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 pb-12">
-      <header className="sticky top-0 z-30 bg-white border-b border-zinc-200 px-4 py-3">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-white border-b border-zinc-200">
+        <div className="max-w-5xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
-              <UserCheck size={18} />
-            </div>
+            {entrenador.foto_url ? (
+              <img src={entrenador.foto_url} alt={entrenador.nombre} className="w-10 h-10 rounded-xl object-cover border border-zinc-200 flex-shrink-0" />
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
+                <UserCheck size={18} />
+              </div>
+            )}
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 truncate">
                 Espacio de Entrenador · {gym.nombre}
               </p>
               <h1 className="text-sm sm:text-base font-black text-zinc-900 truncate">
@@ -206,56 +283,221 @@ export default function GymEntrenadorPage() {
               </h1>
             </div>
           </div>
-          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600 flex-shrink-0">
-            Solo valoración física
-          </span>
+
+          {/* Barra rápida de navegación: Mi Perfil primero */}
+          <nav className="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1">
+            {TABS_COACH.map((t) => {
+              const Icon = t.icon
+              const active = vistaCoach === t.id
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setVistaCoach(t.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-bold whitespace-nowrap transition-colors cursor-pointer flex-shrink-0 ${
+                    active ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                  }`}
+                >
+                  <Icon size={12} /> {t.label}
+                </button>
+              )
+            })}
+          </nav>
         </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-0 md:px-4 pt-0 md:pt-5 space-y-3 md:space-y-4">
         {msg && (
-          <div className="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold px-4 py-3 flex items-center justify-between">
+          <div className="mx-3 md:mx-0 mt-3 md:mt-0 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold px-4 py-3 flex items-center justify-between">
             <span>{msg}</span>
             <button type="button" onClick={() => setMsg(null)} className="font-bold cursor-pointer">✕</button>
           </div>
         )}
 
-        <div className="grid md:grid-cols-12 gap-4 items-start">
-          {/* Lista lateral de alumnos asignados */}
-          <div className="md:col-span-4 rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white px-4 py-4 md:p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-black text-zinc-900">Mis alumnos asignados ({alumnosVisibles.length})</p>
-            </div>
-            <div className="relative">
-              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-              <input value={busq} onChange={(e) => setBusq(e.target.value)} placeholder="Buscar alumno..." className={`${inputCls} pl-8`} />
-            </div>
-            <div className="space-y-1.5 max-h-[420px] overflow-y-auto">
-              {alumnosVisibles.length === 0 ? (
-                <p className="text-xs text-zinc-500 py-6 text-center">
-                  Aún no tienes alumnos asignados. Cuando un alumno te elija al inscribirse o el administrador te lo asigne, aparecerá aquí.
-                </p>
-              ) : alumnosVisibles.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  onClick={() => setAlumnoId(a.id)}
-                  className={`w-full text-left rounded-xl border p-2.5 transition-colors cursor-pointer ${
-                    String(a.id) === String(alumnoId) ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-100 bg-zinc-50 hover:bg-zinc-100 text-zinc-900'
-                  }`}
-                >
-                  <p className="text-xs font-bold truncate">{a.nombre}</p>
-                  <p className={`text-[10.5px] mt-0.5 ${String(a.id) === String(alumnoId) ? 'text-zinc-300' : 'text-zinc-500'}`}>
-                    {a.plan_nombre || 'Sin plan'} · {a.valoraciones_count || 0} valoraciones
-                  </p>
-                </button>
-              ))}
-            </div>
+        {vistaCoach === 'perfil' || vistaCoach === 'planes' ? (
+          <div className="max-w-3xl mx-auto space-y-4">
+            <TrainingDigitalEntrenadorSection
+              seccion={vistaCoach}
+              token={token}
+              esDemo={esDemo}
+              entrenador={entrenador}
+              onEntrenadorUpdated={setEntrenador}
+              alumnoActual={alumnoActual}
+              onFeedback={setMsg}
+            />
           </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Tabla tipo Excel de alumnos */}
+            <div className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white overflow-hidden">
+              <div className="px-4 py-3 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-1 rounded-xl bg-zinc-100 p-1">
+                  {[
+                    { id: 'todos', label: `Todos (${conteoOrigen.todos})` },
+                    { id: 'gym', label: `Gym (${conteoOrigen.gym})` },
+                    { id: 'online', label: `Online (${conteoOrigen.online})` },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setFiltroOrigen(f.id)}
+                      className={`py-1 px-2.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                        filtroOrigen === f.id ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="relative flex-1 min-w-[180px] max-w-xs">
+                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                  <input value={busq} onChange={(e) => setBusq(e.target.value)} placeholder="Buscar alumno o documento..." className={`${inputCls} pl-8`} />
+                </div>
+              </div>
 
-          {/* Antropometría del alumno seleccionado */}
-          <div className="md:col-span-8 space-y-4">
+              <div className="overflow-x-auto max-h-[260px] overflow-y-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead className="sticky top-0 z-10 bg-zinc-50 border-b border-zinc-200">
+                    <tr className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
+                      <th className="py-2 px-3.5">Alumno</th>
+                      <th className="py-2 px-2.5">Origen</th>
+                      <th className="py-2 px-2.5">Plan</th>
+                      <th className="py-2 px-2.5 text-right">Vigencia</th>
+                      <th className="py-2 px-3 text-right">Ficha</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 text-xs">
+                    {alumnosVisibles.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-6 text-center text-xs text-zinc-500">
+                          No hay alumnos en este filtro.
+                        </td>
+                      </tr>
+                    ) : alumnosVisibles.map((a) => {
+                      const activo = String(a.id) === String(alumnoId)
+                      const esOnline = Boolean(a.es_online || a.modalidad === 'online' || !a.gimnasio_id)
+                      const dias = typeof a.dias_restantes === 'number' ? a.dias_restantes : null
+                      const diasLabel = dias === null ? '—' : dias < 0 ? 'Vencido' : dias === 0 ? 'Hoy' : `${dias} d`
+                      const diasColor = dias === null
+                        ? (activo ? 'text-zinc-300' : 'text-zinc-400')
+                        : dias < 0
+                          ? (activo ? 'bg-red-500/25 text-red-200' : 'bg-red-50 text-red-700')
+                          : dias <= 5
+                            ? (activo ? 'bg-amber-500/25 text-amber-200' : 'bg-amber-50 text-amber-800')
+                            : (activo ? 'bg-emerald-500/25 text-emerald-200' : 'bg-emerald-50 text-emerald-700')
+                      return (
+                        <tr
+                          key={a.id}
+                          onClick={() => setAlumnoId(a.id)}
+                          className={`cursor-pointer transition-colors ${
+                            activo ? 'bg-zinc-900 text-white' : 'bg-white hover:bg-zinc-50 text-zinc-900'
+                          }`}
+                        >
+                          <td className="py-2.5 px-3.5 font-bold whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1.5">
+                              {activo && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />}
+                              <span>{a.nombre}</span>
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-2.5 whitespace-nowrap">
+                            <span
+                              className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                esOnline
+                                  ? (activo ? 'bg-emerald-500/25 text-emerald-200' : 'bg-emerald-100 text-emerald-800')
+                                  : (activo ? 'bg-white/15 text-zinc-200' : 'bg-zinc-200/80 text-zinc-700')
+                              }`}
+                            >
+                              {esOnline ? 'Online' : 'Gym'}
+                            </span>
+                          </td>
+                          <td className={`py-2.5 px-2.5 whitespace-nowrap text-[11px] ${activo ? 'text-zinc-200' : 'text-zinc-600'}`}>
+                            {a.plan_nombre || 'Sin plan'}
+                          </td>
+                          <td className="py-2.5 px-2.5 whitespace-nowrap text-right">
+                            <span className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full ${diasColor}`}>
+                              {diasLabel}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap text-right">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setAlumnoId(a.id)
+                                setAlumnoModal(a)
+                              }}
+                              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] font-bold cursor-pointer ${
+                                activo
+                                  ? 'bg-white/15 text-white hover:bg-white/25'
+                                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                              }`}
+                            >
+                              <Eye size={11} /> Ver
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Barra de Alumno Seleccionado + Sub-pestañas Rutinas / Valoración */}
             {alumnoActual ? (
+              <>
+                <div className="rounded-none md:rounded-2xl border-y md:border border-zinc-900 bg-zinc-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                      Alumno seleccionado
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                      <p className="text-sm font-black text-white truncate">{alumnoActual.nombre}</p>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-zinc-100">
+                        {Boolean(alumnoActual.es_online || alumnoActual.modalidad === 'online' || !alumnoActual.gimnasio_id) ? 'Online' : 'Gym'} · {alumnoActual.plan_nombre || 'Sin plan'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setAlumnoModal(alumnoActual)}
+                        className="text-[10.5px] font-bold underline text-zinc-300 hover:text-white cursor-pointer"
+                      >
+                        Ver ficha
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 bg-white/10 p-1 rounded-full">
+                    <button
+                      type="button"
+                      onClick={() => setSubVistaAlumno('rutinas')}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                        subVistaAlumno === 'rutinas' ? 'bg-white text-zinc-900' : 'text-zinc-200 hover:text-white'
+                      }`}
+                    >
+                      <Dumbbell size={12} /> Rutinas
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSubVistaAlumno('valoracion')}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                        subVistaAlumno === 'valoracion' ? 'bg-white text-zinc-900' : 'text-zinc-200 hover:text-white'
+                      }`}
+                    >
+                      <Activity size={12} /> Valoración e historial
+                    </button>
+                  </div>
+                </div>
+
+                {subVistaAlumno === 'rutinas' ? (
+                  <TrainingDigitalEntrenadorSection
+                    seccion="rutinas"
+                    token={token}
+                    esDemo={esDemo}
+                    entrenador={entrenador}
+                    onEntrenadorUpdated={setEntrenador}
+                    alumnoActual={alumnoActual}
+                    onFeedback={setMsg}
+                  />
+                ) : (
               <>
                 <form onSubmit={guardarValoracion} className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white px-4 py-4 md:p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -387,13 +629,15 @@ export default function GymEntrenadorPage() {
                   ))}
                 </div>
               </>
+                )}
+              </>
             ) : (
               <div className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white px-4 py-6 md:p-6 text-center text-xs text-zinc-500">
-                Selecciona un alumno para registrar o consultar su valoración antropométrica.
+                Selecciona un alumno en la tabla de arriba para asignarle su rutina o ver su valoración.
               </div>
             )}
           </div>
-        </div>
+        )}
       </main>
 
       <CamaraProgresoModal open={camaraAbierta} onClose={() => setCamaraAbierta(false)} onConfirmFile={subirFoto} subiendo={subiendoFoto} />
@@ -402,6 +646,106 @@ export default function GymEntrenadorPage() {
           <img src={fotoAmpliada} alt="Evidencia" className="max-h-[85vh] max-w-full rounded-2xl object-contain" />
         </div>
       )}
+
+      {/* Modal de Ficha básica del alumno */}
+      {alumnoModal && (() => {
+        const esOnline = Boolean(alumnoModal.es_online || alumnoModal.modalidad === 'online' || !alumnoModal.gimnasio_id)
+        const telLimpio = String(alumnoModal.telefono || '').replace(/\D/g, '')
+        const dias = typeof alumnoModal.dias_restantes === 'number' ? alumnoModal.dias_restantes : null
+        return (
+          <div className="fixed inset-0 z-[95] bg-black/70 flex items-center justify-center p-4" onClick={() => setAlumnoModal(null)}>
+            <div className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className={`inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${esOnline ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-200 text-zinc-800'}`}>
+                    {esOnline ? 'Cliente Online · Training Digital' : 'Alumno de Gimnasio'}
+                  </span>
+                  <h3 className="text-base font-black text-zinc-900 mt-1 truncate">{alumnoModal.nombre}</h3>
+                  {alumnoModal.documento && (
+                    <p className="text-[11px] text-zinc-500">Doc: {alumnoModal.documento}</p>
+                  )}
+                </div>
+                <button type="button" onClick={() => setAlumnoModal(null)} className="p-1.5 rounded-full hover:bg-zinc-100 text-zinc-500 cursor-pointer">
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="rounded-2xl bg-zinc-50 border border-zinc-200 p-3.5 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-zinc-500 inline-flex items-center gap-1.5"><Calendar size={12} /> Plan activo</span>
+                  <span className="font-bold text-zinc-900 text-right">{alumnoModal.plan_nombre || 'Sin plan'}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-zinc-500">Vigencia</span>
+                  <span className={`font-black ${dias !== null && dias < 0 ? 'text-red-600' : dias !== null && dias <= 5 ? 'text-amber-600' : 'text-emerald-700'}`}>
+                    {dias === null ? '—' : dias < 0 ? 'Vencido' : dias === 0 ? 'Vence hoy' : `${dias} días restantes`}
+                  </span>
+                </div>
+                {alumnoModal.fecha_vencimiento && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-zinc-500">Vence el</span>
+                    <span className="font-semibold text-zinc-800">{String(alumnoModal.fecha_vencimiento).slice(0, 10)}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-zinc-500 inline-flex items-center gap-1.5"><Target size={12} /> Objetivo</span>
+                  <span className="font-semibold text-zinc-800">{OBJETIVOS_LABEL[alumnoModal.objetivo] || alumnoModal.objetivo || 'No especificado'}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-zinc-500 inline-flex items-center gap-1.5"><Phone size={12} /> WhatsApp</span>
+                  {telLimpio ? (
+                    <a
+                      href={`https://wa.me/${telLimpio}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-bold text-emerald-700 underline"
+                    >
+                      {alumnoModal.telefono}
+                    </a>
+                  ) : (
+                    <span className="text-zinc-400">No registrado</span>
+                  )}
+                </div>
+                {alumnoModal.email && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-zinc-500 inline-flex items-center gap-1.5"><Mail size={12} /> Correo</span>
+                    <span className="font-semibold text-zinc-800 truncate max-w-[180px]">{alumnoModal.email}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-zinc-500">Valoraciones</span>
+                  <span className="font-bold text-zinc-900">{alumnoModal.valoraciones_count || 0}</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAlumnoId(alumnoModal.id)
+                    setSubVistaAlumno('rutinas')
+                    setAlumnoModal(null)
+                  }}
+                  className="py-2.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-bold cursor-pointer"
+                >
+                  Asignar rutina
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAlumnoId(alumnoModal.id)
+                    setSubVistaAlumno('valoracion')
+                    setAlumnoModal(null)
+                  }}
+                  className="py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-900 text-xs font-bold cursor-pointer"
+                >
+                  Ver valoración
+                </button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }
