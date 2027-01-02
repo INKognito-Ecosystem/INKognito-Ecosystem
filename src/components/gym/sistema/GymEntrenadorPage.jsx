@@ -338,7 +338,7 @@ export default function GymEntrenadorPage() {
             )}
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 truncate">
-                Espacio de Entrenador · {gym.nombre}
+                {entrenador.es_independiente ? 'Coach Online' : `Coach · ${gym.nombre}`}
               </p>
               <h1 className="text-sm sm:text-base font-black text-zinc-900 truncate">
                 {entrenador.nombre} {entrenador.especialidad ? `· ${entrenador.especialidad}` : ''}
