@@ -6,6 +6,7 @@ import CalculadoraComposicionCard from './CalculadoraComposicionCard'
 import TrainingDigitalEntrenadorSection from './TrainingDigitalEntrenadorSection'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
+import { guardarSesionCoach, leerTokenCoach } from '../../../lib/gymSystem'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -15,10 +16,17 @@ export function meta() {
 
 export default function GymEntrenadorPage() {
   const [searchParams] = useSearchParams()
-  const token = searchParams.get('token') || ''
+  const tokenUrl = searchParams.get('token') || ''
+  const token = tokenUrl || (typeof window !== 'undefined' ? (leerTokenCoach() || '') : '')
   const mpStatus = searchParams.get('mp') || ''
   const esDemoOnline = import.meta.env.DEV && searchParams.get('demo') === 'online'
   const esDemo = import.meta.env.DEV && (searchParams.get('demo') === '1' || esDemoOnline || token.startsWith('demo-coach-'))
+
+  useEffect(() => {
+    if (tokenUrl && !esDemo) {
+      guardarSesionCoach(tokenUrl)
+    }
+  }, [tokenUrl, esDemo])
 
   const [cargando, setCargando] = useState(!esDemo)
   const [error, setError] = useState(null)

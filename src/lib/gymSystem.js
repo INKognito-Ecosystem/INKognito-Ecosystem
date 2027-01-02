@@ -1,6 +1,7 @@
 // Helpers de sesión y constantes para INKognito Gym System (SaaS de gimnasios)
 
 const GYM_TOKEN_KEY = 'inkognito_gym_token'
+const GYM_COACH_TOKEN_KEY = 'inkognito_gym_coach_token'
 
 export function guardarSesionGym(token) {
   if (!token) return
@@ -13,6 +14,19 @@ export function leerTokenGym() {
 
 export function limpiarSesionGym() {
   try { localStorage.removeItem(GYM_TOKEN_KEY) } catch {}
+}
+
+export function guardarSesionCoach(token) {
+  if (!token) return
+  try { localStorage.setItem(GYM_COACH_TOKEN_KEY, token) } catch {}
+}
+
+export function leerTokenCoach() {
+  try { return localStorage.getItem(GYM_COACH_TOKEN_KEY) || null } catch { return null }
+}
+
+export function limpiarSesionCoach() {
+  try { localStorage.removeItem(GYM_COACH_TOKEN_KEY) } catch {}
 }
 
 export function irAMiGimnasio(navigate) {

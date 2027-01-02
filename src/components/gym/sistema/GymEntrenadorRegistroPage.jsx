@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { ArrowLeft, Sparkles, CheckCircle2, Copy, ExternalLink } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+import { ArrowLeft, Sparkles, CheckCircle2, Copy, ExternalLink, Mail } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
 import FooterGym from '../FooterGym'
+import GymMobileNav from '../GymMobileNav'
 import GoogleRegistroGate, { GoogleVerificadoPill } from '../../common/GoogleRegistroGate'
+import { guardarSesionCoach } from '../../../lib/gymSystem'
 
 const PANEL_URL = import.meta.env.VITE_PANEL_URL || 'https://inkognito-panel-production.up.railway.app'
 
@@ -12,6 +14,8 @@ export function meta() {
 }
 
 export default function GymEntrenadorRegistroPage() {
+  const navigate = useNavigate()
+  const [modo, setModo] = useState('registrar') // 'registrar' | 'entrar'
   const [form, setForm] = useState({
     nombre: '',
     email: '',
@@ -28,6 +32,10 @@ export default function GymEntrenadorRegistroPage() {
   const [creado, setCreado] = useState(null)
   const [copiado, setCopiado] = useState(false)
 
+  // Modo "Ya tengo cuenta" (Google directo o enlace mágico por correo $0)
+  const [emailAcceso, setEmailAcceso] = useState('')
+  const [accesoMsg, setAccesoMsg] = useState(null)
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError(null)
@@ -43,7 +51,40 @@ export default function GymEntrenadorRegistroPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'No se pudo completar el registro.')
+      if (data.entrenador?.token_acceso) {
+        guardarSesionCoach(data.entrenador.token_acceso)
+      }
       setCreado(data)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const solicitarAcceso = async ({ email, google_credential } = {}) => {
+    setError(null)
+    setAccesoMsg(null)
+    const correo = String(email || emailAcceso || '').trim().toLowerCase()
+    if (!correo) {
+      setError('Escribe tu correo electrónico.')
+      return
+    }
+    setEnviando(true)
+    try {
+      const res = await fetch(`${PANEL_URL}/api/gym-training-entrenador-acceso`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: correo, google_credential: google_credential || undefined }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'No pudimos iniciar sesión.')
+      if (data.verificado_google && data.token && data.panel_url) {
+        guardarSesionCoach(data.token)
+        navigate(data.panel_url)
+        return
+      }
+      setAccesoMsg('✓ Te enviamos un enlace directo de acceso a tu correo electrónico. Revisa tu bandeja de entrada.')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -56,10 +97,25 @@ export default function GymEntrenadorRegistroPage() {
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col">
       <NavbarGym />
-      <main className="flex-1 max-w-lg w-full mx-auto px-4 pt-20 pb-16">
-        <Link to="/gym/entrenadores" className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-500 hover:text-zinc-900 mb-4">
-          <ArrowLeft size={13} /> Volver al directorio de entrenadores
-        </Link>
+      <main className="flex-1 max-w-lg w-full mx-auto px-4 pt-20 pb-24">
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <Link to="/gym/entrenadores" className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-500 hover:text-zinc-900">
+            <ArrowLeft size={13} /> Entrenadores
+          </Link>
+          {!creado && (
+            <button
+              type="button"
+              onClick={() => {
+                setModo((m) => (m === 'registrar' ? 'entrar' : 'registrar'))
+                setError(null)
+                setAccesoMsg(null)
+              }}
+              className="text-xs font-bold text-zinc-900 hover:underline cursor-pointer"
+            >
+              {modo === 'registrar' ? '¿Ya tienes cuenta? Entrar →' : '← Crear cuenta nueva'}
+            </button>
+          )}
+        </div>
 
         {creado ? (
           <div className="rounded-3xl border border-emerald-200 bg-white p-6 space-y-4 shadow-xs">
@@ -70,7 +126,7 @@ export default function GymEntrenadorRegistroPage() {
               <p className="text-[10px] font-black uppercase tracking-widest text-emerald-700">Training Digital activo</p>
               <h1 className="text-xl font-black text-zinc-900 mt-0.5">¡Tu espacio de entrenador está listo!</h1>
               <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
-                Guarda tu enlace privado de administración y comparte tu enlace público con tus alumnos en cualquier ciudad de Colombia.
+                Tu sesión ya quedó guardada en este dispositivo (aparecerá tu foto en el centro del menú inferior) y también te enviamos tu acceso por correo.
               </p>
             </div>
 
@@ -98,6 +154,47 @@ export default function GymEntrenadorRegistroPage() {
             >
               Entrar a mi Portal de Entrenador <ExternalLink size={13} />
             </Link>
+          </div>
+        ) : modo === 'entrar' ? (
+          <div className="space-y-4">
+            <GoogleRegistroGate
+              titulo="Entrar a mi Portal de Entrenador"
+              subtitulo="Continúa con el correo de Google con el que te registraste para entrar al instante."
+              accentColor="#18181b"
+              onGoogleSuccess={({ email, google_credential }) => {
+                solicitarAcceso({ email, google_credential })
+              }}
+              onManualContinue={() => {}}
+              hideManualButton
+            />
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                solicitarAcceso({ email: emailAcceso })
+              }}
+              className="rounded-3xl border border-zinc-200 bg-white p-5 space-y-3 shadow-xs"
+            >
+              <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
+                <Mail size={13} /> O recibe tu enlace de acceso por correo
+              </p>
+              <input
+                required
+                type="email"
+                value={emailAcceso}
+                onChange={(e) => setEmailAcceso(e.target.value)}
+                placeholder="Tu correo registrado..."
+                className={inputCls}
+              />
+              {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
+              {accesoMsg && <p className="text-xs font-semibold text-emerald-700">{accesoMsg}</p>}
+              <button
+                type="submit"
+                disabled={enviando}
+                className="w-full py-2.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black cursor-pointer disabled:opacity-50"
+              >
+                {enviando ? 'Enviando...' : 'Enviar enlace a mi correo'}
+              </button>
+            </form>
           </div>
         ) : !pasoFormulario ? (
           <GoogleRegistroGate
@@ -176,6 +273,7 @@ export default function GymEntrenadorRegistroPage() {
         )}
       </main>
       <FooterGym />
+      <GymMobileNav />
     </div>
   )
 }

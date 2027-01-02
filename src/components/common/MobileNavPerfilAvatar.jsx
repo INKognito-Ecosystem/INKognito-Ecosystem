@@ -97,6 +97,8 @@ function obtenerCandidatos(modulo) {
     } else if (modulo === 'gym') {
       const gym = localStorage.getItem('inkognito_gym_token')
       if (gym) list.push({ tipo: 'gym', etiqueta: 'Mi Gimnasio', token: gym })
+      const coach = localStorage.getItem('inkognito_gym_coach_token')
+      if (coach) list.push({ tipo: 'gym_coach', etiqueta: 'Mi Perfil Coach', token: coach })
     }
   } catch {}
   return list
@@ -191,6 +193,20 @@ async function resolverPerfil(c) {
         nombre: g.nombre || 'Mi Gimnasio',
         foto: g.logo_url || null,
         url: `/gym/panel?token=${encodeURIComponent(c.token)}`,
+      }
+    }
+    if (c.tipo === 'gym_coach') {
+      const r = await fetch(`${PANEL_URL}/api/gym-entrenador-panel?token=${encodeURIComponent(c.token)}`)
+      if (!r.ok) return null
+      const d = await r.json()
+      const e = d.entrenador
+      if (!e) return null
+      return {
+        key: `gym-coach-${e.id || 'panel'}`,
+        etiqueta: c.etiqueta,
+        nombre: e.nombre || 'Mi Perfil Coach',
+        foto: e.foto_url || null,
+        url: `/gym/entrenador?token=${encodeURIComponent(c.token)}`,
       }
     }
   } catch {}
