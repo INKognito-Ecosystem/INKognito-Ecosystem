@@ -4,11 +4,12 @@ import { Link, useSearchParams } from 'react-router'
 import {
   Dumbbell, QrCode, Users, Activity, Wallet, Settings, LayoutDashboard,
   CheckCircle2, AlertTriangle, XCircle, Plus, Search, ExternalLink,
-  Trash2, ImagePlus, CreditCard, TrendingDown, TrendingUp, Printer, BellRing, MessageCircle, Pencil, Camera, Eye, Store, Download, Crown, Lock,
+  Trash2, ImagePlus, CreditCard, TrendingDown, TrendingUp, Printer, BellRing, MessageCircle, Pencil, Camera, Eye, Store, Download, Crown, Lock, FlaskConical,
 } from 'lucide-react'
 import QrLocalImg from '../../artistas/QrLocalImg'
 import CamaraProgresoModal from './CamaraProgresoModal'
 import CalculadoraComposicionCard from './CalculadoraComposicionCard'
+import EstudioSupleOwnerPanel from '../../suplementos/EstudioSupleOwnerPanel'
 import SelectLimpio from '../../common/SelectLimpio'
 import { SelectorPinMapa } from '../../common/MapaUbicacion'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
@@ -1047,6 +1048,7 @@ export default function GymAdminPanelPage() {
               ['alumnos', `Alumnos (${alumnos.length})`, Users],
               ['antropometria', 'Antropometría', Activity],
               ['pagos', 'Pagos y Caja', Wallet],
+              ['suple', 'Mi Tienda Suple', FlaskConical],
               ['config', 'Planes y Config', Settings],
             ].map(([k, lbl, Icon]) => (
               <button
@@ -2551,6 +2553,72 @@ export default function GymAdminPanelPage() {
               </div>
             </div>
             </div>
+          </div>
+        )}
+
+        {/* ══ TAB: MI TIENDA SUPLE EMBEBIDA ══ */}
+        {tab === 'suple' && (
+          <div className="max-w-4xl mx-auto">
+            {gym.suple_tienda ? (
+              <EstudioSupleOwnerPanel
+                embedded
+                estudio={gym.suple_tienda}
+                token={gym.suple_tienda.token_acceso}
+                cloud_name={uploadCfg.cloud_name}
+                upload_preset={uploadCfg.upload_preset}
+                onEstudioUpdate={(nuevo) =>
+                  setGym((g) => ({ ...g, suple_tienda: { ...g.suple_tienda, ...nuevo } }))
+                }
+              />
+            ) : (
+              <form
+                onSubmit={activarTiendaSuple}
+                className="rounded-none sm:rounded-2xl border-y sm:border border-zinc-200 bg-white p-5 sm:p-6 space-y-4 max-w-xl mx-auto"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
+                    <FlaskConical size={20} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">INKognito Suple · Tienda integrada</p>
+                    <h2 className="text-base font-black text-zinc-900 mt-0.5">Activa tu tienda de suplementos</h2>
+                    <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
+                      Vende proteínas, creatina y accesorios directo desde tu perfil del gimnasio y adminístralo todo aquí mismo (productos, stock, ventas y envíos), heredando tu correo y Mercado Pago.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <label className="flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={supleForm.usarMismoNombre}
+                      onChange={(e) => setSupleForm((f) => ({ ...f, usarMismoNombre: e.target.checked }))}
+                      className="rounded accent-zinc-900"
+                    />
+                    <span>Usar el mismo nombre del gimnasio (<strong>{gym.nombre}</strong>)</span>
+                  </label>
+
+                  {!supleForm.usarMismoNombre && (
+                    <input
+                      required
+                      value={supleForm.nombre}
+                      onChange={(e) => setSupleForm((f) => ({ ...f, nombre: e.target.value }))}
+                      placeholder="Nombre comercial de tu tienda Suple"
+                      className={inputCls}
+                    />
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={supleActivando}
+                  className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                >
+                  {supleActivando ? 'Activando tienda...' : 'Activar mi tienda en INKognito Suple'}
+                </button>
+              </form>
+            )}
           </div>
         )}
         </>
