@@ -103,6 +103,45 @@ export const LUGARES_ENTRENO = [
   { id: 'casa_mancuernas', label: 'En casa (con mancuernas)' },
 ]
 
+export const OBJETIVOS_RUTINA = [
+  {
+    id: 'hipertrofia',
+    label: 'Ganar masa muscular',
+    repsComp: '8-10',
+    repsAisl: '10-12',
+    descanso: 90,
+    extraCardio: 0,
+    nota: 'Enfoque en hipertrofia: controla la bajada y busca sobrecarga progresiva.',
+  },
+  {
+    id: 'perdida_grasa',
+    label: 'Bajar porcentaje de grasa',
+    repsComp: '12-15',
+    repsAisl: '15',
+    descanso: 50,
+    extraCardio: 1,
+    nota: 'Enfoque en pérdida de grasa: ritmo dinámico, descansos cortos y cierre metabólico.',
+  },
+  {
+    id: 'recomposicion',
+    label: 'Recomposición corporal',
+    repsComp: '10-12',
+    repsAisl: '12-15',
+    descanso: 75,
+    extraCardio: 0,
+    nota: 'Enfoque en recomposición: equilibrio entre fuerza muscular y gasto calórico.',
+  },
+  {
+    id: 'salud',
+    label: 'Salud y condición física',
+    repsComp: '12-15',
+    repsAisl: '12-15',
+    descanso: 70,
+    extraCardio: 0,
+    nota: 'Enfoque en salud: prioriza buena postura, técnica segura y constancia.',
+  },
+]
+
 const EQUIPO_CASA_PURO = new Set(['Peso corporal', 'Banda elástica'])
 const EQUIPO_CASA_MANCUERNAS = new Set(['Peso corporal', 'Banda elástica', 'Mancuernas', 'Pesa rusa'])
 
@@ -186,9 +225,10 @@ function pickByMuscleFromCatalog(catalogo, muscle, count, usedKeys, lugar = 'gim
 /**
  * Generador automático inteligente sobre el catálogo completo de 1.323 ejercicios con GIF.
  */
-export function generarRutinaAutomatica({ enfoque = 'full_body', nivel = 'intermedio', dias = 4, lugar = 'gimnasio', catalogo = [] } = {}) {
+export function generarRutinaAutomatica({ enfoque = 'full_body', nivel = 'intermedio', dias = 4, lugar = 'gimnasio', objetivo = 'recomposicion', catalogo = [] } = {}) {
   const source = Array.isArray(catalogo) && catalogo.length ? catalogo : (_cachedCatalog || [])
   const cfg = NIVELES_RUTINA.find((n) => n.id === nivel) || NIVELES_RUTINA[1]
+  const objCfg = OBJETIVOS_RUTINA.find((o) => o.id === objetivo) || OBJETIVOS_RUTINA[2]
   const numDias = Math.max(1, Math.min(6, Number(dias) || 3))
 
   const PLANES_DIAS = {
@@ -252,9 +292,29 @@ export function generarRutinaAutomatica({ enfoque = 'full_body', nivel = 'interm
           musculos_secundarios: ej.musculos_secundarios || [],
           gif_url: ej.gif_url,
           series: cfg.series,
-          repeticiones: ej.patron === 'compuesto' ? cfg.repsComp : cfg.repsAisl,
-          descanso_seg: ej.patron === 'compuesto' ? cfg.descanso : Math.max(45, cfg.descanso - 15),
+          repeticiones: ej.patron === 'compuesto' ? objCfg.repsComp : objCfg.repsAisl,
+          descanso_seg: ej.patron === 'compuesto' ? objCfg.descanso : Math.max(40, objCfg.descanso - 15),
           notas: ej.instruccion,
+          orden: orden++,
+        })
+      }
+    }
+
+    if (objCfg.extraCardio > 0) {
+      const cardioPick = pickByMuscleFromCatalog(source, 'cardio', objCfg.extraCardio, usedInDay, lugar)
+      for (const ej of cardioPick) {
+        resultado.push({
+          dia_numero: diaNumero,
+          dia_titulo: diaTitulo,
+          ejercicio_key: ej.key,
+          nombre: ej.nombre,
+          musculo_primario: ej.musculo_primario,
+          musculos_secundarios: ej.musculos_secundarios || [],
+          gif_url: ej.gif_url,
+          series: 3,
+          repeticiones: '45 seg',
+          descanso_seg: 30,
+          notas: ej.instruccion || 'Cierre metabólico para potenciar la pérdida de grasa.',
           orden: orden++,
         })
       }

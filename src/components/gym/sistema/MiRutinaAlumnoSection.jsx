@@ -160,7 +160,21 @@ export default function MiRutinaAlumnoSection({
   )
 
   if (cargando) return null
-  if (!rutina) return null
+  if (!rutina) {
+    return (
+      <div className="rounded-none sm:rounded-3xl border-y sm:border border-zinc-200 bg-white px-5 py-7 sm:p-6 text-center space-y-2">
+        <div className="w-11 h-11 rounded-2xl bg-zinc-100 text-zinc-700 flex items-center justify-center mx-auto">
+          <Dumbbell size={20} />
+        </div>
+        <p className="text-sm font-black text-zinc-900">
+          {entrenadorNombre ? `${entrenadorNombre} está preparando tu rutina` : 'Tu entrenador está preparando tu rutina'}
+        </p>
+        <p className="text-xs text-zinc-500 max-w-xs mx-auto leading-relaxed">
+          Apenas te asignen tu plan de entrenamiento, verás aquí tus ejercicios con GIFs animados y el botón para iniciar y reportar tu entrenamiento del día.
+        </p>
+      </div>
+    )
+  }
 
   if (!paseDigitalActivo) {
     return (

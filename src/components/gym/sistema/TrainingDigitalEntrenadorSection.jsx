@@ -7,6 +7,7 @@ import {
   LUGARES_ENTRENO,
   MUSCULO_LABELS,
   NIVELES_RUTINA,
+  OBJETIVOS_RUTINA,
   ejercicioAptoParaLugar,
   fetchEjerciciosCatalogo,
   generarRutinaAutomatica,
@@ -62,7 +63,14 @@ export default function TrainingDigitalEntrenadorSection({
   const [enfoque, setEnfoque] = useState('superior_inferior')
   const [nivel, setNivel] = useState('intermedio')
   const [lugar, setLugar] = useState('gimnasio')
+  const [objetivoRut, setObjetivoRut] = useState(alumnoActual?.objetivo || 'recomposicion')
   const [diasSemana, setDiasSemana] = useState('4')
+
+  useEffect(() => {
+    if (alumnoActual?.objetivo && OBJETIVOS_RUTINA.some((o) => o.id === alumnoActual.objetivo)) {
+      setObjetivoRut(alumnoActual.objetivo)
+    }
+  }, [alumnoActual?.id, alumnoActual?.objetivo])
   const [diaActivo, setDiaActivo] = useState(1)
   const [ejercicios, setEjercicios] = useState([])
   const [notasCoach, setNotasCoach] = useState('')
@@ -351,17 +359,19 @@ export default function TrainingDigitalEntrenadorSection({
       nivel,
       dias: Number(diasSemana) || 4,
       lugar,
+      objetivo: objetivoRut,
       catalogo,
     })
     const enfObj = ENFOQUES_RUTINA.find((e) => e.id === enfoque)
     const nivObj = NIVELES_RUTINA.find((n) => n.id === nivel)
     const lugObj = LUGARES_ENTRENO.find((l) => l.id === lugar)
+    const objInfo = OBJETIVOS_RUTINA.find((o) => o.id === objetivoRut)
     setEditPlantillaId(null)
-    setRutNombre(`${enfObj?.label || 'Rutina'} · ${nivObj?.label || ''}${lugar !== 'gimnasio' ? ' (Casa)' : ''}`.trim())
-    setNotasCoach(`Plan ${nivObj?.label?.toLowerCase() || 'intermedio'} de ${diasSemana} días · ${lugObj?.label || 'Gimnasio'}. Calienta 5-8 min antes de empezar y respeta los descansos entre series.`)
+    setRutNombre(`${enfObj?.label || 'Rutina'} · ${objInfo?.label || nivObj?.label || ''}${lugar !== 'gimnasio' ? ' (Casa)' : ''}`.trim())
+    setNotasCoach(`${objInfo?.nota || ''} Plan ${nivObj?.label?.toLowerCase() || 'intermedio'} de ${diasSemana} días · ${lugObj?.label || 'Gimnasio'}.`.trim())
     setEjercicios(generados)
     setDiaActivo(1)
-    onFeedback?.(`Rutina automática generada (${generados.length} ejercicios con GIF en ${diasSemana} días). Puedes editarla o asignarla ahora.`)
+    onFeedback?.(`Rutina automática generada para "${objInfo?.label || objetivoRut}" (${generados.length} ejercicios con GIF en ${diasSemana} días).`)
   }
 
   const resultadosBusqueda = useMemo(() => {
@@ -1013,6 +1023,17 @@ export default function TrainingDigitalEntrenadorSection({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+              <div className="sm:col-span-2">
+                <label className="text-[10px] font-bold text-zinc-500 block mb-1">
+                  Objetivo del alumno {alumnoActual?.objetivo ? '(tomado automáticamente de su ficha)' : ''}
+                </label>
+                <SelectLimpio
+                  value={objetivoRut}
+                  onChange={setObjetivoRut}
+                  options={OBJETIVOS_RUTINA.map((o) => ({ value: o.id, label: o.label }))}
+                  className={inputCls}
+                />
+              </div>
               <div>
                 <label className="text-[10px] font-bold text-zinc-500 block mb-1">Enfoque / División</label>
                 <SelectLimpio

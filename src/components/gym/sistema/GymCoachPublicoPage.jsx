@@ -427,17 +427,35 @@ export default function GymCoachPublicoPage() {
                       <input required placeholder="WhatsApp *" value={form.telefono} onChange={(e) => setForm((f) => ({ ...f, telefono: e.target.value }))} className={inputCls} />
                     </div>
                     <input type="email" placeholder="Correo electrónico" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className={inputCls} />
-                    <SelectLimpio
-                      value={form.objetivo}
-                      onChange={(v) => setForm((f) => ({ ...f, objetivo: v }))}
-                      options={[
-                        { value: 'hipertrofia', label: 'Ganar masa muscular' },
-                        { value: 'perdida_grasa', label: 'Bajar porcentaje de grasa' },
-                        { value: 'recomposicion', label: 'Recomposición corporal' },
-                        { value: 'salud', label: 'Salud y condición física' },
-                      ]}
-                      className={inputCls}
-                    />
+                    <div className="space-y-1.5 pt-1">
+                      <label className="text-[11px] font-black text-zinc-800 block">
+                        ¿Cuál es tu objetivo principal? *
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { value: 'hipertrofia', label: 'Ganar masa muscular' },
+                          { value: 'perdida_grasa', label: 'Bajar porcentaje de grasa' },
+                          { value: 'recomposicion', label: 'Recomposición corporal' },
+                          { value: 'salud', label: 'Salud y condición física' },
+                        ].map((opt) => {
+                          const activo = form.objetivo === opt.value
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => setForm((f) => ({ ...f, objetivo: opt.value }))}
+                              className={`text-left px-3 py-2.5 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+                                activo
+                                  ? 'border-zinc-900 bg-zinc-900 text-white'
+                                  : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
                   </div>
 
                   {/* Desglose transparente antes de pagar */}

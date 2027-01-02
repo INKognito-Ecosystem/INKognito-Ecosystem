@@ -633,6 +633,11 @@ export default function GymEntrenadorPage() {
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-zinc-100">
                         {Boolean(alumnoActual.es_online || alumnoActual.modalidad === 'online' || !alumnoActual.gimnasio_id) ? 'Online' : 'Gym'} · {alumnoActual.plan_nombre || 'Sin plan'}
                       </span>
+                      {alumnoActual.objetivo && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200">
+                          Meta: {OBJETIVOS_LABEL[alumnoActual.objetivo] || alumnoActual.objetivo}
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() => setAlumnoModal(alumnoActual)}
