@@ -472,24 +472,30 @@ export default function GymEntrenadorPage() {
             {/* Tabla tipo Excel de alumnos */}
             <div className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white overflow-hidden">
               <div className="px-4 py-3 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex items-center gap-1 rounded-xl bg-zinc-100 p-1">
-                  {[
-                    { id: 'todos', label: `Todos (${conteoOrigen.todos})` },
-                    { id: 'gym', label: `Gym (${conteoOrigen.gym})` },
-                    { id: 'online', label: `Online (${conteoOrigen.online})` },
-                  ].map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setFiltroOrigen(f.id)}
-                      className={`py-1 px-2.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                        filtroOrigen === f.id ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
+                {!entrenador.es_independiente ? (
+                  <div className="flex items-center gap-1 rounded-xl bg-zinc-100 p-1">
+                    {[
+                      { id: 'todos', label: `Todos (${conteoOrigen.todos})` },
+                      { id: 'gym', label: `Gym (${conteoOrigen.gym})` },
+                      { id: 'online', label: `Online (${conteoOrigen.online})` },
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setFiltroOrigen(f.id)}
+                        className={`py-1 px-2.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                          filtroOrigen === f.id ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs font-black text-zinc-900">
+                    Mis alumnos online ({alumnosVisibles.length})
+                  </p>
+                )}
                 <div className="relative flex-1 min-w-[180px] max-w-xs">
                   <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
                   <input value={busq} onChange={(e) => setBusq(e.target.value)} placeholder="Buscar alumno o documento..." className={`${inputCls} pl-8`} />
@@ -501,7 +507,7 @@ export default function GymEntrenadorPage() {
                   <thead className="sticky top-0 z-10 bg-zinc-50 border-b border-zinc-200">
                     <tr className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
                       <th className="py-2 px-3.5">Alumno</th>
-                      <th className="py-2 px-2.5">Origen</th>
+                      {!entrenador.es_independiente && <th className="py-2 px-2.5">Origen</th>}
                       <th className="py-2 px-2.5">Plan</th>
                       <th className="py-2 px-2.5 text-right">Vigencia</th>
                       <th className="py-2 px-3 text-right">Ficha</th>
@@ -510,8 +516,10 @@ export default function GymEntrenadorPage() {
                   <tbody className="divide-y divide-zinc-100 text-xs">
                     {alumnosVisibles.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-6 text-center text-xs text-zinc-500">
-                          No hay alumnos en este filtro.
+                        <td colSpan={entrenador.es_independiente ? 4 : 5} className="py-6 text-center text-xs text-zinc-500">
+                          {entrenador.es_independiente
+                            ? 'Aún no tienes alumnos inscritos. Comparte tu ficha pública para recibir tus primeros clientes.'
+                            : 'No hay alumnos en este filtro.'}
                         </td>
                       </tr>
                     ) : alumnosVisibles.map((a) => {
@@ -540,17 +548,19 @@ export default function GymEntrenadorPage() {
                               <span>{a.nombre}</span>
                             </span>
                           </td>
-                          <td className="py-2.5 px-2.5 whitespace-nowrap">
-                            <span
-                              className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
-                                esOnline
-                                  ? (activo ? 'bg-emerald-500/25 text-emerald-200' : 'bg-emerald-100 text-emerald-800')
-                                  : (activo ? 'bg-white/15 text-zinc-200' : 'bg-zinc-200/80 text-zinc-700')
-                              }`}
-                            >
-                              {esOnline ? 'Online' : 'Gym'}
-                            </span>
-                          </td>
+                          {!entrenador.es_independiente && (
+                            <td className="py-2.5 px-2.5 whitespace-nowrap">
+                              <span
+                                className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                  esOnline
+                                    ? (activo ? 'bg-emerald-500/25 text-emerald-200' : 'bg-emerald-100 text-emerald-800')
+                                    : (activo ? 'bg-white/15 text-zinc-200' : 'bg-zinc-200/80 text-zinc-700')
+                                }`}
+                              >
+                                {esOnline ? 'Online' : 'Gym'}
+                              </span>
+                            </td>
+                          )}
                           <td className={`py-2.5 px-2.5 whitespace-nowrap text-[11px] ${activo ? 'text-zinc-200' : 'text-zinc-600'}`}>
                             {a.plan_nombre || 'Sin plan'}
                           </td>
