@@ -22,7 +22,7 @@ const OPCIONES = [
 
 const TITULOS = { perfil: 'Editar mi perfil', productos: 'Mis productos en Suple', ventas: 'Mis ventas', envios: 'Mis envíos', mipaquete: 'Envíos nacionales (MiPaquete)', meta: 'Anuncios en Facebook e Instagram' }
 
-export default function EstudioSupleOwnerPanel({ estudio, token, cloud_name, upload_preset, mpStatus, notif, onNotifVista, onClose, onEstudioUpdate }) {
+export default function EstudioSupleOwnerPanel({ estudio, token, cloud_name, upload_preset, mpStatus, notif, onNotifVista, onClose, onEstudioUpdate, embedded = false }) {
   const [vista, setVista] = useState(() => {
     const hayVentas = (notif?.ventas_nuevas || 0) > 0
     const hayEnvios = (notif?.envios_actualizados || 0) > 0
@@ -36,25 +36,33 @@ export default function EstudioSupleOwnerPanel({ estudio, token, cloud_name, upl
 
   const anchoCompleto = vista === 'productos'
 
-  return (
-    <div className="fixed inset-0 z-[70] bg-black/60 flex items-stretch justify-end" onClick={onClose}>
-      <div
-        className={`bg-white w-full h-full overflow-y-auto p-4 sm:p-6 ${anchoCompleto ? '' : 'sm:max-w-md'}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center gap-2 mb-5 sticky top-0 bg-white pt-1 pb-2 -mx-1 px-1 z-10">
-          {vista !== 'menu' ? (
-            <button type="button" onClick={() => setVista('menu')} aria-label="Volver" className="text-gray-400 hover:text-gray-700 flex-shrink-0">
-              <ChevronLeft size={20} />
-            </button>
-          ) : (
-            <span className="w-5 flex-shrink-0" />
-          )}
-          <p className="flex-1 text-sm font-black text-gray-900">
-            {vista === 'menu' ? 'Panel de tu catálogo' : TITULOS[vista]}
-          </p>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-700 flex-shrink-0"><X size={20} /></button>
-        </div>
+  const contenidoPanel = (
+    <>
+      <div className={`flex items-center gap-2 mb-5 ${embedded ? '' : 'sticky top-0 bg-white pt-1 pb-2 -mx-1 px-1 z-10'}`}>
+        {vista !== 'menu' ? (
+          <button type="button" onClick={() => setVista('menu')} aria-label="Volver" className="text-gray-400 hover:text-gray-700 flex-shrink-0 cursor-pointer">
+            <ChevronLeft size={20} />
+          </button>
+        ) : (
+          !embedded && <span className="w-5 flex-shrink-0" />
+        )}
+        <p className="flex-1 text-sm font-black text-gray-900">
+          {vista === 'menu' ? (embedded ? `Mi Tienda Suple · ${estudio?.nombre_suple || estudio?.nombre || 'Suplementos'}` : 'Panel de tu catálogo') : TITULOS[vista]}
+        </p>
+        {embedded && estudio?.slug && (
+          <a
+            href={`/suplementos/${encodeURIComponent(estudio.slug)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-[11px] font-bold text-zinc-700 flex-shrink-0"
+          >
+            Ver tienda <ExternalLink size={11} />
+          </a>
+        )}
+        {!embedded && (
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-700 flex-shrink-0 cursor-pointer"><X size={20} /></button>
+        )}
+      </div>
 
         {vista === 'menu' && (
           <div className="space-y-4">
@@ -170,6 +178,24 @@ export default function EstudioSupleOwnerPanel({ estudio, token, cloud_name, upl
         {vista === 'meta' && (
           <MetaAdsTiendaCard token={token} estudio={estudio} module="suplementos" onSaved={onEstudioUpdate} />
         )}
+    </>
+  )
+
+  if (embedded) {
+    return (
+      <div className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white p-4 sm:p-6">
+        {contenidoPanel}
+      </div>
+    )
+  }
+
+  return (
+    <div className="fixed inset-0 z-[70] bg-black/60 flex items-stretch justify-end" onClick={onClose}>
+      <div
+        className={`bg-white w-full h-full overflow-y-auto p-4 sm:p-6 ${anchoCompleto ? '' : 'sm:max-w-md'}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {contenidoPanel}
       </div>
     </div>
   )

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Dumbbell, Activity, Camera, ImagePlus, Eye, Search, UserCheck, Lock, Sparkles, CreditCard, Users, X, Phone, Mail, Target, Calendar } from 'lucide-react'
+import { Dumbbell, Activity, Camera, ImagePlus, Eye, Search, UserCheck, Lock, Sparkles, CreditCard, Users, X, Phone, Mail, Target, Calendar, FlaskConical } from 'lucide-react'
 import CamaraProgresoModal from './CamaraProgresoModal'
 import CalculadoraComposicionCard from './CalculadoraComposicionCard'
 import TrainingDigitalEntrenadorSection from './TrainingDigitalEntrenadorSection'
+import EstudioSupleOwnerPanel from '../../suplementos/EstudioSupleOwnerPanel'
 import { DEMO_GYM_DATA } from '../../../data/demoGymSystem'
 import { subirImagenMedia } from '../../../lib/mediaUpload'
 import { guardarSesionCoach, leerTokenCoach } from '../../../lib/gymSystem'
@@ -82,7 +83,11 @@ export default function GymEntrenadorPage() {
     ]
   }, [demoCoach, esDemoOnline])
   const [alumnos, setAlumnos] = useState(esDemo ? demoMisAlumnos : [])
-  const [vistaCoach, setVistaCoach] = useState(mpStatus ? 'planes' : 'alumnos') // 'perfil' | 'alumnos' | 'planes'
+  const [supleTienda, setSupleTienda] = useState(null)
+  const [activandoSuple, setActivandoSuple] = useState(false)
+  const [supleForm, setSupleForm] = useState({ nombre: '', usar_mismo_correo: true, email: '' })
+  const [supleErr, setSupleErr] = useState(null)
+  const [vistaCoach, setVistaCoach] = useState(mpStatus ? 'planes' : 'alumnos') // 'perfil' | 'alumnos' | 'planes' | 'suple'
   const [subVistaAlumno, setSubVistaAlumno] = useState(esDemoOnline ? 'rutinas' : 'valoracion') // 'rutinas' | 'valoracion'
   const [alumnoModal, setAlumnoModal] = useState(null)
   const [filtroOrigen, setFiltroOrigen] = useState('todos') // 'todos' | 'gym' | 'online'
@@ -124,6 +129,10 @@ export default function GymEntrenadorPage() {
         setEntrenador(d.entrenador)
         setGym(d.gym)
         setAlumnos(d.alumnos || [])
+        setSupleTienda(d.suple_tienda || null)
+        if (d.suple_tienda?.id && d.suple_tienda?.token_acceso) {
+          try { localStorage.setItem(`suple_edit_token_${d.suple_tienda.id}`, d.suple_tienda.token_acceso) } catch {}
+        }
         if (d.alumnos?.[0]) setAlumnoId(d.alumnos[0].id)
       })
       .catch((e) => setError(e.message))
@@ -264,10 +273,55 @@ export default function GymEntrenadorPage() {
     recomposicion: 'Recomposición corporal',
     salud: 'Salud y condición física',
   }
+  const activarTiendaSuple = async (e) => {
+    e.preventDefault()
+    setSupleErr(null)
+    setActivandoSuple(true)
+    try {
+      if (esDemo) {
+        setSupleTienda({
+          id: 9901,
+          slug: 'iron-uraba-fitness',
+          nombre: supleForm.nombre.trim() || `${entrenador?.nombre || 'Coach'} Suple`,
+          nombre_suple: supleForm.nombre.trim() || `${entrenador?.nombre || 'Coach'} Suple`,
+          municipio: entrenador?.ciudad || 'Colombia',
+          email: entrenador?.email || 'coach@ejemplo.com',
+          mp_conectado: Boolean(entrenador?.mp_conectado),
+          en_cobertura_ruta: false,
+          token_acceso: 'demo-suple-token',
+        })
+        setMsg('✓ Tienda en INKognito Suple activada en modo demo.')
+        return
+      }
+      const res = await fetch(`${PANEL_URL}/api/gym-training-activar-suple`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token,
+          nombre: supleForm.nombre.trim() || `${entrenador?.nombre || 'Coach'} Suple`,
+          usar_mismo_correo: supleForm.usar_mismo_correo,
+          email: supleForm.usar_mismo_correo ? (entrenador?.email || '') : supleForm.email.trim(),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'No se pudo activar tu tienda en Suple.')
+      setSupleTienda(data.suple_tienda)
+      if (data.suple_tienda?.id && data.suple_tienda?.token_acceso) {
+        try { localStorage.setItem(`suple_edit_token_${data.suple_tienda.id}`, data.suple_tienda.token_acceso) } catch {}
+      }
+      setMsg(data.vinculada ? '✓ Tu tienda de INKognito Suple quedó vinculada a tu portal.' : '✓ ¡Tu tienda en INKognito Suple ya está activa!')
+    } catch (err) {
+      setSupleErr(err.message)
+    } finally {
+      setActivandoSuple(false)
+    }
+  }
+
   const TABS_COACH = [
     { id: 'perfil', label: 'Mi Perfil', icon: Sparkles },
     { id: 'alumnos', label: `Alumnos (${alumnos.length})`, icon: Users },
     { id: 'planes', label: 'Planes y Cobros', icon: CreditCard },
+    { id: 'suple', label: 'Mi Tienda Suple', icon: FlaskConical },
   ]
 
   return (
@@ -322,7 +376,86 @@ export default function GymEntrenadorPage() {
           </div>
         )}
 
-        {vistaCoach === 'perfil' || vistaCoach === 'planes' ? (
+        {vistaCoach === 'suple' ? (
+          <div className="max-w-4xl mx-auto space-y-4">
+            {supleTienda ? (
+              <EstudioSupleOwnerPanel
+                embedded
+                estudio={supleTienda}
+                token={supleTienda.token_acceso}
+                cloud_name={uploadCfg.cloud_name}
+                upload_preset={uploadCfg.upload_preset}
+                mpStatus={mpStatus}
+                onEstudioUpdate={(nuevo) => setSupleTienda((prev) => ({ ...prev, ...nuevo }))}
+              />
+            ) : (
+              <form onSubmit={activarTiendaSuple} className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white p-5 sm:p-6 space-y-4 max-w-xl mx-auto">
+                <div className="flex items-start gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
+                    <FlaskConical size={20} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">INKognito Suple · Tienda integrada</p>
+                    <h2 className="text-base font-black text-zinc-900 mt-0.5">¿Vendes suplementos deportivos?</h2>
+                    <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
+                      Activa tu tienda oficial en <strong>INKognito Suple</strong> y adminístrala aquí mismo (productos, stock, ventas y envíos). Además aparecerá en tu ficha pública para que tus alumnos te compren directo.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-1">
+                  <div>
+                    <label className="text-[10px] font-bold text-zinc-500 block mb-1">Nombre de tu tienda de suplementos</label>
+                    <input
+                      value={supleForm.nombre}
+                      onChange={(e) => setSupleForm((f) => ({ ...f, nombre: e.target.value }))}
+                      placeholder={`Ej. ${entrenador?.nombre || 'Tu Marca'} Nutrition`}
+                      className={inputCls}
+                    />
+                  </div>
+
+                  {entrenador?.email && (
+                    <label className="flex items-start gap-2 text-xs text-zinc-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={supleForm.usar_mismo_correo}
+                        onChange={(e) => setSupleForm((f) => ({ ...f, usar_mismo_correo: e.target.checked }))}
+                        className="mt-0.5 rounded accent-zinc-900"
+                      />
+                      <span>
+                        Enlazar con mi mismo correo (<strong>{entrenador.email}</strong>) y heredar mi Mercado Pago automáticamente.
+                      </span>
+                    </label>
+                  )}
+
+                  {(!entrenador?.email || !supleForm.usar_mismo_correo) && (
+                    <div>
+                      <label className="text-[10px] font-bold text-zinc-500 block mb-1">Correo para tu tienda Suple *</label>
+                      <input
+                        required
+                        type="email"
+                        value={supleForm.email}
+                        onChange={(e) => setSupleForm((f) => ({ ...f, email: e.target.value }))}
+                        placeholder="correo@ejemplo.com"
+                        className={inputCls}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {supleErr && <p className="text-xs font-semibold text-red-600">{supleErr}</p>}
+
+                <button
+                  type="submit"
+                  disabled={activandoSuple}
+                  className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                >
+                  {activandoSuple ? 'Activando tienda...' : 'Activar mi tienda en INKognito Suple'}
+                </button>
+              </form>
+            )}
+          </div>
+        ) : vistaCoach === 'perfil' || vistaCoach === 'planes' ? (
           <div className="max-w-3xl mx-auto space-y-4">
             <TrainingDigitalEntrenadorSection
               seccion={vistaCoach}

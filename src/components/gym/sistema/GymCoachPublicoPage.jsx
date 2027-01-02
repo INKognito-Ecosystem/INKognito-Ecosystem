@@ -11,6 +11,7 @@ import {
   LoaderCircle,
   AlertCircle,
   Clock,
+  FlaskConical,
 } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
 import FooterGym from '../FooterGym'
@@ -246,6 +247,28 @@ export default function GymCoachPublicoPage() {
                 )}
               </div>
             </div>
+
+            {/* Tienda oficial de suplementos del entrenador (si la tiene activa en INKognito Suple) */}
+            {coach.suple_slug && (
+              <Link
+                to={`/suplementos/${encodeURIComponent(coach.suple_slug)}`}
+                className="rounded-3xl border border-zinc-200 bg-white hover:border-zinc-900 p-4 flex items-center justify-between gap-3 transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center flex-shrink-0">
+                    <FlaskConical size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">INKognito Suple</p>
+                    <p className="text-xs font-black text-zinc-900 truncate">{coach.suple_nombre || `Suplementos · ${coach.nombre}`}</p>
+                    <p className="text-[11px] text-zinc-500 truncate">Compra proteína, creatina y accesorios directo con tu coach</p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-900 text-white text-[11px] font-bold flex-shrink-0">
+                  Ver tienda <ExternalLink size={11} />
+                </span>
+              </Link>
+            )}
 
             {/* Estados al regresar de Mercado Pago */}
             {pagoStatus === 'error' && (
