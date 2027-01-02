@@ -64,6 +64,7 @@ export default function GymCoachPublicoPage() {
   const [searchParams] = useSearchParams()
   const pagoStatus = searchParams.get('pago') || ''
   const insParam = searchParams.get('ins') || ''
+  const paymentIdParam = searchParams.get('payment_id') || searchParams.get('collection_id') || ''
 
   const [coach, setCoach] = useState(null)
   const [planes, setPlanes] = useState([])
@@ -125,16 +126,17 @@ export default function GymCoachPublicoPage() {
       .finally(() => setCargando(false))
   }, [slug])
 
-  // Si el alumno regresa desde Mercado Pago (?pago=ok&ins=...), consultamos el estado de su inscripción
+  // Si el alumno regresa desde Mercado Pago (?pago=ok&ins=...), consultamos y activamos directo
   useEffect(() => {
-    if (!insParam || pagoStatus !== 'ok') return
+    if (!insParam || (pagoStatus !== 'ok' && pagoStatus !== 'pendiente')) return
     let activo = true
     let intentos = 0
     setVerificandoPago(true)
 
+    const qs = paymentIdParam ? `?payment_id=${encodeURIComponent(paymentIdParam)}` : ''
     const consultar = async () => {
       try {
-        const res = await fetch(`${PANEL_URL}/api/gym-training-inscripcion-estado/${encodeURIComponent(insParam)}`)
+        const res = await fetch(`${PANEL_URL}/api/gym-training-inscripcion-estado/${encodeURIComponent(insParam)}${qs}`)
         if (res.ok) {
           const d = await res.json()
           if (!activo) return
@@ -146,7 +148,7 @@ export default function GymCoachPublicoPage() {
         }
       } catch {}
       intentos += 1
-      if (activo && intentos < 8) {
+      if (activo && intentos < 6) {
         setTimeout(consultar, 2000)
       } else if (activo) {
         setVerificandoPago(false)
@@ -154,7 +156,7 @@ export default function GymCoachPublicoPage() {
     }
     consultar()
     return () => { activo = false }
-  }, [pagoStatus, insParam])
+  }, [pagoStatus, insParam, paymentIdParam])
 
   const planSeleccionado = planes.find((p) => String(p.id) === String(planId)) || planes[0] || null
   const montoPlan = Number(planSeleccionado?.precio_cop || 0)
