@@ -12,6 +12,7 @@ import {
   AlertCircle,
   Clock,
   FlaskConical,
+  Award,
 } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
 import FooterGym from '../FooterGym'
@@ -31,6 +32,20 @@ const DEMO_COACH_PUBLICO = {
     es_independiente: true,
     mp_conectado: true,
     tarifa_online_cop: 120000,
+    certificados: [
+      {
+        id: 'demo-cert-1',
+        titulo: 'Entrenador Personal Certificado',
+        institucion: 'Academia Nacional de Ciencias del Deporte',
+        imagen_url: 'https://images.unsplash.com/photo-1589330694653-ded6df03f754?auto=format&fit=crop&w=800&q=80',
+      },
+      {
+        id: 'demo-cert-2',
+        titulo: 'Especialista en Nutrición Deportiva',
+        institucion: 'Instituto Fitness Colombia',
+        imagen_url: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80',
+      },
+    ],
   },
   planes: [
     { id: 101, nombre: 'Plan Mensual', duracion_dias: 30, precio_cop: 120000, descripcion: 'Rutina personalizada con GIFs, control de progreso y ranking nacional.' },
@@ -62,6 +77,7 @@ export default function GymCoachPublicoPage() {
   const [error, setError] = useState(null)
   const [estadoPago, setEstadoPago] = useState(null) // { estado, portal_url, plan_nombre, nombre }
   const [verificandoPago, setVerificandoPago] = useState(false)
+  const [certAmpliado, setCertAmpliado] = useState(null)
 
   useEffect(() => {
     setCargando(true)
@@ -251,6 +267,37 @@ export default function GymCoachPublicoPage() {
                   </span>
                 )}
               </div>
+
+              {/* Certificaciones y Diplomas del entrenador (clicables para ver en grande antes de pagar) */}
+              {Array.isArray(coach.certificados) && coach.certificados.length > 0 && (
+                <div className="pt-3 border-t border-zinc-100 space-y-2.5">
+                  <p className="text-[11px] font-black uppercase tracking-wider text-zinc-900 flex items-center gap-1.5">
+                    <Award size={13} className="text-amber-600" /> Certificaciones y Diplomas ({coach.certificados.length})
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {coach.certificados.map((cert, idx) => (
+                      <button
+                        key={cert.id || idx}
+                        type="button"
+                        onClick={() => setCertAmpliado(cert)}
+                        className="group text-left rounded-xl border border-zinc-200 overflow-hidden bg-zinc-50 hover:border-zinc-900 transition-colors cursor-pointer"
+                      >
+                        <div className="aspect-[4/3] w-full bg-zinc-100 overflow-hidden">
+                          <img
+                            src={cert.imagen_url}
+                            alt={cert.titulo || 'Certificado'}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        </div>
+                        <div className="p-2">
+                          <p className="text-[11px] font-bold text-zinc-900 truncate">{cert.titulo || 'Certificado deportivo'}</p>
+                          {cert.institucion && <p className="text-[10px] text-zinc-500 truncate">{cert.institucion}</p>}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Tienda oficial de suplementos del entrenador (si la tiene activa en INKognito Suple) */}
               {coach.suple_slug && (
@@ -448,6 +495,33 @@ export default function GymCoachPublicoPage() {
       </main>
       <FooterGym />
       <GymMobileNav />
+
+      {certAmpliado && (
+        <div
+          className="fixed inset-0 z-[97] bg-black/85 flex items-center justify-center p-4"
+          onClick={() => setCertAmpliado(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-lg w-full p-4 space-y-2.5 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={certAmpliado.imagen_url}
+              alt={certAmpliado.titulo || 'Certificado'}
+              className="w-full max-h-[72vh] object-contain rounded-xl bg-zinc-50"
+            />
+            <p className="text-sm font-black text-zinc-900">{certAmpliado.titulo || 'Certificado deportivo'}</p>
+            {certAmpliado.institucion && <p className="text-xs text-zinc-500">{certAmpliado.institucion}</p>}
+            <button
+              type="button"
+              onClick={() => setCertAmpliado(null)}
+              className="w-full py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold cursor-pointer"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

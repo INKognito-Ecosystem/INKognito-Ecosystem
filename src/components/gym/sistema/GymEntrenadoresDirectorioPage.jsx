@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Sparkles, MapPin, UserCheck, Dumbbell, ArrowRight } from 'lucide-react'
+import { Sparkles, MapPin, UserCheck, Dumbbell, ArrowRight, Award } from 'lucide-react'
 import NavbarGym from '../NavbarGym'
 import GymCategoryRibbon from '../GymCategoryRibbon'
 import GymMobileNav from '../GymMobileNav'
@@ -28,6 +28,7 @@ const DEMO_ENTRENADORES_DIRECTORIO = [
     foto_url: 'https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=300&q=80',
     es_independiente: true,
     mp_conectado: true,
+    certificados_count: 2,
     precio_desde_cop: 120000,
     planes: [
       { id: 101, nombre: 'Mensual', precio_cop: 120000, duracion_dias: 30 },
@@ -47,6 +48,7 @@ const DEMO_ENTRENADORES_DIRECTORIO = [
     gimnasio_nombre: 'Iron Urabá',
     gimnasio_ciudad: 'Apartadó',
     mp_conectado: true,
+    certificados_count: 1,
     precio_desde_cop: 110000,
     planes: [
       { id: 201, nombre: 'Mensual', precio_cop: 110000, duracion_dias: 30 },
@@ -178,6 +180,14 @@ export default function GymEntrenadoresDirectorioPage() {
                     <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold">
                       {c.es_independiente ? 'Online · Toda Colombia' : `Gym ${c.gimnasio_nombre || ''} · Online`}
                     </span>
+                    {(Number(c.certificados_count) > 0 || (Array.isArray(c.certificados) && c.certificados.length > 0)) && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-bold">
+                        <Award size={10} />
+                        {Number(c.certificados_count || c.certificados?.length) === 1
+                          ? 'Certificado'
+                          : `${c.certificados_count || c.certificados.length} diplomas`}
+                      </span>
+                    )}
                     {(c.ciudad || c.gimnasio_ciudad) && (
                       <span className="inline-flex items-center gap-0.5 text-zinc-500">
                         <MapPin size={10} /> {c.ciudad || c.gimnasio_ciudad}

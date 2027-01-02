@@ -149,7 +149,7 @@ export default function GymEntrenadorRegistroPage() {
             </div>
 
             <Link
-              to={creado.panel_url}
+              to={`${creado.panel_url}${creado.panel_url.includes('?') ? '&' : '?'}bienvenida=1`}
               className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black inline-flex items-center justify-center gap-1.5"
             >
               Entrar a mi Portal de Entrenador <ExternalLink size={13} />

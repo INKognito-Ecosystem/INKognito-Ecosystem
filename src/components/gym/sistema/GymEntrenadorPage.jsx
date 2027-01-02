@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Dumbbell, Activity, Camera, ImagePlus, Eye, Search, UserCheck, Lock, Sparkles, CreditCard, Users, X, Phone, Mail, Target, Calendar, FlaskConical } from 'lucide-react'
+import { Dumbbell, Activity, Camera, ImagePlus, Eye, Search, UserCheck, Lock, Sparkles, CreditCard, Users, X, Phone, Mail, Target, Calendar, FlaskConical, Award, CheckCircle2 } from 'lucide-react'
 import CamaraProgresoModal from './CamaraProgresoModal'
 import CalculadoraComposicionCard from './CalculadoraComposicionCard'
 import TrainingDigitalEntrenadorSection from './TrainingDigitalEntrenadorSection'
@@ -20,8 +20,11 @@ export default function GymEntrenadorPage() {
   const tokenUrl = searchParams.get('token') || ''
   const token = tokenUrl || (typeof window !== 'undefined' ? (leerTokenCoach() || '') : '')
   const mpStatus = searchParams.get('mp') || ''
+  const bienvenidaUrl = searchParams.get('bienvenida') === '1'
   const esDemoOnline = import.meta.env.DEV && searchParams.get('demo') === 'online'
   const esDemo = import.meta.env.DEV && (searchParams.get('demo') === '1' || esDemoOnline || token.startsWith('demo-coach-'))
+
+  const [bienvenidaAbierta, setBienvenidaAbierta] = useState(false)
 
   useEffect(() => {
     if (tokenUrl && !esDemo) {
@@ -88,6 +91,29 @@ export default function GymEntrenadorPage() {
   const [supleForm, setSupleForm] = useState({ nombre: '', usar_mismo_correo: true, email: '' })
   const [supleErr, setSupleErr] = useState(null)
   const [vistaCoach, setVistaCoach] = useState(mpStatus ? 'planes' : 'alumnos') // 'perfil' | 'alumnos' | 'planes' | 'suple'
+
+  useEffect(() => {
+    if (!entrenador?.id) return
+    if (import.meta.env.DEV && bienvenidaUrl) {
+      setBienvenidaAbierta(true)
+      return
+    }
+    if (!entrenador.es_independiente && !bienvenidaUrl) return
+    const key = `kg_coach_bienvenida_vista_${entrenador.id}`
+    try {
+      if (!localStorage.getItem(key)) {
+        setBienvenidaAbierta(true)
+      }
+    } catch {}
+  }, [entrenador?.id, entrenador?.es_independiente, bienvenidaUrl])
+
+  const cerrarBienvenida = () => {
+    if (entrenador?.id) {
+      try { localStorage.setItem(`kg_coach_bienvenida_vista_${entrenador.id}`, '1') } catch {}
+    }
+    setBienvenidaAbierta(false)
+    setVistaCoach('perfil')
+  }
   const [subVistaAlumno, setSubVistaAlumno] = useState(esDemoOnline ? 'rutinas' : 'valoracion') // 'rutinas' | 'valoracion'
   const [alumnoModal, setAlumnoModal] = useState(null)
   const [filtroOrigen, setFiltroOrigen] = useState('todos') // 'todos' | 'gym' | 'online'
@@ -795,6 +821,78 @@ export default function GymEntrenadorPage() {
       {fotoAmpliada && (
         <div className="fixed inset-0 z-[96] bg-black/90 flex items-center justify-center p-4" onClick={() => setFotoAmpliada(null)}>
           <img src={fotoAmpliada} alt="Evidencia" className="max-h-[85vh] max-w-full rounded-2xl object-contain" />
+        </div>
+      )}
+
+      {/* Modal único de bienvenida para entrenadores online (solo aparece la primera vez) */}
+      {bienvenidaAbierta && (
+        <div className="fixed inset-0 z-[98] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4" onClick={cerrarBienvenida}>
+          <div
+            className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-zinc-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-zinc-900 text-white px-6 py-5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-emerald-400">
+                  <Sparkles size={11} /> INKognito Gym System · Training Digital
+                </span>
+                <button
+                  type="button"
+                  onClick={cerrarBienvenida}
+                  className="text-zinc-400 hover:text-white p-1 rounded-full cursor-pointer"
+                  aria-label="Cerrar bienvenida"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <h2 className="text-xl font-black leading-tight">
+                ¡Bienvenido, {entrenador?.nombre?.split(' ')[0] || 'Coach'}!
+              </h2>
+              <p className="text-xs text-zinc-300 leading-relaxed">
+                Estás a punto de ofrecer una experiencia única, tanto para ti como para cada uno de tus alumnos en toda Colombia.
+              </p>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div className="space-y-2.5 text-xs">
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 size={15} className="text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-zinc-700 leading-snug">
+                    <strong className="text-zinc-900">Rutinas con +1.300 GIFs en español:</strong> genera planes automáticos o 1 a 1 (para gimnasio o casa) que llegan al instante al celular de tu alumno.
+                  </p>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 size={15} className="text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-zinc-700 leading-snug">
+                    <strong className="text-zinc-900">Cobros directos a tu Mercado Pago:</strong> crea planes Mensual, Trimestral, Semestral o Anual y activa alumnos solo cuando el pago esté confirmado.
+                  </p>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 size={15} className="text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-zinc-700 leading-snug">
+                    <strong className="text-zinc-900">Tu marca personal + Diplomas:</strong> sube tu foto y tus certificados deportivos para destacar en el directorio y dar total confianza antes del pago.
+                  </p>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 size={15} className="text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-zinc-700 leading-snug">
+                    <strong className="text-zinc-900">Tu tienda en INKognito Suple integrada:</strong> si vendes suplementos, actívala desde tu panel y véndele directo a tus alumnos.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={cerrarBienvenida}
+                className="w-full py-3 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-black uppercase tracking-wider cursor-pointer transition-colors"
+              >
+                Empezar a configurar mi espacio →
+              </button>
+              <p className="text-[10.5px] text-zinc-400 text-center">
+                Este mensaje solo aparece la primera vez que ingresas a tu panel.
+              </p>
+            </div>
+          </div>
         </div>
       )}
 

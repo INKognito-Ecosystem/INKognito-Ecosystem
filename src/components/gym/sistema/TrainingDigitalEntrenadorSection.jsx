@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Sparkles, Plus, Trash2, Save, Send, Search, Dumbbell, CheckCircle2, LoaderCircle, FolderOpen, ImagePlus, CreditCard, ExternalLink, Calendar, Pencil } from 'lucide-react'
+import { Sparkles, Plus, Trash2, Save, Send, Search, Dumbbell, CheckCircle2, LoaderCircle, FolderOpen, ImagePlus, CreditCard, ExternalLink, Calendar, Pencil, Award } from 'lucide-react'
 import SelectLimpio from '../../common/SelectLimpio'
 import {
   ENFOQUES_RUTINA,
@@ -42,6 +42,13 @@ export default function TrainingDigitalEntrenadorSection({
   const [guardandoCfg, setGuardandoCfg] = useState(false)
   const [subiendoLogo, setSubiendoLogo] = useState(false)
   const logoInputRef = useRef(null)
+
+  // Certificados y diplomas del entrenador (hasta 6)
+  const [certificados, setCertificados] = useState(() => (Array.isArray(entrenador?.certificados) ? entrenador.certificados : []))
+  const [certForm, setCertForm] = useState({ titulo: '', institucion: '' })
+  const [subiendoCert, setSubiendoCert] = useState(false)
+  const [certZoom, setCertZoom] = useState(null)
+  const certInputRef = useRef(null)
 
   // Catálogo completo de 1.323 ejercicios con GIF animado en español
   const [catalogo, setCatalogo] = useState([])
@@ -86,6 +93,9 @@ export default function TrainingDigitalEntrenadorSection({
       tarifa_online_cop: entrenador?.tarifa_online_cop || '',
       foto_url: entrenador?.foto_url || '',
     })
+    if (Array.isArray(entrenador?.certificados)) {
+      setCertificados(entrenador.certificados)
+    }
   }, [entrenador])
 
   useEffect(() => {
@@ -260,6 +270,7 @@ export default function TrainingDigitalEntrenadorSection({
           bio: cfgForm.bio,
           tarifa_online_cop: Number(cfgForm.tarifa_online_cop) || 0,
           foto_url: cfgForm.foto_url || undefined,
+          certificados,
         }),
       })
       const data = await res.json()
@@ -272,6 +283,62 @@ export default function TrainingDigitalEntrenadorSection({
     } finally {
       setGuardandoCfg(false)
     }
+  }
+
+  const persistirCertificados = async (nuevaLista, mensajeOk) => {
+    setCertificados(nuevaLista)
+    if (esDemo) {
+      try { localStorage.setItem('kg_demo_certificados_coach', JSON.stringify(nuevaLista)) } catch {}
+      onEntrenadorUpdated?.({ ...entrenador, certificados: nuevaLista })
+      onFeedback?.(mensajeOk)
+      return
+    }
+    try {
+      const res = await fetch(`${PANEL_URL}/api/gym-training-config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, certificados: nuevaLista }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'No se pudieron guardar los certificados.')
+      onEntrenadorUpdated?.({ ...entrenador, certificados: data.entrenador?.certificados || nuevaLista })
+      onFeedback?.(mensajeOk)
+    } catch (err) {
+      onFeedback?.(err.message)
+    }
+  }
+
+  const subirCertificado = async (file) => {
+    if (!file) return
+    if (certificados.length >= 6) {
+      onFeedback?.('Puedes subir hasta 6 certificados o diplomas.')
+      return
+    }
+    setSubiendoCert(true)
+    try {
+      const url = esDemo
+        ? await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result)); fr.readAsDataURL(file) })
+        : await subirImagenMedia(file, { folder: 'inkognito-gym-certificados', maxDimension: 1400 })
+      if (!url) throw new Error('No pudimos subir el diploma.')
+      const nuevo = {
+        id: String(Date.now()),
+        titulo: certForm.titulo.trim() || 'Certificado como Entrenador Deportivo',
+        institucion: certForm.institucion.trim(),
+        imagen_url: url,
+      }
+      const next = [...certificados, nuevo]
+      setCertForm({ titulo: '', institucion: '' })
+      await persistirCertificados(next, '✓ Certificado agregado y visible en tu ficha pública.')
+    } catch (err) {
+      onFeedback?.(err?.message || 'Error al subir el certificado.')
+    } finally {
+      setSubiendoCert(false)
+    }
+  }
+
+  const eliminarCertificado = async (id) => {
+    const next = certificados.filter((c) => c.id !== id)
+    await persistirCertificados(next, 'Certificado eliminado.')
   }
 
   const handleGenerarAutomatica = () => {
@@ -623,6 +690,102 @@ export default function TrainingDigitalEntrenadorSection({
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* TARJETA DEDICADA: Certificados y Diplomas del Entrenador */}
+      {seccion === 'perfil' && activo && (
+        <div className="rounded-none md:rounded-2xl border-y md:border border-zinc-200 bg-white px-4 py-4 md:p-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
+                <Award size={14} className="text-emerald-700" /> Certificados y Diplomas ({certificados.length}/6)
+              </p>
+              <p className="text-[11px] text-zinc-500 mt-0.5">
+                Sube tus diplomas que te acreditan como entrenador deportivo. Aparecerán en el buscador y en tu ficha de pago para dar máxima confianza.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input
+              value={certForm.titulo}
+              onChange={(e) => setCertForm((f) => ({ ...f, titulo: e.target.value }))}
+              placeholder="Título del diploma (Ej. Entrenador Personal Certificado)"
+              className={inputCls}
+            />
+            <input
+              value={certForm.institucion}
+              onChange={(e) => setCertForm((f) => ({ ...f, institucion: e.target.value }))}
+              placeholder="Institución / Academia (Ej. SENA, NSCA, ACSM...)"
+              className={inputCls}
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              ref={certInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (file) subirCertificado(file)
+              }}
+            />
+            <button
+              type="button"
+              disabled={subiendoCert || certificados.length >= 6}
+              onClick={() => certInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+            >
+              <ImagePlus size={13} /> {subiendoCert ? 'Subiendo diploma...' : 'Subir foto de certificado / diploma'}
+            </button>
+          </div>
+
+          {certificados.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 border-t border-zinc-100">
+              {certificados.map((c) => (
+                <div key={c.id} className="rounded-xl border border-zinc-200 overflow-hidden bg-zinc-50 flex flex-col">
+                  <button
+                    type="button"
+                    onClick={() => setCertZoom(c)}
+                    className="aspect-[4/3] w-full bg-zinc-100 overflow-hidden cursor-pointer"
+                  >
+                    <img src={c.imagen_url} alt={c.titulo} className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                  </button>
+                  <div className="p-2 flex items-start justify-between gap-1.5">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold text-zinc-900 truncate">{c.titulo}</p>
+                      {c.institucion && <p className="text-[10px] text-zinc-500 truncate">{c.institucion}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => eliminarCertificado(c.id)}
+                      title="Eliminar certificado"
+                      className="p-1 text-zinc-400 hover:text-red-600 cursor-pointer flex-shrink-0"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {certZoom && (
+        <div className="fixed inset-0 z-[97] bg-black/85 flex items-center justify-center p-4" onClick={() => setCertZoom(null)}>
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 space-y-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+            <img src={certZoom.imagen_url} alt={certZoom.titulo} className="w-full max-h-[70vh] object-contain rounded-xl bg-zinc-50" />
+            <p className="text-sm font-black text-zinc-900">{certZoom.titulo}</p>
+            {certZoom.institucion && <p className="text-xs text-zinc-500">{certZoom.institucion}</p>}
+            <button type="button" onClick={() => setCertZoom(null)} className="w-full py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold cursor-pointer">
+              Cerrar
+            </button>
+          </div>
         </div>
       )}
 
