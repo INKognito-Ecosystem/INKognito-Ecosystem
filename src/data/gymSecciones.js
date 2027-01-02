@@ -1,4 +1,4 @@
-import { GraduationCap, PlayCircle, FileText, FlaskConical, Wrench, BookOpen } from 'lucide-react'
+import { GraduationCap, PlayCircle, FileText, FlaskConical, Wrench, BookOpen, UserCheck } from 'lucide-react'
 
 export const GYM_SECCIONES = [
   {
@@ -6,6 +6,12 @@ export const GYM_SECCIONES = [
     titulo: 'Suplementos',
     texto: 'Proteína, creatina y pre-entreno de marcas confiables, con stock real y despacho rápido para complementar tu entrenamiento.',
     link: '/suplementos',
+  },
+  {
+    icon: UserCheck,
+    titulo: 'Entrenadores',
+    texto: 'Entrenadores personales con Training Digital: rutinas con GIFs paso a paso, seguimiento físico y Ranking Nacional en toda Colombia.',
+    link: '/gym/entrenadores',
   },
   {
     icon: GraduationCap,

@@ -131,6 +131,7 @@ export default function NavbarGym({
             {/* MENÚ DESKTOP */}
             <div className="hidden lg:flex items-center gap-6">
               <Link to="/gym/gimnasios" className={pathname === '/gym/gimnasios' ? 'text-sm text-zinc-950 font-bold transition-colors duration-200' : LINK}>Gimnasios</Link>
+              <Link to="/gym/entrenadores" className={pathname === '/gym/entrenadores' ? 'text-sm text-zinc-950 font-bold transition-colors duration-200' : LINK}>Entrenadores</Link>
               <Link to="/suplementos" className={LINK}>Suplementos</Link>
               <Link to="/gym/maquinas-pedido" className={pathname === '/gym/maquinas-pedido' ? 'text-sm text-zinc-950 font-bold transition-colors duration-200' : LINK}>Máquinas</Link>
               <Link to="/gym/para-gimnasios" className={pathname === '/gym/para-gimnasios' ? 'text-sm text-zinc-950 font-bold transition-colors duration-200' : LINK}>Para gimnasios</Link>
@@ -194,6 +195,8 @@ export default function NavbarGym({
             <div className="fixed left-0 right-0 md:left-auto md:right-4 top-16 md:top-[84px] md:w-80 bg-white border-t md:border border-zinc-200 md:rounded-2xl md:shadow-2xl z-50 max-h-[calc(100vh-4rem)] md:max-h-[calc(100vh-6rem)] overflow-y-auto">
             <Link to="/gym"                 onClick={close} className={MOBILE_LINK}>Inicio</Link>
             <Link to="/gym/gimnasios"       onClick={close} className={MOBILE_LINK}>Ver gimnasios</Link>
+            <Link to="/gym/entrenadores"    onClick={close} className={MOBILE_LINK}>Entrenadores · Training Digital</Link>
+            <Link to="/gym/entrenador/registrar" onClick={close} className={MOBILE_LINK}>Soy entrenador independiente</Link>
             <Link to="/gym/para-gimnasios"  onClick={close} className={MOBILE_LINK}>Planes para gimnasios</Link>
             <Link to="/gym/mi-gimnasio"     onClick={close} className={MOBILE_LINK}>Mi Gimnasio</Link>
             <Link to="/gym/maquinas-pedido" onClick={close} className={MOBILE_LINK}>Máquinas</Link>
